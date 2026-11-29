@@ -2,6 +2,23 @@
 
 All notable changes to this addon are documented in this file.
 
+## [0.2.1] - 2026-11-29
+
+### Added
+
+- **Column menus on the table headers.** Click the arrow next to a column
+  name to sort by it or filter it, in the Collection and in Guild members.
+  The arrow turns gold while that column's filter is on.
+- **Options button in the main window.**
+- **8 more recipes show where to get them.**
+- **Coordinates for the vendors and trainers of 6 more recipes.**
+
+### Changed
+
+- **Right-click the minimap icon to open the options.** Shift-right-click
+  shows the sync status.
+- **21 recipes show updated information on where to get them.**
+
 ## [0.2.0] - 2026-11-26
 
 ### Added
