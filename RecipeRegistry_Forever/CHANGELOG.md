@@ -6,8 +6,9 @@ All notable changes to this addon are documented in this file.
 
 ### Added
 
-- **Filter arrows on the table headers.** Click the arrow next to a column
-  name to filter by it. It turns gold while that filter is on.
+- **Column menus on the table headers.** Click the arrow next to a column
+  name to sort by it or filter it, in the Collection and in Guild members.
+  The arrow turns gold while that column's filter is on.
 - **Options button in the main window.**
 
 ### Changed

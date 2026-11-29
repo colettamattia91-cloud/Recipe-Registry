@@ -49,9 +49,10 @@ local ADDON_STATUS_FILTER_LABELS = {
     old = "Old",
     unknown = "Unknown",
 }
--- The guild members table's columns, on the collection's terms: left-click a
--- header to sort by it, right-click one to open its filter as a menu. The
--- header carries the column's name and nothing else. It used to carry the
+-- The guild members table's columns, on the collection's terms: a click on a
+-- header sorts by it, and its arrow or a right-click opens the column's menu
+-- -- the sort orders written out, and the filter where the column has one.
+-- The header carries the column's name and nothing else. It used to carry the
 -- filter's value and an [F] marker as well -- "Version: Unknown ^ [F]" -- and
 -- a column that narrow clipped exactly the half that said what was going on.
 -- Which filter is in force is said by the colour, gold for narrowed, and by
@@ -66,11 +67,25 @@ local ADDON_STATUS_COLUMN_TITLES = {
     zone = "Zone",
 }
 
--- The collection table's own columns: left-click a header to sort by it,
--- right-click one to open its filter as a menu. The guild members table cycles
--- its filters in place and marks those columns [F]; this one does not, because
--- its narrowest column is 62 pixels and a cycled value written into the header
--- clipped exactly the half that said what was going on.
+-- The sort orders each column's menu offers, in the order a click on the
+-- header steps through them. Named for what comes first rather than as
+-- ascending and descending: "ascending" says nothing about a column of states
+-- or of timestamps, and Last seen runs the other way from the rest.
+local ADDON_STATUS_SORT_CHOICES = {
+    name     = { { "asc", "A to Z" }, { "desc", "Z to A" } },
+    status   = { { "asc", "Active first" }, { "desc", "Never seen first" } },
+    roster   = { { "asc", "Online first" }, { "desc", "Offline first" } },
+    version  = { { "asc", "Oldest first" }, { "desc", "Newest first" } },
+    lastSeen = { { "desc", "Most recent first" }, { "asc", "Longest ago first" } },
+    rank     = { { "asc", "A to Z" }, { "desc", "Z to A" } },
+    zone     = { { "asc", "A to Z" }, { "desc", "Z to A" } },
+}
+
+-- The collection table's own columns: a click on a header sorts by it, and its
+-- arrow or a right-click opens the column's menu. The guild members table used
+-- to cycle its filters in place and mark those columns [F]; this one never did,
+-- because its narrowest column is 62 pixels and a cycled value written into the
+-- header clipped exactly the half that said what was going on.
 --
 -- Status has a cycle here but no state of its own. It reads and writes
 -- Data:GetCollectionFilter -- the same three-way narrowing the strip's button
@@ -97,6 +112,14 @@ local COLLECTION_COLUMN_TITLES = {
     source = "Learned from",
     spec = "Specialization",
     coords = "Coordinates",
+}
+-- As for the guild members table. Status runs ready, then blocked, then known.
+local COLLECTION_SORT_CHOICES = {
+    name   = { { "asc", "A to Z" }, { "desc", "Z to A" } },
+    status = { { "asc", "Ready first" }, { "desc", "Learned first" } },
+    skill  = { { "asc", "Lowest first" }, { "desc", "Highest first" } },
+    source = { { "asc", "A to Z" }, { "desc", "Z to A" } },
+    spec   = { { "asc", "A to Z" }, { "desc", "Z to A" } },
 }
 local COLLECTION_COLUMN_FILTER_LABELS = {
     unlearned  = "Not learned",
@@ -1020,23 +1043,56 @@ function UI:SetAddonStatusColumnFilter(columnKey, value)
     self:RefreshSummaryCards()
 end
 
--- One column's filter, as a menu: the choices are written out and the one in
--- force is ticked, rather than cycled through in place where the only way to
--- learn what the states are is to click until they come round again.
-function UI:OpenAddonStatusColumnMenu(columnKey, anchor)
-    local cycle = ADDON_STATUS_FILTER_CYCLES[columnKey]
-    if not cycle then return end
-    local current = self:GetAddonStatusFilter(columnKey)
-    local items = { { text = ADDON_STATUS_COLUMN_TITLES[columnKey] or columnKey, isTitle = true } }
-    for _, value in ipairs(cycle) do
+-- A column's menu, the same in both tables: how to sort by it, then its filter
+-- where it has one. The choices are written out and the one in force is
+-- ticked, rather than cycled through in place, where the only way to learn
+-- what the states are is to click until they come round again.
+local COLUMN_MENU_WIDTH = 180
+
+local function appendColumnSortItems(items, choices, activeDir, onPick)
+    items[#items + 1] = { text = "Sort", isTitle = true }
+    for _, choice in ipairs(choices) do
+        local dir = choice[1]
         items[#items + 1] = {
-            text = value == "all" and "Everything"
-                or (ADDON_STATUS_FILTER_LABELS[value] or value),
-            checked = current == value,
-            func = function() UI:SetAddonStatusColumnFilter(columnKey, value) end,
+            text = choice[2],
+            checked = activeDir == dir,
+            func = function() onPick(dir) end,
         }
     end
-    self:OpenDropdown(anchor, items, 180)
+end
+
+local function appendColumnFilterItems(items, cycle, current, labels, onPick)
+    if #items > 0 then items[#items + 1] = { isSeparator = true } end
+    items[#items + 1] = { text = "Filter", isTitle = true }
+    for _, value in ipairs(cycle) do
+        items[#items + 1] = {
+            text = value == "all" and "Everything" or (labels[value] or value),
+            checked = current == value,
+            func = function() onPick(value) end,
+        }
+    end
+end
+
+function UI:OpenAddonStatusColumnMenu(columnKey, anchor)
+    local choices = ADDON_STATUS_SORT_CHOICES[columnKey]
+    local cycle = ADDON_STATUS_FILTER_CYCLES[columnKey]
+    if not (choices or cycle) then return end
+    local items = {}
+    if choices then
+        local sortedDir = (self.addonStatusSortKey or ADDON_STATUS_DEFAULT_SORT) == columnKey
+            and (self.addonStatusSortDir or "asc") or nil
+        appendColumnSortItems(items, choices, sortedDir, function(dir)
+            UI:SetAddonStatusSortOrder(columnKey, dir)
+        end)
+    end
+    if cycle then
+        appendColumnFilterItems(items, cycle, self:GetAddonStatusFilter(columnKey),
+            ADDON_STATUS_FILTER_LABELS, function(value)
+                UI:SetAddonStatusColumnFilter(columnKey, value)
+            end)
+    end
+    -- Hung from the header's right edge, under the arrow that opened it.
+    self:OpenDropdown(anchor, items, COLUMN_MENU_WIDTH, "right")
 end
 
 function UI:HasAddonStatusColumnFilter()
@@ -1088,15 +1144,20 @@ function UI:SetAddonStatusSort(columnKey)
         if self.addonStatusSortDir ~= firstDir then
             -- Third click on the same header hands the table back to the order
             -- it is built in, the way the collection's headers do.
-            self.addonStatusSortKey = ADDON_STATUS_DEFAULT_SORT
-            self.addonStatusSortDir = "asc"
+            self:SetAddonStatusSortOrder(ADDON_STATUS_DEFAULT_SORT, "asc")
         else
-            self.addonStatusSortDir = firstDir == "asc" and "desc" or "asc"
+            self:SetAddonStatusSortOrder(columnKey, firstDir == "asc" and "desc" or "asc")
         end
     else
-        self.addonStatusSortKey = columnKey
-        self.addonStatusSortDir = firstDir
+        self:SetAddonStatusSortOrder(columnKey, firstDir)
     end
+end
+
+-- The order picked by name, from the column's menu; the header click above
+-- steps through the same orders and lands here too.
+function UI:SetAddonStatusSortOrder(columnKey, dir)
+    self.addonStatusSortKey = columnKey or ADDON_STATUS_DEFAULT_SORT
+    self.addonStatusSortDir = dir == "desc" and "desc" or "asc"
     self.selectedAddonStatusKey = nil
     self:ResetRecipeScroll()
     self:RefreshRecipeList()
@@ -1135,15 +1196,22 @@ function UI:SetCollectionSort(columnKey)
             -- layer built: skill order within reach first, which is the order
             -- a profession is actually levelled in and a better default than
             -- anything the columns can say.
-            self.collectionSortKey = COLLECTION_DEFAULT_SORT
-            self.collectionSortDir = "asc"
+            self:SetCollectionSortOrder(COLLECTION_DEFAULT_SORT, "asc")
         else
-            self.collectionSortDir = "desc"
+            self:SetCollectionSortOrder(columnKey, "desc")
         end
     else
-        self.collectionSortKey = columnKey
-        self.collectionSortDir = "asc"
+        self:SetCollectionSortOrder(columnKey, "asc")
     end
+end
+
+-- The order picked by name, from the column's menu, as for the guild members.
+function UI:SetCollectionSortOrder(columnKey, dir)
+    if not COLLECTION_SORT_KEYS[columnKey] then
+        columnKey = COLLECTION_DEFAULT_SORT
+    end
+    self.collectionSortKey = columnKey
+    self.collectionSortDir = dir == "desc" and "desc" or "asc"
     self:ResetRecipeScroll()
     self:RefreshRecipeList()
 end
@@ -1323,20 +1391,33 @@ function UI:OpenCollectionFilterMenu(anchor)
     self:OpenDropdown(anchor, items, 210)
 end
 
--- One column's filter, as a menu. It used to be written into the header text
+-- One column's menu. The filter used to be written into the header text
 -- itself -- "Status: Ready ^ [F]" -- in a column 92 pixels wide, which clipped
 -- exactly the half that said what was going on.
+--
+-- The sort half carries one order the guild members' menus do not: the one
+-- the data layer builds, which no column owns. It is what a third click on a
+-- header goes back to, so the menu has to offer the way back as well.
 function UI:OpenCollectionColumnMenu(columnKey, anchor)
+    local choices = COLLECTION_SORT_CHOICES[columnKey]
     local cycle = COLLECTION_FILTER_CYCLES[columnKey]
-    if not cycle then return end
-    local current = self:GetCollectionColumnFilter(columnKey)
-    local items = { { text = COLLECTION_COLUMN_TITLES[columnKey] or columnKey, isTitle = true } }
-    for _, value in ipairs(cycle) do
+    if not (choices or cycle) then return end
+    local items = {}
+    if choices then
+        local sortedDir = self.collectionSortKey == columnKey and (self.collectionSortDir or "asc") or nil
+        appendColumnSortItems(items, choices, sortedDir, function(dir)
+            UI:SetCollectionSortOrder(columnKey, dir)
+        end)
+        local isDefault = (self.collectionSortKey or COLLECTION_DEFAULT_SORT) == COLLECTION_DEFAULT_SORT
         items[#items + 1] = {
-            text = value == "all" and "Everything"
-                or (COLLECTION_COLUMN_FILTER_LABELS[value] or value),
-            checked = current == value,
-            func = function()
+            text = "Default order",
+            checked = isDefault,
+            func = function() UI:SetCollectionSortOrder(COLLECTION_DEFAULT_SORT, "asc") end,
+        }
+    end
+    if cycle then
+        appendColumnFilterItems(items, cycle, self:GetCollectionColumnFilter(columnKey),
+            COLLECTION_COLUMN_FILTER_LABELS, function(value)
                 if columnKey == "status" then
                     local data = Addon.Data
                     if data and data.SetCollectionFilter then data:SetCollectionFilter(value) end
@@ -1347,10 +1428,10 @@ function UI:OpenCollectionColumnMenu(columnKey, anchor)
                 UI:ResetRecipeScroll()
                 UI:RefreshCollectionControls()
                 UI:RefreshRecipeList()
-            end,
-        }
+            end)
     end
-    self:OpenDropdown(anchor, items, 180)
+    -- Hung from the header's right edge, under the arrow that opened it.
+    self:OpenDropdown(anchor, items, COLUMN_MENU_WIDTH, "right")
 end
 
 -- The header is a label, a sort marker and nothing else. The narrowest column
@@ -3297,7 +3378,11 @@ function UI:CloseDropdown()
     end
 end
 
-function UI:OpenDropdown(anchor, items, width)
+-- align "right" lines the menu's right edge up with the anchor's: a column
+-- header opens its menu from the arrow at its right end, and a menu growing
+-- rightwards from the column's left edge left that arrow somewhere in the
+-- middle of it, over the next column.
+function UI:OpenDropdown(anchor, items, width, align)
     if type(CreateFrame) ~= "function" or not self.frame then return false end
     width = width or 190
 
@@ -3410,7 +3495,9 @@ function UI:OpenDropdown(anchor, items, width)
 
     popup:SetSize(width, yOffset + 5)
     popup:ClearAllPoints()
-    if anchor then
+    if anchor and align == "right" then
+        popup:SetPoint("TOPRIGHT", anchor, "BOTTOMRIGHT", 0, -2)
+    elseif anchor then
         popup:SetPoint("TOPLEFT", anchor, "BOTTOMLEFT", 0, -2)
     else
         popup:SetPoint("CENTER", self.frame, "CENTER", 0, 0)
@@ -4113,52 +4200,52 @@ local function getVisibleRecipeWindow(ui, total)
     return firstIdx, lastIdx
 end
 
--- The filter was the half of a header nobody found. Right-click was the only
--- way in, and the only thing that said so was the header's own tooltip, so a
--- player who never hovered never learned the table could filter at all. The
+-- The column menu was the half of a header nobody found. Right-click was the
+-- only way in, and the only thing that said so was the header's own tooltip, so
+-- a player who never hovered never learned the table could filter at all. The
 -- arrow is the one the Share button already uses for "this opens a menu", and
 -- it turns gold while its column is narrowing the list: a table showing fewer
--- rows than expected says why without anyone opening anything.
-local HEADER_FILTER_ARROW_TEXTURE = "Interface\\ChatFrame\\UI-ChatIcon-ScrollDown-Up"
-local HEADER_FILTER_ARROW_SIZE = 14
+-- rows than expected says why without anyone opening anything. Every sortable
+-- column has one, since every column's menu holds at least its sort orders.
+local HEADER_MENU_ARROW_TEXTURE = "Interface\\ChatFrame\\UI-ChatIcon-ScrollDown-Up"
+local HEADER_MENU_ARROW_SIZE = 14
 
--- describe(columnKey) returns the column's title and what its filter is
--- showing, or nil for "everything".
-local function createHeaderFilterArrow(header, columnKey, openMenu, describe)
+-- describe(columnKey) returns the column's title, whether it has a filter, and
+-- what that filter is showing, or nil for "everything".
+local function createHeaderMenuArrow(header, columnKey, openMenu, describe)
     local arrow = CreateFrame("Button", nil, header)
-    arrow:SetSize(HEADER_FILTER_ARROW_SIZE, HEADER_FILTER_ARROW_SIZE)
+    arrow:SetSize(HEADER_MENU_ARROW_SIZE, HEADER_MENU_ARROW_SIZE)
     arrow:SetPoint("RIGHT", header, "RIGHT", -2, 0)
     arrow:RegisterForClicks("LeftButtonUp", "RightButtonUp")
     arrow.icon = arrow:CreateTexture(nil, "ARTWORK")
     arrow.icon:SetAllPoints()
-    arrow.icon:SetTexture(HEADER_FILTER_ARROW_TEXTURE)
-    arrow:SetHighlightTexture(HEADER_FILTER_ARROW_TEXTURE, "ADD")
+    arrow.icon:SetTexture(HEADER_MENU_ARROW_TEXTURE)
+    arrow:SetHighlightTexture(HEADER_MENU_ARROW_TEXTURE, "ADD")
     -- The menu hangs from the header, not from the arrow: it lines up with
-    -- the column it filters, and a right-click on the header and a click on
+    -- the column it belongs to, and a right-click on the header and a click on
     -- the arrow are the same control, so either one closes what the other
     -- opened.
     arrow:SetScript("OnClick", function()
         openMenu(columnKey, header)
     end)
     arrow:SetScript("OnEnter", function(self)
-        local title, showing = describe(columnKey)
+        local title, filterable, showing = describe(columnKey)
         GameTooltip:SetOwner(self, "ANCHOR_CURSOR")
-        GameTooltip:AddLine("Filter: " .. tostring(title or "Column"))
+        GameTooltip:AddLine(tostring(title or "Column"))
+        GameTooltip:AddLine(filterable and "Sort and filter" or "Sort", 0.8, 0.8, 0.8)
         if showing then
             GameTooltip:AddLine("Showing: " .. showing, 1, 0.82, 0)
-        else
-            GameTooltip:AddLine("Showing everything", 0.8, 0.8, 0.8)
         end
         GameTooltip:Show()
     end)
     arrow:SetScript("OnLeave", function()
         GameTooltip:Hide()
     end)
-    header.filterArrow = arrow
+    header.menuArrow = arrow
     return arrow
 end
 
-local function setHeaderFilterArrowActive(arrow, active)
+local function setHeaderMenuArrowActive(arrow, active)
     if not arrow then return end
     active = active and true or false
     if arrow._rrActive == active then return end
@@ -4244,24 +4331,27 @@ function UI:EnsureAddonStatusRowParts(row)
             GameTooltip:AddLine("Click to sort", 0.8, 0.8, 0.8)
             if ADDON_STATUS_FILTER_CYCLES[columnKey] then
                 local current = UI:GetAddonStatusFilter(columnKey)
-                GameTooltip:AddLine("Click the arrow to filter", 0.8, 0.8, 0.8)
+                GameTooltip:AddLine("Click the arrow to sort or filter", 0.8, 0.8, 0.8)
                 if current ~= "all" then
                     GameTooltip:AddLine("Showing: "
                         .. (ADDON_STATUS_FILTER_LABELS[current] or current), 1, 0.82, 0)
                 end
+            else
+                GameTooltip:AddLine("Click the arrow for the sort orders", 0.8, 0.8, 0.8)
             end
             GameTooltip:Show()
         end)
         button:SetScript("OnLeave", function()
             GameTooltip:Hide()
         end)
-        if ADDON_STATUS_FILTER_CYCLES[column.key] then
-            createHeaderFilterArrow(button, column.key, function(columnKey, header)
+        if ADDON_STATUS_SORT_CHOICES[column.key] or ADDON_STATUS_FILTER_CYCLES[column.key] then
+            createHeaderMenuArrow(button, column.key, function(columnKey, header)
                 UI:OpenAddonStatusColumnMenu(columnKey, header)
             end, function(columnKey)
+                local filterable = ADDON_STATUS_FILTER_CYCLES[columnKey] ~= nil
                 local current = UI:GetAddonStatusFilter(columnKey)
-                return ADDON_STATUS_COLUMN_TITLES[columnKey],
-                    current ~= "all" and (ADDON_STATUS_FILTER_LABELS[current] or current) or nil
+                return ADDON_STATUS_COLUMN_TITLES[columnKey], filterable,
+                    filterable and current ~= "all" and (ADDON_STATUS_FILTER_LABELS[current] or current) or nil
             end)
         end
         button:Hide()
@@ -4563,10 +4653,9 @@ function UI:EnsureCollectionRowParts(row)
     end)
 
     -- One transparent button per column on the header row, exactly as the
-    -- guild members table does it: a click sorts, the arrow on a filterable
-    -- column opens its filter, and so does a right-click anywhere on it. They
-    -- live on every pooled row and are shown only while the row is bound as
-    -- the header.
+    -- guild members table does it: a click sorts, the arrow opens the column's
+    -- menu, and so does a right-click anywhere on it. They live on every pooled
+    -- row and are shown only while the row is bound as the header.
     row.collectionHeaderButtons = {}
     for _, column in ipairs({
         { key = "name",   region = row.collectionName },
@@ -4593,24 +4682,27 @@ function UI:EnsureCollectionRowParts(row)
             GameTooltip:AddLine("Click to sort", 0.8, 0.8, 0.8)
             if COLLECTION_FILTER_CYCLES[self.collectionColumnKey] then
                 local current = UI:GetCollectionColumnFilter(self.collectionColumnKey)
-                GameTooltip:AddLine("Click the arrow to filter", 0.8, 0.8, 0.8)
+                GameTooltip:AddLine("Click the arrow to sort or filter", 0.8, 0.8, 0.8)
                 if current ~= "all" then
                     GameTooltip:AddLine("Showing: "
                         .. (COLLECTION_COLUMN_FILTER_LABELS[current] or current), 1, 0.82, 0)
                 end
+            else
+                GameTooltip:AddLine("Click the arrow for the sort orders", 0.8, 0.8, 0.8)
             end
             GameTooltip:Show()
         end)
         button:SetScript("OnLeave", function()
             GameTooltip:Hide()
         end)
-        if COLLECTION_FILTER_CYCLES[column.key] then
-            createHeaderFilterArrow(button, column.key, function(columnKey, header)
+        if COLLECTION_SORT_CHOICES[column.key] or COLLECTION_FILTER_CYCLES[column.key] then
+            createHeaderMenuArrow(button, column.key, function(columnKey, header)
                 UI:OpenCollectionColumnMenu(columnKey, header)
             end, function(columnKey)
+                local filterable = COLLECTION_FILTER_CYCLES[columnKey] ~= nil
                 local current = UI:GetCollectionColumnFilter(columnKey)
-                return COLLECTION_COLUMN_TITLES[columnKey],
-                    current ~= "all" and (COLLECTION_COLUMN_FILTER_LABELS[current] or current) or nil
+                return COLLECTION_COLUMN_TITLES[columnKey], filterable,
+                    filterable and current ~= "all" and (COLLECTION_COLUMN_FILTER_LABELS[current] or current) or nil
             end)
         end
         button:Hide()
@@ -4826,7 +4918,7 @@ function UI:BindCollectionHeaderRow(row, rowData)
     setTextIfChanged(row.collectionCoords, "Coords")
     self:SetCollectionHeaderButtonsVisible(row, true)
     for columnKey, button in pairs(row.collectionHeaderButtons) do
-        setHeaderFilterArrowActive(button.filterArrow, self:GetCollectionColumnFilter(columnKey) ~= "all")
+        setHeaderMenuArrowActive(button.menuArrow, self:GetCollectionColumnFilter(columnKey) ~= "all")
     end
     row.collectionName:SetTextColor(0.72, 0.72, 0.72)
     row.collectionStatus:SetTextColor(0.72, 0.72, 0.72)
@@ -5014,7 +5106,7 @@ function UI:BindAddonStatusHeaderRow(row, rowIdx)
     self:SetAddonStatusPartsVisible(row, true)
     self:SetAddonStatusHeaderButtonsVisible(row, true)
     for columnKey, button in pairs(row.addonHeaderButtons) do
-        setHeaderFilterArrowActive(button.filterArrow, self:GetAddonStatusFilter(columnKey) ~= "all")
+        setHeaderMenuArrowActive(button.menuArrow, self:GetAddonStatusFilter(columnKey) ~= "all")
     end
     setShownIfChanged(row.addonSectionTitle, false)
 
