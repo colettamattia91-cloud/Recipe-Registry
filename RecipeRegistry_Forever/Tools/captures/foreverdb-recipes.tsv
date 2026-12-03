@@ -5,25 +5,25 @@ spellId	recipeItemId	profession	sourceKind	npcName	zone	x	y	faction	notes
 2161		leatherworking	trainer	Aayndia Floralwind | Adele Fielder | Arthur Moore	Ashenvale | Elwynn Forest | Undercity	35.9 | 46.3 | 70.3	52.1 | 62.1 | 57.8	alliance | alliance | horde	foreverdb, trainer visto su Forever
 2162		leatherworking	trainer	Aayndia Floralwind | Adele Fielder | Arthur Moore	Ashenvale | Elwynn Forest | Undercity	35.9 | 46.3 | 70.3	52.1 | 62.1 | 57.8	alliance | alliance | horde	foreverdb, trainer visto su Forever
 2165		leatherworking	trainer	Aayndia Floralwind | Arthur Moore | Emerii Tallgust	Ashenvale | Undercity | Zephras Isle	35.9 | 70.3 | 63.8	52.1 | 57.8 | 80.7	alliance | horde | 	foreverdb, trainer visto su Forever
-2166		leatherworking	trainer	Aayndia Floralwind | Arthur Moore | Drakk Stonehand	Ashenvale | Undercity | The Hinterlands	35.9 | 70.3 | 13.4	52.1 | 57.8 | 43.4	alliance | horde | alliance	foreverdb, trainer visto su Forever
+2166		leatherworking	trainer	Aayndia Floralwind | Arthur Moore | Brawn	Ashenvale | Undercity | Stranglethorn Vale	35.9 | 70.3 | 31.7	52.1 | 57.8 | 28.9	alliance | horde | horde	foreverdb, trainer visto su Forever
 2167		leatherworking	trainer	Aayndia Floralwind | Arthur Moore | Emerii Tallgust	Ashenvale | Undercity | Zephras Isle	35.9 | 70.3 | 63.8	52.1 | 57.8 | 80.7	alliance | horde | 	foreverdb, trainer visto su Forever
 2168		leatherworking	trainer	Aayndia Floralwind | Arthur Moore | Brawn	Ashenvale | Undercity | Stranglethorn Vale	35.9 | 70.3 | 31.7	52.1 | 57.8 | 28.9	alliance | horde | horde	foreverdb, trainer visto su Forever
 2329		alchemy	trainer	Ainethil | Alchemist Mallory | Carolai Anise	Darnassus | Elwynn Forest | Tirisfal Glades	55.1 | 39.9 | 59.5	23.9 | 48.4 | 52.2	alliance | alliance | horde	foreverdb, trainer visto su Forever
 2331		alchemy	trainer	Ainethil | Alchemist Mallory | Carolai Anise	Darnassus | Elwynn Forest | Tirisfal Glades	55.1 | 39.9 | 59.5	23.9 | 48.4 | 52.2	alliance | alliance | horde	foreverdb, trainer visto su Forever
 2332		alchemy	trainer	Ainethil | Alchemist Mallory | Carolai Anise	Darnassus | Elwynn Forest | Tirisfal Glades	55.1 | 39.9 | 59.5	23.9 | 48.4 | 52.2	alliance | alliance | horde	foreverdb, trainer visto su Forever
 2334		alchemy	trainer	Ainethil | Alchemist Mallory | Carolai Anise	Darnassus | Elwynn Forest | Tirisfal Glades	55.1 | 39.9 | 59.5	23.9 | 48.4 | 52.2	alliance | alliance | horde	foreverdb, trainer visto su Forever
-2385		tailoring	trainer	Bowen Brisboise | Eldrin | Georgio Bolero	Tirisfal Glades | Elwynn Forest | Stormwind City	52.6 | 79.3 | 53.2	55.6 | 69.0 | 81.6	horde | alliance | alliance	foreverdb, trainer visto su Forever
-2386		tailoring	trainer	Bowen Brisboise | Eldrin | Georgio Bolero	Tirisfal Glades | Elwynn Forest | Stormwind City	52.6 | 79.3 | 53.2	55.6 | 69.0 | 81.6	horde | alliance | alliance	foreverdb, trainer visto su Forever
-2392		tailoring	trainer	Bowen Brisboise | Eldrin | Georgio Bolero	Tirisfal Glades | Elwynn Forest | Stormwind City	52.6 | 79.3 | 53.2	55.6 | 69.0 | 81.6	horde | alliance | alliance	foreverdb, trainer visto su Forever
-2393		tailoring	trainer	Bowen Brisboise | Eldrin | Georgio Bolero	Tirisfal Glades | Elwynn Forest | Stormwind City	52.6 | 79.3 | 53.2	55.6 | 69.0 | 81.6	horde | alliance | alliance	foreverdb, trainer visto su Forever
-2394		tailoring	trainer	Bowen Brisboise | Eldrin | Georgio Bolero	Tirisfal Glades | Elwynn Forest | Stormwind City	52.6 | 79.3 | 53.2	55.6 | 69.0 | 81.6	horde | alliance | alliance	foreverdb, trainer visto su Forever
-2395		tailoring	trainer	Bowen Brisboise | Eldrin | Georgio Bolero	Tirisfal Glades | Elwynn Forest | Stormwind City	52.6 | 79.3 | 53.2	55.6 | 69.0 | 81.6	horde | alliance | alliance	foreverdb, trainer visto su Forever
-2396		tailoring	trainer	Bowen Brisboise | Eldrin | Georgio Bolero	Tirisfal Glades | Elwynn Forest | Stormwind City	52.6 | 79.3 | 53.2	55.6 | 69.0 | 81.6	horde | alliance | alliance	foreverdb, trainer visto su Forever
-2397		tailoring	trainer	Bowen Brisboise | Eldrin | Georgio Bolero	Tirisfal Glades | Elwynn Forest | Stormwind City	52.6 | 79.3 | 53.2	55.6 | 69.0 | 81.6	horde | alliance | alliance	foreverdb, trainer visto su Forever
-2399		tailoring	trainer	Georgio Bolero | Jormund Stonebrow | Josef Gregorian	Stormwind City | Ironforge | Undercity	53.2 | 43.4 | 70.4	81.6 | 28.7 | 30.3	alliance | alliance | horde	foreverdb, trainer visto su Forever
-2401		tailoring	trainer	Georgio Bolero | Jormund Stonebrow | Josef Gregorian	Stormwind City | Ironforge | Undercity	53.2 | 43.4 | 70.4	81.6 | 28.7 | 30.3	alliance | alliance | horde	foreverdb, trainer visto su Forever
-2402		tailoring	trainer	Bowen Brisboise | Eldrin | Georgio Bolero	Tirisfal Glades | Elwynn Forest | Stormwind City	52.6 | 79.3 | 53.2	55.6 | 69.0 | 81.6	horde | alliance | alliance	foreverdb, trainer visto su Forever
-2406		tailoring	trainer	Georgio Bolero | Jormund Stonebrow | Josef Gregorian	Stormwind City | Ironforge | Undercity	53.2 | 43.4 | 70.4	81.6 | 28.7 | 30.3	alliance | alliance | horde	foreverdb, trainer visto su Forever
+2385		tailoring	trainer	Bowen Brisboise | Eldrin | Georgio Bolero	Tirisfal Glades | Elwynn Forest | Stormwind City	52.6 | 79.3 | 53.2	55.6 | 69.0 | 81.4	horde | alliance | alliance	foreverdb, trainer visto su Forever
+2386		tailoring	trainer	Bowen Brisboise | Eldrin | Georgio Bolero	Tirisfal Glades | Elwynn Forest | Stormwind City	52.6 | 79.3 | 53.2	55.6 | 69.0 | 81.4	horde | alliance | alliance	foreverdb, trainer visto su Forever
+2392		tailoring	trainer	Bowen Brisboise | Eldrin | Georgio Bolero	Tirisfal Glades | Elwynn Forest | Stormwind City	52.6 | 79.3 | 53.2	55.6 | 69.0 | 81.4	horde | alliance | alliance	foreverdb, trainer visto su Forever
+2393		tailoring	trainer	Bowen Brisboise | Eldrin | Georgio Bolero	Tirisfal Glades | Elwynn Forest | Stormwind City	52.6 | 79.3 | 53.2	55.6 | 69.0 | 81.4	horde | alliance | alliance	foreverdb, trainer visto su Forever
+2394		tailoring	trainer	Bowen Brisboise | Eldrin | Georgio Bolero	Tirisfal Glades | Elwynn Forest | Stormwind City	52.6 | 79.3 | 53.2	55.6 | 69.0 | 81.4	horde | alliance | alliance	foreverdb, trainer visto su Forever
+2395		tailoring	trainer	Bowen Brisboise | Eldrin | Georgio Bolero	Tirisfal Glades | Elwynn Forest | Stormwind City	52.6 | 79.3 | 53.2	55.6 | 69.0 | 81.4	horde | alliance | alliance	foreverdb, trainer visto su Forever
+2396		tailoring	trainer	Bowen Brisboise | Eldrin | Georgio Bolero	Tirisfal Glades | Elwynn Forest | Stormwind City	52.6 | 79.3 | 53.2	55.6 | 69.0 | 81.4	horde | alliance | alliance	foreverdb, trainer visto su Forever
+2397		tailoring	trainer	Bowen Brisboise | Eldrin | Georgio Bolero	Tirisfal Glades | Elwynn Forest | Stormwind City	52.6 | 79.3 | 53.2	55.6 | 69.0 | 81.4	horde | alliance | alliance	foreverdb, trainer visto su Forever
+2399		tailoring	trainer	Georgio Bolero | Grarnik Goodstitch | Jormund Stonebrow	Stormwind City | Stranglethorn Vale | Ironforge	53.2 | 28.7 | 43.4	81.4 | 76.8 | 28.7	alliance |  | alliance	foreverdb, trainer visto su Forever
+2401		tailoring	trainer	Georgio Bolero | Jormund Stonebrow | Josef Gregorian	Stormwind City | Ironforge | Undercity	53.2 | 43.4 | 70.4	81.4 | 28.7 | 30.3	alliance | alliance | horde	foreverdb, trainer visto su Forever
+2402		tailoring	trainer	Bowen Brisboise | Eldrin | Georgio Bolero	Tirisfal Glades | Elwynn Forest | Stormwind City	52.6 | 79.3 | 53.2	55.6 | 69.0 | 81.4	horde | alliance | alliance	foreverdb, trainer visto su Forever
+2406		tailoring	trainer	Georgio Bolero | Grarnik Goodstitch | Jormund Stonebrow	Stormwind City | Stranglethorn Vale | Ironforge	53.2 | 28.7 | 43.4	81.4 | 76.8 | 28.7	alliance |  | alliance	foreverdb, trainer visto su Forever
 2539		cooking	trainer	Alegorn | Aska Mistrunner | Cook Torka	Darnassus | Thunder Bluff | Durotar	48.8 | 50.8 | 51.0	21.5 | 52.2 | 42.5	alliance | horde | horde	foreverdb, trainer visto su Forever
 2541		cooking	trainer	Alegorn | Aska Mistrunner | Cook Torka	Darnassus | Thunder Bluff | Durotar	48.8 | 50.8 | 51.0	21.5 | 52.2 | 42.5	alliance | horde | horde	foreverdb, trainer visto su Forever
 2544		cooking	trainer	Alegorn | Aska Mistrunner | Cook Torka	Darnassus | Thunder Bluff | Durotar	48.8 | 50.8 | 51.0	21.5 | 52.2 | 42.5	alliance | horde | horde	foreverdb, trainer visto su Forever
@@ -32,21 +32,21 @@ spellId	recipeItemId	profession	sourceKind	npcName	zone	x	y	faction	notes
 2659		mining	trainer	Brock Stoneseeker | Dank Drizzlecut | Gelman Stonehand	Loch Modan | Dun Morogh | Stormwind City	37.1 | 69.3 | 59.0	47.9 | 55.4 | 37.7	alliance | alliance | alliance	foreverdb, trainer visto su Forever
 2661		blacksmithing	trainer	Aedi Thriceforged | Alphonse Dumas | Angus Hammerhand	Zephras Isle | Riverglades | Tirisfal Glades	44.8 | 64.4 | 21.2	44.4 | 82.0 | 45.8		foreverdb, trainer visto su Forever
 2662		blacksmithing	trainer	Aedi Thriceforged | Alphonse Dumas | Angus Hammerhand	Zephras Isle | Riverglades | Tirisfal Glades	44.8 | 64.4 | 21.2	44.4 | 82.0 | 45.8		foreverdb, trainer visto su Forever
-2664		blacksmithing	trainer	Angus Hammerhand | Clarise Gnarltree	Tirisfal Glades | Duskwood	21.2 | 74.0	45.8 | 48.5	 | alliance	foreverdb, trainer visto su Forever
+2664		blacksmithing	trainer	Angus Hammerhand | Clarise Gnarltree | James Van Brunt	Tirisfal Glades | Duskwood | Undercity	21.2 | 74.0 | 61.1	45.8 | 48.5 | 30.2	 | alliance | horde	foreverdb, trainer visto su Forever
 2665		blacksmithing	trainer	Aedi Thriceforged | Alphonse Dumas | Angus Hammerhand	Zephras Isle | Riverglades | Tirisfal Glades	44.8 | 64.4 | 21.2	44.4 | 82.0 | 45.8		foreverdb, trainer visto su Forever
 2666		blacksmithing	trainer	Aedi Thriceforged | Alphonse Dumas | Angus Hammerhand	Zephras Isle | Riverglades | Tirisfal Glades	44.8 | 64.4 | 21.2	44.4 | 82.0 | 45.8		foreverdb, trainer visto su Forever
 2668		blacksmithing	trainer	Angus Hammerhand | Clarise Gnarltree | James Van Brunt	Tirisfal Glades | Duskwood | Undercity	21.2 | 74.0 | 61.1	45.8 | 48.5 | 30.2	 | alliance | horde	foreverdb, trainer visto su Forever
-2670		blacksmithing	trainer	Angus Hammerhand | James Van Brunt	Tirisfal Glades | Undercity	21.2 | 61.1	45.8 | 30.2	 | horde	foreverdb, trainer visto su Forever
-2672		blacksmithing	trainer	Angus Hammerhand | Clarise Gnarltree | James Van Brunt	Tirisfal Glades | Duskwood | Undercity	21.2 | 74.0 | 61.1	45.8 | 48.5 | 30.2	 | alliance | horde	foreverdb, trainer visto su Forever
+2670		blacksmithing	trainer	Angus Hammerhand | Brikk Keencraft	Tirisfal Glades | Stranglethorn Vale	21.2 | 29.0	45.8 | 75.5		foreverdb, trainer visto su Forever
+2672		blacksmithing	trainer	Angus Hammerhand | Clarise Gnarltree	Tirisfal Glades | Duskwood	21.2 | 74.0	45.8 | 48.5	 | alliance	foreverdb, trainer visto su Forever
 2674		blacksmithing	trainer	Angus Hammerhand | Clarise Gnarltree	Tirisfal Glades | Duskwood	21.2 | 74.0	45.8 | 48.5	 | alliance	foreverdb, trainer visto su Forever
 2675		blacksmithing	trainer	Angus Hammerhand | Clarise Gnarltree	Tirisfal Glades | Duskwood	21.2 | 74.0	45.8 | 48.5	 | alliance	foreverdb, trainer visto su Forever
 2737		blacksmithing	trainer	Aedi Thriceforged | Alphonse Dumas | Angus Hammerhand	Zephras Isle | Riverglades | Tirisfal Glades	44.8 | 64.4 | 21.2	44.4 | 82.0 | 45.8		foreverdb, trainer visto su Forever
 2738		blacksmithing	trainer	Aedi Thriceforged | Alphonse Dumas | Angus Hammerhand	Zephras Isle | Riverglades | Tirisfal Glades	44.8 | 64.4 | 21.2	44.4 | 82.0 | 45.8		foreverdb, trainer visto su Forever
 2739		blacksmithing	trainer	Aedi Thriceforged | Alphonse Dumas | Angus Hammerhand	Zephras Isle | Riverglades | Tirisfal Glades	44.8 | 64.4 | 21.2	44.4 | 82.0 | 45.8		foreverdb, trainer visto su Forever
-2740		blacksmithing	trainer	Angus Hammerhand | Clarise Gnarltree	Tirisfal Glades | Duskwood	21.2 | 74.0	45.8 | 48.5	 | alliance	foreverdb, trainer visto su Forever
+2740		blacksmithing	trainer	Angus Hammerhand | Brikk Keencraft	Tirisfal Glades | Stranglethorn Vale	21.2 | 29.0	45.8 | 75.5		foreverdb, trainer visto su Forever
 2741		blacksmithing	trainer	Angus Hammerhand | Brikk Keencraft	Tirisfal Glades | Stranglethorn Vale	21.2 | 29.0	45.8 | 75.5		foreverdb, trainer visto su Forever
-2742		blacksmithing	trainer	Angus Hammerhand | Brikk Keencraft | Clarise Gnarltree	Tirisfal Glades | Stranglethorn Vale | Duskwood	21.2 | 29.0 | 74.0	45.8 | 75.5 | 48.5	 |  | alliance	foreverdb, trainer visto su Forever
-2964		tailoring	trainer	Bowen Brisboise | Eldrin | Georgio Bolero	Tirisfal Glades | Elwynn Forest | Stormwind City	52.6 | 79.3 | 53.2	55.6 | 69.0 | 81.6	horde | alliance | alliance	foreverdb, trainer visto su Forever
+2742		blacksmithing	trainer	Angus Hammerhand | Brikk Keencraft	Tirisfal Glades | Stranglethorn Vale	21.2 | 29.0	45.8 | 75.5		foreverdb, trainer visto su Forever
+2964		tailoring	trainer	Bowen Brisboise | Eldrin | Georgio Bolero	Tirisfal Glades | Elwynn Forest | Stormwind City	52.6 | 79.3 | 53.2	55.6 | 69.0 | 81.4	horde | alliance | alliance	foreverdb, trainer visto su Forever
 3116		blacksmithing	trainer	Aedi Thriceforged | Alphonse Dumas | Angus Hammerhand	Zephras Isle | Riverglades | Tirisfal Glades	44.8 | 64.4 | 21.2	44.4 | 82.0 | 45.8		foreverdb, trainer visto su Forever
 3117		blacksmithing	trainer	Angus Hammerhand | Clarise Gnarltree	Tirisfal Glades | Duskwood	21.2 | 74.0	45.8 | 48.5	 | alliance	foreverdb, trainer visto su Forever
 3170		alchemy	trainer	Ainethil | Alchemist Mallory | Carolai Anise	Darnassus | Elwynn Forest | Tirisfal Glades	55.1 | 39.9 | 59.5	23.9 | 48.4 | 52.2	alliance | alliance | horde	foreverdb, trainer visto su Forever
@@ -55,8 +55,8 @@ spellId	recipeItemId	profession	sourceKind	npcName	zone	x	y	faction	notes
 3176		alchemy	trainer	Ainethil | Bena Winterhoof | Doctor Marsh	Darnassus | Thunder Bluff | Undercity	55.1 | 46.7 | 51.5	23.9 | 33.6 | 74.4	alliance | horde | horde	foreverdb, trainer visto su Forever
 3177		alchemy	trainer	Ainethil | Bena Winterhoof | Doctor Marsh	Darnassus | Thunder Bluff | Undercity	55.1 | 46.7 | 51.5	23.9 | 33.6 | 74.4	alliance | horde | horde	foreverdb, trainer visto su Forever
 3276		first-aid	trainer	Arnok | Byancie | Dannelor	Orgrimmar | Teldrassil | Darnassus	34.3 | 55.3 | 51.6	84.5 | 56.8 | 12.3	horde | alliance | alliance	foreverdb, trainer visto su Forever
-3277		first-aid	trainer	Arnok | Byancie | Dannelor	Orgrimmar | Teldrassil | Darnassus	34.3 | 55.3 | 51.6	84.5 | 56.8 | 12.3	horde | alliance | alliance	foreverdb, trainer visto su Forever
-3278		first-aid	trainer	Arnok | Byancie | Dannelor	Orgrimmar | Teldrassil | Darnassus	34.3 | 55.3 | 51.6	84.5 | 56.8 | 12.3	horde | alliance | alliance	foreverdb, trainer visto su Forever
+3277		first-aid	trainer	Angelique Butler | Arnok | Byancie	Alterac Mountains | Orgrimmar | Teldrassil	17.2 | 34.3 | 55.3	61.1 | 84.5 | 56.8	 | horde | alliance	foreverdb, trainer visto su Forever
+3278		first-aid	trainer	Angelique Butler | Arnok | Byancie	Alterac Mountains | Orgrimmar | Teldrassil	17.2 | 34.3 | 55.3	61.1 | 84.5 | 56.8	 | horde | alliance	foreverdb, trainer visto su Forever
 3292		blacksmithing	trainer	Angus Hammerhand | Brikk Keencraft	Tirisfal Glades | Stranglethorn Vale	21.2 | 29.0	45.8 | 75.5		foreverdb, trainer visto su Forever
 3293		blacksmithing	trainer	Aedi Thriceforged | Alphonse Dumas | Angus Hammerhand	Zephras Isle | Riverglades | Tirisfal Glades	44.8 | 64.4 | 21.2	44.4 | 82.0 | 45.8		foreverdb, trainer visto su Forever
 3294		blacksmithing	trainer	Aedi Thriceforged | Alphonse Dumas | Angus Hammerhand	Zephras Isle | Riverglades | Tirisfal Glades	44.8 | 64.4 | 21.2	44.4 | 82.0 | 45.8		foreverdb, trainer visto su Forever
@@ -69,7 +69,7 @@ spellId	recipeItemId	profession	sourceKind	npcName	zone	x	y	faction	notes
 3323		blacksmithing	trainer	Aedi Thriceforged | Alphonse Dumas | Angus Hammerhand	Zephras Isle | Riverglades | Tirisfal Glades	44.8 | 64.4 | 21.2	44.4 | 82.0 | 45.8		foreverdb, trainer visto su Forever
 3324		blacksmithing	trainer	Aedi Thriceforged | Alphonse Dumas | Angus Hammerhand	Zephras Isle | Riverglades | Tirisfal Glades	44.8 | 64.4 | 21.2	44.4 | 82.0 | 45.8		foreverdb, trainer visto su Forever
 3326		blacksmithing	trainer	Aedi Thriceforged | Alphonse Dumas | Angus Hammerhand	Zephras Isle | Riverglades | Tirisfal Glades	44.8 | 64.4 | 21.2	44.4 | 82.0 | 45.8		foreverdb, trainer visto su Forever
-3328		blacksmithing	trainer	Angus Hammerhand | Clarise Gnarltree	Tirisfal Glades | Duskwood	21.2 | 74.0	45.8 | 48.5	 | alliance	foreverdb, trainer visto su Forever
+3328		blacksmithing	trainer	Angus Hammerhand | Brikk Keencraft	Tirisfal Glades | Stranglethorn Vale	21.2 | 29.0	45.8 | 75.5		foreverdb, trainer visto su Forever
 3331		blacksmithing	trainer	Angus Hammerhand | Clarise Gnarltree	Tirisfal Glades | Duskwood	21.2 | 74.0	45.8 | 48.5	 | alliance	foreverdb, trainer visto su Forever
 3333		blacksmithing	trainer	Angus Hammerhand | Clarise Gnarltree	Tirisfal Glades | Duskwood	21.2 | 74.0	45.8 | 48.5	 | alliance	foreverdb, trainer visto su Forever
 3337		blacksmithing	trainer	Angus Hammerhand | Clarise Gnarltree | James Van Brunt	Tirisfal Glades | Duskwood | Undercity	21.2 | 74.0 | 61.1	45.8 | 48.5 | 30.2	 | alliance | horde	foreverdb, trainer visto su Forever
@@ -77,55 +77,55 @@ spellId	recipeItemId	profession	sourceKind	npcName	zone	x	y	faction	notes
 3450	3830	alchemy	trainer	Ainethil | Doctor Herbert Halsey | Kylanna Windwhisper	Darnassus | Undercity | Feralas	55.1 | 47.8 | 32.6	23.9 | 72.8 | 43.8	alliance | horde | alliance	foreverdb, trainer visto su Forever
 3452		alchemy	trainer	Ainethil | Doctor Herbert Halsey | Kylanna Windwhisper	Darnassus | Undercity | Feralas	55.1 | 47.8 | 32.6	23.9 | 72.8 | 43.8	alliance | horde | alliance	foreverdb, trainer visto su Forever
 3491		blacksmithing	trainer	Angus Hammerhand | Brikk Keencraft	Tirisfal Glades | Stranglethorn Vale	21.2 | 29.0	45.8 | 75.5		foreverdb, trainer visto su Forever
-3501		blacksmithing	trainer	NPC 28694 | Saru Steelfury	Alterac Mountains | Orgrimmar	19.8 | 82.2	63.4 | 23.0	 | horde	foreverdb, trainer visto su Forever
-3502		blacksmithing	trainer	Brikk Keencraft | NPC 28694	Stranglethorn Vale | Alterac Mountains	29.0 | 19.8	75.5 | 63.4		foreverdb, trainer visto su Forever
-3506		blacksmithing	trainer	Brikk Keencraft | Saru Steelfury	Stranglethorn Vale | Orgrimmar	29.0 | 82.2	75.5 | 23.0	 | horde	foreverdb, trainer visto su Forever
-3508		blacksmithing	trainer	Brikk Keencraft | NPC 28694	Stranglethorn Vale | Alterac Mountains	29.0 | 19.8	75.5 | 63.4		foreverdb, trainer visto su Forever
+3501		blacksmithing	trainer	Saru Steelfury	Orgrimmar	82.2	23.0	horde	foreverdb, trainer visto su Forever
+3502		blacksmithing	trainer	Brikk Keencraft	Stranglethorn Vale	29.0	75.5		foreverdb, trainer visto su Forever
+3506		blacksmithing	trainer	Brikk Keencraft	Stranglethorn Vale	29.0	75.5		foreverdb, trainer visto su Forever
+3508		blacksmithing	trainer	Brikk Keencraft	Stranglethorn Vale	29.0	75.5		foreverdb, trainer visto su Forever
 3569		mining	trainer	Brek Stonehoof | Brock Stoneseeker | Brom Killian	Thunder Bluff | Loch Modan | Undercity	34.7 | 37.1 | 56.1	57.7 | 47.9 | 37.0	horde | alliance | horde	foreverdb, trainer visto su Forever
 3753		leatherworking	trainer	Aayndia Floralwind | Adele Fielder | Chaw Stronghide	Ashenvale | Elwynn Forest | Mulgore	35.9 | 46.3 | 45.0	52.1 | 62.1 | 61.5	alliance | alliance | horde	foreverdb, trainer visto su Forever
-3755		tailoring	trainer	Bowen Brisboise | Eldrin | Georgio Bolero	Tirisfal Glades | Elwynn Forest | Stormwind City	52.6 | 79.3 | 53.2	55.6 | 69.0 | 81.6	horde | alliance | alliance	foreverdb, trainer visto su Forever
+3755		tailoring	trainer	Bowen Brisboise | Eldrin | Georgio Bolero	Tirisfal Glades | Elwynn Forest | Stormwind City	52.6 | 79.3 | 53.2	55.6 | 69.0 | 81.4	horde | alliance | alliance	foreverdb, trainer visto su Forever
 3756		leatherworking	trainer	Aayndia Floralwind | Adele Fielder | Chaw Stronghide	Ashenvale | Elwynn Forest | Mulgore	35.9 | 46.3 | 45.0	52.1 | 62.1 | 61.5	alliance | alliance | horde	foreverdb, trainer visto su Forever
-3757		tailoring	trainer	Georgio Bolero | Jormund Stonebrow | Magar	Stormwind City | Ironforge | Orgrimmar	53.2 | 43.4 | 63.4	81.6 | 28.7 | 50.3	alliance | alliance | horde	foreverdb, trainer visto su Forever
+3757		tailoring	trainer	Georgio Bolero | Jormund Stonebrow | Magar	Stormwind City | Ironforge | Orgrimmar	53.2 | 43.4 | 63.4	81.4 | 28.7 | 50.3	alliance | alliance | horde	foreverdb, trainer visto su Forever
 3759		leatherworking	trainer	Aayndia Floralwind | Adele Fielder | Arthur Moore	Ashenvale | Elwynn Forest | Undercity	35.9 | 46.3 | 70.3	52.1 | 62.1 | 57.8	alliance | alliance | horde	foreverdb, trainer visto su Forever
 3760		leatherworking	trainer	Aayndia Floralwind | Arthur Moore | Brawn	Ashenvale | Undercity | Stranglethorn Vale	35.9 | 70.3 | 31.7	52.1 | 57.8 | 28.9	alliance | horde | horde	foreverdb, trainer visto su Forever
 3761		leatherworking	trainer	Aayndia Floralwind | Arthur Moore | Emerii Tallgust	Ashenvale | Undercity | Zephras Isle	35.9 | 70.3 | 63.8	52.1 | 57.8 | 80.7	alliance | horde | 	foreverdb, trainer visto su Forever
 3763		leatherworking	trainer	Aayndia Floralwind | Arthur Moore | Drakk Stonehand	Ashenvale | Undercity | The Hinterlands	35.9 | 70.3 | 13.4	52.1 | 57.8 | 43.4	alliance | horde | alliance	foreverdb, trainer visto su Forever
 3764		leatherworking	trainer	Aayndia Floralwind | Arthur Moore | Brawn	Ashenvale | Undercity | Stranglethorn Vale	35.9 | 70.3 | 31.7	52.1 | 57.8 | 28.9	alliance | horde | horde	foreverdb, trainer visto su Forever
-3766		leatherworking	trainer	Aayndia Floralwind | Arthur Moore | Drakk Stonehand	Ashenvale | Undercity | The Hinterlands	35.9 | 70.3 | 13.4	52.1 | 57.8 | 43.4	alliance | horde | alliance	foreverdb, trainer visto su Forever
-3768		leatherworking	trainer	Aayndia Floralwind | Arthur Moore | Drakk Stonehand	Ashenvale | Undercity | The Hinterlands	35.9 | 70.3 | 13.4	52.1 | 57.8 | 43.4	alliance | horde | alliance	foreverdb, trainer visto su Forever
-3770		leatherworking	trainer	Aayndia Floralwind | Arthur Moore | Drakk Stonehand	Ashenvale | Undercity | The Hinterlands	35.9 | 70.3 | 13.4	52.1 | 57.8 | 43.4	alliance | horde | alliance	foreverdb, trainer visto su Forever
+3766		leatherworking	trainer	Aayndia Floralwind | Arthur Moore | Brawn	Ashenvale | Undercity | Stranglethorn Vale	35.9 | 70.3 | 31.7	52.1 | 57.8 | 28.9	alliance | horde | horde	foreverdb, trainer visto su Forever
+3768		leatherworking	trainer	Aayndia Floralwind | Arthur Moore | Brawn	Ashenvale | Undercity | Stranglethorn Vale	35.9 | 70.3 | 31.7	52.1 | 57.8 | 28.9	alliance | horde | horde	foreverdb, trainer visto su Forever
+3770		leatherworking	trainer	Aayndia Floralwind | Arthur Moore | Brawn	Ashenvale | Undercity | Stranglethorn Vale	35.9 | 70.3 | 31.7	52.1 | 57.8 | 28.9	alliance | horde | horde	foreverdb, trainer visto su Forever
 3774		leatherworking	trainer	Drakk Stonehand | Telonis | Una	The Hinterlands | Darnassus | Thunder Bluff	13.4 | 64.2 | 41.8	43.4 | 21.6 | 42.6	alliance | alliance | horde	foreverdb, trainer visto su Forever
 3776		leatherworking	trainer	Drakk Stonehand | Hahrana Ironhide | Telonis	The Hinterlands | Feralas | Darnassus	13.4 | 74.4 | 64.2	43.4 | 43.1 | 21.6	alliance | horde | alliance	foreverdb, trainer visto su Forever
 3778	14635	leatherworking	vendor	Rikqiz	Stranglethorn Vale	28.5	76.0		foreverdb, venditore visto su Forever
 3780		leatherworking	trainer	Aayndia Floralwind | Arthur Moore | Brawn	Ashenvale | Undercity | Stranglethorn Vale	35.9 | 70.3 | 31.7	52.1 | 57.8 | 28.9	alliance | horde | horde	foreverdb, trainer visto su Forever
-3813		tailoring	trainer	Georgio Bolero | Jormund Stonebrow | Magar	Stormwind City | Ironforge | Orgrimmar	53.2 | 43.4 | 63.4	81.6 | 28.7 | 50.3	alliance | alliance | horde	foreverdb, trainer visto su Forever
+3813		tailoring	trainer	Georgio Bolero | Grarnik Goodstitch | Jormund Stonebrow	Stormwind City | Stranglethorn Vale | Ironforge	53.2 | 28.7 | 43.4	81.4 | 76.8 | 28.7	alliance |  | alliance	foreverdb, trainer visto su Forever
 3816		leatherworking	trainer	Aayndia Floralwind | Adele Fielder | Arthur Moore	Ashenvale | Elwynn Forest | Undercity	35.9 | 46.3 | 70.3	52.1 | 62.1 | 57.8	alliance | alliance | horde	foreverdb, trainer visto su Forever
 3817		leatherworking	trainer	Aayndia Floralwind | Arthur Moore | Emerii Tallgust	Ashenvale | Undercity | Zephras Isle	35.9 | 70.3 | 63.8	52.1 | 57.8 | 80.7	alliance | horde | 	foreverdb, trainer visto su Forever
 3818		leatherworking	trainer	Aayndia Floralwind | Arthur Moore | Brawn	Ashenvale | Undercity | Stranglethorn Vale	35.9 | 70.3 | 31.7	52.1 | 57.8 | 28.9	alliance | horde | horde	foreverdb, trainer visto su Forever
-3839		tailoring	trainer	Georgio Bolero | Jormund Stonebrow | Magar	Stormwind City | Ironforge | Orgrimmar	53.2 | 43.4 | 63.4	81.6 | 28.7 | 50.3	alliance | alliance | horde	foreverdb, trainer visto su Forever
-3840		tailoring	trainer	Bowen Brisboise | Eldrin | Georgio Bolero	Tirisfal Glades | Elwynn Forest | Stormwind City	52.6 | 79.3 | 53.2	55.6 | 69.0 | 81.6	horde | alliance | alliance	foreverdb, trainer visto su Forever
-3841		tailoring	trainer	Bowen Brisboise | Eldrin | Georgio Bolero	Tirisfal Glades | Elwynn Forest | Stormwind City	52.6 | 79.3 | 53.2	55.6 | 69.0 | 81.6	horde | alliance | alliance	foreverdb, trainer visto su Forever
-3842		tailoring	trainer	Bowen Brisboise | Eldrin | Georgio Bolero	Tirisfal Glades | Elwynn Forest | Stormwind City	52.6 | 79.3 | 53.2	55.6 | 69.0 | 81.6	horde | alliance | alliance	foreverdb, trainer visto su Forever
-3843		tailoring	trainer	Georgio Bolero | Jormund Stonebrow | Josef Gregorian	Stormwind City | Ironforge | Undercity	53.2 | 43.4 | 70.4	81.6 | 28.7 | 30.3	alliance | alliance | horde	foreverdb, trainer visto su Forever
-3845		tailoring	trainer	Georgio Bolero | Jormund Stonebrow | Josef Gregorian	Stormwind City | Ironforge | Undercity	53.2 | 43.4 | 70.4	81.6 | 28.7 | 30.3	alliance | alliance | horde	foreverdb, trainer visto su Forever
-3848		tailoring	trainer	Georgio Bolero | Jormund Stonebrow | Magar	Stormwind City | Ironforge | Orgrimmar	53.2 | 43.4 | 63.4	81.6 | 28.7 | 50.3	alliance | alliance | horde	foreverdb, trainer visto su Forever
-3850		tailoring	trainer	Georgio Bolero | Jormund Stonebrow | Josef Gregorian	Stormwind City | Ironforge | Undercity	53.2 | 43.4 | 70.4	81.6 | 28.7 | 30.3	alliance | alliance | horde	foreverdb, trainer visto su Forever
-3852		tailoring	trainer	Georgio Bolero | Jormund Stonebrow | Josef Gregorian	Stormwind City | Ironforge | Undercity	53.2 | 43.4 | 70.4	81.6 | 28.7 | 30.3	alliance | alliance | horde	foreverdb, trainer visto su Forever
-3855		tailoring	trainer	Georgio Bolero | Jormund Stonebrow | Magar	Stormwind City | Ironforge | Orgrimmar	53.2 | 43.4 | 63.4	81.6 | 28.7 | 50.3	alliance | alliance | horde	foreverdb, trainer visto su Forever
-3859		tailoring	trainer	Georgio Bolero | Jormund Stonebrow | Josef Gregorian	Stormwind City | Ironforge | Undercity	53.2 | 43.4 | 70.4	81.6 | 28.7 | 30.3	alliance | alliance | horde	foreverdb, trainer visto su Forever
-3861		tailoring	trainer	Georgio Bolero | Josef Gregorian | Melanori	Stormwind City | Undercity | Shen'dralas	53.2 | 70.4 | 43.4	81.6 | 30.3 | 77.8	alliance | horde | 	foreverdb, trainer visto su Forever
+3839		tailoring	trainer	Georgio Bolero | Jormund Stonebrow | Magar	Stormwind City | Ironforge | Orgrimmar	53.2 | 43.4 | 63.4	81.4 | 28.7 | 50.3	alliance | alliance | horde	foreverdb, trainer visto su Forever
+3840		tailoring	trainer	Bowen Brisboise | Eldrin | Georgio Bolero	Tirisfal Glades | Elwynn Forest | Stormwind City	52.6 | 79.3 | 53.2	55.6 | 69.0 | 81.4	horde | alliance | alliance	foreverdb, trainer visto su Forever
+3841		tailoring	trainer	Bowen Brisboise | Eldrin | Georgio Bolero	Tirisfal Glades | Elwynn Forest | Stormwind City	52.6 | 79.3 | 53.2	55.6 | 69.0 | 81.4	horde | alliance | alliance	foreverdb, trainer visto su Forever
+3842		tailoring	trainer	Bowen Brisboise | Eldrin | Georgio Bolero	Tirisfal Glades | Elwynn Forest | Stormwind City	52.6 | 79.3 | 53.2	55.6 | 69.0 | 81.4	horde | alliance | alliance	foreverdb, trainer visto su Forever
+3843		tailoring	trainer	Georgio Bolero | Grarnik Goodstitch | Jormund Stonebrow	Stormwind City | Stranglethorn Vale | Ironforge	53.2 | 28.7 | 43.4	81.4 | 76.8 | 28.7	alliance |  | alliance	foreverdb, trainer visto su Forever
+3845		tailoring	trainer	Georgio Bolero | Jormund Stonebrow | Josef Gregorian	Stormwind City | Ironforge | Undercity	53.2 | 43.4 | 70.4	81.4 | 28.7 | 30.3	alliance | alliance | horde	foreverdb, trainer visto su Forever
+3848		tailoring	trainer	Georgio Bolero | Jormund Stonebrow | Magar	Stormwind City | Ironforge | Orgrimmar	53.2 | 43.4 | 63.4	81.4 | 28.7 | 50.3	alliance | alliance | horde	foreverdb, trainer visto su Forever
+3850		tailoring	trainer	Georgio Bolero | Grarnik Goodstitch | Jormund Stonebrow	Stormwind City | Stranglethorn Vale | Ironforge	53.2 | 28.7 | 43.4	81.4 | 76.8 | 28.7	alliance |  | alliance	foreverdb, trainer visto su Forever
+3852		tailoring	trainer	Georgio Bolero | Jormund Stonebrow | Josef Gregorian	Stormwind City | Ironforge | Undercity	53.2 | 43.4 | 70.4	81.4 | 28.7 | 30.3	alliance | alliance | horde	foreverdb, trainer visto su Forever
+3855		tailoring	trainer	Georgio Bolero | Jormund Stonebrow | Magar	Stormwind City | Ironforge | Orgrimmar	53.2 | 43.4 | 63.4	81.4 | 28.7 | 50.3	alliance | alliance | horde	foreverdb, trainer visto su Forever
+3859		tailoring	trainer	Georgio Bolero | Grarnik Goodstitch | Jormund Stonebrow	Stormwind City | Stranglethorn Vale | Ironforge	53.2 | 28.7 | 43.4	81.4 | 76.8 | 28.7	alliance |  | alliance	foreverdb, trainer visto su Forever
+3861		tailoring	trainer	Georgio Bolero | Josef Gregorian | Melanori	Stormwind City | Undercity | Shen'dralas	53.2 | 70.4 | 43.5	81.4 | 30.3 | 77.9	alliance | horde | 	foreverdb, trainer visto su Forever
 3862	4355	tailoring	vendor	Micha Yance | Ghok'kah	Hillsbrad Foothills | Dustwallow Marsh	49.0 | 35.2	55.1 | 30.8	alliance | horde	foreverdb, venditore visto su Forever
-3865		tailoring	trainer	Georgio Bolero | Josef Gregorian | Melanori	Stormwind City | Undercity | Shen'dralas	53.2 | 70.4 | 43.4	81.6 | 30.3 | 77.8	alliance | horde | 	foreverdb, trainer visto su Forever
-3866		tailoring	trainer	Georgio Bolero | Jormund Stonebrow | Josef Gregorian	Stormwind City | Ironforge | Undercity	53.2 | 43.4 | 70.4	81.6 | 28.7 | 30.3	alliance | alliance | horde	foreverdb, trainer visto su Forever
-3871		tailoring	trainer	Georgio Bolero | Josef Gregorian | Melanori	Stormwind City | Undercity | Shen'dralas	53.2 | 70.4 | 43.4	81.6 | 30.3 | 77.8	alliance | horde | 	foreverdb, trainer visto su Forever
-3914		tailoring	trainer	Bowen Brisboise | Eldrin | Georgio Bolero	Tirisfal Glades | Elwynn Forest | Stormwind City	52.6 | 79.3 | 53.2	55.6 | 69.0 | 81.6	horde | alliance | alliance	foreverdb, trainer visto su Forever
+3865		tailoring	trainer	Georgio Bolero | Josef Gregorian | Melanori	Stormwind City | Undercity | Shen'dralas	53.2 | 70.4 | 43.5	81.4 | 30.3 | 77.9	alliance | horde | 	foreverdb, trainer visto su Forever
+3866		tailoring	trainer	Georgio Bolero | Grarnik Goodstitch | Jormund Stonebrow	Stormwind City | Stranglethorn Vale | Ironforge	53.2 | 28.7 | 43.4	81.4 | 76.8 | 28.7	alliance |  | alliance	foreverdb, trainer visto su Forever
+3871		tailoring	trainer	Georgio Bolero | Josef Gregorian | Melanori	Stormwind City | Undercity | Shen'dralas	53.2 | 70.4 | 43.5	81.4 | 30.3 | 77.9	alliance | horde | 	foreverdb, trainer visto su Forever
+3914		tailoring	trainer	Bowen Brisboise | Eldrin | Georgio Bolero	Tirisfal Glades | Elwynn Forest | Stormwind City	52.6 | 79.3 | 53.2	55.6 | 69.0 | 81.4	horde | alliance | alliance	foreverdb, trainer visto su Forever
 3922		engineering	trainer	Bronk Guzzlegear | Buzzek Bracketswing | Deek Fizzlebizz	Dun Morogh | Tanaris | Loch Modan	50.1 | 52.3 | 45.8	50.4 | 27.8 | 13.6	alliance |  | alliance	foreverdb, trainer visto su Forever
 3923		engineering	trainer	Bronk Guzzlegear | Buzzek Bracketswing | Deek Fizzlebizz	Dun Morogh | Tanaris | Loch Modan	50.1 | 52.3 | 45.8	50.4 | 27.8 | 13.6	alliance |  | alliance	foreverdb, trainer visto su Forever
 3924		engineering	trainer	Bronk Guzzlegear | Buzzek Bracketswing | Deek Fizzlebizz	Dun Morogh | Tanaris | Loch Modan	50.1 | 52.3 | 45.8	50.4 | 27.8 | 13.6	alliance |  | alliance	foreverdb, trainer visto su Forever
 3925		engineering	trainer	Bronk Guzzlegear | Buzzek Bracketswing | Deek Fizzlebizz	Dun Morogh | Tanaris | Loch Modan	50.1 | 52.3 | 45.8	50.4 | 27.8 | 13.6	alliance |  | alliance	foreverdb, trainer visto su Forever
 3926		engineering	trainer	Bronk Guzzlegear | Deek Fizzlebizz | Franklin Lloyd	Dun Morogh | Loch Modan | Undercity	50.1 | 45.8 | 75.7	50.4 | 13.6 | 73.8	alliance | alliance | horde	foreverdb, trainer visto su Forever
 3929		engineering	trainer	Bronk Guzzlegear | Deek Fizzlebizz | Finbus Geargrind	Dun Morogh | Loch Modan | Duskwood	50.1 | 45.8 | 77.4	50.4 | 13.6 | 48.8	alliance | alliance | alliance	foreverdb, trainer visto su Forever
-3930		engineering	trainer	Bronk Guzzlegear | Deek Fizzlebizz | Finbus Geargrind	Dun Morogh | Loch Modan | Duskwood	50.1 | 45.8 | 77.4	50.4 | 13.6 | 48.8	alliance | alliance | alliance	foreverdb, trainer visto su Forever
+3930		engineering	trainer	Bronk Guzzlegear | Buzzek Bracketswing | Deek Fizzlebizz	Dun Morogh | Tanaris | Loch Modan	50.1 | 52.3 | 45.8	50.4 | 27.8 | 13.6	alliance |  | alliance	foreverdb, trainer visto su Forever
 3931		engineering	trainer	Bronk Guzzlegear | Deek Fizzlebizz | Finbus Geargrind	Dun Morogh | Loch Modan | Duskwood	50.1 | 45.8 | 77.4	50.4 | 13.6 | 48.8	alliance | alliance | alliance	foreverdb, trainer visto su Forever
 3932		engineering	trainer	Buzzek Bracketswing | Franklin Lloyd | Lilliam Sparkspindle	Tanaris | Undercity | Stormwind City	52.3 | 75.7 | 62.1	27.8 | 73.8 | 30.6	 | horde | alliance	foreverdb, trainer visto su Forever
 3934		engineering	trainer	Buzzek Bracketswing | Franklin Lloyd | Lilliam Sparkspindle	Tanaris | Undercity | Stormwind City	52.3 | 75.7 | 62.1	27.8 | 73.8 | 30.6	 | horde | alliance	foreverdb, trainer visto su Forever
@@ -148,7 +148,7 @@ spellId	recipeItemId	profession	sourceKind	npcName	zone	x	y	faction	notes
 3962		engineering	trainer	Buzzek Bracketswing | NPC 249235 | Roxxik	Tanaris | Mount Hyjal | Orgrimmar	52.3 | 60.2 | 76.1	27.8 | 61.4 | 25.1	 |  | horde	foreverdb, trainer visto su Forever
 3963		engineering	trainer	Buzzek Bracketswing | NPC 249235 | Roxxik	Tanaris | Mount Hyjal | Orgrimmar	52.3 | 60.2 | 76.1	27.8 | 61.4 | 25.1	 |  | horde	foreverdb, trainer visto su Forever
 3965		engineering	trainer	Buzzek Bracketswing | NPC 249235 | Roxxik	Tanaris | Mount Hyjal | Orgrimmar	52.3 | 60.2 | 76.1	27.8 | 61.4 | 25.1	 |  | horde	foreverdb, trainer visto su Forever
-3967		engineering	trainer	NPC 249235 | Roxxik | Springspindle Fizzlegear	Mount Hyjal | Orgrimmar | Ironforge	60.2 | 76.1 | 68.4	61.4 | 25.1 | 44.3	 | horde | alliance	foreverdb, trainer visto su Forever
+3967		engineering	trainer	NPC 249235 | Roxxik | Springspindle Fizzlegear	Mount Hyjal | Orgrimmar | Ironforge	60.2 | 76.1 | 68.2	61.4 | 25.1 | 43.4	 | horde | alliance	foreverdb, trainer visto su Forever
 3969	13311	engineering	vendor	Gnaz Blunderflame	Stranglethorn Vale	51.1	35.7		foreverdb, venditore visto su Forever
 3973		engineering	trainer	Buzzek Bracketswing | Franklin Lloyd | Lilliam Sparkspindle	Tanaris | Undercity | Stormwind City	52.3 | 75.7 | 62.1	27.8 | 73.8 | 30.6	 | horde | alliance	foreverdb, trainer visto su Forever
 3977		engineering	trainer	Bronk Guzzlegear | Buzzek Bracketswing | Deek Fizzlebizz	Dun Morogh | Tanaris | Loch Modan	50.1 | 52.3 | 45.8	50.4 | 27.8 | 13.6	alliance |  | alliance	foreverdb, trainer visto su Forever
@@ -160,31 +160,31 @@ spellId	recipeItemId	profession	sourceKind	npcName	zone	x	y	faction	notes
 6499		cooking	trainer	Alegorn | Aska Mistrunner | Cook Torka	Darnassus | Thunder Bluff | Durotar	48.8 | 50.8 | 51.0	21.5 | 52.2 | 42.5	alliance | horde | horde	foreverdb, trainer visto su Forever
 6500		cooking	trainer	Alegorn | Aska Mistrunner | Cook Torka	Darnassus | Thunder Bluff | Durotar	48.8 | 50.8 | 51.0	21.5 | 52.2 | 42.5	alliance | horde | horde	foreverdb, trainer visto su Forever
 6517		blacksmithing	trainer	Angus Hammerhand | Brikk Keencraft	Tirisfal Glades | Stranglethorn Vale	21.2 | 29.0	45.8 | 75.5		foreverdb, trainer visto su Forever
-6521		tailoring	trainer	Georgio Bolero | Jormund Stonebrow | Josef Gregorian	Stormwind City | Ironforge | Undercity	53.2 | 43.4 | 70.4	81.6 | 28.7 | 30.3	alliance | alliance | horde	foreverdb, trainer visto su Forever
+6521		tailoring	trainer	Georgio Bolero | Grarnik Goodstitch | Jormund Stonebrow	Stormwind City | Stranglethorn Vale | Ironforge	53.2 | 28.7 | 43.4	81.4 | 76.8 | 28.7	alliance |  | alliance	foreverdb, trainer visto su Forever
 6661		leatherworking	trainer	Drakk Stonehand | Hahrana Ironhide | Telonis	The Hinterlands | Feralas | Darnassus	13.4 | 74.4 | 64.2	43.4 | 43.1 | 21.6	alliance | horde | alliance	foreverdb, trainer visto su Forever
-6690		tailoring	trainer	Georgio Bolero | Jormund Stonebrow | Josef Gregorian	Stormwind City | Ironforge | Undercity	53.2 | 43.4 | 70.4	81.6 | 28.7 | 30.3	alliance | alliance | horde	foreverdb, trainer visto su Forever
-7135		leatherworking	trainer	Aayndia Floralwind | Arthur Moore | Drakk Stonehand	Ashenvale | Undercity | The Hinterlands	35.9 | 70.3 | 13.4	52.1 | 57.8 | 43.4	alliance | horde | alliance	foreverdb, trainer visto su Forever
+6690		tailoring	trainer	Georgio Bolero | Jormund Stonebrow | Josef Gregorian	Stormwind City | Ironforge | Undercity	53.2 | 43.4 | 70.4	81.4 | 28.7 | 30.3	alliance | alliance | horde	foreverdb, trainer visto su Forever
+7135		leatherworking	trainer	Aayndia Floralwind | Arthur Moore | Brawn	Ashenvale | Undercity | Stranglethorn Vale	35.9 | 70.3 | 31.7	52.1 | 57.8 | 28.9	alliance | horde | horde	foreverdb, trainer visto su Forever
 7147		leatherworking	trainer	Drakk Stonehand | Hahrana Ironhide | Telonis	The Hinterlands | Feralas | Darnassus	13.4 | 74.4 | 64.2	43.4 | 43.1 | 21.6	alliance | horde | alliance	foreverdb, trainer visto su Forever
 7151		leatherworking	trainer	Drakk Stonehand | Telonis | Una	The Hinterlands | Darnassus | Thunder Bluff	13.4 | 64.2 | 41.8	43.4 | 21.6 | 42.6	alliance | alliance | horde	foreverdb, trainer visto su Forever
 7156		leatherworking	trainer	Drakk Stonehand | Hahrana Ironhide | Telonis	The Hinterlands | Feralas | Darnassus	13.4 | 74.4 | 64.2	43.4 | 43.1 | 21.6	alliance | horde | alliance	foreverdb, trainer visto su Forever
 7179		alchemy	trainer	Ainethil | Bena Winterhoof | Doctor Marsh	Darnassus | Thunder Bluff | Undercity	55.1 | 46.7 | 51.5	23.9 | 33.6 | 74.4	alliance | horde | horde	foreverdb, trainer visto su Forever
-7223		blacksmithing	trainer	NPC 28694 | Saru Steelfury	Alterac Mountains | Orgrimmar	19.8 | 82.2	63.4 | 23.0	 | horde	foreverdb, trainer visto su Forever
+7223		blacksmithing	trainer	Brikk Keencraft	Stranglethorn Vale	29.0	75.5		foreverdb, trainer visto su Forever
 7408		blacksmithing	trainer	Aedi Thriceforged | Alphonse Dumas | Angus Hammerhand	Zephras Isle | Riverglades | Tirisfal Glades	44.8 | 64.4 | 21.2	44.4 | 82.0 | 45.8		foreverdb, trainer visto su Forever
 7420		enchanting	trainer	Alanna Raveneye | Betty Quin | Eaysaa Brightgust	Teldrassil | Stormwind City | Zephras Isle	36.7 | 53.0 | 59.2	34.2 | 73.8 | 76.4	alliance | alliance | 	foreverdb, trainer visto su Forever
 7426		enchanting	trainer	Alanna Raveneye | Betty Quin | Eaysaa Brightgust	Teldrassil | Stormwind City | Zephras Isle	36.7 | 53.0 | 59.2	34.2 | 73.8 | 76.4	alliance | alliance | 	foreverdb, trainer visto su Forever
 7430		engineering	trainer	Bronk Guzzlegear | Buzzek Bracketswing | Deek Fizzlebizz	Dun Morogh | Tanaris | Loch Modan	50.1 | 52.3 | 45.8	50.4 | 27.8 | 13.6	alliance |  | alliance	foreverdb, trainer visto su Forever
 7454		enchanting	trainer	Alanna Raveneye | Betty Quin | Eaysaa Brightgust	Teldrassil | Stormwind City | Zephras Isle	36.7 | 53.0 | 59.2	34.2 | 73.8 | 76.4	alliance | alliance | 	foreverdb, trainer visto su Forever
 7457		enchanting	trainer	Alanna Raveneye | Betty Quin | Eaysaa Brightgust	Teldrassil | Stormwind City | Zephras Isle	36.7 | 53.0 | 59.2	34.2 | 73.8 | 76.4	alliance | alliance | 	foreverdb, trainer visto su Forever
-7623		tailoring	trainer	Bowen Brisboise | Eldrin | Georgio Bolero	Tirisfal Glades | Elwynn Forest | Stormwind City	52.6 | 79.3 | 53.2	55.6 | 69.0 | 81.6	horde | alliance | alliance	foreverdb, trainer visto su Forever
-7624		tailoring	trainer	Bowen Brisboise | Eldrin | Georgio Bolero	Tirisfal Glades | Elwynn Forest | Stormwind City	52.6 | 79.3 | 53.2	55.6 | 69.0 | 81.6	horde | alliance | alliance	foreverdb, trainer visto su Forever
-7745		enchanting	trainer	Gimble Thistlefuzz | Godan | Lavinia Crowe	Ironforge | Orgrimmar | Undercity	60.1 | 53.7 | 62.5	45.3 | 38.3 | 61.5	alliance | horde | horde	foreverdb, trainer visto su Forever
+7623		tailoring	trainer	Bowen Brisboise | Eldrin | Georgio Bolero	Tirisfal Glades | Elwynn Forest | Stormwind City	52.6 | 79.3 | 53.2	55.6 | 69.0 | 81.4	horde | alliance | alliance	foreverdb, trainer visto su Forever
+7624		tailoring	trainer	Bowen Brisboise | Eldrin | Georgio Bolero	Tirisfal Glades | Elwynn Forest | Stormwind City	52.6 | 79.3 | 53.2	55.6 | 69.0 | 81.4	horde | alliance | alliance	foreverdb, trainer visto su Forever
+7745		enchanting	trainer	Gimble Thistlefuzz | Godan | Kitta Firewind	Ironforge | Orgrimmar | Elwynn Forest	60.1 | 53.7 | 65.0	45.3 | 38.3 | 70.7	alliance | horde | alliance	foreverdb, trainer visto su Forever
 7748		enchanting	trainer	Alanna Raveneye | Betty Quin | Eaysaa Brightgust	Teldrassil | Stormwind City | Zephras Isle	36.7 | 53.0 | 59.2	34.2 | 73.8 | 76.4	alliance | alliance | 	foreverdb, trainer visto su Forever
 7771	6345	enchanting	trainer	Alanna Raveneye | Betty Quin | Eaysaa Brightgust	Teldrassil | Stormwind City | Zephras Isle	36.7 | 53.0 | 59.2	34.2 | 73.8 | 76.4	alliance | alliance | 	foreverdb, trainer visto su Forever
 7776	6346	enchanting	vendor	Kithas | Lilly	Orgrimmar | Silverpine Forest	53.7 | 43.1	38.0 | 50.7	horde | horde	foreverdb, venditore visto su Forever
-7779		enchanting	trainer	Gimble Thistlefuzz | Godan | Lavinia Crowe	Ironforge | Orgrimmar | Undercity	60.1 | 53.7 | 62.5	45.3 | 38.3 | 61.5	alliance | horde | horde	foreverdb, trainer visto su Forever
-7788		enchanting	trainer	Gimble Thistlefuzz | Godan | Lavinia Crowe	Ironforge | Orgrimmar | Undercity	60.1 | 53.7 | 62.5	45.3 | 38.3 | 61.5	alliance | horde | horde	foreverdb, trainer visto su Forever
+7779		enchanting	trainer	Gimble Thistlefuzz | Godan | Kitta Firewind	Ironforge | Orgrimmar | Elwynn Forest	60.1 | 53.7 | 65.0	45.3 | 38.3 | 70.7	alliance | horde | alliance	foreverdb, trainer visto su Forever
+7788		enchanting	trainer	Gimble Thistlefuzz | Godan | Kitta Firewind	Ironforge | Orgrimmar | Elwynn Forest	60.1 | 53.7 | 65.0	45.3 | 38.3 | 70.7	alliance | horde | alliance	foreverdb, trainer visto su Forever
 7795		enchanting	trainer	Gimble Thistlefuzz | Godan | Lavinia Crowe	Ironforge | Orgrimmar | Undercity	60.1 | 53.7 | 62.5	45.3 | 38.3 | 61.5	alliance | horde | horde	foreverdb, trainer visto su Forever
-7817		blacksmithing	trainer	Angus Hammerhand | James Van Brunt	Tirisfal Glades | Undercity	21.2 | 61.1	45.8 | 30.2	 | horde	foreverdb, trainer visto su Forever
+7817		blacksmithing	trainer	Angus Hammerhand | James Van Brunt | Karn Stonehoof	Tirisfal Glades | Undercity | Thunder Bluff	21.2 | 61.1 | 39.5	45.8 | 30.2 | 55.8	 | horde | horde	foreverdb, trainer visto su Forever
 7818		blacksmithing	trainer	Angus Hammerhand | Clarise Gnarltree	Tirisfal Glades | Duskwood	21.2 | 74.0	45.8 | 48.5	 | alliance	foreverdb, trainer visto su Forever
 7836		alchemy	trainer	Ainethil | Bena Winterhoof | Doctor Marsh	Darnassus | Thunder Bluff | Undercity	55.1 | 46.7 | 51.5	23.9 | 33.6 | 74.4	alliance | horde | horde	foreverdb, trainer visto su Forever
 7837		alchemy	trainer	Ainethil | Bena Winterhoof | Doctor Herbert Halsey	Darnassus | Thunder Bluff | Undercity	55.1 | 46.7 | 47.8	23.9 | 33.6 | 72.8	alliance | horde | horde	foreverdb, trainer visto su Forever
@@ -193,26 +193,26 @@ spellId	recipeItemId	profession	sourceKind	npcName	zone	x	y	faction	notes
 7857		enchanting	trainer	Gimble Thistlefuzz | Godan | Kitta Firewind	Ironforge | Orgrimmar | Elwynn Forest	60.1 | 53.7 | 65.0	45.3 | 38.3 | 70.7	alliance | horde | alliance	foreverdb, trainer visto su Forever
 7861		enchanting	trainer	Gimble Thistlefuzz | Godan | Hgarth	Ironforge | Orgrimmar | Stonetalon Mountains	60.1 | 53.7 | 49.2	45.3 | 38.3 | 57.1	alliance | horde | horde	foreverdb, trainer visto su Forever
 7863	6376	enchanting	trainer	Gimble Thistlefuzz | Godan | Kitta Firewind	Ironforge | Orgrimmar | Elwynn Forest	60.1 | 53.7 | 65.0	45.3 | 38.3 | 70.7	alliance | horde | alliance	foreverdb, trainer visto su Forever
-7928		first-aid	trainer	Arnok | Byancie | Dannelor	Orgrimmar | Teldrassil | Darnassus	34.3 | 55.3 | 51.6	84.5 | 56.8 | 12.3	horde | alliance | alliance	foreverdb, trainer visto su Forever
-7934		first-aid	trainer	Arnok | Byancie | Dannelor	Orgrimmar | Teldrassil | Darnassus	34.3 | 55.3 | 51.6	84.5 | 56.8 | 12.3	horde | alliance | alliance	foreverdb, trainer visto su Forever
+7928		first-aid	trainer	Angelique Butler | Arnok | Byancie	Alterac Mountains | Orgrimmar | Teldrassil	17.2 | 34.3 | 55.3	61.1 | 84.5 | 56.8	 | horde | alliance	foreverdb, trainer visto su Forever
+7934		first-aid	trainer	Angelique Butler | Arnok | Byancie	Alterac Mountains | Orgrimmar | Teldrassil	17.2 | 34.3 | 55.3	61.1 | 84.5 | 56.8	 | horde | alliance	foreverdb, trainer visto su Forever
 8334		engineering	trainer	Buzzek Bracketswing | Franklin Lloyd | Lilliam Sparkspindle	Tanaris | Undercity | Stormwind City	52.3 | 75.7 | 62.1	27.8 | 73.8 | 30.6	 | horde | alliance	foreverdb, trainer visto su Forever
-8465		tailoring	trainer	Bowen Brisboise | Eldrin | Georgio Bolero	Tirisfal Glades | Elwynn Forest | Stormwind City	52.6 | 79.3 | 53.2	55.6 | 69.0 | 81.6	horde | alliance | alliance	foreverdb, trainer visto su Forever
-8467		tailoring	trainer	Georgio Bolero | Jormund Stonebrow | Josef Gregorian	Stormwind City | Ironforge | Undercity	53.2 | 43.4 | 70.4	81.6 | 28.7 | 30.3	alliance | alliance | horde	foreverdb, trainer visto su Forever
-8483		tailoring	trainer	Georgio Bolero | Josef Gregorian | Melanori	Stormwind City | Undercity | Shen'dralas	53.2 | 70.4 | 43.4	81.6 | 30.3 | 77.8	alliance | horde | 	foreverdb, trainer visto su Forever
-8489		tailoring	trainer	Georgio Bolero | Josef Gregorian | Melanori	Stormwind City | Undercity | Shen'dralas	53.2 | 70.4 | 43.4	81.6 | 30.3 | 77.8	alliance | horde | 	foreverdb, trainer visto su Forever
-8758		tailoring	trainer	Georgio Bolero | Jormund Stonebrow | Josef Gregorian	Stormwind City | Ironforge | Undercity	53.2 | 43.4 | 70.4	81.6 | 28.7 | 30.3	alliance | alliance | horde	foreverdb, trainer visto su Forever
-8760		tailoring	trainer	Georgio Bolero | Jormund Stonebrow | Magar	Stormwind City | Ironforge | Orgrimmar	53.2 | 43.4 | 63.4	81.6 | 28.7 | 50.3	alliance | alliance | horde	foreverdb, trainer visto su Forever
-8762		tailoring	trainer	Georgio Bolero | Josef Gregorian | Melanori	Stormwind City | Undercity | Shen'dralas	53.2 | 70.4 | 43.4	81.6 | 30.3 | 77.8	alliance | horde | 	foreverdb, trainer visto su Forever
-8764		tailoring	trainer	Georgio Bolero | Josef Gregorian | Melanori	Stormwind City | Undercity | Shen'dralas	53.2 | 70.4 | 43.4	81.6 | 30.3 | 77.8	alliance | horde | 	foreverdb, trainer visto su Forever
-8766		tailoring	trainer	Georgio Bolero | Josef Gregorian | Melanori	Stormwind City | Undercity | Shen'dralas	53.2 | 70.4 | 43.4	81.6 | 30.3 | 77.8	alliance | horde | 	foreverdb, trainer visto su Forever
+8465		tailoring	trainer	Bowen Brisboise | Eldrin | Georgio Bolero	Tirisfal Glades | Elwynn Forest | Stormwind City	52.6 | 79.3 | 53.2	55.6 | 69.0 | 81.4	horde | alliance | alliance	foreverdb, trainer visto su Forever
+8467		tailoring	trainer	Georgio Bolero | Grarnik Goodstitch | Jormund Stonebrow	Stormwind City | Stranglethorn Vale | Ironforge	53.2 | 28.7 | 43.4	81.4 | 76.8 | 28.7	alliance |  | alliance	foreverdb, trainer visto su Forever
+8483		tailoring	trainer	Georgio Bolero | Josef Gregorian | Melanori	Stormwind City | Undercity | Shen'dralas	53.2 | 70.4 | 43.5	81.4 | 30.3 | 77.9	alliance | horde | 	foreverdb, trainer visto su Forever
+8489		tailoring	trainer	Georgio Bolero | Josef Gregorian | Melanori	Stormwind City | Undercity | Shen'dralas	53.2 | 70.4 | 43.5	81.4 | 30.3 | 77.9	alliance | horde | 	foreverdb, trainer visto su Forever
+8758		tailoring	trainer	Georgio Bolero | Jormund Stonebrow | Josef Gregorian	Stormwind City | Ironforge | Undercity	53.2 | 43.4 | 70.4	81.4 | 28.7 | 30.3	alliance | alliance | horde	foreverdb, trainer visto su Forever
+8760		tailoring	trainer	Georgio Bolero | Jormund Stonebrow | Magar	Stormwind City | Ironforge | Orgrimmar	53.2 | 43.4 | 63.4	81.4 | 28.7 | 50.3	alliance | alliance | horde	foreverdb, trainer visto su Forever
+8762		tailoring	trainer	Georgio Bolero | Josef Gregorian | Melanori	Stormwind City | Undercity | Shen'dralas	53.2 | 70.4 | 43.5	81.4 | 30.3 | 77.9	alliance | horde | 	foreverdb, trainer visto su Forever
+8764		tailoring	trainer	Georgio Bolero | Josef Gregorian | Melanori	Stormwind City | Undercity | Shen'dralas	53.2 | 70.4 | 43.5	81.4 | 30.3 | 77.9	alliance | horde | 	foreverdb, trainer visto su Forever
+8766		tailoring	trainer	Georgio Bolero | Josef Gregorian | Melanori	Stormwind City | Undercity | Shen'dralas	53.2 | 70.4 | 43.5	81.4 | 30.3 | 77.9	alliance | horde | 	foreverdb, trainer visto su Forever
 8768		blacksmithing	trainer	Angus Hammerhand | Clarise Gnarltree	Tirisfal Glades | Duskwood	21.2 | 74.0	45.8 | 48.5	 | alliance	foreverdb, trainer visto su Forever
-8770		tailoring	trainer	Georgio Bolero | Josef Gregorian | Melanori	Stormwind City | Undercity | Shen'dralas	53.2 | 70.4 | 43.4	81.6 | 30.3 | 77.8	alliance | horde | 	foreverdb, trainer visto su Forever
-8772		tailoring	trainer	Georgio Bolero | Josef Gregorian | Melanori	Stormwind City | Undercity | Shen'dralas	53.2 | 70.4 | 43.4	81.6 | 30.3 | 77.8	alliance | horde | 	foreverdb, trainer visto su Forever
-8774		tailoring	trainer	Georgio Bolero | Josef Gregorian | Melanori	Stormwind City | Undercity | Shen'dralas	53.2 | 70.4 | 43.4	81.6 | 30.3 | 77.8	alliance | horde | 	foreverdb, trainer visto su Forever
-8776		tailoring	trainer	Bowen Brisboise | Eldrin | Georgio Bolero	Tirisfal Glades | Elwynn Forest | Stormwind City	52.6 | 79.3 | 53.2	55.6 | 69.0 | 81.6	horde | alliance | alliance	foreverdb, trainer visto su Forever
-8791		tailoring	trainer	Georgio Bolero | Josef Gregorian | Melanori	Stormwind City | Undercity | Shen'dralas	53.2 | 70.4 | 43.4	81.6 | 30.3 | 77.8	alliance | horde | 	foreverdb, trainer visto su Forever
-8799		tailoring	trainer	Georgio Bolero | Josef Gregorian | Melanori	Stormwind City | Undercity | Shen'dralas	53.2 | 70.4 | 43.4	81.6 | 30.3 | 77.8	alliance | horde | 	foreverdb, trainer visto su Forever
-8804		tailoring	trainer	Georgio Bolero | Josef Gregorian | Melanori	Stormwind City | Undercity | Shen'dralas	53.2 | 70.4 | 43.4	81.6 | 30.3 | 77.8	alliance | horde | 	foreverdb, trainer visto su Forever
+8770		tailoring	trainer	Georgio Bolero | Josef Gregorian | Melanori	Stormwind City | Undercity | Shen'dralas	53.2 | 70.4 | 43.5	81.4 | 30.3 | 77.9	alliance | horde | 	foreverdb, trainer visto su Forever
+8772		tailoring	trainer	Georgio Bolero | Josef Gregorian | Melanori	Stormwind City | Undercity | Shen'dralas	53.2 | 70.4 | 43.5	81.4 | 30.3 | 77.9	alliance | horde | 	foreverdb, trainer visto su Forever
+8774		tailoring	trainer	Georgio Bolero | Josef Gregorian | Melanori	Stormwind City | Undercity | Shen'dralas	53.2 | 70.4 | 43.5	81.4 | 30.3 | 77.9	alliance | horde | 	foreverdb, trainer visto su Forever
+8776		tailoring	trainer	Bowen Brisboise | Eldrin | Georgio Bolero	Tirisfal Glades | Elwynn Forest | Stormwind City	52.6 | 79.3 | 53.2	55.6 | 69.0 | 81.4	horde | alliance | alliance	foreverdb, trainer visto su Forever
+8791		tailoring	trainer	Georgio Bolero | Josef Gregorian | Melanori	Stormwind City | Undercity | Shen'dralas	53.2 | 70.4 | 43.5	81.4 | 30.3 | 77.9	alliance | horde | 	foreverdb, trainer visto su Forever
+8799		tailoring	trainer	Georgio Bolero | Josef Gregorian | Melanori	Stormwind City | Undercity | Shen'dralas	53.2 | 70.4 | 43.5	81.4 | 30.3 | 77.9	alliance | horde | 	foreverdb, trainer visto su Forever
+8804		tailoring	trainer	Georgio Bolero | Josef Gregorian | Melanori	Stormwind City | Undercity | Shen'dralas	53.2 | 70.4 | 43.5	81.4 | 30.3 | 77.9	alliance | horde | 	foreverdb, trainer visto su Forever
 8880		blacksmithing	trainer	Aedi Thriceforged | Alphonse Dumas | Angus Hammerhand	Zephras Isle | Riverglades | Tirisfal Glades	44.8 | 64.4 | 21.2	44.4 | 82.0 | 45.8		foreverdb, trainer visto su Forever
 8895	7192	engineering	trainer	Melbin Powderfuse	Riverglades	77.8	50.9		foreverdb, trainer visto su Forever
 9060		leatherworking	trainer	Aayndia Floralwind | Adele Fielder | Arthur Moore	Ashenvale | Elwynn Forest | Undercity	35.9 | 46.3 | 70.3	52.1 | 62.1 | 57.8	alliance | alliance | horde	foreverdb, trainer visto su Forever
@@ -222,7 +222,7 @@ spellId	recipeItemId	profession	sourceKind	npcName	zone	x	y	faction	notes
 9070	7289	leatherworking	vendor	Clyde Ranthal	Redridge Mountains	83.8	70.9	alliance	foreverdb, venditore visto su Forever
 9072	7290	leatherworking	vendor	Wenna Silkbeard	Wetlands	25.7	25.8	alliance	foreverdb, venditore visto su Forever
 9074		leatherworking	trainer	Aayndia Floralwind | Arthur Moore | Drakk Stonehand	Ashenvale | Undercity | The Hinterlands	35.9 | 70.3 | 13.4	52.1 | 57.8 | 43.4	alliance | horde | alliance	foreverdb, trainer visto su Forever
-9145		leatherworking	trainer	Aayndia Floralwind | Arthur Moore | Drakk Stonehand	Ashenvale | Undercity | The Hinterlands	35.9 | 70.3 | 13.4	52.1 | 57.8 | 43.4	alliance | horde | alliance	foreverdb, trainer visto su Forever
+9145		leatherworking	trainer	Aayndia Floralwind | Arthur Moore | Brawn	Ashenvale | Undercity | Stranglethorn Vale	35.9 | 70.3 | 31.7	52.1 | 57.8 | 28.9	alliance | horde | horde	foreverdb, trainer visto su Forever
 9146	7361	leatherworking	vendor	Harlown Darkweave	Ashenvale	18.2	60.0	alliance	foreverdb, venditore visto su Forever
 9193		leatherworking	trainer	Aayndia Floralwind | Arthur Moore | Brawn	Ashenvale | Undercity | Stranglethorn Vale	35.9 | 70.3 | 31.7	52.1 | 57.8 | 28.9	alliance | horde | horde	foreverdb, trainer visto su Forever
 9194		leatherworking	trainer	Aayndia Floralwind | Arthur Moore | Brawn	Ashenvale | Undercity | Stranglethorn Vale	35.9 | 70.3 | 31.7	52.1 | 57.8 | 28.9	alliance | horde | horde	foreverdb, trainer visto su Forever
@@ -232,14 +232,14 @@ spellId	recipeItemId	profession	sourceKind	npcName	zone	x	y	faction	notes
 9206		leatherworking	trainer	Drakk Stonehand | Hahrana Ironhide | Telonis	The Hinterlands | Feralas | Darnassus	13.4 | 74.4 | 64.2	43.4 | 43.1 | 21.6	alliance | horde | alliance	foreverdb, trainer visto su Forever
 9271		engineering	trainer	Buzzek Bracketswing | Finbus Geargrind | Franklin Lloyd	Tanaris | Duskwood | Undercity	52.3 | 77.4 | 75.7	27.8 | 48.8 | 73.8	 | alliance | horde	foreverdb, trainer visto su Forever
 9273	7561	engineering	vendor	Kzixx | Zixil | Veenix	Duskwood | Hillsbrad Foothills | Stonetalon Mountains	81.9 | 60.7 | 58.3	19.9 | 19.9 | 51.7		foreverdb, venditore visto su Forever
-9916		blacksmithing	trainer	NPC 28694 | Saru Steelfury	Alterac Mountains | Orgrimmar	19.8 | 82.2	63.4 | 23.0	 | horde	foreverdb, trainer visto su Forever
-9918		blacksmithing	trainer	Brikk Keencraft | NPC 28694	Stranglethorn Vale | Alterac Mountains	29.0 | 19.8	75.5 | 63.4		foreverdb, trainer visto su Forever
-9920		blacksmithing	trainer	NPC 28694 | Saru Steelfury	Alterac Mountains | Orgrimmar	19.8 | 82.2	63.4 | 23.0	 | horde	foreverdb, trainer visto su Forever
-9921		blacksmithing	trainer	Brikk Keencraft | NPC 28694	Stranglethorn Vale | Alterac Mountains	29.0 | 19.8	75.5 | 63.4		foreverdb, trainer visto su Forever
-9926		blacksmithing	trainer	Brikk Keencraft | NPC 28694	Stranglethorn Vale | Alterac Mountains	29.0 | 19.8	75.5 | 63.4		foreverdb, trainer visto su Forever
-9928		blacksmithing	trainer	Brikk Keencraft | NPC 28694	Stranglethorn Vale | Alterac Mountains	29.0 | 19.8	75.5 | 63.4		foreverdb, trainer visto su Forever
-9931		blacksmithing	trainer	Brikk Keencraft | NPC 28694	Stranglethorn Vale | Alterac Mountains	29.0 | 19.8	75.5 | 63.4		foreverdb, trainer visto su Forever
-9935		blacksmithing	trainer	NPC 28694 | Saru Steelfury	Alterac Mountains | Orgrimmar	19.8 | 82.2	63.4 | 23.0	 | horde	foreverdb, trainer visto su Forever
+9916		blacksmithing	trainer	Brikk Keencraft	Stranglethorn Vale	29.0	75.5		foreverdb, trainer visto su Forever
+9918		blacksmithing	trainer	Brikk Keencraft	Stranglethorn Vale	29.0	75.5		foreverdb, trainer visto su Forever
+9920		blacksmithing	trainer	Saru Steelfury	Orgrimmar	82.2	23.0	horde	foreverdb, trainer visto su Forever
+9921		blacksmithing	trainer	Brikk Keencraft	Stranglethorn Vale	29.0	75.5		foreverdb, trainer visto su Forever
+9926		blacksmithing	trainer	Brikk Keencraft	Stranglethorn Vale	29.0	75.5		foreverdb, trainer visto su Forever
+9928		blacksmithing	trainer	Brikk Keencraft	Stranglethorn Vale	29.0	75.5		foreverdb, trainer visto su Forever
+9931		blacksmithing	trainer	Brikk Keencraft	Stranglethorn Vale	29.0	75.5		foreverdb, trainer visto su Forever
+9935		blacksmithing	trainer	Brikk Keencraft	Stranglethorn Vale	29.0	75.5		foreverdb, trainer visto su Forever
 9959		blacksmithing	trainer	Brikk Keencraft	Stranglethorn Vale	29.0	75.5		foreverdb, trainer visto su Forever
 9961		blacksmithing	trainer	Brikk Keencraft	Stranglethorn Vale	29.0	75.5		foreverdb, trainer visto su Forever
 9968		blacksmithing	trainer	Brikk Keencraft	Stranglethorn Vale	29.0	75.5		foreverdb, trainer visto su Forever
@@ -247,9 +247,9 @@ spellId	recipeItemId	profession	sourceKind	npcName	zone	x	y	faction	notes
 9985		blacksmithing	trainer	Angus Hammerhand | Brikk Keencraft	Tirisfal Glades | Stranglethorn Vale	21.2 | 29.0	45.8 | 75.5		foreverdb, trainer visto su Forever
 9986		blacksmithing	trainer	Angus Hammerhand | Brikk Keencraft	Tirisfal Glades | Stranglethorn Vale	21.2 | 29.0	45.8 | 75.5		foreverdb, trainer visto su Forever
 9987		blacksmithing	trainer	Angus Hammerhand | Brikk Keencraft	Tirisfal Glades | Stranglethorn Vale	21.2 | 29.0	45.8 | 75.5		foreverdb, trainer visto su Forever
-9993		blacksmithing	trainer	Brikk Keencraft | NPC 28694	Stranglethorn Vale | Alterac Mountains	29.0 | 19.8	75.5 | 63.4		foreverdb, trainer visto su Forever
+9993		blacksmithing	trainer	Brikk Keencraft	Stranglethorn Vale	29.0	75.5		foreverdb, trainer visto su Forever
 10001		blacksmithing	trainer	Brikk Keencraft	Stranglethorn Vale	29.0	75.5		foreverdb, trainer visto su Forever
-10097		mining	trainer	Brock Stoneseeker | Brom Killian | Dank Drizzlecut	Loch Modan | Undercity | Dun Morogh	37.1 | 56.1 | 69.3	47.9 | 37.0 | 55.4	alliance | horde | alliance	foreverdb, trainer visto su Forever
+10097		mining	trainer	Brek Stonehoof | Brock Stoneseeker | Brom Killian	Thunder Bluff | Loch Modan | Undercity	34.7 | 37.1 | 56.1	57.7 | 47.9 | 37.0	horde | alliance | horde	foreverdb, trainer visto su Forever
 10098		mining	trainer	Brock Stoneseeker | Brom Killian | Dank Drizzlecut	Loch Modan | Undercity | Dun Morogh	37.1 | 56.1 | 69.3	47.9 | 37.0 | 55.4	alliance | horde | alliance	foreverdb, trainer visto su Forever
 10482		leatherworking	trainer	Drakk Stonehand | Telonis | Una	The Hinterlands | Darnassus | Thunder Bluff	13.4 | 64.2 | 41.8	43.4 | 21.6 | 42.6	alliance | alliance | horde	foreverdb, trainer visto su Forever
 10487		leatherworking	trainer	Drakk Stonehand | Telonis | Una	The Hinterlands | Darnassus | Thunder Bluff	13.4 | 64.2 | 41.8	43.4 | 21.6 | 42.6	alliance | alliance | horde	foreverdb, trainer visto su Forever
@@ -265,29 +265,29 @@ spellId	recipeItemId	profession	sourceKind	npcName	zone	x	y	faction	notes
 11449		alchemy	trainer	Ainethil | Doctor Herbert Halsey | Kylanna Windwhisper	Darnassus | Undercity | Feralas	55.1 | 47.8 | 32.6	23.9 | 72.8 | 43.8	alliance | horde | alliance	foreverdb, trainer visto su Forever
 11450		alchemy	trainer	Ainethil | Doctor Herbert Halsey | Kylanna Windwhisper	Darnassus | Undercity | Feralas	55.1 | 47.8 | 32.6	23.9 | 72.8 | 43.8	alliance | horde | alliance	foreverdb, trainer visto su Forever
 11451		alchemy	trainer	Ainethil | Doctor Herbert Halsey | Kylanna Windwhisper	Darnassus | Undercity | Feralas	55.1 | 47.8 | 32.6	23.9 | 72.8 | 43.8	alliance | horde | alliance	foreverdb, trainer visto su Forever
-11460		alchemy	trainer	Kylanna Windwhisper | Rogvar	Feralas | Swamp of Sorrows	32.6 | 48.4	43.8 | 55.7	alliance | horde	foreverdb, trainer visto su Forever
-11461		alchemy	trainer	Kylanna Windwhisper | Rogvar	Feralas | Swamp of Sorrows	32.6 | 48.4	43.8 | 55.7	alliance | horde	foreverdb, trainer visto su Forever
-11465		alchemy	trainer	Kylanna Windwhisper | Rogvar	Feralas | Swamp of Sorrows	32.6 | 48.4	43.8 | 55.7	alliance | horde	foreverdb, trainer visto su Forever
-11467		alchemy	trainer	Kylanna Windwhisper | Rogvar	Feralas | Swamp of Sorrows	32.6 | 48.4	43.8 | 55.7	alliance | horde	foreverdb, trainer visto su Forever
-11478		alchemy	trainer	Kylanna Windwhisper | Rogvar	Feralas | Swamp of Sorrows	32.6 | 48.4	43.8 | 55.7	alliance | horde	foreverdb, trainer visto su Forever
-12045		tailoring	trainer	Bowen Brisboise | Eldrin | Georgio Bolero	Tirisfal Glades | Elwynn Forest | Stormwind City	52.6 | 79.3 | 53.2	55.6 | 69.0 | 81.6	horde | alliance | alliance	foreverdb, trainer visto su Forever
-12046		tailoring	trainer	Bowen Brisboise | Eldrin | Georgio Bolero	Tirisfal Glades | Elwynn Forest | Stormwind City	52.6 | 79.3 | 53.2	55.6 | 69.0 | 81.6	horde | alliance | alliance	foreverdb, trainer visto su Forever
-12048		tailoring	trainer	Georgio Bolero | Josef Gregorian | Melanori	Stormwind City | Undercity | Shen'dralas	53.2 | 70.4 | 43.4	81.6 | 30.3 | 77.8	alliance | horde | 	foreverdb, trainer visto su Forever
-12049		tailoring	trainer	Georgio Bolero | Josef Gregorian | Melanori	Stormwind City | Undercity | Shen'dralas	53.2 | 70.4 | 43.4	81.6 | 30.3 | 77.8	alliance | horde | 	foreverdb, trainer visto su Forever
-12050		tailoring	trainer	Georgio Bolero | Josef Gregorian | Melanori	Stormwind City | Undercity | Shen'dralas	53.2 | 70.4 | 43.4	81.6 | 30.3 | 77.8	alliance | horde | 	foreverdb, trainer visto su Forever
-12053		tailoring	trainer	Georgio Bolero | Josef Gregorian | Melanori	Stormwind City | Undercity | Shen'dralas	53.2 | 70.4 | 43.4	81.6 | 30.3 | 77.8	alliance | horde | 	foreverdb, trainer visto su Forever
-12061		tailoring	trainer	Daryl Stack | Georgio Bolero | Josef Gregorian	Hillsbrad Foothills | Stormwind City | Undercity	63.6 | 53.2 | 70.4	20.8 | 81.6 | 30.3	horde | alliance | horde	foreverdb, trainer visto su Forever
+11460		alchemy	trainer	Kylanna Windwhisper | NPC 259585 | Rogvar	Feralas | Felwood | Swamp of Sorrows	32.6 | 51.5 | 48.4	43.8 | 82.0 | 55.7	alliance |  | horde	foreverdb, trainer visto su Forever
+11461		alchemy	trainer	Kylanna Windwhisper | NPC 259585 | Rogvar	Feralas | Felwood | Swamp of Sorrows	32.6 | 51.5 | 48.4	43.8 | 82.0 | 55.7	alliance |  | horde	foreverdb, trainer visto su Forever
+11465		alchemy	trainer	Kylanna Windwhisper | NPC 259585 | Rogvar	Feralas | Felwood | Swamp of Sorrows	32.6 | 51.5 | 48.4	43.8 | 82.0 | 55.7	alliance |  | horde	foreverdb, trainer visto su Forever
+11467		alchemy	trainer	Kylanna Windwhisper | NPC 259585 | Rogvar	Feralas | Felwood | Swamp of Sorrows	32.6 | 51.5 | 48.4	43.8 | 82.0 | 55.7	alliance |  | horde	foreverdb, trainer visto su Forever
+11478		alchemy	trainer	Kylanna Windwhisper | NPC 259585 | Rogvar	Feralas | Felwood | Swamp of Sorrows	32.6 | 51.5 | 48.4	43.8 | 82.0 | 55.7	alliance |  | horde	foreverdb, trainer visto su Forever
+12045		tailoring	trainer	Bowen Brisboise | Eldrin | Georgio Bolero	Tirisfal Glades | Elwynn Forest | Stormwind City	52.6 | 79.3 | 53.2	55.6 | 69.0 | 81.4	horde | alliance | alliance	foreverdb, trainer visto su Forever
+12046		tailoring	trainer	Bowen Brisboise | Eldrin | Georgio Bolero	Tirisfal Glades | Elwynn Forest | Stormwind City	52.6 | 79.3 | 53.2	55.6 | 69.0 | 81.4	horde | alliance | alliance	foreverdb, trainer visto su Forever
+12048		tailoring	trainer	Georgio Bolero | Josef Gregorian | Melanori	Stormwind City | Undercity | Shen'dralas	53.2 | 70.4 | 43.5	81.4 | 30.3 | 77.9	alliance | horde | 	foreverdb, trainer visto su Forever
+12049		tailoring	trainer	Georgio Bolero | Josef Gregorian | Melanori	Stormwind City | Undercity | Shen'dralas	53.2 | 70.4 | 43.5	81.4 | 30.3 | 77.9	alliance | horde | 	foreverdb, trainer visto su Forever
+12050		tailoring	trainer	Georgio Bolero | Josef Gregorian | Melanori	Stormwind City | Undercity | Shen'dralas	53.2 | 70.4 | 43.5	81.4 | 30.3 | 77.9	alliance | horde | 	foreverdb, trainer visto su Forever
+12053		tailoring	trainer	Georgio Bolero | Josef Gregorian | Melanori	Stormwind City | Undercity | Shen'dralas	53.2 | 70.4 | 43.5	81.4 | 30.3 | 77.9	alliance | horde | 	foreverdb, trainer visto su Forever
+12061		tailoring	trainer	Daryl Stack | Georgio Bolero | Josef Gregorian	Hillsbrad Foothills | Stormwind City | Undercity	63.6 | 53.2 | 70.4	20.8 | 81.4 | 30.3	horde | alliance | horde	foreverdb, trainer visto su Forever
 12063	254682	tailoring	vendor	Gorhak | Molkar	Desolace | Desolace	66.4 | 35.6	79.3 | 92.2		foreverdb, venditore visto su Forever
-12065		tailoring	trainer	Georgio Bolero | Josef Gregorian | Melanori	Stormwind City | Undercity | Shen'dralas	53.2 | 70.4 | 43.4	81.6 | 30.3 | 77.8	alliance | horde | 	foreverdb, trainer visto su Forever
-12067		tailoring	trainer	Georgio Bolero | Josef Gregorian | Melanori	Stormwind City | Undercity | Shen'dralas	53.2 | 70.4 | 43.4	81.6 | 30.3 | 77.8	alliance | horde | 	foreverdb, trainer visto su Forever
-12069		tailoring	trainer	Daryl Stack | Georgio Bolero | Josef Gregorian	Hillsbrad Foothills | Stormwind City | Undercity	63.6 | 53.2 | 70.4	20.8 | 81.6 | 30.3	horde | alliance | horde	foreverdb, trainer visto su Forever
-12070		tailoring	trainer	Georgio Bolero | Josef Gregorian | Melanori	Stormwind City | Undercity | Shen'dralas	53.2 | 70.4 | 43.4	81.6 | 30.3 | 77.8	alliance | horde | 	foreverdb, trainer visto su Forever
-12072		tailoring	trainer	Timothy Worthington	Dustwallow Marsh	66.2	51.8	alliance	foreverdb, trainer visto su Forever
-12073		tailoring	trainer	Timothy Worthington	Dustwallow Marsh	66.2	51.8	alliance	foreverdb, trainer visto su Forever
-12074		tailoring	trainer	Timothy Worthington	Dustwallow Marsh	66.2	51.8	alliance	foreverdb, trainer visto su Forever
+12065		tailoring	trainer	Georgio Bolero | Josef Gregorian | Melanori	Stormwind City | Undercity | Shen'dralas	53.2 | 70.4 | 43.5	81.4 | 30.3 | 77.9	alliance | horde | 	foreverdb, trainer visto su Forever
+12067		tailoring	trainer	Georgio Bolero | Josef Gregorian | Melanori	Stormwind City | Undercity | Shen'dralas	53.2 | 70.4 | 43.5	81.4 | 30.3 | 77.9	alliance | horde | 	foreverdb, trainer visto su Forever
+12069		tailoring	trainer	Daryl Stack | Georgio Bolero | Josef Gregorian	Hillsbrad Foothills | Stormwind City | Undercity	63.6 | 53.2 | 70.4	20.8 | 81.4 | 30.3	horde | alliance | horde	foreverdb, trainer visto su Forever
+12070		tailoring	trainer	Georgio Bolero | Josef Gregorian | Melanori	Stormwind City | Undercity | Shen'dralas	53.2 | 70.4 | 43.5	81.4 | 30.3 | 77.9	alliance | horde | 	foreverdb, trainer visto su Forever
+12072		tailoring	trainer	Daryl Stack | Timothy Worthington	Hillsbrad Foothills | Dustwallow Marsh	63.6 | 66.2	20.8 | 51.8	horde | alliance	foreverdb, trainer visto su Forever
+12073		tailoring	trainer	Daryl Stack | Timothy Worthington	Hillsbrad Foothills | Dustwallow Marsh	63.6 | 66.2	20.8 | 51.8	horde | alliance	foreverdb, trainer visto su Forever
+12074		tailoring	trainer	Daryl Stack | Timothy Worthington	Hillsbrad Foothills | Dustwallow Marsh	63.6 | 66.2	20.8 | 51.8	horde | alliance	foreverdb, trainer visto su Forever
 12077		tailoring	trainer	Daryl Stack | Timothy Worthington	Hillsbrad Foothills | Dustwallow Marsh	63.6 | 66.2	20.8 | 51.8	horde | alliance	foreverdb, trainer visto su Forever
-12079		tailoring	trainer	Timothy Worthington	Dustwallow Marsh	66.2	51.8	alliance	foreverdb, trainer visto su Forever
-12081	10318	tailoring	vendor	Cowardly Crosby	Stranglethorn Vale	27.0	82.6		foreverdb, venditore visto su Forever
+12079		tailoring	trainer	Daryl Stack | Timothy Worthington	Hillsbrad Foothills | Dustwallow Marsh	63.6 | 66.2	20.8 | 51.8	horde | alliance	foreverdb, trainer visto su Forever
+12081	10318	tailoring	vendor	Cowardly Crosby	Stranglethorn Vale	27.0	82.5		foreverdb, venditore visto su Forever
 12088		tailoring	trainer	Daryl Stack | Timothy Worthington	Hillsbrad Foothills | Dustwallow Marsh	63.6 | 66.2	20.8 | 51.8	horde | alliance	foreverdb, trainer visto su Forever
 12092		tailoring	trainer	Daryl Stack | Timothy Worthington	Hillsbrad Foothills | Dustwallow Marsh	63.6 | 66.2	20.8 | 51.8	horde | alliance	foreverdb, trainer visto su Forever
 12584		engineering	trainer	Buzzek Bracketswing | Finbus Geargrind | Franklin Lloyd	Tanaris | Duskwood | Undercity	52.3 | 77.4 | 75.7	27.8 | 48.8 | 73.8	 | alliance | horde	foreverdb, trainer visto su Forever
@@ -336,67 +336,67 @@ spellId	recipeItemId	profession	sourceKind	npcName	zone	x	y	faction	notes
 13622		enchanting	trainer	Gimble Thistlefuzz | Godan | Hgarth	Ironforge | Orgrimmar | Stonetalon Mountains	60.1 | 53.7 | 49.2	45.3 | 38.3 | 57.1	alliance | horde | horde	foreverdb, trainer visto su Forever
 13626		enchanting	trainer	Gimble Thistlefuzz | Godan | Hgarth	Ironforge | Orgrimmar | Stonetalon Mountains	60.1 | 53.7 | 49.2	45.3 | 38.3 | 57.1	alliance | horde | horde	foreverdb, trainer visto su Forever
 13628		enchanting	trainer	Gimble Thistlefuzz | Godan | Hgarth	Ironforge | Orgrimmar | Stonetalon Mountains	60.1 | 53.7 | 49.2	45.3 | 38.3 | 57.1	alliance | horde | horde	foreverdb, trainer visto su Forever
-13631		enchanting	trainer	Hgarth | Kitta Firewind | NPC 251978	Stonetalon Mountains | Elwynn Forest | Alterac Mountains	49.2 | 65.0 | 16.7	57.1 | 70.7 | 62.4	horde | alliance | 	foreverdb, trainer visto su Forever
-13635		enchanting	trainer	Hgarth | Kitta Firewind | NPC 251978	Stonetalon Mountains | Elwynn Forest | Alterac Mountains	49.2 | 65.0 | 16.7	57.1 | 70.7 | 62.4	horde | alliance | 	foreverdb, trainer visto su Forever
-13637		enchanting	trainer	Hgarth | Kitta Firewind | NPC 251978	Stonetalon Mountains | Elwynn Forest | Alterac Mountains	49.2 | 65.0 | 16.7	57.1 | 70.7 | 62.4	horde | alliance | 	foreverdb, trainer visto su Forever
-13640		enchanting	trainer	Hgarth | Kitta Firewind | NPC 251978	Stonetalon Mountains | Elwynn Forest | Alterac Mountains	49.2 | 65.0 | 16.7	57.1 | 70.7 | 62.4	horde | alliance | 	foreverdb, trainer visto su Forever
-13642		enchanting	trainer	Hgarth | Kitta Firewind | NPC 251978	Stonetalon Mountains | Elwynn Forest | Alterac Mountains	49.2 | 65.0 | 16.7	57.1 | 70.7 | 62.4	horde | alliance | 	foreverdb, trainer visto su Forever
-13644		enchanting	trainer	Hgarth | Kitta Firewind | NPC 251978	Stonetalon Mountains | Elwynn Forest | Alterac Mountains	49.2 | 65.0 | 16.7	57.1 | 70.7 | 62.4	horde | alliance | 	foreverdb, trainer visto su Forever
-13648		enchanting	trainer	Hgarth | Kitta Firewind | NPC 251978	Stonetalon Mountains | Elwynn Forest | Alterac Mountains	49.2 | 65.0 | 16.7	57.1 | 70.7 | 62.4	horde | alliance | 	foreverdb, trainer visto su Forever
-13657		enchanting	trainer	Hgarth | Kitta Firewind | NPC 251978	Stonetalon Mountains | Elwynn Forest | Alterac Mountains	49.2 | 65.0 | 16.7	57.1 | 70.7 | 62.4	horde | alliance | 	foreverdb, trainer visto su Forever
-13659		enchanting	trainer	Hgarth | Kitta Firewind | NPC 251978	Stonetalon Mountains | Elwynn Forest | Alterac Mountains	49.2 | 65.0 | 16.7	57.1 | 70.7 | 62.4	horde | alliance | 	foreverdb, trainer visto su Forever
-13661		enchanting	trainer	Hgarth | Kitta Firewind | NPC 251978	Stonetalon Mountains | Elwynn Forest | Alterac Mountains	49.2 | 65.0 | 16.7	57.1 | 70.7 | 62.4	horde | alliance | 	foreverdb, trainer visto su Forever
-13663		enchanting	trainer	Hgarth | Kitta Firewind | NPC 251978	Stonetalon Mountains | Elwynn Forest | Alterac Mountains	49.2 | 65.0 | 16.7	57.1 | 70.7 | 62.4	horde | alliance | 	foreverdb, trainer visto su Forever
-13693		enchanting	trainer	Hgarth | Kitta Firewind | NPC 251978	Stonetalon Mountains | Elwynn Forest | Alterac Mountains	49.2 | 65.0 | 16.7	57.1 | 70.7 | 62.4	horde | alliance | 	foreverdb, trainer visto su Forever
-13695		enchanting	trainer	Hgarth | Kitta Firewind | NPC 251978	Stonetalon Mountains | Elwynn Forest | Alterac Mountains	49.2 | 65.0 | 16.7	57.1 | 70.7 | 62.4	horde | alliance | 	foreverdb, trainer visto su Forever
-13700		enchanting	trainer	Hgarth | Kitta Firewind | NPC 251978	Stonetalon Mountains | Elwynn Forest | Alterac Mountains	49.2 | 65.0 | 16.7	57.1 | 70.7 | 62.4	horde | alliance | 	foreverdb, trainer visto su Forever
-13702		enchanting	trainer	Hgarth | Kitta Firewind | NPC 251978	Stonetalon Mountains | Elwynn Forest | Alterac Mountains	49.2 | 65.0 | 16.7	57.1 | 70.7 | 62.4	horde | alliance | 	foreverdb, trainer visto su Forever
-13746		enchanting	trainer	Hgarth | Kitta Firewind | NPC 251978	Stonetalon Mountains | Elwynn Forest | Alterac Mountains	49.2 | 65.0 | 16.7	57.1 | 70.7 | 62.4	horde | alliance | 	foreverdb, trainer visto su Forever
-13794		enchanting	trainer	Hgarth | Kitta Firewind | NPC 251978	Stonetalon Mountains | Elwynn Forest | Alterac Mountains	49.2 | 65.0 | 16.7	57.1 | 70.7 | 62.4	horde | alliance | 	foreverdb, trainer visto su Forever
-13815		enchanting	trainer	Hgarth | Kitta Firewind | NPC 251978	Stonetalon Mountains | Elwynn Forest | Alterac Mountains	49.2 | 65.0 | 16.7	57.1 | 70.7 | 62.4	horde | alliance | 	foreverdb, trainer visto su Forever
-13822		enchanting	trainer	Hgarth | Kitta Firewind | NPC 251978	Stonetalon Mountains | Elwynn Forest | Alterac Mountains	49.2 | 65.0 | 16.7	57.1 | 70.7 | 62.4	horde | alliance | 	foreverdb, trainer visto su Forever
-13836		enchanting	trainer	Hgarth | Kitta Firewind | NPC 251978	Stonetalon Mountains | Elwynn Forest | Alterac Mountains	49.2 | 65.0 | 16.7	57.1 | 70.7 | 62.4	horde | alliance | 	foreverdb, trainer visto su Forever
-13858		enchanting	trainer	Hgarth | Kitta Firewind | NPC 251978	Stonetalon Mountains | Elwynn Forest | Alterac Mountains	49.2 | 65.0 | 16.7	57.1 | 70.7 | 62.4	horde | alliance | 	foreverdb, trainer visto su Forever
-13887		enchanting	trainer	Hgarth | Kitta Firewind | NPC 251978	Stonetalon Mountains | Elwynn Forest | Alterac Mountains	49.2 | 65.0 | 16.7	57.1 | 70.7 | 62.4	horde | alliance | 	foreverdb, trainer visto su Forever
-13890		enchanting	trainer	Hgarth | Kitta Firewind | NPC 251978	Stonetalon Mountains | Elwynn Forest | Alterac Mountains	49.2 | 65.0 | 16.7	57.1 | 70.7 | 62.4	horde | alliance | 	foreverdb, trainer visto su Forever
+13631		enchanting	trainer	Hgarth | Kitta Firewind | NPC 251978	Stonetalon Mountains | Elwynn Forest | Alterac Mountains	49.2 | 65.0 | 16.8	57.1 | 70.7 | 62.2	horde | alliance | 	foreverdb, trainer visto su Forever
+13635		enchanting	trainer	Hgarth | Kitta Firewind | NPC 251978	Stonetalon Mountains | Elwynn Forest | Alterac Mountains	49.2 | 65.0 | 16.8	57.1 | 70.7 | 62.2	horde | alliance | 	foreverdb, trainer visto su Forever
+13637		enchanting	trainer	Hgarth | Kitta Firewind | NPC 251978	Stonetalon Mountains | Elwynn Forest | Alterac Mountains	49.2 | 65.0 | 16.8	57.1 | 70.7 | 62.2	horde | alliance | 	foreverdb, trainer visto su Forever
+13640		enchanting	trainer	Hgarth | Kitta Firewind | NPC 251978	Stonetalon Mountains | Elwynn Forest | Alterac Mountains	49.2 | 65.0 | 16.8	57.1 | 70.7 | 62.2	horde | alliance | 	foreverdb, trainer visto su Forever
+13642		enchanting	trainer	Hgarth | Kitta Firewind | NPC 251978	Stonetalon Mountains | Elwynn Forest | Alterac Mountains	49.2 | 65.0 | 16.8	57.1 | 70.7 | 62.2	horde | alliance | 	foreverdb, trainer visto su Forever
+13644		enchanting	trainer	Hgarth | Kitta Firewind | NPC 251978	Stonetalon Mountains | Elwynn Forest | Alterac Mountains	49.2 | 65.0 | 16.8	57.1 | 70.7 | 62.2	horde | alliance | 	foreverdb, trainer visto su Forever
+13648		enchanting	trainer	Hgarth | Kitta Firewind | NPC 251978	Stonetalon Mountains | Elwynn Forest | Alterac Mountains	49.2 | 65.0 | 16.8	57.1 | 70.7 | 62.2	horde | alliance | 	foreverdb, trainer visto su Forever
+13657		enchanting	trainer	Hgarth | Kitta Firewind | NPC 251978	Stonetalon Mountains | Elwynn Forest | Alterac Mountains	49.2 | 65.0 | 16.8	57.1 | 70.7 | 62.2	horde | alliance | 	foreverdb, trainer visto su Forever
+13659		enchanting	trainer	Hgarth | Kitta Firewind | NPC 251978	Stonetalon Mountains | Elwynn Forest | Alterac Mountains	49.2 | 65.0 | 16.8	57.1 | 70.7 | 62.2	horde | alliance | 	foreverdb, trainer visto su Forever
+13661		enchanting	trainer	Hgarth | Kitta Firewind | NPC 251978	Stonetalon Mountains | Elwynn Forest | Alterac Mountains	49.2 | 65.0 | 16.8	57.1 | 70.7 | 62.2	horde | alliance | 	foreverdb, trainer visto su Forever
+13663		enchanting	trainer	Hgarth | Kitta Firewind | NPC 251978	Stonetalon Mountains | Elwynn Forest | Alterac Mountains	49.2 | 65.0 | 16.8	57.1 | 70.7 | 62.2	horde | alliance | 	foreverdb, trainer visto su Forever
+13693		enchanting	trainer	Hgarth | Kitta Firewind | NPC 251978	Stonetalon Mountains | Elwynn Forest | Alterac Mountains	49.2 | 65.0 | 16.8	57.1 | 70.7 | 62.2	horde | alliance | 	foreverdb, trainer visto su Forever
+13695		enchanting	trainer	Hgarth | Kitta Firewind | NPC 251978	Stonetalon Mountains | Elwynn Forest | Alterac Mountains	49.2 | 65.0 | 16.8	57.1 | 70.7 | 62.2	horde | alliance | 	foreverdb, trainer visto su Forever
+13700		enchanting	trainer	Hgarth | Kitta Firewind | NPC 251978	Stonetalon Mountains | Elwynn Forest | Alterac Mountains	49.2 | 65.0 | 16.8	57.1 | 70.7 | 62.2	horde | alliance | 	foreverdb, trainer visto su Forever
+13702		enchanting	trainer	Hgarth | Kitta Firewind | NPC 251978	Stonetalon Mountains | Elwynn Forest | Alterac Mountains	49.2 | 65.0 | 16.8	57.1 | 70.7 | 62.2	horde | alliance | 	foreverdb, trainer visto su Forever
+13746		enchanting	trainer	Hgarth | Kitta Firewind | NPC 251978	Stonetalon Mountains | Elwynn Forest | Alterac Mountains	49.2 | 65.0 | 16.8	57.1 | 70.7 | 62.2	horde | alliance | 	foreverdb, trainer visto su Forever
+13794		enchanting	trainer	Hgarth | Kitta Firewind | NPC 251978	Stonetalon Mountains | Elwynn Forest | Alterac Mountains	49.2 | 65.0 | 16.8	57.1 | 70.7 | 62.2	horde | alliance | 	foreverdb, trainer visto su Forever
+13815		enchanting	trainer	Hgarth | Kitta Firewind | NPC 251978	Stonetalon Mountains | Elwynn Forest | Alterac Mountains	49.2 | 65.0 | 16.8	57.1 | 70.7 | 62.2	horde | alliance | 	foreverdb, trainer visto su Forever
+13822		enchanting	trainer	Hgarth | Kitta Firewind | NPC 251978	Stonetalon Mountains | Elwynn Forest | Alterac Mountains	49.2 | 65.0 | 16.8	57.1 | 70.7 | 62.2	horde | alliance | 	foreverdb, trainer visto su Forever
+13836		enchanting	trainer	Hgarth | Kitta Firewind | NPC 251978	Stonetalon Mountains | Elwynn Forest | Alterac Mountains	49.2 | 65.0 | 16.8	57.1 | 70.7 | 62.2	horde | alliance | 	foreverdb, trainer visto su Forever
+13858		enchanting	trainer	Hgarth | Kitta Firewind | NPC 251978	Stonetalon Mountains | Elwynn Forest | Alterac Mountains	49.2 | 65.0 | 16.8	57.1 | 70.7 | 62.2	horde | alliance | 	foreverdb, trainer visto su Forever
+13887		enchanting	trainer	Hgarth | Kitta Firewind | NPC 251978	Stonetalon Mountains | Elwynn Forest | Alterac Mountains	49.2 | 65.0 | 16.8	57.1 | 70.7 | 62.2	horde | alliance | 	foreverdb, trainer visto su Forever
+13890		enchanting	trainer	Hgarth | Kitta Firewind | NPC 251978	Stonetalon Mountains | Elwynn Forest | Alterac Mountains	49.2 | 65.0 | 16.8	57.1 | 70.7 | 62.2	horde | alliance | 	foreverdb, trainer visto su Forever
 14293		enchanting	trainer	Alanna Raveneye | Betty Quin | Eaysaa Brightgust	Teldrassil | Stormwind City | Zephras Isle	36.7 | 53.0 | 59.2	34.2 | 73.8 | 76.4	alliance | alliance | 	foreverdb, trainer visto su Forever
 14379		blacksmithing	trainer	Angus Hammerhand | Clarise Gnarltree	Tirisfal Glades | Duskwood	21.2 | 74.0	45.8 | 48.5	 | alliance	foreverdb, trainer visto su Forever
-14380		blacksmithing	trainer	Brikk Keencraft | NPC 28694	Stranglethorn Vale | Alterac Mountains	29.0 | 19.8	75.5 | 63.4		foreverdb, trainer visto su Forever
+14380		blacksmithing	trainer	Brikk Keencraft	Stranglethorn Vale	29.0	75.5		foreverdb, trainer visto su Forever
 14807		enchanting	trainer	Alanna Raveneye | Betty Quin | Eaysaa Brightgust	Teldrassil | Stormwind City | Zephras Isle	36.7 | 53.0 | 59.2	34.2 | 73.8 | 76.4	alliance | alliance | 	foreverdb, trainer visto su Forever
-14809		enchanting	trainer	Hgarth | Kitta Firewind | NPC 251978	Stonetalon Mountains | Elwynn Forest | Alterac Mountains	49.2 | 65.0 | 16.7	57.1 | 70.7 | 62.4	horde | alliance | 	foreverdb, trainer visto su Forever
-14810		enchanting	trainer	Hgarth | Kitta Firewind | NPC 251978	Stonetalon Mountains | Elwynn Forest | Alterac Mountains	49.2 | 65.0 | 16.7	57.1 | 70.7 | 62.4	horde | alliance | 	foreverdb, trainer visto su Forever
+14809		enchanting	trainer	Hgarth | Kitta Firewind | NPC 251978	Stonetalon Mountains | Elwynn Forest | Alterac Mountains	49.2 | 65.0 | 16.8	57.1 | 70.7 | 62.2	horde | alliance | 	foreverdb, trainer visto su Forever
+14810		enchanting	trainer	Hgarth | Kitta Firewind | NPC 251978	Stonetalon Mountains | Elwynn Forest | Alterac Mountains	49.2 | 65.0 | 16.8	57.1 | 70.7 | 62.2	horde | alliance | 	foreverdb, trainer visto su Forever
 14930		leatherworking	trainer	Drakk Stonehand | Telonis | Una	The Hinterlands | Darnassus | Thunder Bluff	13.4 | 64.2 | 41.8	43.4 | 21.6 | 42.6	alliance | alliance | horde	foreverdb, trainer visto su Forever
 14932		leatherworking	trainer	Drakk Stonehand | Telonis | Una	The Hinterlands | Darnassus | Thunder Bluff	13.4 | 64.2 | 41.8	43.4 | 21.6 | 42.6	alliance | alliance | horde	foreverdb, trainer visto su Forever
 15255		engineering	trainer	Buzzek Bracketswing | NPC 249235 | Roxxik	Tanaris | Mount Hyjal | Orgrimmar	52.3 | 60.2 | 76.1	27.8 | 61.4 | 25.1	 |  | horde	foreverdb, trainer visto su Forever
-15833		alchemy	trainer	Kylanna Windwhisper | Rogvar	Feralas | Swamp of Sorrows	32.6 | 48.4	43.8 | 55.7	alliance | horde	foreverdb, trainer visto su Forever
+15833		alchemy	trainer	Kylanna Windwhisper | NPC 259585 | Rogvar	Feralas | Felwood | Swamp of Sorrows	32.6 | 51.5 | 48.4	43.8 | 82.0 | 55.7	alliance |  | horde	foreverdb, trainer visto su Forever
 15906	12239	cooking	vendor	Super-Seller 680	Desolace	40.5	79.4		foreverdb, venditore visto su Forever
-15972		blacksmithing	trainer	Brikk Keencraft | NPC 28694	Stranglethorn Vale | Alterac Mountains	29.0 | 19.8	75.5 | 63.4		foreverdb, trainer visto su Forever
+15972		blacksmithing	trainer	Brikk Keencraft	Stranglethorn Vale	29.0	75.5		foreverdb, trainer visto su Forever
 16153		mining	trainer	Brek Stonehoof | Brock Stoneseeker | Brom Killian	Thunder Bluff | Loch Modan | Undercity	34.7 | 37.1 | 56.1	57.7 | 47.9 | 37.0	horde | alliance | horde	foreverdb, trainer visto su Forever
 16639		blacksmithing	trainer	Brikk Keencraft	Stranglethorn Vale	29.0	75.5		foreverdb, trainer visto su Forever
 16640		blacksmithing	trainer	Brikk Keencraft	Stranglethorn Vale	29.0	75.5		foreverdb, trainer visto su Forever
 16641		blacksmithing	trainer	Brikk Keencraft	Stranglethorn Vale	29.0	75.5		foreverdb, trainer visto su Forever
-17551		alchemy	trainer	Kylanna Windwhisper | Rogvar	Feralas | Swamp of Sorrows	32.6 | 48.4	43.8 | 55.7	alliance | horde	foreverdb, trainer visto su Forever
+17551		alchemy	trainer	Kylanna Windwhisper | NPC 259585 | Rogvar	Feralas | Felwood | Swamp of Sorrows	32.6 | 51.5 | 48.4	43.8 | 82.0 | 55.7	alliance |  | horde	foreverdb, trainer visto su Forever
 17632	13517	alchemy	vendor	Dala Fairmaw	Mount Hyjal	21.0	78.4		foreverdb, venditore visto su Forever
-18401		tailoring	trainer	Timothy Worthington	Dustwallow Marsh	66.2	51.8	alliance	foreverdb, trainer visto su Forever
-18402		tailoring	trainer	Timothy Worthington	Dustwallow Marsh	66.2	51.8	alliance	foreverdb, trainer visto su Forever
+18401		tailoring	trainer	Daryl Stack | Timothy Worthington	Hillsbrad Foothills | Dustwallow Marsh	63.6 | 66.2	20.8 | 51.8	horde | alliance	foreverdb, trainer visto su Forever
+18402		tailoring	trainer	Daryl Stack | Timothy Worthington	Hillsbrad Foothills | Dustwallow Marsh	63.6 | 66.2	20.8 | 51.8	horde | alliance	foreverdb, trainer visto su Forever
 18405	14468	tailoring	vendor	Qia	Winterspring	61.2	37.2		foreverdb, venditore visto su Forever
 19047		leatherworking	trainer	Drakk Stonehand | Hahrana Ironhide	The Hinterlands | Feralas	13.4 | 74.4	43.4 | 43.1	alliance | horde	foreverdb, trainer visto su Forever
 19050	15726	leatherworking	vendor	Masat T'andr	Swamp of Sorrows	26.3	31.6		foreverdb, venditore visto su Forever
 19058		leatherworking	trainer	Drakk Stonehand | Hahrana Ironhide	The Hinterlands | Feralas	13.4 | 74.4	43.4 | 43.1	alliance | horde	foreverdb, trainer visto su Forever
-19061	15734	leatherworking	vendor	Pratt McGrubben | Jangdor Swiftstrider	Feralas | Feralas	30.6 | 74.4	42.7 | 43.0	alliance | horde	foreverdb, venditore visto su Forever
+19061	15734	leatherworking	vendor	Pratt McGrubben | Jangdor Swiftstrider	Feralas | Feralas	30.6 | 74.4	42.6 | 43.0	alliance | horde	foreverdb, venditore visto su Forever
 19067	15741	leatherworking	vendor	Leonard Porter | Werg Thickblade	Western Plaguelands | Tirisfal Glades	43.0 | 83.3	84.2 | 69.9	alliance | horde	foreverdb, venditore visto su Forever
 19077	15751	leatherworking	vendor	Blimo Gadgetspring	Azshara	45.3	90.8		foreverdb, venditore visto su Forever
-19084	15758	leatherworking	vendor	Nergal	Un'Goro Crater	43.3	7.7		foreverdb, venditore visto su Forever
+19084	15758	leatherworking	vendor	Nergal	Un'Goro Crater	43.3	7.8		foreverdb, venditore visto su Forever
 19567		engineering	trainer	Buzzek Bracketswing | NPC 249235	Tanaris | Mount Hyjal	52.3 | 60.2	27.8 | 61.4		foreverdb, trainer visto su Forever
 19666		blacksmithing	trainer	Angus Hammerhand | Clarise Gnarltree	Tirisfal Glades | Duskwood	21.2 | 74.0	45.8 | 48.5	 | alliance	foreverdb, trainer visto su Forever
 19667		blacksmithing	trainer	Angus Hammerhand | Clarise Gnarltree	Tirisfal Glades | Duskwood	21.2 | 74.0	45.8 | 48.5	 | alliance	foreverdb, trainer visto su Forever
-19668		blacksmithing	trainer	NPC 28694 | Saru Steelfury	Alterac Mountains | Orgrimmar	19.8 | 82.2	63.4 | 23.0	 | horde	foreverdb, trainer visto su Forever
+19668		blacksmithing	trainer	Saru Steelfury	Orgrimmar	82.2	23.0	horde	foreverdb, trainer visto su Forever
 19669		blacksmithing	trainer	Brikk Keencraft	Stranglethorn Vale	29.0	75.5		foreverdb, trainer visto su Forever
 19788		engineering	trainer	Buzzek Bracketswing | NPC 249235	Tanaris | Mount Hyjal	52.3 | 60.2	27.8 | 61.4		foreverdb, trainer visto su Forever
 20015	16224	enchanting	vendor	Lorelae Wintersong	Moonglade	48.4	40.0		foreverdb, venditore visto su Forever
 20026	16221	enchanting	vendor	Qia	Winterspring	61.2	37.2		foreverdb, venditore visto su Forever
 20201		blacksmithing	trainer	Brikk Keencraft	Stranglethorn Vale	29.0	75.5		foreverdb, trainer visto su Forever
-20648		leatherworking	trainer	Aayndia Floralwind | Arthur Moore | Emerii Tallgust	Ashenvale | Undercity | Zephras Isle	35.9 | 70.3 | 63.8	52.1 | 57.8 | 80.7	alliance | horde | 	foreverdb, trainer visto su Forever
+20648		leatherworking	trainer	Aayndia Floralwind | Arthur Moore | Brawn	Ashenvale | Undercity | Stranglethorn Vale	35.9 | 70.3 | 31.7	52.1 | 57.8 | 28.9	alliance | horde | horde	foreverdb, trainer visto su Forever
 20649		leatherworking	trainer	Aayndia Floralwind | Arthur Moore | Brawn	Ashenvale | Undercity | Stranglethorn Vale	35.9 | 70.3 | 31.7	52.1 | 57.8 | 28.9	alliance | horde | horde	foreverdb, trainer visto su Forever
 20650		leatherworking	trainer	Drakk Stonehand | Telonis | Una	The Hinterlands | Darnassus | Thunder Bluff	13.4 | 64.2 | 41.8	43.4 | 21.6 | 42.6	alliance | alliance | horde	foreverdb, trainer visto su Forever
 21175		cooking	trainer	Alegorn | Aska Mistrunner | Cook Torka	Darnassus | Thunder Bluff | Durotar	48.8 | 50.8 | 51.0	21.5 | 52.2 | 42.5	alliance | horde | horde	foreverdb, trainer visto su Forever
@@ -404,19 +404,19 @@ spellId	recipeItemId	profession	sourceKind	npcName	zone	x	y	faction	notes
 22711	18239	leatherworking	vendor	Rikqiz	Stranglethorn Vale	28.5	76.0		foreverdb, venditore visto su Forever
 22808		alchemy	trainer	Ainethil | Doctor Herbert Halsey | Kylanna Windwhisper	Darnassus | Undercity | Feralas	55.1 | 47.8 | 32.6	23.9 | 72.8 | 43.8	alliance | horde | alliance	foreverdb, trainer visto su Forever
 23070		engineering	trainer	Buzzek Bracketswing | NPC 249235	Tanaris | Mount Hyjal	52.3 | 60.2	27.8 | 61.4		foreverdb, trainer visto su Forever
-23077	18652	engineering	vendor	Xizzer Fizzbolt	Winterspring	60.8	38.6		foreverdb, venditore visto su Forever
-23080	18656	engineering	vendor	Xizzer Fizzbolt	Winterspring	60.8	38.6		foreverdb, venditore visto su Forever
+23077	18652	engineering	vendor	Xizzer Fizzbolt	Winterspring	60.8	38.5		foreverdb, venditore visto su Forever
+23080	18656	engineering	vendor	Xizzer Fizzbolt	Winterspring	60.8	38.5		foreverdb, venditore visto su Forever
 23399	18949	leatherworking	vendor	Saenorion | Joseph Moore	Darnassus | Undercity	64.0 | 70.4	22.2 | 58.8	alliance | horde	foreverdb, venditore visto su Forever
 24940	20576	leatherworking	vendor	Amy Davenport	Redridge Mountains	24.0	47.4	alliance	foreverdb, venditore visto su Forever
 28327	22729	engineering	vendor	Gelvas Grimegate	Elwynn Forest	41.5	69.0		foreverdb, venditore visto su Forever
-439086		tailoring	trainer	Georgio Bolero | Josef Gregorian | Melanori	Stormwind City | Undercity | Shen'dralas	53.2 | 70.4 | 43.4	81.6 | 30.3 | 77.8	alliance | horde | 	foreverdb, trainer visto su Forever
-439088		tailoring	trainer	Georgio Bolero | Josef Gregorian | Melanori	Stormwind City | Undercity | Shen'dralas	53.2 | 70.4 | 43.4	81.6 | 30.3 | 77.8	alliance | horde | 	foreverdb, trainer visto su Forever
-439094		tailoring	trainer	Georgio Bolero | Josef Gregorian | Melanori	Stormwind City | Undercity | Shen'dralas	53.2 | 70.4 | 43.4	81.6 | 30.3 | 77.8	alliance | horde | 	foreverdb, trainer visto su Forever
-439098		tailoring	trainer	Georgio Bolero | Josef Gregorian | Melanori	Stormwind City | Undercity | Shen'dralas	53.2 | 70.4 | 43.4	81.6 | 30.3 | 77.8	alliance | horde | 	foreverdb, trainer visto su Forever
-439100		tailoring	trainer	Georgio Bolero | Josef Gregorian | Melanori	Stormwind City | Undercity | Shen'dralas	53.2 | 70.4 | 43.4	81.6 | 30.3 | 77.8	alliance | horde | 	foreverdb, trainer visto su Forever
+439086		tailoring	trainer	Georgio Bolero | Josef Gregorian | Melanori	Stormwind City | Undercity | Shen'dralas	53.2 | 70.4 | 43.5	81.4 | 30.3 | 77.9	alliance | horde | 	foreverdb, trainer visto su Forever
+439088		tailoring	trainer	Georgio Bolero | Josef Gregorian | Melanori	Stormwind City | Undercity | Shen'dralas	53.2 | 70.4 | 43.5	81.4 | 30.3 | 77.9	alliance | horde | 	foreverdb, trainer visto su Forever
+439094		tailoring	trainer	Georgio Bolero | Josef Gregorian | Melanori	Stormwind City | Undercity | Shen'dralas	53.2 | 70.4 | 43.5	81.4 | 30.3 | 77.9	alliance | horde | 	foreverdb, trainer visto su Forever
+439098		tailoring	trainer	Georgio Bolero | Josef Gregorian | Melanori	Stormwind City | Undercity | Shen'dralas	53.2 | 70.4 | 43.5	81.4 | 30.3 | 77.9	alliance | horde | 	foreverdb, trainer visto su Forever
+439100		tailoring	trainer	Georgio Bolero | Josef Gregorian | Melanori	Stormwind City | Undercity | Shen'dralas	53.2 | 70.4 | 43.5	81.4 | 30.3 | 77.9	alliance | horde | 	foreverdb, trainer visto su Forever
 439114		leatherworking	trainer	Drakk Stonehand | Hahrana Ironhide | Telonis	The Hinterlands | Feralas | Darnassus	13.4 | 74.4 | 64.2	43.4 | 43.1 | 21.6	alliance | horde | alliance	foreverdb, trainer visto su Forever
 439116		leatherworking	trainer	Drakk Stonehand | Hahrana Ironhide | Telonis	The Hinterlands | Feralas | Darnassus	13.4 | 74.4 | 64.2	43.4 | 43.1 | 21.6	alliance | horde | alliance	foreverdb, trainer visto su Forever
-439134		enchanting	trainer	Hgarth | Kitta Firewind | NPC 251978	Stonetalon Mountains | Elwynn Forest | Alterac Mountains	49.2 | 65.0 | 16.7	57.1 | 70.7 | 62.4	horde | alliance | 	foreverdb, trainer visto su Forever
+439134		enchanting	trainer	Hgarth | Kitta Firewind | NPC 251978	Stonetalon Mountains | Elwynn Forest | Alterac Mountains	49.2 | 65.0 | 16.8	57.1 | 70.7 | 62.2	horde | alliance | 	foreverdb, trainer visto su Forever
 1213622	249536	enchanting	vendor	Beneris | Alynsia	The Barrens | Redridge Mountains	49.7 | 11.2	29.7 | 71.7	horde | alliance	foreverdb, venditore visto su Forever
 1213626	249534	enchanting	vendor	Beneris | Alynsia	The Barrens | Redridge Mountains	49.7 | 11.2	29.7 | 71.7	horde | alliance	foreverdb, venditore visto su Forever
 1219579	274393	enchanting	vendor	Beneris | Alynsia	The Barrens | Redridge Mountains	49.7 | 11.2	29.7 | 71.7	horde | alliance	foreverdb, venditore visto su Forever
@@ -424,10 +424,10 @@ spellId	recipeItemId	profession	sourceKind	npcName	zone	x	y	faction	notes
 1219587	274399	enchanting	vendor	Beneris | Alynsia	The Barrens | Redridge Mountains	49.7 | 11.2	29.7 | 71.7	horde | alliance	foreverdb, venditore visto su Forever
 1220624	274401	enchanting	vendor	Beneris | Alynsia	The Barrens | Redridge Mountains	49.7 | 11.2	29.7 | 71.7	horde | alliance	foreverdb, venditore visto su Forever
 1229432		leatherworking	trainer	Aayndia Floralwind | Adele Fielder | Chaw Stronghide	Ashenvale | Elwynn Forest | Mulgore	35.9 | 46.3 | 45.0	52.1 | 62.1 | 61.5	alliance | alliance | horde	foreverdb, trainer visto su Forever
-1229504		tailoring	trainer	Bowen Brisboise | Eldrin | Georgio Bolero	Tirisfal Glades | Elwynn Forest | Stormwind City	52.6 | 79.3 | 53.2	55.6 | 69.0 | 81.6	horde | alliance | alliance	foreverdb, trainer visto su Forever
+1229504		tailoring	trainer	Bowen Brisboise | Eldrin | Georgio Bolero	Tirisfal Glades | Elwynn Forest | Stormwind City	52.6 | 79.3 | 53.2	55.6 | 69.0 | 81.4	horde | alliance | alliance	foreverdb, trainer visto su Forever
 1229517		skinning	trainer	Balthus Stoneflayer | Dranh | Helene Peltskinner	Ironforge | The Barrens | Elwynn Forest	39.5 | 45.0 | 46.3	32.6 | 59.0 | 62.3	alliance | horde | alliance	foreverdb, trainer visto su Forever
 1229705		herbalism	trainer	Alma Jainrose | Angrun | Aranae Venomblood	Redridge Mountains | Stranglethorn Vale | Hillsbrad Foothills	16.3 | 32.2 | 61.6	45.6 | 27.5 | 19.7	alliance | horde | horde	foreverdb, trainer visto su Forever
-1229737		cooking	trainer	Cook Torka | Gremlock Pilsnor | Pyall Silentstride	Durotar | Dun Morogh | Mulgore	51.0 | 47.6 | 44.9	42.5 | 52.4 | 61.5	horde | alliance | horde	foreverdb, trainer visto su Forever
+1229737		cooking	trainer	Cook Torka | Gremlock Pilsnor	Durotar | Dun Morogh	51.0 | 47.6	42.5 | 52.4	horde | alliance	foreverdb, trainer visto su Forever
 1229745		fishing	trainer	Androl Oakhand | Armand Cromwell | Arnold Leland	Teldrassil | Undercity | Stormwind City	55.9 | 80.6 | 55.1	93.5 | 31.0 | 69.5	alliance | horde | alliance	foreverdb, trainer visto su Forever
 1230117		first-aid	trainer	Arnok | Byancie | Dannelor	Orgrimmar | Teldrassil | Darnassus	34.3 | 55.3 | 51.6	84.5 | 56.8 | 12.3	horde | alliance | alliance	foreverdb, trainer visto su Forever
 1230161		mining	trainer	Brek Stonehoof | Brock Stoneseeker | Brom Killian	Thunder Bluff | Loch Modan | Undercity	34.7 | 37.1 | 56.1	57.7 | 47.9 | 37.0	horde | alliance | horde	foreverdb, trainer visto su Forever
@@ -438,7 +438,7 @@ spellId	recipeItemId	profession	sourceKind	npcName	zone	x	y	faction	notes
 1231583	241651	alchemy	trainer	Apothecary Renferrel	Silverpine Forest	42.9	40.9	horde	foreverdb, trainer visto su Forever
 1244431		first-aid	trainer	Arnok | Byancie | Dannelor	Orgrimmar | Teldrassil | Darnassus	34.3 | 55.3 | 51.6	84.5 | 56.8 | 12.3	horde | alliance | alliance	foreverdb, trainer visto su Forever
 1244432		first-aid	trainer	Arnok | Byancie | Dannelor	Orgrimmar | Teldrassil | Darnassus	34.3 | 55.3 | 51.6	84.5 | 56.8 | 12.3	horde | alliance | alliance	foreverdb, trainer visto su Forever
-1244433		first-aid	trainer	Arnok | Byancie | Dannelor	Orgrimmar | Teldrassil | Darnassus	34.3 | 55.3 | 51.6	84.5 | 56.8 | 12.3	horde | alliance | alliance	foreverdb, trainer visto su Forever
+1244433		first-aid	trainer	Angelique Butler | Arnok | Byancie	Alterac Mountains | Orgrimmar | Teldrassil	17.2 | 34.3 | 55.3	61.1 | 84.5 | 56.8	 | horde | alliance	foreverdb, trainer visto su Forever
 1244645		alchemy	trainer	Apothecary Renferrel	Silverpine Forest	42.9	40.9	horde	foreverdb, trainer visto su Forever
 1244646		alchemy	trainer	Apothecary Renferrel	Silverpine Forest	42.9	40.9	horde	foreverdb, trainer visto su Forever
 1244647		alchemy	trainer	Apothecary Renferrel	Silverpine Forest	42.9	40.9	horde	foreverdb, trainer visto su Forever
@@ -684,8 +684,8 @@ spellId	recipeItemId	profession	sourceKind	npcName	zone	x	y	faction	notes
 1255144	252763	leatherworking	trainer	Aayndia Floralwind | Adele Fielder | Arthur Moore	Ashenvale | Elwynn Forest | Undercity	35.9 | 46.3 | 70.3	52.1 | 62.1 | 57.8	alliance | alliance | horde	foreverdb, trainer visto su Forever
 1255145	252762	leatherworking	trainer	Aayndia Floralwind | Adele Fielder | Arthur Moore	Ashenvale | Elwynn Forest | Undercity	35.9 | 46.3 | 70.3	52.1 | 62.1 | 57.8	alliance | alliance | horde	foreverdb, trainer visto su Forever
 1255146	252761	leatherworking	trainer	Aayndia Floralwind | Adele Fielder | Arthur Moore	Ashenvale | Elwynn Forest | Undercity	35.9 | 46.3 | 70.3	52.1 | 62.1 | 57.8	alliance | alliance | horde	foreverdb, trainer visto su Forever
-1257368	253886	tailoring	trainer	Bowen Brisboise | Eldrin | Georgio Bolero	Tirisfal Glades | Elwynn Forest | Stormwind City	52.6 | 79.3 | 53.2	55.6 | 69.0 | 81.6	horde | alliance | alliance	foreverdb, trainer visto su Forever
-1257369	253888	tailoring	trainer	Bowen Brisboise | Eldrin | Georgio Bolero	Tirisfal Glades | Elwynn Forest | Stormwind City	52.6 | 79.3 | 53.2	55.6 | 69.0 | 81.6	horde | alliance | alliance	foreverdb, trainer visto su Forever
+1257368	253886	tailoring	trainer	Bowen Brisboise | Eldrin | Georgio Bolero	Tirisfal Glades | Elwynn Forest | Stormwind City	52.6 | 79.3 | 53.2	55.6 | 69.0 | 81.4	horde | alliance | alliance	foreverdb, trainer visto su Forever
+1257369	253888	tailoring	trainer	Bowen Brisboise | Eldrin | Georgio Bolero	Tirisfal Glades | Elwynn Forest | Stormwind City	52.6 | 79.3 | 53.2	55.6 | 69.0 | 81.4	horde | alliance | alliance	foreverdb, trainer visto su Forever
 1257370	253890	tailoring	vendor	Jim'bek | Mivin Shadowweave	The Barrens | Redridge Mountains	49.6 | 10.1	29.5 | 73.1	horde | alliance	foreverdb, venditore visto su Forever
 1257371	253892	tailoring	vendor	Jim'bek | Mivin Shadowweave	The Barrens | Redridge Mountains	49.6 | 10.1	29.5 | 73.1	horde | alliance	foreverdb, venditore visto su Forever
 1257372	253894	tailoring	vendor	Jim'bek | Mivin Shadowweave	The Barrens | Redridge Mountains	49.6 | 10.1	29.5 | 73.1	horde | alliance	foreverdb, venditore visto su Forever
@@ -723,12 +723,12 @@ spellId	recipeItemId	profession	sourceKind	npcName	zone	x	y	faction	notes
 1257422	253994	tailoring	vendor	Jim'bek | Mivin Shadowweave	The Barrens | Redridge Mountains	49.6 | 10.1	29.5 | 73.1	horde | alliance	foreverdb, venditore visto su Forever
 1257423	253996	tailoring	vendor	Jim'bek | Mivin Shadowweave	The Barrens | Redridge Mountains	49.6 | 10.1	29.5 | 73.1	horde | alliance	foreverdb, venditore visto su Forever
 1257424	253998	tailoring	vendor	Jim'bek | Mivin Shadowweave	The Barrens | Redridge Mountains	49.6 | 10.1	29.5 | 73.1	horde | alliance	foreverdb, venditore visto su Forever
-1257426	254002	tailoring	trainer	Georgio Bolero | Grarnik Goodstitch | Jormund Stonebrow	Stormwind City | Stranglethorn Vale | Ironforge	53.2 | 28.7 | 43.4	81.6 | 76.8 | 28.7	alliance |  | alliance	foreverdb, trainer visto su Forever
-1257427	254004	tailoring	trainer	Georgio Bolero | Grarnik Goodstitch | Jormund Stonebrow	Stormwind City | Stranglethorn Vale | Ironforge	53.2 | 28.7 | 43.4	81.6 | 76.8 | 28.7	alliance |  | alliance	foreverdb, trainer visto su Forever
-1257428	254006	tailoring	trainer	Georgio Bolero | Grarnik Goodstitch | Jormund Stonebrow	Stormwind City | Stranglethorn Vale | Ironforge	53.2 | 28.7 | 43.4	81.6 | 76.8 | 28.7	alliance |  | alliance	foreverdb, trainer visto su Forever
-1257429	254008	tailoring	trainer	Georgio Bolero | Grarnik Goodstitch | Jormund Stonebrow	Stormwind City | Stranglethorn Vale | Ironforge	53.2 | 28.7 | 43.4	81.6 | 76.8 | 28.7	alliance |  | alliance	foreverdb, trainer visto su Forever
-1257430	254010	tailoring	trainer	Georgio Bolero | Grarnik Goodstitch | Jormund Stonebrow	Stormwind City | Stranglethorn Vale | Ironforge	53.2 | 28.7 | 43.4	81.6 | 76.8 | 28.7	alliance |  | alliance	foreverdb, trainer visto su Forever
-1257431	254012	tailoring	trainer	Georgio Bolero | Grarnik Goodstitch | Jormund Stonebrow	Stormwind City | Stranglethorn Vale | Ironforge	53.2 | 28.7 | 43.4	81.6 | 76.8 | 28.7	alliance |  | alliance	foreverdb, trainer visto su Forever
+1257426	254002	tailoring	trainer	Georgio Bolero | Grarnik Goodstitch | Jormund Stonebrow	Stormwind City | Stranglethorn Vale | Ironforge	53.2 | 28.7 | 43.4	81.4 | 76.8 | 28.7	alliance |  | alliance	foreverdb, trainer visto su Forever
+1257427	254004	tailoring	trainer	Georgio Bolero | Grarnik Goodstitch | Jormund Stonebrow	Stormwind City | Stranglethorn Vale | Ironforge	53.2 | 28.7 | 43.4	81.4 | 76.8 | 28.7	alliance |  | alliance	foreverdb, trainer visto su Forever
+1257428	254006	tailoring	trainer	Georgio Bolero | Grarnik Goodstitch | Jormund Stonebrow	Stormwind City | Stranglethorn Vale | Ironforge	53.2 | 28.7 | 43.4	81.4 | 76.8 | 28.7	alliance |  | alliance	foreverdb, trainer visto su Forever
+1257429	254008	tailoring	trainer	Georgio Bolero | Grarnik Goodstitch | Jormund Stonebrow	Stormwind City | Stranglethorn Vale | Ironforge	53.2 | 28.7 | 43.4	81.4 | 76.8 | 28.7	alliance |  | alliance	foreverdb, trainer visto su Forever
+1257430	254010	tailoring	trainer	Georgio Bolero | Grarnik Goodstitch | Jormund Stonebrow	Stormwind City | Stranglethorn Vale | Ironforge	53.2 | 28.7 | 43.4	81.4 | 76.8 | 28.7	alliance |  | alliance	foreverdb, trainer visto su Forever
+1257431	254012	tailoring	trainer	Georgio Bolero | Grarnik Goodstitch | Jormund Stonebrow	Stormwind City | Stranglethorn Vale | Ironforge	53.2 | 28.7 | 43.4	81.4 | 76.8 | 28.7	alliance |  | alliance	foreverdb, trainer visto su Forever
 1257437	254024	tailoring	vendor	Jim'bek | Mivin Shadowweave	The Barrens | Redridge Mountains	49.6 | 10.1	29.5 | 73.1	horde | alliance	foreverdb, venditore visto su Forever
 1257438	254026	tailoring	vendor	Jim'bek | Mivin Shadowweave	The Barrens | Redridge Mountains	49.6 | 10.1	29.5 | 73.1	horde | alliance	foreverdb, venditore visto su Forever
 1257439	254028	tailoring	vendor	Jim'bek | Mivin Shadowweave	The Barrens | Redridge Mountains	49.6 | 10.1	29.5 | 73.1	horde | alliance	foreverdb, venditore visto su Forever
@@ -761,9 +761,9 @@ spellId	recipeItemId	profession	sourceKind	npcName	zone	x	y	faction	notes
 1257483	254116	tailoring	vendor	Jim'bek | Mivin Shadowweave	The Barrens | Redridge Mountains	49.6 | 10.1	29.5 | 73.1	horde | alliance	foreverdb, venditore visto su Forever
 1257484	254118	tailoring	vendor	Jim'bek | Mivin Shadowweave	The Barrens | Redridge Mountains	49.6 | 10.1	29.5 | 73.1	horde | alliance	foreverdb, venditore visto su Forever
 1257492	254134	tailoring	vendor	Dala Fairmaw	Mount Hyjal	21.0	78.4		foreverdb, venditore visto su Forever
-1259342		first-aid	trainer	Arnok | Byancie | Dannelor	Orgrimmar | Teldrassil | Darnassus	34.3 | 55.3 | 51.6	84.5 | 56.8 | 12.3	horde | alliance | alliance	foreverdb, trainer visto su Forever
-1259347		first-aid	trainer	Arnok | Byancie | Dannelor	Orgrimmar | Teldrassil | Darnassus	34.3 | 55.3 | 51.6	84.5 | 56.8 | 12.3	horde | alliance | alliance	foreverdb, trainer visto su Forever
-1263425		tailoring	trainer	Bowen Brisboise | Eldrin | Georgio Bolero	Tirisfal Glades | Elwynn Forest | Stormwind City	52.6 | 79.3 | 53.2	55.6 | 69.0 | 81.6	horde | alliance | alliance	foreverdb, trainer visto su Forever
+1259342		first-aid	trainer	Angelique Butler | Arnok | Byancie	Alterac Mountains | Orgrimmar | Teldrassil	17.2 | 34.3 | 55.3	61.1 | 84.5 | 56.8	 | horde | alliance	foreverdb, trainer visto su Forever
+1259347		first-aid	trainer	Angelique Butler | Arnok | Byancie	Alterac Mountains | Orgrimmar | Teldrassil	17.2 | 34.3 | 55.3	61.1 | 84.5 | 56.8	 | horde | alliance	foreverdb, trainer visto su Forever
+1263425		tailoring	trainer	Bowen Brisboise | Eldrin | Georgio Bolero	Tirisfal Glades | Elwynn Forest | Stormwind City	52.6 | 79.3 | 53.2	55.6 | 69.0 | 81.4	horde | alliance | alliance	foreverdb, trainer visto su Forever
 1266893	264201	engineering	vendor	Fizzlefuse | Fritz Fizzle	The Barrens | Redridge Mountains	49.8 | 10.5	29.7 | 74.0	horde | alliance	foreverdb, venditore visto su Forever
 1266905	264202	engineering	vendor	Fizzlefuse | Fritz Fizzle	The Barrens | Redridge Mountains	49.8 | 10.5	29.7 | 74.0	horde | alliance	foreverdb, venditore visto su Forever
 1266906	264203	engineering	vendor	Fizzlefuse | Fritz Fizzle	The Barrens | Redridge Mountains	49.8 | 10.5	29.7 | 74.0	horde | alliance	foreverdb, venditore visto su Forever
