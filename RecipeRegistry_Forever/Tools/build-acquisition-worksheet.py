@@ -519,6 +519,20 @@ def main():
                 if was_empty:
                     from_fdb += 1
 
+    # I drop di foreverdb, scelta dell'utente del 07/12: solo sulle ricette che
+    # dopo tutto il resto sono ancora vuote, e senza aggiungere un tipo a
+    # quelle che qualcosa ce l'hanno. Le zone le ha gia' messe lo scraper.
+    from_fdb_drops = 0
+    drops_path = os.path.join(HERE, "captures", "foreverdb-drops.tsv")
+    if os.path.exists(drops_path):
+        for f in csv.DictReader(open(drops_path, encoding="utf-8"), delimiter="\t"):
+            row = rows_by_spell.get(int(f["spellId"]))
+            if row is None or row["sources"]:
+                continue
+            if add_source(row, source(sourceKind=f["sourceKind"], npcName=f["npcName"],
+                                      zone=f["zone"], bossDrop=f["bossDrop"], notes=f["notes"])):
+                from_fdb_drops += 1
+
     fdb_npcs = {}
     npcs_path = os.path.join(HERE, "captures", "foreverdb-npcs.tsv")
     if os.path.exists(npcs_path):
@@ -689,9 +703,9 @@ def main():
 
     multi = [r for r in rows if len(r["sources"]) > 1]
     print("ricette: %d | in gioco: %d | TBC: %d | scraping: %d | wowhead: %d (+%d trainer TBC corretti)"
-          " | a mano: %d | foreverdb: %d | blueprint: %d | vuote: %d"
+          " | a mano: %d | foreverdb: %d (+%d drop) | blueprint: %d | vuote: %d"
           % (len(rows), from_ingame, from_tbc, from_web, from_wowhead, tbc_trainer_fixed, filled,
-             from_fdb, blueprints, sum(1 for r in rows if not r["sources"])))
+             from_fdb, from_fdb_drops, blueprints, sum(1 for r in rows if not r["sources"])))
     # Contate alla fine, non quando entrano: la correzione dei trainer TBC ne
     # toglie qualcuna che foreverchanges aveva aggiunto.
     extra = Counter(origin(s) for r in multi for s in r["sources"][1:])

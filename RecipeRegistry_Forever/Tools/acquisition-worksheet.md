@@ -40,10 +40,15 @@ pubbliche che sembrano averla sono tutte lo stesso dato di seconda mano:
   companion ha visto su Forever. Si prende solo la seconda parte: trainer
   visti insegnare la ricetta, venditori visti venderla, posizione degli NPC
   visti. Entra per ultimo nel builder, a riempire righe vuote e coordinate
-  mancanti, senza correggere niente. `python Tools/scrape-foreverdb.py`
-  scrive `captures/foreverdb-recipes.tsv` e `captures/foreverdb-npcs.tsv`;
-  `--save <cartella>` tiene gli snapshot scaricati, `--from <cartella>` li
-  rilegge senza rete.
+  mancanti, senza correggere niente. Dal 07/12 anche i suoi drop, in
+  `captures/foreverdb-drops.tsv`, ma solo per le ricette che dopo tutte le
+  altre fonti sono ancora vuote: la zona del mob la mette lo scraper (boss da
+  `bosses.json` del sito, gli altri dalla mappa dove cMaNGOS li fa nascere,
+  se e' un'istanza). `python Tools/scrape-foreverdb.py`
+  scrive `captures/foreverdb-recipes.tsv`, `captures/foreverdb-drops.tsv` e
+  `captures/foreverdb-npcs.tsv`; `--save <cartella>` tiene gli snapshot
+  scaricati (serve una cartella che esiste), `--from <cartella>` li rilegge
+  senza rete.
 
 Quindi le righe vuote qui sono il residuo dopo aver spremuto tutto il
 replicabile: 994 il 24/09, 424 il 25/10 dopo Wowhead. Di queste, 265

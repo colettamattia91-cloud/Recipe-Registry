@@ -18,23 +18,41 @@ foreverchanges e dal dataset TBC, e i drop dalle stesse fonti e da Wowhead
 dell'utente del 18/11: foreverdb entra per ultimo, a riempire le righe vuote e
 le coordinate mancanti.
 
-Scrive due file in captures/:
+**I drop (`d`), dal 07/12**, per le ricette che nessun'altra fonte riempie:
+60 delle 233 vuote li hanno qui, quasi tutte ricette nuove di Forever, e fra
+queste la Bottomless Reagent Bag che l'utente ha droppato a Stratholme. Il
+builder li usa solo su una ricetta ancora vuota. I mob dei drop non sono nella
+tabella NPC del sito, quindi la zona si cerca cosi': il boss in
+`data/bosses.json` (chiave "<mappa>|<nome>"), la mappa nominata da
+`data/dungeons.json`; per un mob qualsiasi la mappa dove cMaNGOS lo fa
+nascere, se e' una sola ed e' un'istanza. E' anagrafica, come il livello del
+mob che il builder prende dallo stesso DB. Fuori dalle istanze cMaNGOS da'
+solo il continente, e la zona resta vuota.
+
+Scrive tre file in captures/:
     foreverdb-recipes.tsv   una riga per ricetta con un trainer o un venditore visti
+    foreverdb-drops.tsv     una riga per ricetta con un drop, mob e zone
     foreverdb-npcs.tsv      gli NPC visti su Forever con mappa e coordinate
 
     python Tools/scrape-foreverdb.py
     python Tools/scrape-foreverdb.py --from <cartella con gli snapshot salvati>
 """
-import argparse, json, os, subprocess, sys
+import argparse, json, os, sqlite3, subprocess, sys
 from collections import Counter
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT_RECIPES = os.path.join(HERE, "captures", "foreverdb-recipes.tsv")
+OUT_DROPS = os.path.join(HERE, "captures", "foreverdb-drops.tsv")
 OUT_NPCS = os.path.join(HERE, "captures", "foreverdb-npcs.tsv")
 BASE = "https://foreverdb.net/data/"
+# Lo stesso DB che build-acquisition-worksheet.py apre per il livello dei mob.
+CMANGOS = os.path.join(os.path.dirname(os.path.dirname(HERE)), "RecipeRegistry", "tools",
+                       "recipe-metadata", "snapshots", "tbc-2.5.5", ".cmangos", "tbcmangos.sqlite")
 
 RECIPE_COLS = ["spellId", "recipeItemId", "profession", "sourceKind", "npcName", "zone",
                "x", "y", "faction", "notes"]
+DROP_COLS = ["spellId", "recipeItemId", "profession", "sourceKind", "npcName", "zone",
+             "bossDrop", "notes"]
 NPC_COLS = ["npcId", "name", "title", "zone", "x", "y", "faction"]
 
 SIDE = {"Alliance": "alliance", "Horde": "horde"}
@@ -83,7 +101,35 @@ def main():
     zones = {z["m"]: z["n"] for z in load("maps/zones.json")["zones"] if "m" in z}
     index = load("professions.json")
 
-    recipes, npcs = [], {}
+    # Dove sta il mob di un drop: vedi la docstring.
+    instances = {d["id"]: d["n"] for d in load("dungeons.json")}
+    boss_map, boss_by_name = {}, {}
+    for key, boss in load("bosses.json")["bosses"].items():
+        map_id, _, boss_name = key.partition("|")
+        for npc_id in boss.get("npc") or []:
+            boss_map[npc_id] = int(map_id)
+        boss_by_name.setdefault(boss_name.lower(), set()).add(int(map_id))
+    spawn = sqlite3.connect(CMANGOS).cursor() if os.path.exists(CMANGOS) else None
+    if spawn is None:
+        print("attenzione: manca %s, i mob che non sono boss restano senza zona" % CMANGOS)
+
+    def drop_place(npc_id, name):
+        """(zona, e' un boss) del mob di un drop; zona vuota se non si sa."""
+        if boss_map.get(npc_id) in instances:
+            return instances[boss_map[npc_id]], True
+        # Lo stesso boss con un altro id (le versioni dell'incontro): il nome
+        # basta se porta a un'istanza sola.
+        maps = boss_by_name.get(name.lower(), set())
+        if len(maps) == 1 and next(iter(maps)) in instances:
+            return instances[next(iter(maps))], True
+        if spawn is not None:
+            got = {m for (m,) in spawn.execute("select distinct map from creature where id=?",
+                                               (npc_id,))}
+            if len(got) == 1 and next(iter(got)) in instances:
+                return instances[next(iter(got))], False
+        return "", False
+
+    recipes, drops, npcs = [], [], {}
     for prof in index["professions"]:
         data = load("profguides/learn-%s.json" % prof["slug"])
         if len(data["r"]) != prof["count"]:
@@ -115,6 +161,20 @@ def main():
             place(int(npc_id))
 
         for spell, r in data["r"].items():
+            # Solo le voci "drop": "world" e "object" stanno solo negli elenchi
+            # lunghi delle ricette vanilla, e non si e' verificato cosa dicano.
+            mobs = [e for e in r.get("d") or [] if e[0] == "drop" and e[1]]
+            if mobs:
+                where = [drop_place(e[3], e[1]) for e in mobs]
+                drops.append({
+                    "spellId": spell, "recipeItemId": r.get("book") or "",
+                    "profession": prof["slug"], "sourceKind": "drop",
+                    "npcName": " | ".join(e[1] for e in mobs),
+                    "zone": " | ".join(z for z, _ in where) if any(z for z, _ in where) else "",
+                    "bossDrop": "true" if all(b for _, b in where) else "",
+                    "notes": "foreverdb, drop",
+                })
+
             kind, spots = "", []
             if r.get("fv"):
                 # fv da' i nomi; la posizione sta negli NPC trainer della
@@ -154,12 +214,18 @@ def main():
             })
 
     recipes.sort(key=lambda r: int(r["spellId"]))
+    drops.sort(key=lambda r: int(r["spellId"]))
     write_tsv(OUT_RECIPES, RECIPE_COLS, recipes)
+    write_tsv(OUT_DROPS, DROP_COLS, drops)
     write_tsv(OUT_NPCS, NPC_COLS, sorted(npcs.values(), key=lambda n: (n["name"], n["npcId"])))
 
     print("ricette con trainer o venditore visti: %d -> %s" % (len(recipes), OUT_RECIPES))
     for kind, n in Counter(r["sourceKind"] for r in recipes).most_common():
         print("   %-8s %d" % (kind, n))
+    mobs = sum(len(d["npcName"].split(" | ")) for d in drops)
+    placed = sum(1 for d in drops for z in d["zone"].split(" | ") if z)
+    print("ricette con un drop: %d -> %s (mob con la zona: %d su %d)"
+          % (len(drops), OUT_DROPS, placed, mobs))
     print("NPC visti con coordinate: %d -> %s" % (len(npcs), OUT_NPCS))
 
 
