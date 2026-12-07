@@ -11,7 +11,7 @@ All notable changes to this addon are documented in this file.
 
 ### Changed
 
-- **25 recipes show updated information on where to get them.**
+- **22 recipes show updated information on where to get them.**
 
 ## [0.2.2] - 2026-12-03
 

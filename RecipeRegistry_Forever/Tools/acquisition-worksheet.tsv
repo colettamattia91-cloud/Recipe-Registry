@@ -980,7 +980,7 @@ tailoring	300	Pauldrons of Conviction	1292963	273994	forever	vendor	Aisarra Nigh
 tailoring	300	Rime-encrusted Boots	1306542	279317	forever											
 tailoring	300	Robes of Fiery Devastation	1306540	279315	forever											
 tailoring	300	Treads of Conviction	1292960	273991	forever	vendor	Aisarra Nightmeadow	Mount Hyjal								foreverchanges, letto da db
-tailoring		Faction Banner	1263425		forever	blueprint										Blueprint dal client
+tailoring		Faction Banner	1263425		forever	blueprint	Bowen Brisboise | Eldrin | Georgio Bolero	Tirisfal Glades | Elwynn Forest | Stormwind City	52.6 | 79.3 | 53.3	55.6 | 69.0 | 81.4	horde | alliance | alliance					Blueprint di tier 1, dal trainer a 20; trainer di foreverdb del 03/12, che il 07/12 non la pubblica piu' (07/12) + Blueprint dal client
 alchemy	50	Elixir of Minor Agility	3230	2553	vanilla	worldDrop							true			da vanilla, dataset TBC
 alchemy	50	Elixir of Minor Fortitude	2334	2554	vanilla	trainer										da vanilla, dataset TBC
 alchemy	50	Minor Discolored Healing Potion	4508	4597	vanilla	quest		Silverpine Forest			horde					da vanilla, dataset TBC
@@ -1639,7 +1639,7 @@ enchanting		Enchanted Lute	1230643		sod	blueprint	Alanna Raveneye | Betty Quin |
 enchanting		Enchanted Thorium	17180		vanilla	trainer										da vanilla, dataset TBC
 enchanting		Greater Magic Wand	14807		vanilla	trainer										da vanilla, dataset TBC
 enchanting		Greater Mystic Wand	14810		vanilla	trainer										da vanilla, dataset TBC
-enchanting		Greater Mystic Wand	439134		sod											
+enchanting		Greater Mystic Wand	439134		sod	trainer	Hgarth | Kitta Firewind | NPC 251978	Stonetalon Mountains | Elwynn Forest | Alterac Mountains	49.2 | 65.0 | 16.8	57.1 | 70.7 | 62.2	horde | alliance | 					utente: la insegna il trainer (07/12); trainer di foreverdb del 03/12, che il 07/12 non la pubblica piu'
 enchanting		Lesser Magic Wand	14293		vanilla	trainer										da vanilla, dataset TBC
 enchanting		Lesser Mystic Wand	14809		vanilla	trainer										da vanilla, dataset TBC
 enchanting		Minor Wizard Oil	25124	20751	vanilla	vendor	Kania | Thaddeus Webb | Lilly	Silithus | Undercity | Silverpine Forest	52.0 | 62.1 | 43.1	39.6 | 60.7 | 50.7	 | horde | horde					da vanilla, dataset TBC + tolti a mano: Erilia + coordinate da foreverdb
@@ -2370,7 +2370,7 @@ tailoring		Dreamweave Circlet	12092		vanilla	trainer										da vanilla, datase
 tailoring		Dreamweave Gloves	12067		vanilla	trainer										da vanilla, dataset TBC
 tailoring		Dreamweave Vest	12070		vanilla	trainer										da vanilla, dataset TBC
 tailoring		Earthen Vest	8764		vanilla	trainer										da vanilla, dataset TBC
-tailoring		Faction Banner	1229504		sod	blueprint										Blueprint dal client
+tailoring		Faction Banner	1229504		sod	blueprint	Bowen Brisboise | Eldrin | Georgio Bolero	Tirisfal Glades | Elwynn Forest | Stormwind City	52.6 | 79.3 | 53.3	55.6 | 69.0 | 81.4	horde | alliance | alliance					Blueprint di tier 1, dal trainer a 20; trainer di foreverdb del 03/12, che il 07/12 non la pubblica piu' (07/12) + Blueprint dal client
 tailoring		Felcloth Bag	26086	21369	vanilla	drop	Jandice Barov	Scholomance							61-61	da vanilla, dataset TBC
 tailoring		Formal White Shirt	3871		vanilla	trainer										da vanilla, dataset TBC
 tailoring		Glacial Cloak	28208	22685	vanilla	vendor	Master Craftsman Omarion	Naxxramas								da vanilla, dataset TBC

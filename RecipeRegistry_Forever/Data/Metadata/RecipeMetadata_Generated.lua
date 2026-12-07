@@ -31,8 +31,8 @@
 --   bopOutput         2055  (datamining) se il prodotto e' legato quando si raccoglie
 --   recipeItemId      2002  (datamining) l'oggetto che insegna la ricetta
 --   removed            284  (datamining) nei dati del client ma non nel gioco
---   sourceKind        2032  (a mano) da dove si ottiene
---   sourcePlaces      1386  (a mano) chi la vende o la droppa, e dove
+--   sourceKind        2033  (a mano) da dove si ottiene
+--   sourcePlaces      1389  (a mano) chi la vende o la droppa, e dove
 --   alsoSources        165  (a mano) le provenienze oltre la principale
 --
 -- Quello che ancora manca, e da dove dovra' arrivare:
@@ -22796,6 +22796,8 @@ RecipeRegistryRecipeMetadata = {
             expansion = "vanilla",
             createdItemId = 217287,
             bopOutput = false,
+            sourceKind = "trainer",
+            sourcePlaces = { { name = "Hgarth", zone = 35, x = 49.2, y = 57.1, faction = "horde" }, { name = "Kitta Firewind", zone = 36, x = 65, y = 70.7, faction = "alliance" }, { name = "NPC 251978", zone = 10, x = 16.8, y = 62.2 } },
             category = "c2595",
             sortOrder = 9999,
             skillLevels = { 1, 195, 215, 235 },
@@ -26701,6 +26703,7 @@ RecipeRegistryRecipeMetadata = {
             createdItemId = 279972,
             bopOutput = false,
             sourceKind = "blueprint",
+            sourcePlaces = { { name = "Bowen Brisboise", zone = 37, x = 52.6, y = 55.6, faction = "horde" }, { name = "Eldrin", zone = 36, x = 79.3, y = 69, faction = "alliance" }, { name = "Georgio Bolero", zone = 1, x = 53.3, y = 81.4, faction = "alliance" } },
             category = "c2591",
             sortOrder = 1,
             requiredSkill = 20,
@@ -39267,6 +39270,7 @@ RecipeRegistryRecipeMetadata = {
             createdItemId = 279973,
             bopOutput = false,
             sourceKind = "blueprint",
+            sourcePlaces = { { name = "Bowen Brisboise", zone = 37, x = 52.6, y = 55.6, faction = "horde" }, { name = "Eldrin", zone = 36, x = 79.3, y = 69, faction = "alliance" }, { name = "Georgio Bolero", zone = 1, x = 53.3, y = 81.4, faction = "alliance" } },
             category = "c2591",
             sortOrder = 1,
             requiredSkill = 20,
