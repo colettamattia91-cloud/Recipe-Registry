@@ -2,6 +2,17 @@
 
 All notable changes to this addon are documented in this file.
 
+## [0.2.3] - 2026-12-07
+
+### Added
+
+- **65 more recipes show where to get them.**
+- **Coordinates for the vendors and trainers of 27 more recipes.**
+
+### Changed
+
+- **32 recipes show updated information on where to get them.**
+
 ## [0.2.2] - 2026-12-03
 
 ### Added
