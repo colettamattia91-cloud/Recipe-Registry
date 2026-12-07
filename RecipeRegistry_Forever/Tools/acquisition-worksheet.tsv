@@ -33,7 +33,7 @@ alchemy	195	Greater Cleric's Elixir	1250782	250369	forever	vendor	Nina Surefire 
 alchemy	195	Potion of Predatory Senses	1250776	250363	forever	drop	Nether Sorceress	Desolace							39-40	foreverchanges, letto da addon
 alchemy	200	Elixir of Greater Fortitude	1250784	250371	forever	vendor	Nina Surefire | Apothecary Durelle	Three Corners, Redridge Mountains | The Barrens	10.9 | 49.9	72.5 | 29.6	alliance | horde					foreverchanges, letto da db + catturato in gioco
 alchemy	230	Superior Mender's Potion	1251745	250992	forever											ignota anche alla community [foreverchanges 2026-09-24]
-alchemy	235	Superior Spellblasting Potion	1251733	250980	forever											ignota anche alla community [foreverchanges 2026-09-24]
+alchemy	235	Superior Spellblasting Potion	1251733	250980	forever	drop	Spitelash Screamer	Azshara							47-48	foreverchanges, letto da addon
 alchemy	240	Superior Frenzy Potion	1251739	250986	forever	drop	Northspring Roguefeather	Feralas							48-49	foreverchanges, letto da addon
 alchemy	245	Dragonfire Potion	1251751	250997	forever	vendor	Nina Surefire | Apothecary Durelle	Three Corners, Redridge Mountains | The Barrens	10.9 | 49.9	72.5 | 29.6	alliance | horde					foreverchanges, letto da db + catturato in gioco
 alchemy	250	Distilled Firewater	1244421	236754	forever											
@@ -69,9 +69,9 @@ alchemy		Minor Arcane Elixir	1245246		forever	vendor										quartermaster a Me
 alchemy		Sulfuric Acid	1249633		forever	trainer	Ainethil | Alchemist Mallory | Bena Winterhoof	Darnassus | Elwynn Forest | Thunder Bluff	55.1 | 39.9 | 46.7	23.9 | 48.4 | 33.6	alliance | alliance | horde					foreverdb, trainer visto su Forever
 alchemy		Superior Discolored Healing Potion	1244648		forever	trainer	Apothecary Renferrel	Silverpine Forest	42.9	40.9	horde					foreverdb, trainer visto su Forever
 alchemy		Viridian Dye	1249632		forever	trainer	Ainethil | Doctor Herbert Halsey | Kylanna Windwhisper	Darnassus | Undercity | Feralas	55.1 | 47.8 | 32.6	23.9 | 72.8 | 43.8	alliance | horde | alliance					foreverdb, trainer visto su Forever
-blacksmithing	35	Gemmed Copper Boots	1252229	251332	forever	trainer	Aedi Thriceforged | Alphonse Dumas | Angus Hammerhand	Zephras Isle | Riverglades | Tirisfal Glades	44.8 | 64.4 | 21.2	44.4 | 82.0 | 45.8						foreverdb, trainer visto su Forever
-blacksmithing	35	Glowing Copper Boots	1252231	251334	forever	trainer	Aedi Thriceforged | Alphonse Dumas | Angus Hammerhand	Zephras Isle | Riverglades | Tirisfal Glades	44.8 | 64.4 | 21.2	44.4 | 82.0 | 45.8						foreverdb, trainer visto su Forever
-blacksmithing	35	Strange Copper Boots	1252230	251333	forever	trainer	Aedi Thriceforged | Alphonse Dumas | Angus Hammerhand	Zephras Isle | Riverglades | Tirisfal Glades	44.8 | 64.4 | 21.2	44.4 | 82.0 | 45.8						foreverdb, trainer visto su Forever
+blacksmithing	35	Gemmed Copper Boots	1252229	251332	forever	trainer	Aedi Thriceforged | Alard Schmied | Alphonse Dumas	Zephras Isle | Alterac Mountains | Riverglades	44.9 | 19.8 | 64.4	44.4 | 63.4 | 82.0						foreverdb, trainer visto su Forever
+blacksmithing	35	Glowing Copper Boots	1252231	251334	forever	trainer	Aedi Thriceforged | Alard Schmied | Alphonse Dumas	Zephras Isle | Alterac Mountains | Riverglades	44.9 | 19.8 | 64.4	44.4 | 63.4 | 82.0						foreverdb, trainer visto su Forever
+blacksmithing	35	Strange Copper Boots	1252230	251333	forever	trainer	Aedi Thriceforged | Alard Schmied | Alphonse Dumas	Zephras Isle | Alterac Mountains | Riverglades	44.9 | 19.8 | 64.4	44.4 | 63.4 | 82.0						foreverdb, trainer visto su Forever
 blacksmithing	45	Acolyte's Chain Belt	1252265	251368	forever	vendor	Stondry Darkhammer | Gor'mak	Three Corners, Redridge Mountains | The Barrens	10.4 | 49.8	74.8 | 29.7	alliance | horde					foreverchanges, letto da db + catturato in gioco
 blacksmithing	45	Crusader's Chain Belt	1252266	251369	forever	vendor	Stondry Darkhammer | Gor'mak	Three Corners, Redridge Mountains | The Barrens	10.4 | 49.8	74.8 | 29.7	alliance | horde					foreverchanges, letto da db + catturato in gioco
 blacksmithing	45	Guard's Chain Belt	1252263	251366	forever	vendor	Stondry Darkhammer | Gor'mak	Three Corners, Redridge Mountains | The Barrens	10.4 | 49.8	74.8 | 29.7	alliance | horde					foreverchanges, letto da db + catturato in gioco
@@ -157,11 +157,11 @@ blacksmithing	130	Iron Fists	1252353	251456	forever	drop	Bleakheart Hellcaller	A
 blacksmithing	140	Anvil	1263041	273086	forever	blueprint	Gilnid	The Deadmines							20-20	wowhead, elenco + Blueprint dal client
 blacksmithing	145	Hard Gold Cuirass	1252282	251385	forever	drop	Screeching Roguefeather	Thousand Needles							29-30	foreverchanges, letto da addon
 blacksmithing	150	Hard Gold Boots	1252283	251386	forever	drop	Syndicate Highwayman	Arathi Highlands							30-31	foreverchanges, letto da db
-blacksmithing	150	Justicar's Belt	1252309	251412	forever	trainer	Angus Hammerhand | Brikk Keencraft	Tirisfal Glades | Stranglethorn Vale	21.2 | 29.0	45.8 | 75.5						foreverdb, trainer visto su Forever
-blacksmithing	150	Officer's Belt	1252305	251408	forever	trainer	Angus Hammerhand | Brikk Keencraft	Tirisfal Glades | Stranglethorn Vale	21.2 | 29.0	45.8 | 75.5						foreverdb, trainer visto su Forever
-blacksmithing	150	Prefect's Belt	1252308	251411	forever	trainer	Angus Hammerhand | Brikk Keencraft	Tirisfal Glades | Stranglethorn Vale	21.2 | 29.0	45.8 | 75.5						foreverdb, trainer visto su Forever
-blacksmithing	150	Sentinel's Belt	1252306	251409	forever	trainer	Angus Hammerhand | Brikk Keencraft	Tirisfal Glades | Stranglethorn Vale	21.2 | 29.0	45.8 | 75.5						foreverdb, trainer visto su Forever
-blacksmithing	150	Warder's Belt	1252307	251410	forever	trainer	Angus Hammerhand | Brikk Keencraft	Tirisfal Glades | Stranglethorn Vale	21.2 | 29.0	45.8 | 75.5						foreverdb, trainer visto su Forever
+blacksmithing	150	Justicar's Belt	1252309	251412	forever	trainer	Alard Schmied | Angus Hammerhand	Alterac Mountains | Tirisfal Glades	19.8 | 21.2	63.4 | 45.8						foreverdb, trainer visto su Forever
+blacksmithing	150	Officer's Belt	1252305	251408	forever	trainer	Alard Schmied | Angus Hammerhand	Alterac Mountains | Tirisfal Glades	19.8 | 21.2	63.4 | 45.8						foreverdb, trainer visto su Forever
+blacksmithing	150	Prefect's Belt	1252308	251411	forever	trainer	Alard Schmied | Angus Hammerhand	Alterac Mountains | Tirisfal Glades	19.8 | 21.2	63.4 | 45.8						foreverdb, trainer visto su Forever
+blacksmithing	150	Sentinel's Belt	1252306	251409	forever	trainer	Alard Schmied | Angus Hammerhand	Alterac Mountains | Tirisfal Glades	19.8 | 21.2	63.4 | 45.8						foreverdb, trainer visto su Forever
+blacksmithing	150	Warder's Belt	1252307	251410	forever	trainer	Alard Schmied | Angus Hammerhand	Alterac Mountains | Tirisfal Glades	19.8 | 21.2	63.4 | 45.8						foreverdb, trainer visto su Forever
 blacksmithing	160	Hard Gold Bracers	1252284	251387	forever	drop	Slitherblade Naga	Desolace							32-33	foreverchanges, letto da addon
 blacksmithing	160	Steel Spear	1252354	251457	forever	drop	Saltstone Crystalhide	Thousand Needles							32-33	foreverchanges, letto da addon
 blacksmithing	165	Hard Gold Leggings	1252285	251388	forever	drop	Kurzen Jungle Fighter	Stranglethorn Vale							32-33	foreverchanges, letto da addon
@@ -210,7 +210,7 @@ blacksmithing	225	Prefect's Wristguards	1252333	251436	forever	vendor	Stondry Da
 blacksmithing	225	Sentinel's Wristguards	1252331	251434	forever	vendor	Stondry Darkhammer | Gor'mak	Three Corners, Redridge Mountains | The Barrens	10.4 | 49.8	74.8 | 29.7	alliance | horde					foreverchanges, letto da db + catturato in gioco
 blacksmithing	225	Warder's Wristguards	1252332	251435	forever	vendor	Stondry Darkhammer | Gor'mak	Three Corners, Redridge Mountains | The Barrens	10.4 | 49.8	74.8 | 29.7	alliance | horde					foreverchanges, letto da db + catturato in gioco
 blacksmithing	240	Blessed Plate Boots	1252336	251439	forever	drop	Dark Iron Lookout | Dark Iron Taskmaster	Searing Gorge | Searing Gorge								foreverchanges, letto da addon
-blacksmithing	240	Blessed Plate Pauldrons	1252335	251438	forever	drop	Highborne Lichling | Highborne Apparition	Azshara | Azshara								foreverchanges, letto da addon
+blacksmithing	240	Blessed Plate Pauldrons	1252335	251438	forever	drop	Highborne Apparition | Highborne Lichling	Azshara | Azshara								foreverchanges, letto da addon
 blacksmithing	240	Justicar's Sabatons	1252314	251417	forever	vendor	Stondry Darkhammer | Gor'mak	Three Corners, Redridge Mountains | The Barrens	10.4 | 49.8	74.8 | 29.7	alliance | horde					foreverchanges, letto da db + catturato in gioco
 blacksmithing	240	Officer's Sabatons	1252310	251413	forever	vendor	Stondry Darkhammer | Gor'mak	Three Corners, Redridge Mountains | The Barrens	10.4 | 49.8	74.8 | 29.7	alliance | horde					foreverchanges, letto da db + catturato in gioco
 blacksmithing	240	Prefect's Sabatons	1252313	251416	forever	vendor	Stondry Darkhammer | Gor'mak	Three Corners, Redridge Mountains | The Barrens	10.4 | 49.8	74.8 | 29.7	alliance | horde					foreverchanges, letto da db + catturato in gioco
@@ -229,21 +229,21 @@ blacksmithing	250	Thorium Cestus	1252363	251466	forever	vendor	Stondry Darkhamme
 blacksmithing	250	Thorium Greatmace	1252362	251465	forever	vendor	Stondry Darkhammer | Gor'mak	Three Corners, Redridge Mountains | The Barrens	10.4 | 49.8	74.8 | 29.7	alliance | horde					foreverchanges, letto da db + catturato in gioco
 blacksmithing	250	Warder's Gloves	1252302	251405	forever											
 blacksmithing	250	Warder's Waistguard	1252322	251425	forever	vendor	Stondry Darkhammer | Gor'mak	Three Corners, Redridge Mountains | The Barrens	10.4 | 49.8	74.8 | 29.7	alliance | horde					foreverchanges, letto da db + catturato in gioco
-blacksmithing	255	Blessed Plate Bracers	1252339	251442	forever											
+blacksmithing	255	Blessed Plate Bracers	1252339	251442	forever	drop	Jadefire Trickster	Felwood							52-53	foreverchanges, letto da addon
 blacksmithing	255	Imperial Plate Gauntlets	1252338	251441	forever	drop	Blood Elf Reclaimer	Azshara							52-53	foreverchanges, letto da addon
 blacksmithing	260	Thorium Poleaxe	1252364	251467	forever											
 blacksmithing	270	Arcanite Blacksmith Hammer	1317964	285291	forever	vendor	Gor'mak | Stondry Darkhammer	The Barrens | Redridge Mountains	49.8 | 10.3	29.7 | 74.6	horde | alliance					wowhead + coordinate da foreverdb
-blacksmithing	270	Blessed Plate Belt	1252341	251444	forever	drop	Plaguebat | Plaguehound Runt | Noxious Plaguebat	Eastern Plaguelands | Eastern Plaguelands | Eastern Plaguelands								foreverchanges, letto da addon
-blacksmithing	270	Blessed Plate Leggings	1252340	251443	forever	drop	Raging Owlbeast	Winterspring							54-56	foreverchanges, letto da addon
+blacksmithing	270	Blessed Plate Belt	1252341	251444	forever	drop	Plaguehound Runt | Plaguebat | Noxious Plaguebat	Eastern Plaguelands | Eastern Plaguelands | Eastern Plaguelands								foreverchanges, letto da addon
+blacksmithing	270	Blessed Plate Leggings	1252340	251443	forever	drop	Raging Owlbeast | Crazed Owlbeast | Moontouched Owlbeast	Winterspring | Winterspring | Winterspring								foreverchanges, letto da addon
 blacksmithing	270	Bold Dirk	1252365	251468	forever	vendor	Pexmit	Mount Hyjal								foreverchanges, letto da addon
-blacksmithing	275	Blessed Plate Helm	1252342	251445	forever	drop	Scarlet Paladin	Western Plaguelands							55-56	foreverchanges, letto da addon
-blacksmithing	280	Blessed Plate Chest	1252343	251446	forever	drop	Wormwing Ambusher | Zarrat Wormwing | Wormwing Harpy | Wormwing Windwitch	Mount Hyjal | Mount Hyjal | Mount Hyjal | Mount Hyjal								foreverchanges, letto da addon
-blacksmithing	285	Clutchlord's Grips	1297141	275601	forever	vendor	Vargus	Silithus	51.2	38.7						foreverchanges, letto da addon + coordinate da foreverdb
-blacksmithing	285	Goregasher Grips	1297138	275598	forever	vendor	Vargus	Silithus	51.2	38.7						foreverchanges, letto da addon + coordinate da foreverdb
-blacksmithing	290	Clutchlord's Support	1297142	275602	forever	vendor	Vargus	Silithus	51.2	38.7						foreverchanges, letto da addon + coordinate da foreverdb
-blacksmithing	290	Goregasher Support	1297139	275599	forever	vendor	Vargus	Silithus	51.2	38.7						foreverchanges, letto da addon + coordinate da foreverdb
-blacksmithing	295	Clutchlord's Stompers	1297143	275603	forever	vendor	Vargus	Silithus	51.2	38.7						foreverchanges, letto da addon + coordinate da foreverdb
-blacksmithing	295	Goregasher Stompers	1297140	275600	forever	vendor	Vargus	Silithus	51.2	38.7						foreverchanges, letto da addon + coordinate da foreverdb
+blacksmithing	275	Blessed Plate Helm	1252342	251445	forever	drop	Scarlet Sentinel | Scarlet Paladin	Western Plaguelands | Western Plaguelands								foreverchanges, letto da addon
+blacksmithing	280	Blessed Plate Chest	1252343	251446	forever	drop	Wormwing Harpy | Wormwing Ambusher | Zarrat Wormwing | Wormwing Windwitch	Mount Hyjal | Mount Hyjal | Mount Hyjal | Mount Hyjal								foreverchanges, letto da addon
+blacksmithing	285	Clutchlord's Grips	1297141	275601	forever	vendor	Vargus	Silithus	51.1	38.9						foreverchanges, letto da addon + coordinate da foreverdb
+blacksmithing	285	Goregasher Grips	1297138	275598	forever	vendor	Vargus	Silithus	51.1	38.9						foreverchanges, letto da addon + coordinate da foreverdb
+blacksmithing	290	Clutchlord's Support	1297142	275602	forever	vendor	Vargus	Silithus	51.1	38.9						foreverchanges, letto da addon + coordinate da foreverdb
+blacksmithing	290	Goregasher Support	1297139	275599	forever	vendor	Vargus	Silithus	51.1	38.9						foreverchanges, letto da addon + coordinate da foreverdb
+blacksmithing	295	Clutchlord's Stompers	1297143	275603	forever	vendor	Vargus	Silithus	51.1	38.9						foreverchanges, letto da addon + coordinate da foreverdb
+blacksmithing	295	Goregasher Stompers	1297140	275600	forever	vendor	Vargus	Silithus	51.1	38.9						foreverchanges, letto da addon + coordinate da foreverdb
 blacksmithing	300	Azerothium Legplates	1306539	279314	forever											
 blacksmithing	300	Bagh Nakh	1252367	251470	forever	vendor	Meilosh	Felwood								foreverchanges, letto da addon
 blacksmithing	300	Breastplate of Salvation	1252350	251453	forever											
@@ -291,7 +291,7 @@ cooking	35	Pincer Bites	1270635	263513	forever	quest	Crab Season	Zephras Isle			
 cooking	75	Breakfast Omelette	1250157	250188	forever	drop	Dire Condor	Redridge Mountains							18-19	foreverchanges, letto da addon
 cooking	75	Twice-Spiced Raptor Slice	1250154	250185	forever	drop	Young Stranglethorn Raptor	Stranglethorn Vale							30-31	foreverchanges, letto da addon
 cooking	75	Twice-Spiced Raptor Slice	1250154	250185	forever	quest	Changing Tastes	Excavation Site: Wetlands			horde					wowhead, quest: Changing Tastes
-cooking	85	Savory Whimsyfin Delight	1252566	251526	forever	drop	Greater Tarantula | Blackrock Grunt	Redridge Mountains | Redridge Mountains								foreverchanges, letto da addon
+cooking	85	Savory Whimsyfin Delight	1252566	251526	forever	drop	Greater Tarantula | Redridge Drudger | Blackrock Grunt | Great Goretusk	Redridge Mountains | Redridge Mountains | Redridge Mountains | Redridge Mountains								foreverchanges, letto da addon
 cooking	90	Journeyman Campfire	1283400	273087	forever	blueprint	Lord Serpentis	Wailing Caverns							20-20	wowhead, elenco + Blueprint dal client
 cooking	100	Royal Tea	1249958	249880	forever	drop	Windshear Geomancer	Stonetalon Mountains							20-21	foreverchanges, letto da db
 cooking	100	Slimy Smoothie	1249964	249886	forever	vendor	Kalsey Sanden | Aza'bek	Three Corners, Redridge Mountains | The Barrens	10.8 | 49.7	72.8 | 29.4	alliance | horde					foreverchanges, letto da db + catturato in gioco
@@ -299,7 +299,7 @@ cooking	125	Mrrggl Smrrthle	1249965	249887	forever	vendor	Kalsey Sanden | Aza'be
 cooking	125	Root Tea	1249959	249881	forever	drop	Torn Fin Oracle	Hillsbrad Foothills							30-31	foreverchanges, letto da addon
 cooking	140	Cookie's Feast	1262978	273102	forever	blueprint	Cookie	The Deadmines							20-20	wowhead, elenco + Blueprint dal client
 cooking	175	Bear Brisket	1250151	250182	forever	drop	Ashenvale Bear	Ashenvale							21-22	foreverchanges, letto da db
-cooking	175	Giant Scrambled Eggs	1250155	250186	forever	drop	Lost One Cook	Swamp of Sorrows							37-37	foreverchanges, letto da db
+cooking	175	Giant Scrambled Eggs	1250155	250186	forever	drop	Lost One Cook	Swamp of Sorrows							37-37	foreverchanges, letto da addon
 cooking	180	Calcified Smoothie	1249966	249888	forever	vendor	Kalsey Sanden | Aza'bek	Three Corners, Redridge Mountains | The Barrens	10.8 | 49.7	72.8 | 29.4	alliance | horde					foreverchanges, letto da db + catturato in gioco
 cooking	180	Raging Raptor Ribs	1250150	250181	forever	drop	Venomhide Ravasaur	Un'Goro Crater							50-51	foreverchanges, letto da addon
 cooking	180	Triage Tea	1249960	249882	forever	drop	Woodpaw Mystic	Feralas							42-43	foreverchanges, letto da addon
@@ -316,7 +316,7 @@ cooking	225	Savory Stag Sliders	1250142	250173	forever	vendor	Qia	Winterspring	6
 cooking	250	Sage's Tea	1249962	249884	forever	drop	Deadwind Ogre Mage	Deadwind Pass							55-57	foreverchanges, letto da addon
 cooking	250	Wicked Smoothie	1249968	249890	forever	vendor	Kalsey Sanden | Aza'bek	Three Corners, Redridge Mountains | The Barrens	10.8 | 49.7	72.8 | 29.4	alliance | horde					foreverchanges, letto da db + catturato in gioco
 cooking	275	Bat Hachee	1250144	250175	forever	drop	Monstrous Plaguebat	Eastern Plaguelands							56-58	foreverchanges, letto da addon
-cooking	275	Bear Bruscitti	1250147	250178	forever											
+cooking	275	Bear Bruscitti	1250147	250178	forever	drop	Rabid Shardtooth	Winterspring							59-60	foreverchanges, letto da addon
 cooking	275	Clam Linguine	1250158	250189	forever	drop	Spitelash Enchantress	Azshara							54-55	foreverchanges, letto da addon
 cooking	275	Flank au Poivre	1250146	250177	forever											
 cooking	275	Prehistoric Pulled Raptor	1250152	250183	forever											
@@ -429,7 +429,7 @@ engineering	200	EZ-Thro Grenade	1266916	264213	forever											ignota anche al
 engineering	200	Floppy Goggles	1308183	280325	forever	vendor	Fritz Fizzle | Fizzlefuse	Three Corners, Redridge Mountains | The Barrens	10.5 | 49.8	74.3 | 29.7	alliance | horde					foreverchanges, letto da db + catturato in gioco
 engineering	200	Stuckbutton Goggles	1308185	280327	forever	vendor	Fritz Fizzle | Fizzlefuse	Three Corners, Redridge Mountains | The Barrens	10.5 | 49.8	74.3 | 29.7	alliance | horde					foreverchanges, letto da db + catturato in gioco
 engineering	215	SAF-T Bomb	1266918	264215	forever	drop	Wastewander Thief	Tanaris							40-41	foreverchanges, letto da addon
-engineering	215	SAF-T Casing	1266917	264214	forever											
+engineering	215	SAF-T Casing	1266917	264214	forever	drop	Dark Iron Geologist	Searing Gorge							43-44	foreverchanges, letto da addon
 engineering	225	Compact Critter Carrier	1266920	264217	forever	vendor	Fritz Fizzle | Fizzlefuse	Three Corners, Redridge Mountains | The Barrens	10.5 | 49.8	74.3 | 29.7	alliance | horde					foreverchanges, letto da db + catturato in gioco
 engineering	225	Emergency Field Cloak	1266919	264216	forever	vendor	Fritz Fizzle | Fizzlefuse	Three Corners, Redridge Mountains | The Barrens	10.5 | 49.8	74.3 | 29.7	alliance | horde					foreverchanges, letto da db + catturato in gioco
 engineering	225	Purple Rocket Cluster	1319160	286082	forever											
@@ -448,7 +448,7 @@ engineering	275	Loot-A-Rang	1266925	264222	forever	vendor	Fritz Fizzle | Fizzlef
 engineering	275	SAF-T Clever Dynamite	1266927	264224	forever	drop	Firegut Ogre	Burning Steppes							50-51	foreverchanges, letto da addon
 engineering	275	SAF-T Tube	1266926	264223	forever											
 engineering	285	EZ-Thro Shell	1266928	264225	forever											
-engineering	285	EZ-Thro Thorium Grenade	1266929	264226	forever											ignota anche alla community [foreverchanges 2026-09-24]
+engineering	285	EZ-Thro Thorium Grenade	1266929	264226	forever	drop	Scourge Guard	Eastern Plaguelands							57-58	foreverchanges, letto da addon
 engineering	285	Satchel of Dark Iron Bombs	1317961	285288	forever	vendor	Fritz Fizzle | Fizzlefuse	Three Corners, Redridge Mountains | The Barrens	10.5 | 49.8	74.3 | 29.7	alliance | horde					foreverchanges, letto da db + catturato in gioco
 engineering	300	Anarchist's Workbench	1263083	273117	forever	blueprint										Blueprint dal client
 engineering	300	Dimensional Transporter - Mt. Hyjal	1266936	264233	forever	vendor	Pexmit	Mount Hyjal								foreverchanges, letto da addon
@@ -469,7 +469,7 @@ engineering	300	Swiftfeather Arrow	1293849	274389	forever
 engineering	300	Swiftstrike Shot	1293850	274390	forever											
 engineering	300	Ultralight Goblin Glider	1266938	264235	forever	vendor	Fritz Fizzle | Fizzlefuse	Three Corners, Redridge Mountains | The Barrens	10.5 | 49.8	74.3 | 29.7	alliance | horde					foreverchanges, letto da db + catturato in gioco
 engineering	300	Ultrasafe Rechargeable Battery	1266935	264232	forever	vendor	Fritz Fizzle | Fizzlefuse	Three Corners, Redridge Mountains | The Barrens	10.5 | 49.8	74.3 | 29.7	alliance | horde					foreverchanges, letto da db + catturato in gioco
-engineering		Sandpaper	1249634		forever	trainer	Buzzek Bracketswing | NPC 249235 | Roxxik	Tanaris | Mount Hyjal | Orgrimmar	52.3 | 60.2 | 76.1	27.8 | 61.4 | 25.1	 |  | horde					foreverdb, trainer visto su Forever
+engineering		Sandpaper	1249634		forever	trainer	Buzzek Bracketswing | Kaylaena Springwhisper | Roxxik	Tanaris | Mount Hyjal | Orgrimmar	52.3 | 60.2 | 76.1	27.8 | 61.4 | 25.1	 |  | horde					foreverdb, trainer visto su Forever
 first_aid	140	Clever Poultice	1259343	255724	forever	drop	Defias Enchanter	Duskwood							26-27	foreverchanges, letto da addon
 first_aid	140	Toxin Study	1262996	273105	forever	blueprint	Commander Springvale	Shadowfang Keep							20-20	wowhead, elenco + Blueprint dal client
 first_aid	155	Greater Healing Potion	1244434	255723	forever	drop	Syndicate Mercenary	Arathi Highlands							31-32	foreverchanges, letto da addon
@@ -482,7 +482,7 @@ first_aid	275	Major Healing Potion	1244436	255729	forever	vendor	Pexmit	Mount Hy
 first_aid	280	Powerful Poultice	1259345	255731	forever											
 first_aid	300	Plague Doctor's Laboratory	1263001	273118	forever	blueprint										Blueprint dal client
 first_aid		Healing Potion	1244433		forever	trainer	Angelique Butler | Arnok | Byancie	Alterac Mountains | Orgrimmar | Teldrassil	17.2 | 34.3 | 55.3	61.1 | 84.5 | 56.8	 | horde | alliance					foreverdb, trainer visto su Forever
-first_aid		Lesser Healing Potion	1244432		forever	trainer	Arnok | Byancie | Dannelor	Orgrimmar | Teldrassil | Darnassus	34.3 | 55.3 | 51.6	84.5 | 56.8 | 12.3	horde | alliance | alliance					foreverdb, trainer visto su Forever
+first_aid		Lesser Healing Potion	1244432		forever	trainer	Angelique Butler | Arnok | Byancie	Alterac Mountains | Orgrimmar | Teldrassil	17.2 | 34.3 | 55.3	61.1 | 84.5 | 56.8	 | horde | alliance					foreverdb, trainer visto su Forever
 first_aid		Minor Healing Potion	1244431		forever	trainer	Arnok | Byancie | Dannelor	Orgrimmar | Teldrassil | Darnassus	34.3 | 55.3 | 51.6	84.5 | 56.8 | 12.3	horde | alliance | alliance					foreverdb, trainer visto su Forever
 first_aid		Simple Poultice	1259342		forever	trainer	Angelique Butler | Arnok | Byancie	Alterac Mountains | Orgrimmar | Teldrassil	17.2 | 34.3 | 55.3	61.1 | 84.5 | 56.8	 | horde | alliance					foreverdb, trainer visto su Forever
 first_aid		Woolen Tourniquet	1259347		forever	trainer	Angelique Butler | Arnok | Byancie	Alterac Mountains | Orgrimmar | Teldrassil	17.2 | 34.3 | 55.3	61.1 | 84.5 | 56.8	 | horde | alliance					foreverdb, trainer visto su Forever
@@ -667,7 +667,7 @@ leatherworking	225	Warden's Leather Bracers	1255052	252855	forever	vendor	Daniel
 leatherworking	230	Charged Scorpid Belt	1254998	252909	forever	drop	Rage Scar Yeti	Feralas							46-47	foreverchanges, letto da addon
 leatherworking	230	Supple Scorpid Boots	1254999	252908	forever											
 leatherworking	235	Blue Suede Shoes	1255048	252859	forever	drop	Dark Iron Taskmaster	Searing Gorge							47-48	foreverchanges, letto da addon
-leatherworking	235	Forceful Rugged Armor Kit	1254965	252942	forever	vendor	Jangdor Swiftstrider | Nioma	Feralas | The Hinterlands	74.4 | 13.4	43.0 | 43.4	horde | alliance					foreverchanges, letto da addon + coordinate da foreverdb
+leatherworking	235	Forceful Rugged Armor Kit	1254965	252942	forever	vendor	Jangdor Swiftstrider | Nioma	Feralas | The Hinterlands	74.4 | 13.4	42.9 | 43.4	horde | alliance					foreverchanges, letto da addon + coordinate da foreverdb
 leatherworking	235	Mender's Leather Boots	1255043	252864	forever	vendor	Daniel Stitchsong | Pawani	Three Corners, Redridge Mountains | The Barrens	10.0 | 49.6	72.8 | 29.7	alliance | horde					foreverchanges, letto da db + catturato in gioco
 leatherworking	235	Mender's Mail Sabatons	1254994	252913	forever	vendor	Daniel Stitchsong | Pawani	Three Corners, Redridge Mountains | The Barrens	10.0 | 49.6	72.8 | 29.7	alliance | horde					foreverchanges, letto da db + catturato in gioco
 leatherworking	235	Mystic Rugged Armor Kit	1254966	252941	forever	vendor	Daniel Stitchsong | Pawani	Three Corners, Redridge Mountains | The Barrens	10.0 | 49.6	72.8 | 29.7	alliance | horde					foreverchanges, letto da db + catturato in gioco
@@ -803,13 +803,13 @@ skill:3012		Study	1302508		forever
 skinning	140	Field Guide	1262985	273098	forever	blueprint	Happy Camper	Durotar	45.3	12.6	horde					wowhead + coordinate da foreverdb + Blueprint dal client
 skinning	140	Field Guide	1262985	273098	forever	drop	Lady Anacondra	Wailing Caverns							20-20	wowhead
 skinning	300	Trapper's Workbench	1262982	273109	forever	blueprint	Houndmaster Loksey	Scarlet Monastery							34-34	wowhead + Blueprint dal client
-tailoring	5	Linen Reagent Bag	1257013	253665	forever	vendor	Dani'ill | Borya | Elynna | Ellie Stonebrow | Outfitter Eric | Poranna Snowbraid | Darah | Alexandra Bolero | Antonio Bolero | Boramu | Mahu | Angela Ward | Millie Gregorian | Dominique Stefano | Valdaron | Danielle Zipstitch | Lohgan Eva | Brienna Starglow | Mallen Swain | Rann Flamespinner | Basket of Textile Supplies | Franklin Hamar | Wrahk | Yonada | Jennabink Powerseam | Othesia Evengale | Jun'ha | Sheri Zipstitch | Ghok'kah | Meilosh | Darnall | Captured Servant of Azora | Stitch Pinwizzle | Cowardly Crosby | Xizk Goodstitch | Vizzklick | Taleen Shimmerthread	Darnassus | The Drag, Orgrimmar | Darnassus | Ironforge | Ironforge | Ironforge | The Drag, Orgrimmar | Stormwind City | Stormwind City | Thunder Bluff | Thunder Bluff | Undercity | Undercity | Alterac Mountains | Darkshore | Duskwood | Duskwood | Feralas | Hillsbrad Foothills | Loch Modan | Redridge Mountains | Redridge Mountains | The Barrens | The Barrens | Wetlands | Zephras Isle | Arathi Highlands | Duskwood | Dustwallow Marsh | Felwood | Moonglade | Redridge Mountains | Riverglades | Stranglethorn Vale | Stranglethorn Vale | Tanaris | Zephras Isle	64.0 | 63.2 | 64.5 | 43.5 | 43.3 | 43.3 | 63.7 | 53.4 | 53.4 | 44.1 | 43.8 | 70.3 | 70.5 | 17.6 | 38.1 | 75.8 | 75.8 | 89.0 | 62.0 | 36.0 | 10.1 | 22.2 | 52.2 | 45.0 | 8.1 | 64.4 | 72.8 | 75.7 | 35.2 |  | 51.6 | 69.2 | 77.3 | 27.0 | 28.7 | 51.0 | 44.8	21.2 | 51.2 | 21.6 | 27.9 | 29.0 | 28.0 | 50.6 | 81.9 | 81.9 | 45.4 | 44.9 | 29.6 | 29.5 | 60.2 | 40.6 | 45.7 | 44.5 | 45.9 | 20.9 | 45.9 | 73.1 | 45.5 | 31.7 | 59.3 | 56.0 | 81.1 | 36.5 | 45.4 | 30.8 |  | 33.2 | 79.5 | 51.4 | 82.5 | 76.9 | 27.3 | 44.3	alliance | horde | alliance | alliance | alliance | alliance | horde | alliance | alliance | horde | horde | horde | horde | alliance | alliance | alliance | alliance | alliance | horde | alliance | horde | alliance | horde | horde | alliance | alliance | horde | alliance | horde |  |  |  |  |  |  |  | 					foreverchanges, letto da addon + catturato in gioco + tolti a mano: Reagent Bot, Repair Bot + coordinate da foreverdb
+tailoring	5	Linen Reagent Bag	1257013	253665	forever	vendor	Dani'ill | Borya | Elynna | Ellie Stonebrow | Outfitter Eric | Poranna Snowbraid | Darah | Alexandra Bolero | Antonio Bolero | Boramu | Mahu | Angela Ward | Millie Gregorian | Dominique Stefano | Valdaron | Danielle Zipstitch | Lohgan Eva | Brienna Starglow | Mallen Swain | Rann Flamespinner | Basket of Textile Supplies | Franklin Hamar | Wrahk | Yonada | Jennabink Powerseam | Othesia Evengale | Jun'ha | Sheri Zipstitch | Ghok'kah | Meilosh | Darnall | Captured Servant of Azora | Stitch Pinwizzle | Cowardly Crosby | Xizk Goodstitch | Vizzklick | Taleen Shimmerthread	Darnassus | The Drag, Orgrimmar | Darnassus | Ironforge | Ironforge | Ironforge | The Drag, Orgrimmar | Stormwind City | Stormwind City | Thunder Bluff | Thunder Bluff | Undercity | Undercity | Alterac Mountains | Darkshore | Duskwood | Duskwood | Feralas | Hillsbrad Foothills | Loch Modan | Redridge Mountains | Redridge Mountains | The Barrens | The Barrens | Wetlands | Zephras Isle | Arathi Highlands | Duskwood | Dustwallow Marsh | Felwood | Moonglade | Redridge Mountains | Riverglades | Stranglethorn Vale | Stranglethorn Vale | Tanaris | Zephras Isle	64.0 | 63.2 | 64.5 | 43.5 | 43.3 | 43.3 | 63.7 | 53.4 | 53.4 | 44.1 | 43.8 | 70.3 | 70.5 | 17.6 | 38.1 | 75.8 | 75.8 | 89.0 | 62.0 | 36.0 |  | 22.1 | 52.2 | 45.0 | 8.1 | 64.4 | 72.8 | 75.7 | 35.2 |  | 51.6 | 69.2 | 77.3 | 27.0 | 28.7 | 51.0 | 44.8	21.2 | 51.2 | 21.6 | 27.9 | 29.0 | 28.0 | 50.6 | 81.9 | 81.9 | 45.4 | 44.9 | 29.6 | 29.5 | 60.2 | 40.6 | 45.7 | 44.5 | 45.9 | 20.9 | 45.9 |  | 45.4 | 31.7 | 59.3 | 56.0 | 81.1 | 36.5 | 45.4 | 30.8 |  | 33.2 | 79.5 | 51.4 | 82.6 | 76.8 | 27.3 | 44.3	alliance | horde | alliance | alliance | alliance | alliance | horde | alliance | alliance | horde | horde | horde | horde | alliance | alliance | alliance | alliance | alliance | horde | alliance | horde | alliance | horde | horde | alliance | alliance | horde | alliance | horde |  |  |  |  |  |  |  | 					foreverchanges, letto da addon + catturato in gioco + tolti a mano: Reagent Bot, Repair Bot + coordinate da foreverdb
 tailoring	50	Azure Stormsewn Cord	1301466	276973	forever	vendor	Vayn Moongaze	Zephras Isle	63.8	35.9						foreverchanges, letto da addon + coordinate da foreverdb
 tailoring	50	Azure Stormsewn Cuffs	1301464	276971	forever	vendor	Vayn Moongaze	Zephras Isle	63.8	35.9						foreverchanges, letto da addon + coordinate da foreverdb
 tailoring	50	Cloudy Stormsewn Cord	1301442	276949	forever	vendor	Vayn Moongaze	Zephras Isle	63.8	35.9						foreverchanges, letto da addon + coordinate da foreverdb
 tailoring	50	Cloudy Stormsewn Cuffs	1301440	276947	forever	vendor	Vayn Moongaze	Zephras Isle	63.8	35.9						foreverchanges, letto da addon + coordinate da foreverdb
-tailoring	50	Novice Arcanist's Sash	1257368	253886	forever	trainer	Bowen Brisboise | Eldrin | Georgio Bolero	Tirisfal Glades | Elwynn Forest | Stormwind City	52.6 | 79.3 | 53.2	55.6 | 69.0 | 81.4	horde | alliance | alliance					foreverdb, trainer visto su Forever
-tailoring	50	Novice Ardent's Sash	1257369	253888	forever	trainer	Bowen Brisboise | Eldrin | Georgio Bolero	Tirisfal Glades | Elwynn Forest | Stormwind City	52.6 | 79.3 | 53.2	55.6 | 69.0 | 81.4	horde | alliance | alliance					foreverdb, trainer visto su Forever
+tailoring	50	Novice Arcanist's Sash	1257368	253886	forever	trainer	Bowen Brisboise | Eldrin | Georgio Bolero	Tirisfal Glades | Elwynn Forest | Stormwind City	52.6 | 79.3 | 53.3	55.6 | 69.0 | 81.4	horde | alliance | alliance					foreverdb, trainer visto su Forever
+tailoring	50	Novice Ardent's Sash	1257369	253888	forever	trainer	Bowen Brisboise | Eldrin | Georgio Bolero	Tirisfal Glades | Elwynn Forest | Stormwind City	52.6 | 79.3 | 53.3	55.6 | 69.0 | 81.4	horde | alliance | alliance					foreverdb, trainer visto su Forever
 tailoring	55	Azure Stormsewn Handwraps	1301465	276972	forever	vendor	Vayn Moongaze	Zephras Isle	63.8	35.9						foreverchanges, letto da addon + coordinate da foreverdb
 tailoring	55	Azure Stormsewn Shoes	1301469	276975	forever	vendor	Vayn Moongaze	Zephras Isle	63.8	35.9						foreverchanges, letto da addon + coordinate da foreverdb
 tailoring	55	Cloudy Stormsewn Handwraps	1301441	276948	forever	vendor	Vayn Moongaze	Zephras Isle	63.8	35.9						foreverchanges, letto da addon + coordinate da foreverdb
@@ -824,7 +824,7 @@ tailoring	60	Pristine Boots	1257370	253890	forever	vendor	Mivin Shadowweave | Ji
 tailoring	60	Shadow Boots	1257373	253896	forever	vendor	Mivin Shadowweave | Jim'bek	Three Corners, Redridge Mountains | The Barrens	10.0 | 49.6	72.9 | 29.5	alliance | horde					foreverchanges, letto da db + catturato in gioco
 tailoring	60	Shining Boots	1257375	253900	forever	vendor	Mivin Shadowweave | Jim'bek	Three Corners, Redridge Mountains | The Barrens	10.0 | 49.6	72.9 | 29.5	alliance | horde					foreverchanges, letto da db + catturato in gioco
 tailoring	60	Silky Boots	1257371	253892	forever	vendor	Mivin Shadowweave | Jim'bek	Three Corners, Redridge Mountains | The Barrens	10.0 | 49.6	72.9 | 29.5	alliance | horde					foreverchanges, letto da db + catturato in gioco
-tailoring	70	Woolen Reagent Bag	1257017	253668	forever	vendor	Dani'ill | Borya | Elynna | Ellie Stonebrow | Outfitter Eric | Poranna Snowbraid | Darah | Alexandra Bolero | Antonio Bolero | Boramu | Mahu | Angela Ward | Millie Gregorian | Dominique Stefano | Valdaron | Danielle Zipstitch | Lohgan Eva | Brienna Starglow | Mallen Swain | Rann Flamespinner | Basket of Textile Supplies | Franklin Hamar | Wrahk | Yonada | Jennabink Powerseam | Othesia Evengale | Jun'ha | Sheri Zipstitch | Ghok'kah | Meilosh | Darnall | Captured Servant of Azora | Stitch Pinwizzle | Cowardly Crosby | Xizk Goodstitch | Vizzklick | Taleen Shimmerthread	Darnassus | The Drag, Orgrimmar | Darnassus | Ironforge | Ironforge | Ironforge | The Drag, Orgrimmar | Stormwind City | Stormwind City | Thunder Bluff | Thunder Bluff | Undercity | Undercity | Alterac Mountains | Darkshore | Duskwood | Duskwood | Feralas | Hillsbrad Foothills | Loch Modan | Redridge Mountains | Redridge Mountains | The Barrens | The Barrens | Wetlands | Zephras Isle | Arathi Highlands | Duskwood | Dustwallow Marsh | Felwood | Moonglade | Redridge Mountains | Riverglades | Stranglethorn Vale | Stranglethorn Vale | Tanaris | Zephras Isle	64.0 | 63.2 | 64.5 | 43.5 | 43.3 | 43.3 | 63.7 | 53.4 | 53.4 | 44.1 | 43.8 | 70.3 | 70.5 | 17.6 | 38.1 | 75.8 | 75.8 | 89.0 | 62.0 | 36.0 | 10.1 | 22.2 | 52.2 | 45.0 | 8.1 | 64.4 | 72.8 | 75.7 | 35.2 |  | 51.6 | 69.2 | 77.3 | 27.0 | 28.7 | 51.0 | 44.8	21.2 | 51.2 | 21.6 | 27.9 | 29.0 | 28.0 | 50.6 | 81.9 | 81.9 | 45.4 | 44.9 | 29.6 | 29.5 | 60.2 | 40.6 | 45.7 | 44.5 | 45.9 | 20.9 | 45.9 | 73.1 | 45.5 | 31.7 | 59.3 | 56.0 | 81.1 | 36.5 | 45.4 | 30.8 |  | 33.2 | 79.5 | 51.4 | 82.5 | 76.9 | 27.3 | 44.3	alliance | horde | alliance | alliance | alliance | alliance | horde | alliance | alliance | horde | horde | horde | horde | alliance | alliance | alliance | alliance | alliance | horde | alliance | horde | alliance | horde | horde | alliance | alliance | horde | alliance | horde |  |  |  |  |  |  |  | 					foreverchanges, letto da addon + catturato in gioco + tolti a mano: Reagent Bot, Repair Bot + coordinate da foreverdb
+tailoring	70	Woolen Reagent Bag	1257017	253668	forever	vendor	Dani'ill | Borya | Elynna | Ellie Stonebrow | Outfitter Eric | Poranna Snowbraid | Darah | Alexandra Bolero | Antonio Bolero | Boramu | Mahu | Angela Ward | Millie Gregorian | Dominique Stefano | Valdaron | Danielle Zipstitch | Lohgan Eva | Brienna Starglow | Mallen Swain | Rann Flamespinner | Basket of Textile Supplies | Franklin Hamar | Wrahk | Yonada | Jennabink Powerseam | Othesia Evengale | Jun'ha | Sheri Zipstitch | Ghok'kah | Meilosh | Darnall | Captured Servant of Azora | Stitch Pinwizzle | Cowardly Crosby | Xizk Goodstitch | Vizzklick | Taleen Shimmerthread	Darnassus | The Drag, Orgrimmar | Darnassus | Ironforge | Ironforge | Ironforge | The Drag, Orgrimmar | Stormwind City | Stormwind City | Thunder Bluff | Thunder Bluff | Undercity | Undercity | Alterac Mountains | Darkshore | Duskwood | Duskwood | Feralas | Hillsbrad Foothills | Loch Modan | Redridge Mountains | Redridge Mountains | The Barrens | The Barrens | Wetlands | Zephras Isle | Arathi Highlands | Duskwood | Dustwallow Marsh | Felwood | Moonglade | Redridge Mountains | Riverglades | Stranglethorn Vale | Stranglethorn Vale | Tanaris | Zephras Isle	64.0 | 63.2 | 64.5 | 43.5 | 43.3 | 43.3 | 63.7 | 53.4 | 53.4 | 44.1 | 43.8 | 70.3 | 70.5 | 17.6 | 38.1 | 75.8 | 75.8 | 89.0 | 62.0 | 36.0 |  | 22.1 | 52.2 | 45.0 | 8.1 | 64.4 | 72.8 | 75.7 | 35.2 |  | 51.6 | 69.2 | 77.3 | 27.0 | 28.7 | 51.0 | 44.8	21.2 | 51.2 | 21.6 | 27.9 | 29.0 | 28.0 | 50.6 | 81.9 | 81.9 | 45.4 | 44.9 | 29.6 | 29.5 | 60.2 | 40.6 | 45.7 | 44.5 | 45.9 | 20.9 | 45.9 |  | 45.4 | 31.7 | 59.3 | 56.0 | 81.1 | 36.5 | 45.4 | 30.8 |  | 33.2 | 79.5 | 51.4 | 82.6 | 76.8 | 27.3 | 44.3	alliance | horde | alliance | alliance | alliance | alliance | horde | alliance | alliance | horde | horde | horde | horde | alliance | alliance | alliance | alliance | alliance | horde | alliance | horde | alliance | horde | horde | alliance | alliance | horde | alliance | horde |  |  |  |  |  |  |  | 					foreverchanges, letto da addon + catturato in gioco + tolti a mano: Reagent Bot, Repair Bot + coordinate da foreverdb
 tailoring	75	Filigreed Flame Gown	1257378	253906	forever	drop	Fel Steed | Rhahk'Zor | Shadow Charger | Gilnid | Jergosh the Invoker | Captain Greenskin	Shadowfang Keep | The Deadmines | Shadowfang Keep | The Deadmines | Ragefire Chasm | The Deadmines								foreverchanges, letto da db
 tailoring	75	Filigreed Pearly Gown	1257380	253910	forever	drop	Fel Steed | Bazzalan | Cookie	Shadowfang Keep | Ragefire Chasm | The Deadmines								foreverchanges, letto da db
 tailoring	75	Filigreed Pristine Gown	1257376	253902	forever	drop	Fel Steed | Sneed	Shadowfang Keep | The Deadmines								foreverchanges, letto da db
@@ -875,13 +875,13 @@ tailoring	125	Shining Leggings	1257424	253998	forever	vendor	Mivin Shadowweave |
 tailoring	125	Silk Reagent Bag	1257412	253974	forever	vendor	Gorhak | Molkar	Desolace | Desolace	66.4 | 35.6	79.3 | 92.2						foreverchanges, letto da db + venditori da foreverdb
 tailoring	125	Silk Reagent Bag	1257412	253974	forever	quest	I Need a Tailor	Desolace								wowhead, elenco, quest: I Need a Tailor
 tailoring	125	Silky Leggings	1257420	253990	forever	vendor	Mivin Shadowweave | Jim'bek	Three Corners, Redridge Mountains | The Barrens	10.0 | 49.6	72.9 | 29.5	alliance | horde					foreverchanges, letto da db + catturato in gioco
-tailoring	140	Black Slippers	1257429	254008	forever	trainer	Georgio Bolero | Grarnik Goodstitch | Jormund Stonebrow	Stormwind City | Stranglethorn Vale | Ironforge	53.2 | 28.7 | 43.4	81.4 | 76.8 | 28.7	alliance |  | alliance					foreverdb, trainer visto su Forever
+tailoring	140	Black Slippers	1257429	254008	forever	trainer	Charles Worth | Georgio Bolero | Grarnik Goodstitch	Alterac Mountains | Stormwind City | Stranglethorn Vale	17.7 | 53.3 | 28.7	60.3 | 81.4 | 76.8	 | alliance | 					foreverdb, trainer visto su Forever
 tailoring	140	Earthen Leggings	1257425	254000	forever	drop	Gravelsnout Surveyor	Thousand Needles							29-30	foreverchanges, letto da addon
-tailoring	140	Fiery Slippers	1257428	254006	forever	trainer	Georgio Bolero | Grarnik Goodstitch | Jormund Stonebrow	Stormwind City | Stranglethorn Vale | Ironforge	53.2 | 28.7 | 43.4	81.4 | 76.8 | 28.7	alliance |  | alliance					foreverdb, trainer visto su Forever
-tailoring	140	Frothing Slippers	1257427	254004	forever	trainer	Georgio Bolero | Grarnik Goodstitch | Jormund Stonebrow	Stormwind City | Stranglethorn Vale | Ironforge	53.2 | 28.7 | 43.4	81.4 | 76.8 | 28.7	alliance |  | alliance					foreverdb, trainer visto su Forever
-tailoring	140	Gilded Slippers	1257426	254002	forever	trainer	Georgio Bolero | Grarnik Goodstitch | Jormund Stonebrow	Stormwind City | Stranglethorn Vale | Ironforge	53.2 | 28.7 | 43.4	81.4 | 76.8 | 28.7	alliance |  | alliance					foreverdb, trainer visto su Forever
-tailoring	140	Golden Slippers	1257430	254010	forever	trainer	Georgio Bolero | Grarnik Goodstitch | Jormund Stonebrow	Stormwind City | Stranglethorn Vale | Ironforge	53.2 | 28.7 | 43.4	81.4 | 76.8 | 28.7	alliance |  | alliance					foreverdb, trainer visto su Forever
-tailoring	140	Radiant Slippers	1257431	254012	forever	trainer	Georgio Bolero | Grarnik Goodstitch | Jormund Stonebrow	Stormwind City | Stranglethorn Vale | Ironforge	53.2 | 28.7 | 43.4	81.4 | 76.8 | 28.7	alliance |  | alliance					foreverdb, trainer visto su Forever
+tailoring	140	Fiery Slippers	1257428	254006	forever	trainer	Charles Worth | Georgio Bolero | Grarnik Goodstitch	Alterac Mountains | Stormwind City | Stranglethorn Vale	17.7 | 53.3 | 28.7	60.3 | 81.4 | 76.8	 | alliance | 					foreverdb, trainer visto su Forever
+tailoring	140	Frothing Slippers	1257427	254004	forever	trainer	Charles Worth | Georgio Bolero | Grarnik Goodstitch	Alterac Mountains | Stormwind City | Stranglethorn Vale	17.7 | 53.3 | 28.7	60.3 | 81.4 | 76.8	 | alliance | 					foreverdb, trainer visto su Forever
+tailoring	140	Gilded Slippers	1257426	254002	forever	trainer	Charles Worth | Georgio Bolero | Grarnik Goodstitch	Alterac Mountains | Stormwind City | Stranglethorn Vale	17.7 | 53.3 | 28.7	60.3 | 81.4 | 76.8	 | alliance | 					foreverdb, trainer visto su Forever
+tailoring	140	Golden Slippers	1257430	254010	forever	trainer	Charles Worth | Georgio Bolero | Grarnik Goodstitch	Alterac Mountains | Stormwind City | Stranglethorn Vale	17.7 | 53.3 | 28.7	60.3 | 81.4 | 76.8	 | alliance | 					foreverdb, trainer visto su Forever
+tailoring	140	Radiant Slippers	1257431	254012	forever	trainer	Charles Worth | Georgio Bolero | Grarnik Goodstitch	Alterac Mountains | Stormwind City | Stranglethorn Vale	17.7 | 53.3 | 28.7	60.3 | 81.4 | 76.8	 | alliance | 					foreverdb, trainer visto su Forever
 tailoring	140	Spinning Wheel	1263032	273099	forever	blueprint	Unstable Sentinel	City of Dalaran								foreverchanges, letto da db + Blueprint dal client
 tailoring	145	Earthen Silk Slippers	1257432	254014	forever	drop	Witherbark Troll	Arathi Highlands							30-31	foreverchanges, letto da addon
 tailoring	150	Earthen Silk Hood	1257433	254016	forever	drop	Slitherblade Sea Witch	Desolace							35-36	foreverchanges, letto da addon
@@ -950,12 +950,12 @@ tailoring	255	Ghostweave Boots	1257490	254130	forever
 tailoring	255	Mooncloth Reagent Bag	1257492	254134	forever	vendor	Dala Fairmaw	Mount Hyjal	21.0	78.4						wowhead, elenco + coordinate da foreverdb
 tailoring	260	Earthenweave Crown	1257494	254138	forever	drop	Searing Ghoul	Western Plaguelands							55-56	foreverchanges, letto da addon
 tailoring	260	Ghostweave Hood	1257493	254136	forever											ignota anche alla community [foreverchanges 2026-09-24]
-tailoring	285	Swarmtender's Gloves	1297123	275583	forever	vendor	Mishta	Silithus	49.9	36.5						foreverchanges, letto da addon + coordinate da foreverdb
-tailoring	285	Venomspew Gloves	1297120	275580	forever	vendor	Mishta	Silithus	49.9	36.5						foreverchanges, letto da addon + coordinate da foreverdb
-tailoring	290	Swarmtender's Cord	1297124	275584	forever	vendor	Mishta	Silithus	49.9	36.5						foreverchanges, letto da addon + coordinate da foreverdb
-tailoring	290	Venomspew Cord	1297121	275581	forever	vendor	Mishta	Silithus	49.9	36.5						foreverchanges, letto da addon + coordinate da foreverdb
-tailoring	295	Swarmtender's Footpads	1297125	275585	forever	vendor	Mishta	Silithus	49.9	36.5						foreverchanges, letto da addon + coordinate da foreverdb
-tailoring	295	Venomspew Footpads	1297122	275582	forever	vendor	Mishta	Silithus	49.9	36.5						foreverchanges, letto da addon + coordinate da foreverdb
+tailoring	285	Swarmtender's Gloves	1297123	275583	forever	vendor	Mishta	Silithus	50.0	36.4						foreverchanges, letto da addon + coordinate da foreverdb
+tailoring	285	Venomspew Gloves	1297120	275580	forever	vendor	Mishta	Silithus	50.0	36.4						foreverchanges, letto da addon + coordinate da foreverdb
+tailoring	290	Swarmtender's Cord	1297124	275584	forever	vendor	Mishta	Silithus	50.0	36.4						foreverchanges, letto da addon + coordinate da foreverdb
+tailoring	290	Venomspew Cord	1297121	275581	forever	vendor	Mishta	Silithus	50.0	36.4						foreverchanges, letto da addon + coordinate da foreverdb
+tailoring	295	Swarmtender's Footpads	1297125	275585	forever	vendor	Mishta	Silithus	50.0	36.4						foreverchanges, letto da addon + coordinate da foreverdb
+tailoring	295	Venomspew Footpads	1297122	275582	forever	vendor	Mishta	Silithus	50.0	36.4						foreverchanges, letto da addon + coordinate da foreverdb
 tailoring	300	Boots of Conviction	1292964	273995	forever	vendor	Aisarra Nightmeadow	Mount Hyjal								foreverchanges, letto da db
 tailoring	300	Bottomless Reagent Bag	1257495	254140	forever											
 tailoring	300	Cloak of Earth and Sky	1306544	279319	forever											
@@ -980,7 +980,7 @@ tailoring	300	Pauldrons of Conviction	1292963	273994	forever	vendor	Aisarra Nigh
 tailoring	300	Rime-encrusted Boots	1306542	279317	forever											
 tailoring	300	Robes of Fiery Devastation	1306540	279315	forever											
 tailoring	300	Treads of Conviction	1292960	273991	forever	vendor	Aisarra Nightmeadow	Mount Hyjal								foreverchanges, letto da db
-tailoring		Faction Banner	1263425		forever	blueprint	Bowen Brisboise | Eldrin | Georgio Bolero	Tirisfal Glades | Elwynn Forest | Stormwind City	52.6 | 79.3 | 53.2	55.6 | 69.0 | 81.4	horde | alliance | alliance					foreverdb, trainer visto su Forever + Blueprint dal client
+tailoring		Faction Banner	1263425		forever	blueprint										Blueprint dal client
 alchemy	50	Elixir of Minor Agility	3230	2553	vanilla	worldDrop							true			da vanilla, dataset TBC
 alchemy	50	Elixir of Minor Fortitude	2334	2554	vanilla	trainer										da vanilla, dataset TBC
 alchemy	50	Minor Discolored Healing Potion	4508	4597	vanilla	quest		Silverpine Forest			horde					da vanilla, dataset TBC
@@ -1026,7 +1026,7 @@ alchemy	250	Elixir of Holy Power	26277	21547	vanilla	drop		Searing Gorge								
 alchemy	250	Elixir of Shadow Power	11476	9301	vanilla	vendor	Maria Lumere | Algernon	Stormwind City | Undercity	55.7 | 51.7	85.6 | 75.3	alliance | horde					da vanilla, dataset TBC + coordinate da foreverdb
 alchemy	250	Limited Invulnerability Potion	3175	3395	vanilla	worldDrop							true			da vanilla, dataset TBC
 alchemy	250	Major Discolored Healing Potion	1231583	241651	sod	trainer	Apothecary Renferrel	Silverpine Forest	42.9	40.9	horde					foreverdb, trainer visto su Forever
-alchemy	250	Potion of Demon Slaying	11477	9300	vanilla	vendor	Rartar | Nina Lightbrew	Swamp of Sorrows | Blasted Lands	45.5 | 66.9	57.0 | 18.4	horde | alliance					da vanilla, dataset TBC + coordinate da foreverdb
+alchemy	250	Potion of Demon Slaying	11477	9300	vanilla	vendor	Rartar | Nina Lightbrew	Swamp of Sorrows | Blasted Lands	45.5 | 66.9	57.0 | 18.3	horde | alliance					da vanilla, dataset TBC + coordinate da foreverdb
 alchemy	255	Mighty Rage Potion	17552	13476	vanilla	drop	Blackrock Slayer	Burning Steppes							56-57	wowhead, elenco (era trainer per il dataset TBC)
 alchemy	260	Superior Mana Potion	17553	13477	vanilla	trainer										da vanilla, dataset TBC
 alchemy	260	Superior Mana Potion	17553	13477	vanilla	vendor	Ulthir | Algernon	Darnassus | Undercity	55.7 | 51.7	24.2 | 75.3	alliance | horde					foreverchanges, letto da addon + coordinate da foreverdb
@@ -1305,14 +1305,14 @@ blacksmithing		Heavy Mithril Boots	9968		vanilla	trainer										da vanilla, da
 blacksmithing		Heavy Mithril Breastplate	9959		vanilla	trainer										da vanilla, dataset TBC
 blacksmithing		Heavy Mithril Gauntlet	9928		vanilla	trainer										da vanilla, dataset TBC
 blacksmithing		Heavy Mithril Shoulder	9926		vanilla	trainer										da vanilla, dataset TBC
-blacksmithing		Heavy Obsidian Belt	27585	22209	vanilla	vendor	Vargus	Silithus	51.2	38.7						da vanilla, dataset TBC + coordinate da foreverdb
+blacksmithing		Heavy Obsidian Belt	27585	22209	vanilla	vendor	Vargus	Silithus	51.1	38.9						da vanilla, dataset TBC + coordinate da foreverdb
 blacksmithing		Heavy Sharpening Stone	2674		vanilla	trainer										da vanilla, dataset TBC
 blacksmithing		Heavy Weightstone	3117		vanilla	trainer										da vanilla, dataset TBC
 blacksmithing		Inlaid Thorium Hammer	16967	12818	vanilla											
 blacksmithing		Iron Buckle	8768		vanilla	trainer										da vanilla, dataset TBC
 blacksmithing		Ironforge Chain	8366	6734	vanilla											
 blacksmithing		Ironforge Gauntlets	8368	6736	vanilla											
-blacksmithing		Light Obsidian Belt	27588	22214	vanilla	vendor	Vargus	Silithus	51.2	38.7						da vanilla, dataset TBC + coordinate da foreverdb
+blacksmithing		Light Obsidian Belt	27588	22214	vanilla	vendor	Vargus	Silithus	51.1	38.9						da vanilla, dataset TBC + coordinate da foreverdb
 blacksmithing		Mithril Coif	9961		vanilla	trainer										da vanilla, dataset TBC
 blacksmithing		Mithril Plate Gloves	9942	7977	vanilla											
 blacksmithing		Mithril Plate Pants	9931		vanilla	trainer										da vanilla, dataset TBC
@@ -1335,7 +1335,7 @@ blacksmithing		Runed Copper Belt	2666		vanilla	trainer										da vanilla, data
 blacksmithing		Runed Copper Bracers	2664		vanilla	trainer										da vanilla, dataset TBC
 blacksmithing		Runed Copper Gauntlets	3323		vanilla	trainer										da vanilla, dataset TBC
 blacksmithing		Runed Copper Pants	3324		vanilla	trainer										da vanilla, dataset TBC
-blacksmithing		Sharpening Wheel	1230171		sod	blueprint	Aedi Thriceforged | Alphonse Dumas | Angus Hammerhand	Zephras Isle | Riverglades | Tirisfal Glades	44.8 | 64.4 | 21.2	44.4 | 82.0 | 45.8						foreverdb, trainer visto su Forever + Blueprint dal client
+blacksmithing		Sharpening Wheel	1230171		sod	blueprint	Aedi Thriceforged | Alard Schmied | Alphonse Dumas	Zephras Isle | Alterac Mountains | Riverglades	44.9 | 19.8 | 64.4	44.4 | 63.4 | 82.0						foreverdb, trainer visto su Forever + Blueprint dal client
 blacksmithing		Shining Silver Breastplate	2675		vanilla	trainer										da vanilla, dataset TBC
 blacksmithing		Silver Rod	7818		vanilla	trainer										da vanilla, dataset TBC
 blacksmithing		Silver Skeleton Key	19666		vanilla	trainer										da vanilla, dataset TBC
@@ -1380,9 +1380,9 @@ cooking	75	Westfall Stew	2543	728	vanilla	vendor	Kendor Kabonka	Stormwind City	7
 cooking	75	Westfall Stew	2543	728	vanilla	quest	Westfall Stew				alliance					foreverchanges, letto da addon
 cooking	80	Crocolisk Steak	3370	3678	vanilla	vendor	Kendor Kabonka	Stormwind City	77.5	52.9	alliance					da vanilla, dataset TBC + coordinate da foreverdb
 cooking	80	Crocolisk Steak	3370	3678	vanilla	quest	Crocolisk Hunting				alliance					foreverchanges, letto da addon
-cooking	80	Smoked Sagefish	25704	21099	vanilla	vendor	Derak Nightfall | Gloria Femmel | Fyldan | Xen'to | Emrul Riknussun | Erika Tate | Naal Mistrunner | Ronald Burch | Wulan | Micha Yance | Nyoma | Aza'bek | Tarban Hearthgrain | Otho Moji'ko | Derek Odds | Paige | Kalsey Sanden | Fimbo Greasemitz | Miranda Turner | Kelsey Yance | Qujo | Nyalah Brightfire | Zerril Softbreeze	Hillsbrad Foothills | Redridge Mountains | Darnassus | The Drag, Orgrimmar | Ironforge | Stormwind City | Thunder Bluff | Undercity | Desolace | Hillsbrad Foothills | Teldrassil | The Barrens | The Barrens | The Hinterlands | Alterac Mountains | Alterac Mountains | Three Corners, Redridge Mountains | Riverglades | Riverglades | Stranglethorn Vale | The Hinterlands | Zephras Isle | Zephras Isle	63.1 | 21.7 | 48.8 | 57.6 | 59.9 | 78.3 | 51.1 | 62.4 | 26.1 | 49.0 | 57.2 | 49.7 | 55.1 | 79.3 | 12.5 | 20.8 | 10.8 | 78.9 | 63.4 | 28.2 | 77.9 | 60.7 | 43.9	19.3 | 43.4 | 21.5 | 53.3 | 38.0 | 53.0 | 52.5 | 43.4 | 69.6 | 55.1 | 61.1 | 29.4 | 32.1 | 79.1 | 65.9 | 74.6 | 72.8 | 54.1 | 82.3 | 74.4 | 77.9 | 72.7 | 43.9	horde | alliance | alliance | horde | alliance | alliance | horde | horde | horde | alliance | alliance | horde | horde | horde | alliance | alliance | alliance |  | alliance |  | horde |  | 					"da vanilla, dataset TBC + venditori da foreverchanges + catturato in gioco + tolti a mano: ""Cookie"" McWeaksauce, Phea, Reagent Bot, Repair Bot + coordinate da foreverdb"
+cooking	80	Smoked Sagefish	25704	21099	vanilla	vendor	Derak Nightfall | Gloria Femmel | Fyldan | Xen'to | Emrul Riknussun | Erika Tate | Naal Mistrunner | Ronald Burch | Wulan | Micha Yance | Nyoma | Aza'bek | Tarban Hearthgrain | Otho Moji'ko | Derek Odds | Paige | Kalsey Sanden | Fimbo Greasemitz | Miranda Turner | Kelsey Yance | Qujo | Nyalah Brightfire | Zerril Softbreeze	Hillsbrad Foothills | Redridge Mountains | Darnassus | The Drag, Orgrimmar | Ironforge | Stormwind City | Thunder Bluff | Undercity | Desolace | Hillsbrad Foothills | Teldrassil | The Barrens | The Barrens | The Hinterlands | Alterac Mountains | Alterac Mountains | Three Corners, Redridge Mountains | Riverglades | Riverglades | Stranglethorn Vale | The Hinterlands | Zephras Isle | Zephras Isle	63.1 | 21.7 | 48.8 | 57.6 | 59.9 | 78.3 | 51.1 | 62.4 | 26.1 | 49.0 | 57.2 | 49.7 | 55.1 | 79.3 | 12.5 | 20.8 | 10.8 | 78.9 | 63.5 | 28.2 | 77.9 | 60.7 | 43.9	19.3 | 43.4 | 21.5 | 53.3 | 38.0 | 53.0 | 52.5 | 43.4 | 69.6 | 55.1 | 61.1 | 29.4 | 32.1 | 79.1 | 65.9 | 74.6 | 72.8 | 54.1 | 82.4 | 74.4 | 77.9 | 72.7 | 43.9	horde | alliance | alliance | horde | alliance | alliance | horde | horde | horde | alliance | alliance | horde | horde | horde | alliance | alliance | alliance |  | alliance |  | horde |  | 					"da vanilla, dataset TBC + venditori da foreverchanges + catturato in gioco + tolti a mano: ""Cookie"" McWeaksauce, Phea, Reagent Bot, Repair Bot + coordinate da foreverdb"
 cooking	85	Cooked Crab Claw	2545	2698	vanilla	vendor	Kendor Kabonka	Stormwind City	77.5	52.9	alliance					da vanilla, dataset TBC + coordinate da foreverdb
-cooking	85	Cooked Crab Claw	2545	2698	vanilla	drop	Jai'vhanel | Lord Sinslayer | Reef Frenzy | Pygmy Tide Crawler | Defias Raider | Blackwood Pathfinder | Encrusted Tide Crawler | Blackwood Ursa	Darkshore | Darkshore | Silverpine Forest | Darkshore | Westfall | Darkshore | Darkshore | Darkshore								foreverchanges, letto da addon
+cooking	85	Cooked Crab Claw	2545	2698	vanilla	drop	Jai'vhanel | Lord Sinslayer | Greymist Tidehunter | Reef Frenzy | Defias Raider | Pygmy Tide Crawler | Blackwood Pathfinder | Encrusted Tide Crawler	Darkshore | Darkshore | Darkshore | Silverpine Forest | Westfall | Darkshore | Darkshore | Darkshore								foreverchanges, letto da addon
 cooking	85	Savory Deviate Delight	8238	6661	vanilla	worldDrop							true			da vanilla, dataset TBC
 cooking	90	Clam Chowder	6501	5528	vanilla	vendor	Kriggon Talsone | Heldan Galesong	Westfall | Darkshore	36.2 | 37.0	90.1 | 56.4	alliance | alliance					da vanilla, dataset TBC + coordinate da foreverdb
 cooking	90	Dig Rat Stew	6417	5487	vanilla	vendor	Prospector Khazgorm	The Barrens			alliance					da vanilla, dataset TBC
@@ -1409,30 +1409,30 @@ cooking	125	Hot Lion Chops	3398	3735	vanilla	quest	Elixir of Pain				horde					f
 cooking	125	Lean Wolf Steak	15853	12227	vanilla	vendor	Super-Seller 680	Desolace	40.5	79.4						da vanilla, dataset TBC + coordinate da foreverdb
 cooking	130	Curiously Tasty Omelet	3376	3682	vanilla	vendor	Nerrist | Keena | Kendor Kabonka	Stranglethorn Vale | Arathi Highlands | Stormwind City	32.6 | 74.0 | 77.5	29.2 | 32.8 | 52.9	horde | horde | alliance					da vanilla, dataset TBC + coordinate da foreverdb
 cooking	130	Curiously Tasty Omelet	3376	3682	vanilla	quest	Ormer's Revenge				alliance					foreverchanges, letto da addon
-cooking	150	Heavy Crocolisk Stew	24418	20075	vanilla	vendor	Ogg'marr	Dustwallow Marsh	36.7	31.1	horde					da vanilla, dataset TBC + coordinate da foreverdb
+cooking	150	Heavy Crocolisk Stew	24418	20075	vanilla	vendor	Ogg'marr	Dustwallow Marsh	36.8	31.1	horde					da vanilla, dataset TBC + coordinate da foreverdb
 cooking	150	Tasty Lion Steak	3399	3736	vanilla	quest		Hillsbrad Foothills			alliance					da vanilla, dataset TBC
 cooking	175	Barbecued Buzzard Wing	4094	4609	vanilla	vendor	Narj Deepslice | Super-Seller 680	Arathi Highlands | Desolace	45.7 | 40.5	47.4 | 79.4	alliance | 					da vanilla, dataset TBC + coordinate da foreverdb
 cooking	175	Barbecued Buzzard Wing	4094	4609	vanilla	quest	Barbecued Buzzard Wings									foreverchanges, letto da addon
-cooking	175	Carrion Surprise	15863	12232	vanilla	vendor	Vendor-Tron 1000 | Ogg'marr | Banalash | Kireena	Desolace | Dustwallow Marsh | Swamp of Sorrows | Desolace	60.3 | 36.7 | 44.8 | 51.1	38.1 | 31.1 | 56.8 | 53.5	 | horde | horde | horde					da vanilla, dataset TBC + coordinate da foreverdb
+cooking	175	Carrion Surprise	15863	12232	vanilla	vendor	Vendor-Tron 1000 | Ogg'marr | Banalash | Kireena	Desolace | Dustwallow Marsh | Swamp of Sorrows | Desolace	60.3 | 36.8 | 44.8 | 51.1	38.1 | 31.1 | 56.8 | 53.5	 | horde | horde | horde					da vanilla, dataset TBC + coordinate da foreverdb
 cooking	175	Giant Clam Scorcho	7213	6039	vanilla	vendor	Kelsey Yance	Stranglethorn Vale	28.2	74.4						da vanilla, dataset TBC + coordinate da foreverdb
 cooking	175	Hot Wolf Ribs	15856	12229	vanilla	vendor	Sheendra Tallgrass | Vivianna | Super-Seller 680	Feralas | Feralas | Desolace	74.6 | 31.3 | 40.5	42.8 | 43.4 | 79.4	horde | alliance | 					da vanilla, dataset TBC + coordinate da foreverdb
 cooking	175	Jungle Stew	15861	12231	vanilla	vendor	Nerrist | Corporal Bluth | Vendor-Tron 1000	Stranglethorn Vale | Stranglethorn Vale | Desolace	32.6 | 38.0 | 60.3	29.2 | 3.0 | 38.1	horde | alliance | 					da vanilla, dataset TBC + coordinate da foreverdb
 cooking	175	Mithril Headed Trout	20916	17062	vanilla	vendor	Heldan Galesong | Kelsey Yance | Shankys | Wik'Tar | Tansy Puddlefizz | Lizbeth Cromwell | Wulan | Lindea Rabonne | Stuart Fleming	Darkshore | Stranglethorn Vale | Orgrimmar | Ashenvale | Ironforge | Undercity | Desolace | Hillsbrad Foothills | Wetlands	37.0 | 28.2 | 69.9 | 11.7 | 47.9 | 81.4 | 26.1 | 50.1 | 8.0	56.4 | 74.4 | 29.7 | 34.1 | 6.6 | 30.6 | 69.6 | 62.5 | 58.3	alliance |  | horde | horde | alliance | horde | horde | alliance | alliance					da vanilla, dataset TBC + venditori da foreverchanges + coordinate da foreverdb
 cooking	175	Mystery Stew	15865	12233	vanilla	vendor	Helenia Olden | Janet Hommers | Super-Seller 680	Dustwallow Marsh | Desolace | Desolace	66.4 | 66.2 | 40.5	51.5 | 6.7 | 79.4	alliance | alliance | 					da vanilla, dataset TBC + coordinate da foreverdb
-cooking	175	Roast Raptor	15855	12228	vanilla	vendor	Nerrist | Corporal Bluth | Vendor-Tron 1000 | Keena | Hammon Karwn | Helenia Olden | Ogg'marr	Stranglethorn Vale | Stranglethorn Vale | Desolace | Arathi Highlands | Arathi Highlands | Dustwallow Marsh | Dustwallow Marsh	32.6 | 38.0 | 60.3 | 74.0 | 46.5 | 66.4 | 36.7	29.2 | 3.0 | 38.1 | 32.8 | 47.2 | 51.5 | 31.1	horde | alliance |  | horde | alliance | alliance | horde					da vanilla, dataset TBC + venditori da foreverchanges + coordinate da foreverdb
+cooking	175	Roast Raptor	15855	12228	vanilla	vendor	Nerrist | Corporal Bluth | Vendor-Tron 1000 | Keena | Hammon Karwn | Helenia Olden | Ogg'marr	Stranglethorn Vale | Stranglethorn Vale | Desolace | Arathi Highlands | Arathi Highlands | Dustwallow Marsh | Dustwallow Marsh	32.6 | 38.0 | 60.3 | 74.0 | 46.5 | 66.4 | 36.8	29.2 | 3.0 | 38.1 | 32.8 | 47.2 | 51.5 | 31.1	horde | alliance |  | horde | alliance | alliance | horde					da vanilla, dataset TBC + venditori da foreverchanges + coordinate da foreverdb
 cooking	175	Rockscale Cod	7828	6369	vanilla	vendor	Heldan Galesong | Kelsey Yance | Shankys | Wik'Tar | Tansy Puddlefizz | Lizbeth Cromwell | Wulan | Lindea Rabonne | Stuart Fleming	Darkshore | Stranglethorn Vale | Orgrimmar | Ashenvale | Ironforge | Undercity | Desolace | Hillsbrad Foothills | Wetlands	37.0 | 28.2 | 69.9 | 11.7 | 47.9 | 81.4 | 26.1 | 50.1 | 8.0	56.4 | 74.4 | 29.7 | 34.1 | 6.6 | 30.6 | 69.6 | 62.5 | 58.3	alliance |  | horde | horde | alliance | horde | horde | alliance | alliance					da vanilla, dataset TBC + venditori da foreverchanges + coordinate da foreverdb
-cooking	175	Sagefish Delight	25954	21219	vanilla	vendor	Derak Nightfall | Gloria Femmel | Fyldan | Xen'to | Emrul Riknussun | Erika Tate | Naal Mistrunner | Ronald Burch | Wulan | Micha Yance | Nyoma | Aza'bek | Tarban Hearthgrain | Otho Moji'ko | Derek Odds | Paige | Kalsey Sanden | Fimbo Greasemitz | Miranda Turner | Kelsey Yance | Qujo | Nyalah Brightfire | Zerril Softbreeze	Hillsbrad Foothills | Redridge Mountains | Darnassus | The Drag, Orgrimmar | Ironforge | Stormwind City | Thunder Bluff | Undercity | Desolace | Hillsbrad Foothills | Teldrassil | The Barrens | The Barrens | The Hinterlands | Alterac Mountains | Alterac Mountains | Three Corners, Redridge Mountains | Riverglades | Riverglades | Stranglethorn Vale | The Hinterlands | Zephras Isle | Zephras Isle	63.1 | 21.7 | 48.8 | 57.6 | 59.9 | 78.3 | 51.1 | 62.4 | 26.1 | 49.0 | 57.2 | 49.7 | 55.1 | 79.3 | 12.5 | 20.8 | 10.8 | 78.9 | 63.4 | 28.2 | 77.9 | 60.7 | 43.9	19.3 | 43.4 | 21.5 | 53.3 | 38.0 | 53.0 | 52.5 | 43.4 | 69.6 | 55.1 | 61.1 | 29.4 | 32.1 | 79.1 | 65.9 | 74.6 | 72.8 | 54.1 | 82.3 | 74.4 | 77.9 | 72.7 | 43.9	horde | alliance | alliance | horde | alliance | alliance | horde | horde | horde | alliance | alliance | horde | horde | horde | alliance | alliance | alliance |  | alliance |  | horde |  | 					"da vanilla, dataset TBC + venditori da foreverchanges + catturato in gioco + tolti a mano: ""Cookie"" McWeaksauce, Phea, Reagent Bot, Repair Bot + coordinate da foreverdb"
+cooking	175	Sagefish Delight	25954	21219	vanilla	vendor	Derak Nightfall | Gloria Femmel | Fyldan | Xen'to | Emrul Riknussun | Erika Tate | Naal Mistrunner | Ronald Burch | Wulan | Micha Yance | Nyoma | Aza'bek | Tarban Hearthgrain | Otho Moji'ko | Derek Odds | Paige | Kalsey Sanden | Fimbo Greasemitz | Miranda Turner | Kelsey Yance | Qujo | Nyalah Brightfire | Zerril Softbreeze	Hillsbrad Foothills | Redridge Mountains | Darnassus | The Drag, Orgrimmar | Ironforge | Stormwind City | Thunder Bluff | Undercity | Desolace | Hillsbrad Foothills | Teldrassil | The Barrens | The Barrens | The Hinterlands | Alterac Mountains | Alterac Mountains | Three Corners, Redridge Mountains | Riverglades | Riverglades | Stranglethorn Vale | The Hinterlands | Zephras Isle | Zephras Isle	63.1 | 21.7 | 48.8 | 57.6 | 59.9 | 78.3 | 51.1 | 62.4 | 26.1 | 49.0 | 57.2 | 49.7 | 55.1 | 79.3 | 12.5 | 20.8 | 10.8 | 78.9 | 63.5 | 28.2 | 77.9 | 60.7 | 43.9	19.3 | 43.4 | 21.5 | 53.3 | 38.0 | 53.0 | 52.5 | 43.4 | 69.6 | 55.1 | 61.1 | 29.4 | 32.1 | 79.1 | 65.9 | 74.6 | 72.8 | 54.1 | 82.4 | 74.4 | 77.9 | 72.7 | 43.9	horde | alliance | alliance | horde | alliance | alliance | horde | horde | horde | alliance | alliance | horde | horde | horde | alliance | alliance | alliance |  | alliance |  | horde |  | 					"da vanilla, dataset TBC + venditori da foreverchanges + catturato in gioco + tolti a mano: ""Cookie"" McWeaksauce, Phea, Reagent Bot, Repair Bot + coordinate da foreverdb"
 cooking	175	Soothing Turtle Bisque	3400	3737	vanilla	quest		Hillsbrad Foothills			alliance					da vanilla, dataset TBC
-cooking	200	Dragonbreath Chili	15906	12239	vanilla	vendor	Helenia Olden | Ogg'marr | Super-Seller 680	Dustwallow Marsh | Dustwallow Marsh | Desolace	66.4 | 36.7 | 40.5	51.5 | 31.1 | 79.4	alliance | horde | 					da vanilla, dataset TBC + coordinate da foreverdb
+cooking	200	Dragonbreath Chili	15906	12239	vanilla	vendor	Helenia Olden | Ogg'marr | Super-Seller 680	Dustwallow Marsh | Dustwallow Marsh | Desolace	66.4 | 36.8 | 40.5	51.5 | 31.1 | 79.4	alliance | horde | 					da vanilla, dataset TBC + coordinate da foreverdb
 cooking	200	Dragonbreath Chili	15906	12239	vanilla	drop	Searing Hatchling	Dustwallow Marsh							41-42	foreverchanges, letto da addon
 cooking	200	Heavy Kodo Stew	15910	12240	vanilla	vendor	Vendor-Tron 1000 | Kireena | Janet Hommers	Desolace | Desolace | Desolace	60.3 | 51.1 | 66.2	38.1 | 53.5 | 6.7	 | horde | alliance					da vanilla, dataset TBC + coordinate da foreverdb
 cooking	225	Cooked Glossy Mightfish	18239	13940	vanilla	vendor	Kelsey Yance	Stranglethorn Vale	28.2	74.4						da vanilla, dataset TBC + coordinate da foreverdb
 cooking	225	Filet of Redgill	18241	13941	vanilla	vendor	Kelsey Yance	Stranglethorn Vale	28.2	74.4						da vanilla, dataset TBC + coordinate da foreverdb
-cooking	225	Monster Omelet	15933	16110	vanilla	vendor	Malygen | Bale | Himmik	Felwood | Felwood | Winterspring	62.4 | 34.7 | 61.4	25.8 | 53.1 | 39.1	alliance | horde | 					da vanilla, dataset TBC + coordinate da foreverdb
+cooking	225	Monster Omelet	15933	16110	vanilla	vendor	Malygen | Bale | Himmik	Felwood | Felwood | Winterspring	62.4 | 34.7 | 61.3	25.8 | 53.1 | 39.1	alliance | horde | 					da vanilla, dataset TBC + coordinate da foreverdb
 cooking	225	Spiced Chili Crab	15915	16111	vanilla	vendor	Kriggon Talsone | Uthok | Banalash	Westfall | Stranglethorn Vale | Swamp of Sorrows	36.2 | 31.6 | 44.8	90.1 | 28.0 | 56.8	alliance | horde | horde					da vanilla, dataset TBC + coordinate da foreverdb
 cooking	225	Spotted Yellowtail	18238	13939	vanilla	vendor	Gikkix	Tanaris	66.6	22.1						da vanilla, dataset TBC + coordinate da foreverdb
-cooking	225	Tender Wolf Steak	22480	18046	vanilla	vendor	Truk Wildbeard | Dirge Quikcleave | Innkeeper Fizzgrimble | Innkeeper Zizplink	The Hinterlands | Tanaris | Tanaris | Riverglades	14.4 | 52.6 | 52.5 | 78.8	42.5 | 28.1 | 27.9 | 54.0	alliance |  |  | 					da vanilla, dataset TBC + venditori da foreverchanges + coordinate da foreverdb
-cooking	225	Undermine Clam Chowder	20626	16767	vanilla	vendor	Jabbey | Grizzek	Tanaris | Riverglades	67.0 | 76.7	22.0 | 53.2						da vanilla, dataset TBC + venditori da foreverchanges + coordinate da foreverdb
+cooking	225	Tender Wolf Steak	22480	18046	vanilla	vendor	Truk Wildbeard | Dirge Quikcleave | Innkeeper Fizzgrimble | Innkeeper Zizplink	The Hinterlands | Tanaris | Tanaris | Riverglades	14.4 | 52.6 | 52.5 | 78.8	42.4 | 28.1 | 27.9 | 54.0	alliance |  |  | 					da vanilla, dataset TBC + venditori da foreverchanges + coordinate da foreverdb
+cooking	225	Undermine Clam Chowder	20626	16767	vanilla	vendor	Jabbey | Grizzek	Tanaris | Riverglades	67.0 | 76.7	22.1 | 53.2						da vanilla, dataset TBC + venditori da foreverchanges + coordinate da foreverdb
 cooking	240	Grilled Squid	18240	13942	vanilla	vendor	Gikkix	Tanaris	66.6	22.1						da vanilla, dataset TBC + coordinate da foreverdb
 cooking	240	Hot Smoked Bass	18242	13943	vanilla	vendor	Kelsey Yance	Stranglethorn Vale	28.2	74.4						da vanilla, dataset TBC + coordinate da foreverdb
 cooking	250	Filet o' Flank	1225759	238646	sod											
@@ -1486,7 +1486,7 @@ enchanting	140	Enchant Bracer - Lesser Strength	13536	11101	vanilla	vendor	Dalri
 enchanting	145	Enchant Gloves - Fishing	13620	11152	vanilla	drop		Hillsbrad Foothills								da vanilla, dataset TBC
 enchanting	145	Enchant Gloves - Herbalism	13617	11151	vanilla	drop		Stonetalon Mountains | Ashenvale								da vanilla, dataset TBC
 enchanting	145	Enchant Gloves - Mining	13612	11150	vanilla	drop		Wetlands								da vanilla, dataset TBC
-enchanting	150	Minor Mana Oil	25125	20752	vanilla	vendor	Kania | Thaddeus Webb | Lilly | Kithas | Nata Dawnstrider	Silithus | Undercity | Silverpine Forest | The Drag, Orgrimmar | Thunder Bluff	 | 62.1 | 43.1 | 53.8 | 44.8	 | 60.7 | 50.7 | 38.1 | 38.8	 | horde | horde | horde | horde					da vanilla, dataset TBC + catturato in gioco + tolti a mano: Erilia + coordinate da foreverdb
+enchanting	150	Minor Mana Oil	25125	20752	vanilla	vendor	Kania | Thaddeus Webb | Lilly | Kithas | Nata Dawnstrider	Silithus | Undercity | Silverpine Forest | The Drag, Orgrimmar | Thunder Bluff	52.0 | 62.1 | 43.1 | 53.8 | 44.8	39.6 | 60.7 | 50.7 | 38.1 | 38.8	 | horde | horde | horde | horde					da vanilla, dataset TBC + catturato in gioco + tolti a mano: Erilia + coordinate da foreverdb
 enchanting	170	Enchant Bracer - Lesser Deflection	13646	11163	vanilla	vendor	Micha Yance | Keena	Hillsbrad Foothills | Arathi Highlands	49.0 | 74.0	55.1 | 32.8	alliance | horde					da vanilla, dataset TBC + coordinate da foreverdb
 enchanting	175	Enchant Weapon - Lesser Beastslayer	13653	11164	vanilla	worldDrop							true			da vanilla, dataset TBC
 enchanting	175	Enchant Weapon - Lesser Elemental Slayer	13655	11165	vanilla	worldDrop							true			da vanilla, dataset TBC
@@ -1495,7 +1495,7 @@ enchanting	190	Enchant Weapon - Winter's Might	21931	17725	vanilla	worldEvent			
 enchanting	190	Enchant Weapon - Winter's Might	21931	17725	vanilla	drop										wowhead, elenco
 enchanting	195	Enchant Shield - Lesser Block	13689	11168	vanilla	worldDrop							true			da vanilla, dataset TBC
 enchanting	200	Enchant Gloves - Skinning	13698	11166	vanilla	drop		Arathi Highlands								da vanilla, dataset TBC
-enchanting	200	Lesser Wizard Oil	25126	20753	vanilla	vendor	Kania | Thaddeus Webb | Lilly | Kithas | Nata Dawnstrider	Silithus | Undercity | Silverpine Forest | The Drag, Orgrimmar | Thunder Bluff	 | 62.1 | 43.1 | 53.8 | 44.8	 | 60.7 | 50.7 | 38.1 | 38.8	 | horde | horde | horde | horde					da vanilla, dataset TBC + catturato in gioco + tolti a mano: Erilia + coordinate da foreverdb
+enchanting	200	Lesser Wizard Oil	25126	20753	vanilla	vendor	Kania | Thaddeus Webb | Lilly | Kithas | Nata Dawnstrider	Silithus | Undercity | Silverpine Forest | The Drag, Orgrimmar | Thunder Bluff	52.0 | 62.1 | 43.1 | 53.8 | 44.8	39.6 | 60.7 | 50.7 | 38.1 | 38.8	 | horde | horde | horde | horde					da vanilla, dataset TBC + catturato in gioco + tolti a mano: Erilia + coordinate da foreverdb
 enchanting	210	Enchant Shield - Stamina	13817	11202	vanilla	worldDrop							true			da vanilla, dataset TBC
 enchanting	215	Enchant Gloves - Advanced Mining	13841	11203	vanilla	drop		Stranglethorn Vale								da vanilla, dataset TBC
 enchanting	220	Enchant Bracer - Greater Spirit	13846	11204	vanilla	worldDrop							true			da vanilla, dataset TBC
@@ -1509,7 +1509,7 @@ enchanting	235	Enchant Bracer - Deflection	13931	11223	vanilla	vendor	Banalash |
 enchanting	235	Enchant Shield - Frost Resistance	13933	11224	vanilla	worldDrop							true			da vanilla, dataset TBC
 enchanting	245	Enchant Bracer - Greater Stamina	13945	11225	vanilla	worldDrop							true			da vanilla, dataset TBC
 enchanting	250	Enchant Gloves - Riding Skill	13947	11226	vanilla	worldDrop							true			da vanilla, dataset TBC
-enchanting	250	Lesser Mana Oil	25127	20754	vanilla	vendor	Kania	Silithus								da vanilla, dataset TBC
+enchanting	250	Lesser Mana Oil	25127	20754	vanilla	vendor	Kania	Silithus	52.0	39.6						da vanilla, dataset TBC + coordinate da foreverdb
 enchanting	255	Enchant Bracer - Greater Intellect	20008	16214	vanilla	drop	Vilebranch Shadowcaster	The Hinterlands							47-48	wowhead, elenco (era trainer per il dataset TBC)
 enchanting	260	Enchant Boots - Greater Stamina	20020	16215	vanilla	worldDrop							true			da vanilla, dataset TBC
 enchanting	265	Enchant Cloak - Greater Resistance	20014	16216	vanilla	drop	Atal'ai Witch Doctor	The Temple of Atal'Hakkar							47-48	wowhead, elenco (era trainer per il dataset TBC)
@@ -1521,20 +1521,20 @@ enchanting	270	Enchant Gloves - Greater Agility	20012	16219	vanilla	drop	Legashi
 enchanting	275	Conductive Shield Coating	463869	228981	sod	vendor	Lokhtos Darkbargainer	Blackrock Depths								wowhead
 enchanting	275	Enchant Boots - Spirit	20024	16220	vanilla	worldDrop							true			da vanilla, dataset TBC
 enchanting	275	Enchant Chest - Major Stamina	20026	16221	vanilla	vendor	Qia	Winterspring	61.2	37.2						da vanilla, dataset TBC + coordinate da foreverdb
-enchanting	275	Wizard Oil	25128	20755	vanilla	vendor	Kania	Silithus								da vanilla, dataset TBC
+enchanting	275	Wizard Oil	25128	20755	vanilla	vendor	Kania	Silithus	52.0	39.6						da vanilla, dataset TBC + coordinate da foreverdb
 enchanting	280	Enchant 2H Weapon - Grand Arcanist	1231139	241195	sod											
 enchanting	280	Enchant 2H Weapon - Grand Inquisitor	1232172	242361	sod											
 enchanting	280	Enchant Shield - Superior Spirit	20016	16222	vanilla	drop	Scarlet Warder	Eastern Plaguelands							53-54	wowhead, elenco (era trainer per il dataset TBC)
 enchanting	280	Enchant Weapon - Grand Crusader	1231128	241191	sod											
 enchanting	280	Enchant Weapon - Grand Sorcerer	1231164	241201	sod											
-enchanting	285	Enchant Cloak - Superior Defense	20015	16224	vanilla	vendor	Lorelae Wintersong	Moonglade	48.4	40.0						da vanilla, dataset TBC + coordinate da foreverdb
+enchanting	285	Enchant Cloak - Superior Defense	20015	16224	vanilla	vendor	Lorelae Wintersong	Moonglade	48.3	40.0						da vanilla, dataset TBC + coordinate da foreverdb
 enchanting	285	Enchant Weapon - Icy Chill	20029	16223	vanilla	drop		Winterspring								da vanilla, dataset TBC
 enchanting	290	Enchant 2H Weapon - Agility	27837	22392	vanilla	vendor	Meilosh	Felwood			horde					da vanilla, dataset TBC
 enchanting	290	Enchant Bracer - Mana Regeneration	23801	19446	vanilla	vendor	Argent Quartermaster Hasana | Quartermaster Miranda Breechlock | Argent Quartermaster Lightspark	Tirisfal Glades | Eastern Plaguelands | Western Plaguelands	 | 71.7 | 42.9	 | 50.2 | 83.7						da vanilla, dataset TBC + coordinate da foreverdb
 enchanting	290	Enchant Chest - Major Intellect	20028	16242	vanilla	drop	Scarlet Enchanter	Eastern Plaguelands							53-55	wowhead, elenco (era trainer per il dataset TBC)
 enchanting	290	Enchant Weapon - Agility	23800	19445	vanilla	vendor	Meilosh	Felwood			horde					da vanilla, dataset TBC
 enchanting	290	Enchant Weapon - Strength	23799	19444	vanilla	vendor	Lokhtos Darkbargainer	Blackrock Depths								da vanilla, dataset TBC
-enchanting	290	Runed Arcanite Rod	20051	16243	vanilla	vendor	Lorelae Wintersong	Moonglade	48.4	40.0						da vanilla, dataset TBC + coordinate da foreverdb
+enchanting	290	Runed Arcanite Rod	20051	16243	vanilla	vendor	Lorelae Wintersong	Moonglade	48.3	40.0						da vanilla, dataset TBC + coordinate da foreverdb
 enchanting	290	Sigil of Flowing Waters	463866	228979	sod	vendor	Duke Hydraxis	Azshara								wowhead
 enchanting	295	Enchant 2H Weapon - Superior Impact	20030	16247	vanilla	drop		Blackrock Spire								da vanilla, dataset TBC
 enchanting	295	Enchant Boots - Greater Agility	20023	16245	vanilla	worldDrop							true			wowhead, elenco (era trainer per il dataset TBC)
@@ -1552,8 +1552,8 @@ enchanting	300	Enchant Bracer - Superior Stamina	20011	16251	vanilla	worldDrop		
 enchanting	300	Enchant Chest - Greater Stats	20025	16253	vanilla	worldDrop							true			da vanilla, dataset TBC
 enchanting	300	Enchant Cloak - Agility	1219587	274399	sod	vendor	Alynsia | Beneris	Three Corners, Redridge Mountains | The Barrens	11.2 | 49.7	71.5 | 29.8	alliance | horde					foreverchanges, letto da wowhead + catturato in gioco
 enchanting	300	Enchant Cloak - Dodge	25086	20736	vanilla	drop		Ruins of Ahn'Qiraj | Temple of Ahn'Qiraj				true				utente: i boss di Ahn'Qiraj; cMaNGOS: 15 boss di Ruins e Temple (non gli Imperatori ne' C'Thun), 26/11
-enchanting	300	Enchant Cloak - Greater Fire Resistance	25081	20732	vanilla	vendor	Kania	Silithus								da vanilla, dataset TBC
-enchanting	300	Enchant Cloak - Greater Nature Resistance	25082	20733	vanilla	vendor	Kania	Silithus								da vanilla, dataset TBC
+enchanting	300	Enchant Cloak - Greater Fire Resistance	25081	20732	vanilla	vendor	Kania	Silithus	52.0	39.6						da vanilla, dataset TBC + coordinate da foreverdb
+enchanting	300	Enchant Cloak - Greater Nature Resistance	25082	20733	vanilla	vendor	Kania	Silithus	52.0	39.6						da vanilla, dataset TBC + coordinate da foreverdb
 enchanting	300	Enchant Cloak - Stealth	25083	20734	vanilla	drop		Ruins of Ahn'Qiraj | Temple of Ahn'Qiraj				true				utente: i boss di Ahn'Qiraj; cMaNGOS: 15 boss di Ruins e Temple (non gli Imperatori ne' C'Thun), 26/11
 enchanting	300	Enchant Cloak - Subtlety	25084	20735	vanilla	drop	Emperor Vek'lor	Temple of Ahn'Qiraj				true			63-63	verificato dall'utente, 26/11; cMaNGOS concorda
 enchanting	300	Enchant Gloves - Arcane Power	1213626	249534	sod	vendor	Alynsia | Beneris	Three Corners, Redridge Mountains | The Barrens	11.2 | 49.7	71.5 | 29.8	alliance | horde					foreverchanges, letto da wowhead + catturato in gioco
@@ -1639,10 +1639,10 @@ enchanting		Enchanted Lute	1230643		sod	blueprint	Alanna Raveneye | Betty Quin |
 enchanting		Enchanted Thorium	17180		vanilla	trainer										da vanilla, dataset TBC
 enchanting		Greater Magic Wand	14807		vanilla	trainer										da vanilla, dataset TBC
 enchanting		Greater Mystic Wand	14810		vanilla	trainer										da vanilla, dataset TBC
-enchanting		Greater Mystic Wand	439134		sod	trainer	Hgarth | Kitta Firewind | NPC 251978	Stonetalon Mountains | Elwynn Forest | Alterac Mountains	49.2 | 65.0 | 16.8	57.1 | 70.7 | 62.2	horde | alliance | 					foreverdb, trainer visto su Forever
+enchanting		Greater Mystic Wand	439134		sod											
 enchanting		Lesser Magic Wand	14293		vanilla	trainer										da vanilla, dataset TBC
 enchanting		Lesser Mystic Wand	14809		vanilla	trainer										da vanilla, dataset TBC
-enchanting		Minor Wizard Oil	25124	20751	vanilla	vendor	Kania | Thaddeus Webb | Lilly	Silithus | Undercity | Silverpine Forest	 | 62.1 | 43.1	 | 60.7 | 50.7	 | horde | horde					da vanilla, dataset TBC + tolti a mano: Erilia + coordinate da foreverdb
+enchanting		Minor Wizard Oil	25124	20751	vanilla	vendor	Kania | Thaddeus Webb | Lilly	Silithus | Undercity | Silverpine Forest	52.0 | 62.1 | 43.1	39.6 | 60.7 | 50.7	 | horde | horde					da vanilla, dataset TBC + tolti a mano: Erilia + coordinate da foreverdb
 enchanting		Runed Copper Rod	7421		vanilla	trainer										da vanilla, dataset TBC
 enchanting		Runed Golden Rod	13628		vanilla	trainer										da vanilla, dataset TBC
 enchanting		Runed Silver Rod	7795		vanilla	trainer										da vanilla, dataset TBC
@@ -1664,10 +1664,10 @@ engineering	135	Shredder Autosalvage Unit	424641	210178	sod
 engineering	140	Minor Recombobulator	3952	14639	vanilla	vendor	Gagsprocket | Namdo Bizzfizzle | Fradd Swiftgear	The Barrens | Gnomeregan | Wetlands	62.7 |  | 26.4	36.3 |  | 25.9	 | alliance | alliance					da vanilla, dataset TBC + coordinate da foreverdb
 engineering	140	Minor Recombobulator	3952	14639	vanilla	drop	Black Ooze	Wetlands							23-24	foreverchanges, letto da addon
 engineering	145	Moonsight Rifle	3954	4412	vanilla	worldDrop							true			da vanilla, dataset TBC
-engineering	150	Blue Firework	23067	18649	vanilla	vendor	Gearcutter Cogspinner | Darian Singh	Ironforge | Stormwind City	67.7 | 42.5	43.4 | 77.1	alliance | alliance					da vanilla, dataset TBC + venditori da foreverchanges + coordinate da foreverdb
-engineering	150	Green Firework	23068	18648	vanilla	vendor	Crazk Sparks | Gagsprocket	Stranglethorn Vale | The Barrens	28.3 | 62.7	76.7 | 36.3						da vanilla, dataset TBC + coordinate da foreverdb
+engineering	150	Blue Firework	23067	18649	vanilla	vendor	Gearcutter Cogspinner | Darian Singh	Ironforge | Stormwind City	67.7 | 42.6	43.4 | 77.1	alliance | alliance					da vanilla, dataset TBC + venditori da foreverchanges + coordinate da foreverdb
+engineering	150	Green Firework	23068	18648	vanilla	vendor	Crazk Sparks | Gagsprocket	Stranglethorn Vale | The Barrens	28.4 | 62.7	76.7 | 36.3						da vanilla, dataset TBC + coordinate da foreverdb
 engineering	150	Red Firework	23066	18647	vanilla	vendor	Sovik	Valley of Honor, Orgrimmar	75.6	25.3	horde					da vanilla, dataset TBC + catturato in gioco
-engineering	155	Ice Deflector	3957	13308	vanilla	vendor	Rizz Loosebolt | Super-Seller 680	Alterac Mountains | Desolace	47.4 | 40.5	35.3 | 79.4						da vanilla, dataset TBC + venditori da foreverchanges + coordinate da foreverdb
+engineering	155	Ice Deflector	3957	13308	vanilla	vendor	Rizz Loosebolt | Super-Seller 680	Alterac Mountains | Desolace	47.4 | 40.5	35.2 | 79.4						da vanilla, dataset TBC + venditori da foreverchanges + coordinate da foreverdb
 engineering	160	Discombobulator Ray	3959	4413	vanilla	drop	Mekgineer Thermaplugg	Gnomeregan							28-28	da vanilla, dataset TBC
 engineering	165	Goblin Jumper Cables	9273	7561	vanilla	vendor	Veenix | Kzixx | Zixil | Super-Seller 680	Stonetalon Mountains | Duskwood | Hillsbrad Foothills | Desolace	58.3 | 81.9 | 60.7 | 40.5	51.7 | 19.9 | 19.9 | 79.4						da vanilla, dataset TBC + venditori da foreverchanges + coordinate da foreverdb
 engineering	165	Goblin Jumper Cables	9273	7561	vanilla	drop	Daggerspine Siren	Hillsbrad Foothills							31-32	foreverchanges, letto da addon
@@ -1690,13 +1690,13 @@ engineering	200	Large Seaforium Charge	3972	4417	vanilla	worldDrop							true			
 engineering	200	Mechanical Dragonling	3969	13311	vanilla	vendor	Gnaz Blunderflame	Stranglethorn Vale	51.1	35.7						da vanilla, dataset TBC + coordinate da foreverdb
 engineering	200	Mechanical Dragonling	3969	13311	vanilla	drop	Venture Co. Tinkerer	Stranglethorn Vale							40-41	foreverchanges, letto da addon
 engineering	200	Polished Truesilver Gears	435956	215429	sod	vendor	"Ziri ""The Wrench"" Littlesprocket"	Gnomeregan								wowhead, elenco
-engineering	205	Goblin Mining Helmet	12717	221336	vanilla	trainer	Vazario Linkgrease | Nixx Sprocketspring	The Barrens | Tanaris	62.7 | 52.5	36.3 | 27.3				Goblin Engineering Trainer		da vanilla, dataset TBC + coordinate da foreverdb
+engineering	205	Goblin Mining Helmet	12717	221336	vanilla	trainer	Vazario Linkgrease | Nixx Sprocketspring	The Barrens | Tanaris	62.7 | 52.4	36.3 | 27.3				Goblin Engineering Trainer		da vanilla, dataset TBC + coordinate da foreverdb
 engineering	205	Lil' Smoky	15633	11827	vanilla	container		Gnomeregan								da vanilla, dataset TBC
 engineering	205	Lil' Smoky	15633	11827	vanilla	drop	Crowd Pummeler 9-60	Gnomeregan							28-28	foreverchanges, letto da classic
 engineering	205	Pet Bombling	15628	11828	vanilla	container		Gnomeregan								da vanilla, dataset TBC
 engineering	205	Pet Bombling	15628	11828	vanilla	drop	Mekgineer Thermaplugg	Gnomeregan							28-28	foreverchanges, letto da classic
 engineering	205	Soul Vessel	431362	212230	sod	vendor	Elaine Compton | Jornah | Dokimi | Gishah | Tamelyn Aldridge | Marcy Baker	Stormwind City | Orgrimmar | Thunder Bluff | Undercity | Ironforge | Darnassus			alliance | horde | horde | horde | alliance | alliance					wowhead
-engineering	210	Deadly Scope	12597	10602	vanilla	vendor	Knaz Blunderflame | Yuka Screwspigot	Stranglethorn Vale | Burning Steppes	50.9 | 66.0	35.8 | 21.9						da vanilla, dataset TBC + coordinate da foreverdb
+engineering	210	Deadly Scope	12597	10602	vanilla	vendor	Knaz Blunderflame | Yuka Screwspigot	Stranglethorn Vale | Burning Steppes	50.8 | 66.0	35.8 | 21.9						da vanilla, dataset TBC + coordinate da foreverdb
 engineering	220	Catseye Ultra Goggles	12607	10603	vanilla	worldDrop							true			da vanilla, dataset TBC
 engineering	220	Mithril Heavy-bore Rifle	12614	10604	vanilla	worldDrop							true			da vanilla, dataset TBC
 engineering	225	Blue Rocket Cluster	26423	21730	vanilla	vendor	Fariel Starsong	Moonglade								da vanilla, dataset TBC
@@ -1787,13 +1787,13 @@ engineering		Gnomish Mind Control Cap	12907	221333	vanilla	trainer	Tinkmaster Ov
 engineering		Gnomish Net-o-Matic Projector	12902	221329	vanilla	trainer	Tinkmaster Overspark | Oglethorpe Obnoticus	Ironforge | Stranglethorn Vale	69.8 | 28.4	50.5 | 76.3	alliance | 			Gnomish Engineering Trainer		da vanilla, dataset TBC + coordinate da foreverdb
 engineering		Gnomish Rocket Boots	12905	221331	vanilla	trainer	Tinkmaster Overspark | Oglethorpe Obnoticus	Ironforge | Stranglethorn Vale	69.8 | 28.4	50.5 | 76.3	alliance | 			Gnomish Engineering Trainer		da vanilla, dataset TBC + coordinate da foreverdb
 engineering		Gnomish Shrink Ray	12899	221327	vanilla	trainer	Tinkmaster Overspark | Oglethorpe Obnoticus	Ironforge | Stranglethorn Vale	69.8 | 28.4	50.5 | 76.3	alliance | 			Gnomish Engineering Trainer		da vanilla, dataset TBC + coordinate da foreverdb
-engineering		Goblin Bomb Dispenser	12755	221340	vanilla	trainer	Vazario Linkgrease | Nixx Sprocketspring	The Barrens | Tanaris	62.7 | 52.5	36.3 | 27.3				Goblin Engineering Trainer		da vanilla, dataset TBC + coordinate da foreverdb
-engineering		Goblin Construction Helmet	12718	221335	vanilla	trainer	Vazario Linkgrease | Nixx Sprocketspring	The Barrens | Tanaris	62.7 | 52.5	36.3 | 27.3				Goblin Engineering Trainer		da vanilla, dataset TBC + coordinate da foreverdb
-engineering		Goblin Dragon Gun	12908	221342	vanilla	trainer	Vazario Linkgrease | Nixx Sprocketspring	The Barrens | Tanaris	62.7 | 52.5	36.3 | 27.3				Goblin Engineering Trainer		da vanilla, dataset TBC + coordinate da foreverdb
-engineering		Goblin Mortar	12716		vanilla	trainer	Vazario Linkgrease | Nixx Sprocketspring	The Barrens | Tanaris	62.7 | 52.5	36.3 | 27.3				Goblin Engineering Trainer		da vanilla, dataset TBC + coordinate da foreverdb
-engineering		Goblin Rocket Fuel Recipe	12715		vanilla	trainer	Nixx Sprocketspring	Tanaris	52.5	27.3				Goblin Engineering Trainer		da vanilla, dataset TBC + coordinate da foreverdb
-engineering		Goblin Rocket Helmet	12758	221343	vanilla	trainer	Vazario Linkgrease | Nixx Sprocketspring	The Barrens | Tanaris	62.7 | 52.5	36.3 | 27.3				Goblin Engineering Trainer		da vanilla, dataset TBC + coordinate da foreverdb
-engineering		Goblin Sapper Charge	12760	221338	vanilla	trainer	Nixx Sprocketspring	Tanaris	52.5	27.3				Goblin Engineering Trainer		da vanilla, dataset TBC + coordinate da foreverdb
+engineering		Goblin Bomb Dispenser	12755	221340	vanilla	trainer	Vazario Linkgrease | Nixx Sprocketspring	The Barrens | Tanaris	62.7 | 52.4	36.3 | 27.3				Goblin Engineering Trainer		da vanilla, dataset TBC + coordinate da foreverdb
+engineering		Goblin Construction Helmet	12718	221335	vanilla	trainer	Vazario Linkgrease | Nixx Sprocketspring	The Barrens | Tanaris	62.7 | 52.4	36.3 | 27.3				Goblin Engineering Trainer		da vanilla, dataset TBC + coordinate da foreverdb
+engineering		Goblin Dragon Gun	12908	221342	vanilla	trainer	Vazario Linkgrease | Nixx Sprocketspring	The Barrens | Tanaris	62.7 | 52.4	36.3 | 27.3				Goblin Engineering Trainer		da vanilla, dataset TBC + coordinate da foreverdb
+engineering		Goblin Mortar	12716		vanilla	trainer	Vazario Linkgrease | Nixx Sprocketspring	The Barrens | Tanaris	62.7 | 52.4	36.3 | 27.3				Goblin Engineering Trainer		da vanilla, dataset TBC + coordinate da foreverdb
+engineering		Goblin Rocket Fuel Recipe	12715		vanilla	trainer	Nixx Sprocketspring	Tanaris	52.4	27.3				Goblin Engineering Trainer		da vanilla, dataset TBC + coordinate da foreverdb
+engineering		Goblin Rocket Helmet	12758	221343	vanilla	trainer	Vazario Linkgrease | Nixx Sprocketspring	The Barrens | Tanaris	62.7 | 52.4	36.3 | 27.3				Goblin Engineering Trainer		da vanilla, dataset TBC + coordinate da foreverdb
+engineering		Goblin Sapper Charge	12760	221338	vanilla	trainer	Nixx Sprocketspring	Tanaris	52.4	27.3				Goblin Engineering Trainer		da vanilla, dataset TBC + coordinate da foreverdb
 engineering		Gold Power Core	12584		vanilla	trainer										da vanilla, dataset TBC
 engineering		Green Lens	12622		vanilla	trainer										da vanilla, dataset TBC
 engineering		Green Tinted Goggles	3956		vanilla	trainer										da vanilla, dataset TBC
@@ -1831,8 +1831,8 @@ engineering		Solid Blasting Powder	12585		vanilla	trainer										da vanilla, d
 engineering		Solid Dynamite	12586		vanilla	trainer										da vanilla, dataset TBC
 engineering		Standard Scope	3978		vanilla	trainer										da vanilla, dataset TBC
 engineering		Target Dummy	3932		vanilla	trainer										da vanilla, dataset TBC
-engineering		The Big One	12754	221341	vanilla	trainer	Vazario Linkgrease | Nixx Sprocketspring	The Barrens | Tanaris	62.7 | 52.5	36.3 | 27.3				Goblin Engineering Trainer		da vanilla, dataset TBC + coordinate da foreverdb
-engineering		The Mortar: Reloaded	13240		vanilla	trainer	Nixx Sprocketspring | Vazario Linkgrease	Tanaris | The Barrens	52.5 | 62.7	27.3 | 36.3						da vanilla, dataset TBC + coordinate da foreverdb
+engineering		The Big One	12754	221341	vanilla	trainer	Vazario Linkgrease | Nixx Sprocketspring	The Barrens | Tanaris	62.7 | 52.4	36.3 | 27.3				Goblin Engineering Trainer		da vanilla, dataset TBC + coordinate da foreverdb
+engineering		The Mortar: Reloaded	13240		vanilla	trainer	Nixx Sprocketspring | Vazario Linkgrease	Tanaris | The Barrens	52.4 | 62.7	27.3 | 36.3						da vanilla, dataset TBC + coordinate da foreverdb
 engineering		Tinker: Magnetic Displacement	1226212	238788	sod											
 engineering		Tinker: Nitro Boosts	1226211	238787	sod											
 engineering		Tinker: Teleport	1226210	238786	sod											
@@ -1909,7 +1909,7 @@ leatherworking	160	Gem-studded Leather Belt	3778	14635	vanilla	vendor	Rikqiz	Str
 leatherworking	160	Gem-studded Leather Belt	3778	14635	vanilla	drop	Haunting Phantasm	Scarlet Monastery							31-31	wowhead, elenco
 leatherworking	165	Gloves of the Greatfather	21943	17722	vanilla	worldEvent										da vanilla, dataset TBC
 leatherworking	165	Gloves of the Greatfather	21943	17722	vanilla	drop	Southsea Freebooter	Tanaris							44-45	foreverchanges, letto da classic
-leatherworking	165	Green Whelp Bracers	9202	7451	vanilla	vendor	Jangdor Swiftstrider | Pratt McGrubben | Joseph Moore | Saenorion | Vendor-Tron 1000	Feralas | Feralas | Undercity | Darnassus | Desolace	74.4 | 30.6 | 70.4 | 64.0 | 60.3	43.0 | 42.6 | 58.8 | 22.2 | 38.1	horde | alliance | horde | alliance | 					da vanilla, dataset TBC + venditori da foreverchanges + coordinate da foreverdb
+leatherworking	165	Green Whelp Bracers	9202	7451	vanilla	vendor	Jangdor Swiftstrider | Pratt McGrubben | Joseph Moore | Saenorion | Vendor-Tron 1000	Feralas | Feralas | Undercity | Darnassus | Desolace	74.4 | 30.6 | 70.4 | 64.0 | 60.3	42.9 | 42.6 | 58.8 | 22.2 | 38.1	horde | alliance | horde | alliance | 					da vanilla, dataset TBC + venditori da foreverchanges + coordinate da foreverdb
 leatherworking	165	Murloc Scale Bracers	6705	5789	vanilla	vendor	Helenia Olden | Blixrez Goodstitch	Dustwallow Marsh | Stranglethorn Vale	66.4 | 28.2	51.5 | 77.5	alliance | 					da vanilla, dataset TBC + venditori da foreverchanges + coordinate da foreverdb
 leatherworking	165	Murloc Scale Bracers	6705	5789	vanilla	drop	Bloodsail Raider | Blackwater Deckhand	Stranglethorn Vale | Arathi Highlands								foreverchanges, letto da addon
 leatherworking	170	Guardian Leather Bracers	3777	4300	vanilla	worldDrop							true			da vanilla, dataset TBC
@@ -1919,9 +1919,9 @@ leatherworking	175	Dusky Boots	9207	7452	vanilla	worldDrop							true			da vanil
 leatherworking	175	Shadowskin Gloves	22711	18239	vanilla	vendor	Rikqiz	Stranglethorn Vale	28.5	76.0						da vanilla, dataset TBC + coordinate da foreverdb
 leatherworking	175	Shadowskin Gloves	22711	18239	vanilla	drop	Argus Shadow Mage	Alterac Mountains							35-36	foreverchanges, letto da addon
 leatherworking	175	Swift Boots	9208	7453	vanilla	worldDrop							true			da vanilla, dataset TBC
-leatherworking	180	Turtle Scale Gloves	10509	8385	vanilla	vendor	Pratt McGrubben | Jangdor Swiftstrider	Feralas | Feralas	30.6 | 74.4	42.6 | 43.0	alliance | horde					da vanilla, dataset TBC + coordinate da foreverdb
+leatherworking	180	Turtle Scale Gloves	10509	8385	vanilla	vendor	Pratt McGrubben | Jangdor Swiftstrider	Feralas | Feralas	30.6 | 74.4	42.6 | 42.9	alliance | horde					da vanilla, dataset TBC + coordinate da foreverdb
 leatherworking	180	Turtle Scale Gloves	10509	8385	vanilla	worldDrop							true			foreverchanges, letto da addon
-leatherworking	185	Nightscape Shoulders	10516	8409	vanilla	vendor	Jangdor Swiftstrider | Nioma	Feralas | The Hinterlands	74.4 | 13.4	43.0 | 43.4	horde | alliance					da vanilla, dataset TBC + coordinate da foreverdb
+leatherworking	185	Nightscape Shoulders	10516	8409	vanilla	vendor	Jangdor Swiftstrider | Nioma	Feralas | The Hinterlands	74.4 | 13.4	42.9 | 43.4	horde | alliance					da vanilla, dataset TBC + coordinate da foreverdb
 leatherworking	190	Big Voodoo Robe	10520	8386	vanilla	worldDrop							true			da vanilla, dataset TBC
 leatherworking	195	Big Voodoo Mask	10531	8387	vanilla	worldDrop							true			da vanilla, dataset TBC
 leatherworking	195	Tough Scorpid Bracers	10533	8397	vanilla	drop		Tanaris								da vanilla, dataset TBC
@@ -1932,7 +1932,7 @@ leatherworking	200	Tough Scorpid Gloves	10542	8398	vanilla	drop		Tanaris								
 leatherworking	200	Wild Leather Helmet	10546	8405	vanilla	quest		Feralas			alliance					da vanilla, dataset TBC
 leatherworking	200	Wild Leather Vest	10544	8404	vanilla	quest		Feralas			alliance					da vanilla, dataset TBC
 leatherworking	205	Nightscape Cloak	10550	8388	vanilla											
-leatherworking	205	Turtle Scale Gloves	439118	217271	sod	vendor	Pratt McGrubben | Jangdor Swiftstrider	Feralas | Feralas	30.6 | 74.4	42.6 | 43.0	alliance | horde					wowhead + coordinate da foreverdb
+leatherworking	205	Turtle Scale Gloves	439118	217271	sod	vendor	Pratt McGrubben | Jangdor Swiftstrider	Feralas | Feralas	30.6 | 74.4	42.6 | 42.9	alliance | horde					wowhead + coordinate da foreverdb
 leatherworking	205	Turtle Scale Gloves	439118	217271	sod	worldDrop							true			wowhead
 leatherworking	205	Turtle Scale Gloves	439118	217271	sod	container	Mysterious Lockbox | Steel Lockbox | Reinforced Steel Lockbox | Lard's Special Picnic Basket | Witch Doctor's Chest | Ancient Treasure | Solid Chest | Large Solid Chest | Half-Buried Bottle	 |  |  |  | Alterac Valley | Uldaman | Stranglethorn Vale | Alterac Valley | Stranglethorn Vale								wowhead
 leatherworking	210	Tough Scorpid Boots	10554	8399	vanilla	drop		Tanaris								da vanilla, dataset TBC
@@ -1952,7 +1952,7 @@ leatherworking	240	Wicked Leather Bracers	19052	15728	vanilla	drop	Legashi Rogue
 leatherworking	245	Green Dragonscale Leggings	19060	15733	vanilla	drop		The Temple of Atal'Hakkar								da vanilla, dataset TBC
 leatherworking	245	Ironfeather Shoulders	19062	15735	vanilla	vendor	Gigget Zipcoil	The Hinterlands								da vanilla, dataset TBC
 leatherworking	245	Ironfeather Shoulders	19062	15735	vanilla	drop	Vilebranch Hideskinner	The Hinterlands							48-49	foreverchanges, letto da addon
-leatherworking	245	Living Shoulders	19061	15734	vanilla	vendor	Pratt McGrubben | Jangdor Swiftstrider	Feralas | Feralas	30.6 | 74.4	42.6 | 43.0	alliance | horde					da vanilla, dataset TBC + coordinate da foreverdb
+leatherworking	245	Living Shoulders	19061	15734	vanilla	vendor	Pratt McGrubben | Jangdor Swiftstrider	Feralas | Feralas	30.6 | 74.4	42.6 | 42.9	alliance | horde					da vanilla, dataset TBC + coordinate da foreverdb
 leatherworking	245	Runic Leather Gauntlets	19055	15731	vanilla	worldDrop							true			wowhead, elenco (era trainer per il dataset TBC)
 leatherworking	245	Volcanic Leggings	19059	15732	vanilla	drop		Burning Steppes								da vanilla, dataset TBC
 leatherworking	245	Wildthorn Mail	16650	12691	vanilla	worldDrop							true			da vanilla, dataset TBC
@@ -2168,7 +2168,7 @@ skill:40		Wound Poison	13220		vanilla
 skill:40		Wound Poison II	13228		vanilla											
 skill:40		Wound Poison III	13229		vanilla											
 skill:40		Wound Poison IV	13230		vanilla											
-skinning		Camp Chair	1229517		sod	blueprint	Balthus Stoneflayer | Dranh | Helene Peltskinner	Ironforge | The Barrens | Elwynn Forest	39.5 | 45.0 | 46.3	32.6 | 59.0 | 62.3	alliance | horde | alliance					foreverdb, trainer visto su Forever + Blueprint dal client
+skinning		Camp Chair	1229517		sod	blueprint	Balthus Stoneflayer | Dranh | Eladriel	Ironforge | The Barrens | Darnassus	39.5 | 45.0 | 64.0	32.6 | 59.0 | 21.9	alliance | horde | alliance					foreverdb, trainer visto su Forever + Blueprint dal client
 tailoring	25	Red Linen Robe	2389	2598	vanilla	worldDrop							true			da vanilla, dataset TBC
 tailoring	35	Blue Linen Vest	7630	6270	vanilla	vendor	Tharynn Bouden | Borya | Valdaron | Wrahk | Constance Brisboise	Elwynn Forest | The Drag, Orgrimmar | Darkshore | The Barrens | Tirisfal Glades	41.9 | 63.2 | 38.1 | 52.2 | 52.5	67.1 | 51.2 | 40.6 | 31.7 | 55.7	alliance | horde | alliance | horde | horde					da vanilla, dataset TBC + venditori da foreverchanges + catturato in gioco + coordinate da foreverdb
 tailoring	35	Red Linen Vest	7629	6271	vanilla	worldDrop							true			da vanilla, dataset TBC
@@ -2197,7 +2197,7 @@ tailoring	120	Hands of Darkness	8780	7092	vanilla	worldDrop							true			da vani
 tailoring	125	Phoenix Bindings	428424	211247	sod	vendor	Elaine Compton | Jornah | Dokimi | Gishah | Tamelyn Aldridge | Marcy Baker	Stormwind City | Orgrimmar | Thunder Bluff | Undercity | Ironforge | Darnassus			alliance | horde | horde | horde | alliance | alliance					wowhead (scelta dell'utente sul disaccordo)
 tailoring	125	Robes of Arcana	6692	5773	vanilla	drop		Thousand Needles | Duskwood | Darkshore								da vanilla, dataset TBC
 tailoring	125	Truefaith Gloves	8782	7091	vanilla	worldDrop							true			da vanilla, dataset TBC
-tailoring	130	Enchanter's Cowl	3857	14630	vanilla	vendor	Xizk Goodstitch | Super-Seller 680	Stranglethorn Vale | Desolace	28.7 | 40.5	76.9 | 79.4						da vanilla, dataset TBC + venditori da foreverchanges + coordinate da foreverdb
+tailoring	130	Enchanter's Cowl	3857	14630	vanilla	vendor	Xizk Goodstitch | Super-Seller 680	Stranglethorn Vale | Desolace	28.7 | 40.5	76.8 | 79.4						da vanilla, dataset TBC + venditori da foreverchanges + coordinate da foreverdb
 tailoring	130	Green Silk Armor	8784	7090	vanilla	worldDrop							true			da vanilla, dataset TBC
 tailoring	135	Shadow Hood	3858	4351	vanilla	worldDrop							true			da vanilla, dataset TBC
 tailoring	140	Azure Silk Cloak	8786	7089	vanilla	vendor	Jun'ha | Brienna Starglow | Norvin Alderman	Arathi Highlands | Feralas | Alterac Mountains	72.8 | 89.0 | 15.9	36.5 | 45.9 | 65.5	horde | alliance | alliance					da vanilla, dataset TBC + venditori da foreverchanges + coordinate da foreverdb
@@ -2206,7 +2206,7 @@ tailoring	140	Green Silk Pack	6693	5774	vanilla	worldDrop							true			da vanill
 tailoring	140	Tuxedo Jacket	12093	10326	vanilla	vendor	Millie Gregorian | Outfitter Eric	Undercity | Ironforge	70.5 | 43.3	29.5 | 29.0	horde | alliance					da vanilla, dataset TBC + coordinate da foreverdb
 tailoring	140	Tuxedo Pants	12089	10323	vanilla	vendor	Millie Gregorian | Outfitter Eric	Undercity | Ironforge	70.5 | 43.3	29.5 | 29.0	horde | alliance					da vanilla, dataset TBC + coordinate da foreverdb
 tailoring	140	White Wedding Dress	12091	10325	vanilla	vendor	Alexandra Bolero | Mahu	Stormwind City | Thunder Bluff	53.4 | 43.8	81.9 | 44.9	alliance | horde					da vanilla, dataset TBC + catturato in gioco + coordinate da foreverdb
-tailoring	145	Crimson Silk Cloak	8789	7087	vanilla	vendor	Xizk Goodstitch | Norvin Alderman | Super-Seller 680	Stranglethorn Vale | Alterac Mountains | Desolace	28.7 | 15.9 | 40.5	76.9 | 65.5 | 79.4	 | alliance | 					da vanilla, dataset TBC + venditori da foreverchanges + coordinate da foreverdb
+tailoring	145	Crimson Silk Cloak	8789	7087	vanilla	vendor	Xizk Goodstitch | Norvin Alderman | Super-Seller 680	Stranglethorn Vale | Alterac Mountains | Desolace	28.7 | 15.9 | 40.5	76.8 | 65.5 | 79.4	 | alliance | 					da vanilla, dataset TBC + venditori da foreverchanges + coordinate da foreverdb
 tailoring	145	Spider Belt	3863	4353	vanilla	worldDrop							true			da vanilla, dataset TBC
 tailoring	150	Black Silk Pack	6695	5775	vanilla	drop		Dustwallow Marsh | Hillsbrad Foothills | Alterac Mountains								da vanilla, dataset TBC
 tailoring	150	Invoker's Cord	435841	215369	sod	vendor	Borya | Elynna	Orgrimmar | Darnassus	63.3 | 64.5	51.2 | 21.6	horde | alliance					wowhead (scelta dell'utente sul disaccordo) + coordinate da foreverdb
@@ -2228,12 +2228,12 @@ tailoring	180	Red Mageweave Pants	12060	10302	vanilla	worldDrop							true			da 
 tailoring	180	Red Mageweave Vest	12056	10300	vanilla	worldDrop							true			da vanilla, dataset TBC
 tailoring	180	White Bandit Mask	12059	10301	vanilla	worldDrop							true			da vanilla, dataset TBC
 tailoring	185	Orange Martial Shirt	12064	10311	vanilla	vendor	Mahu | Elynna	Thunder Bluff | Darnassus	43.8 | 64.5	44.9 | 21.6	horde | alliance					da vanilla, dataset TBC + catturato in gioco + coordinate da foreverdb
-tailoring	190	Enchanted Mageweave Pouch	27658	22307	vanilla	vendor	Kania | Thaddeus Webb | Lilly | Vaean | Kithas | Tilli Thistlefuzz | Jessara Cordell | Nata Dawnstrider | Crate of Enchanting Supplies | Leo Sarn | Nasalanna Windsinger	Silithus | Undercity | Silverpine Forest | Darnassus | The Drag, Orgrimmar | Ironforge | Stormwind City | Thunder Bluff | Redridge Mountains | Silverpine Forest | Zephras Isle	 | 62.1 | 43.1 | 58.5 | 53.8 | 60.8 | 53.0 | 44.8 | 11.0 | 53.8 | 43.2	 | 60.7 | 50.7 | 14.5 | 38.1 | 44.0 | 74.1 | 38.8 | 71.7 | 82.3 | 43.2	 | horde | horde | alliance | horde | alliance | alliance | horde | horde | horde | 					da vanilla, dataset TBC + venditori da foreverchanges + catturato in gioco + tolti a mano: Erilia + coordinate da foreverdb
+tailoring	190	Enchanted Mageweave Pouch	27658	22307	vanilla	vendor	Kania | Thaddeus Webb | Lilly | Vaean | Kithas | Tilli Thistlefuzz | Jessara Cordell | Nata Dawnstrider | Crate of Enchanting Supplies | Leo Sarn | Nasalanna Windsinger	Silithus | Undercity | Silverpine Forest | Darnassus | The Drag, Orgrimmar | Ironforge | Stormwind City | Thunder Bluff | Redridge Mountains | Silverpine Forest | Zephras Isle	52.0 | 62.1 | 43.1 | 58.5 | 53.8 | 60.8 | 53.0 | 44.8 |  | 53.8 | 43.2	39.6 | 60.7 | 50.7 | 14.5 | 38.1 | 44.0 | 74.1 | 38.8 |  | 82.3 | 43.2	 | horde | horde | alliance | horde | alliance | alliance | horde | horde | horde | 					da vanilla, dataset TBC + venditori da foreverchanges + catturato in gioco + tolti a mano: Erilia + coordinate da foreverdb
 tailoring	190	Lavender Mageweave Shirt	12075	10314	vanilla	vendor	Borya | Outfitter Eric	The Drag, Orgrimmar | Ironforge	63.2 | 43.3	51.2 | 29.0	horde | alliance					da vanilla, dataset TBC + catturato in gioco + coordinate da foreverdb
 tailoring	190	Red Mageweave Gloves	12066	10312	vanilla	worldDrop							true			da vanilla, dataset TBC
 tailoring	195	Pink Mageweave Shirt	12080	10317	vanilla	vendor	Borya | Outfitter Eric	The Drag, Orgrimmar | Ironforge	63.2 | 43.3	51.2 | 29.0	horde | alliance					da vanilla, dataset TBC + catturato in gioco + coordinate da foreverdb
 tailoring	195	Red Mageweave Shoulders	12078	10315	vanilla	worldDrop							true			da vanilla, dataset TBC
-tailoring	200	Admiral's Hat	12081	10318	vanilla	vendor	Cowardly Crosby	Stranglethorn Vale	27.0	82.5						da vanilla, dataset TBC + coordinate da foreverdb
+tailoring	200	Admiral's Hat	12081	10318	vanilla	vendor	Cowardly Crosby	Stranglethorn Vale	27.0	82.6						da vanilla, dataset TBC + coordinate da foreverdb
 tailoring	200	Admiral's Hat	12081	10318	vanilla	drop	Bloodsail Swabby	Stranglethorn Vale							40-41	foreverchanges, letto da addon
 tailoring	200	Hyperconductive Arcano-Filament	435827	215368	sod	vendor	"Ziri ""The Wrench"" Littlesprocket"	Gnomeregan								wowhead, elenco
 tailoring	200	Red Mageweave Headband	12084	10320	vanilla	worldDrop							true			da vanilla, dataset TBC
@@ -2260,10 +2260,10 @@ tailoring	225	Cindercloth Gloves	18412	14476	vanilla	drop		Searing Gorge								
 tailoring	225	Ghostweave Gloves	18413	14477	vanilla	drop	Lingering Highborne | Unseen Servant	Azshara | Eastern Plaguelands								foreverchanges, letto da classic (era trainer per il dataset TBC)
 tailoring	225	Ghostweave Vest	18416	14480	vanilla	drop	Unseen Servant	Eastern Plaguelands							55-56	wowhead, elenco (era trainer per il dataset TBC)
 tailoring	230	Brightcloth Cloak	18420	14484	vanilla	worldDrop							true			wowhead, elenco (era trainer per il dataset TBC)
-tailoring	230	Cenarion Herb Bag	27724	22310	vanilla	vendor	Mishta	Silithus	49.9	36.5						da vanilla, dataset TBC + coordinate da foreverdb
+tailoring	230	Cenarion Herb Bag	27724	22310	vanilla	vendor	Mishta	Silithus	50.0	36.4						da vanilla, dataset TBC + coordinate da foreverdb
 tailoring	230	Cindercloth Cloak	18418	14482	vanilla	drop		Burning Steppes								da vanilla, dataset TBC
-tailoring	230	Enchanted Runecloth Bag	27659	22308	vanilla	vendor	Kania	Silithus								da vanilla, dataset TBC
-tailoring	230	Felcloth Pants	18419	14483	vanilla	vendor	Lorelae Wintersong	Moonglade	48.4	40.0						da vanilla, dataset TBC + coordinate da foreverdb
+tailoring	230	Enchanted Runecloth Bag	27659	22308	vanilla	vendor	Kania	Silithus	52.0	39.6						da vanilla, dataset TBC + coordinate da foreverdb
+tailoring	230	Felcloth Pants	18419	14483	vanilla	vendor	Lorelae Wintersong	Moonglade	48.3	40.0						da vanilla, dataset TBC + coordinate da foreverdb
 tailoring	230	Mooncloth	18560	14526	vanilla	vendor	Qia	Winterspring	61.2	37.2						da vanilla, dataset TBC + coordinate da foreverdb
 tailoring	230	Runecloth Gloves	18417	14481	vanilla	trainer										da vanilla, dataset TBC
 tailoring	230	Runecloth Gloves	18417	14481	vanilla	vendor	Qia	Winterspring	61.2	37.2						foreverchanges, letto da addon + coordinate da foreverdb
@@ -2287,7 +2287,7 @@ tailoring	250	Runecloth Headband	18444	14498	vanilla	worldDrop							true			wowh
 tailoring	255	Argent Boots	23664	19216	vanilla	vendor	Argent Quartermaster Hasana | Quartermaster Miranda Breechlock | Argent Quartermaster Lightspark	Tirisfal Glades | Eastern Plaguelands | Western Plaguelands	 | 71.7 | 42.9	 | 50.2 | 83.7						da vanilla, dataset TBC + coordinate da foreverdb
 tailoring	255	Big Bag of Enchantment	27660	22309	vanilla	drop	Magister Kalendris	Dire Maul							60-60	da vanilla, dataset TBC
 tailoring	255	Mooncloth Bag	18445	14499	vanilla	worldDrop							true			da vanilla, dataset TBC
-tailoring	255	Satchel of Cenarius	27725	22312	vanilla	vendor	Mishta	Silithus	49.9	36.5						da vanilla, dataset TBC + coordinate da foreverdb
+tailoring	255	Satchel of Cenarius	27725	22312	vanilla	vendor	Mishta	Silithus	50.0	36.4						da vanilla, dataset TBC + coordinate da foreverdb
 tailoring	255	Wisdom of the Timbermaw	23662	19215	vanilla	vendor	Meilosh	Felwood			horde					da vanilla, dataset TBC
 tailoring	255	Wizardweave Robe	18446	14500	vanilla	drop	Dark Caster	Eastern Plaguelands							56-57	wowhead, elenco (era trainer per il dataset TBC)
 tailoring	260	Felcloth Robe	18451	14506	vanilla	worldDrop							true			wowhead, elenco (era trainer per il dataset TBC)
@@ -2331,11 +2331,11 @@ tailoring	300	Flarecore Leggings	23667	19220	vanilla	vendor	Lokhtos Darkbargaine
 tailoring	300	Flarecore Mantle	20848	17017	vanilla	vendor	Lokhtos Darkbargainer	Blackrock Depths								da vanilla, dataset TBC
 tailoring	300	Flarecore Robe	23666	19219	vanilla	vendor	Lokhtos Darkbargainer	Blackrock Depths								da vanilla, dataset TBC
 tailoring	300	Flarecore Wraps	22759	18265	vanilla	drop		Molten Core								da vanilla, dataset TBC
-tailoring	300	Gaea's Embrace	28210	22683	vanilla	vendor	Mishta	Silithus	49.9	36.5						da vanilla, dataset TBC + coordinate da foreverdb
+tailoring	300	Gaea's Embrace	28210	22683	vanilla	vendor	Mishta	Silithus	50.0	36.4						da vanilla, dataset TBC + coordinate da foreverdb
 tailoring	300	Leather-Reinforced Runecloth Bag	461727	228121	sod	vendor	Pix Xizzix	Stranglethorn Vale								wowhead
-tailoring	300	Sylvan Crown	28481	22773	vanilla	vendor	Mishta	Silithus	49.9	36.5						da vanilla, dataset TBC + coordinate da foreverdb
-tailoring	300	Sylvan Shoulders	28482	22772	vanilla	vendor	Mishta	Silithus	49.9	36.5						da vanilla, dataset TBC + coordinate da foreverdb
-tailoring	300	Sylvan Vest	28480	22774	vanilla	vendor	Mishta	Silithus	49.9	36.5						da vanilla, dataset TBC + coordinate da foreverdb
+tailoring	300	Sylvan Crown	28481	22773	vanilla	vendor	Mishta	Silithus	50.0	36.4						da vanilla, dataset TBC + coordinate da foreverdb
+tailoring	300	Sylvan Shoulders	28482	22772	vanilla	vendor	Mishta	Silithus	50.0	36.4						da vanilla, dataset TBC + coordinate da foreverdb
+tailoring	300	Sylvan Vest	28480	22774	vanilla	vendor	Mishta	Silithus	50.0	36.4						da vanilla, dataset TBC + coordinate da foreverdb
 tailoring		Azure Silk Belt	8766		vanilla	trainer										da vanilla, dataset TBC
 tailoring		Azure Silk Hood	8760		vanilla	trainer										da vanilla, dataset TBC
 tailoring		Azure Silk Pants	8758		vanilla	trainer										da vanilla, dataset TBC
@@ -2370,7 +2370,7 @@ tailoring		Dreamweave Circlet	12092		vanilla	trainer										da vanilla, datase
 tailoring		Dreamweave Gloves	12067		vanilla	trainer										da vanilla, dataset TBC
 tailoring		Dreamweave Vest	12070		vanilla	trainer										da vanilla, dataset TBC
 tailoring		Earthen Vest	8764		vanilla	trainer										da vanilla, dataset TBC
-tailoring		Faction Banner	1229504		sod	blueprint	Bowen Brisboise | Eldrin | Georgio Bolero	Tirisfal Glades | Elwynn Forest | Stormwind City	52.6 | 79.3 | 53.2	55.6 | 69.0 | 81.4	horde | alliance | alliance					foreverdb, trainer visto su Forever + Blueprint dal client
+tailoring		Faction Banner	1229504		sod	blueprint										Blueprint dal client
 tailoring		Felcloth Bag	26086	21369	vanilla	drop	Jandice Barov	Scholomance							61-61	da vanilla, dataset TBC
 tailoring		Formal White Shirt	3871		vanilla	trainer										da vanilla, dataset TBC
 tailoring		Glacial Cloak	28208	22685	vanilla	vendor	Master Craftsman Omarion	Naxxramas								da vanilla, dataset TBC
