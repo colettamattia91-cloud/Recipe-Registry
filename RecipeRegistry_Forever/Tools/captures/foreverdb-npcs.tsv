@@ -8,7 +8,7 @@ npcId	name	title	zone	x	y	faction
 28694	Alard Schmied		Alterac Mountains	19.8	63.4	
 1215	Alchemist Mallory	Journeyman Alchemist	Elwynn Forest	39.9	48.4	alliance
 4900	Alchemist Narett	Expert Alchemist	Dustwallow Marsh	64.0	47.7	alliance
-5594	Alchemist Pestlezugg	Alchemy Supplies	Tanaris	50.9	26.9	
+5594	Alchemist Pestlezugg	Alchemy Supplies	Tanaris	50.9	27.0	
 4210	Alegorn	Cooking Trainer	Darnassus	48.8	21.5	alliance
 1347	Alexandra Bolero	Tailoring Supplies	Stormwind City	53.4	81.9	alliance
 4610	Algernon	Alchemy Supplies	Undercity	51.7	75.3	horde
@@ -19,7 +19,7 @@ npcId	name	title	zone	x	y	faction
 3556	Andrew Hilbert	Trade Goods	Silverpine Forest	43.2	40.8	horde
 2816	Androd Fadran	Leatherworking Supplies	Arathi Highlands	45.1	46.9	alliance
 3607	Androl Oakhand	Fisherman	Teldrassil	55.9	93.5	alliance
-258415	Angela Ward		Undercity	70.3	29.6	horde
+258415	Angela Ward	Tailoring Recipes	Undercity	70.3	29.6	horde
 251977	Angelique Butler		Alterac Mountains	17.2	61.1	
 2856	Angrun	Superior Herbalist	Stranglethorn Vale	32.2	27.5	horde
 276067	Angus Hammerhand		Tirisfal Glades	21.2	45.8	
@@ -28,6 +28,7 @@ npcId	name	title	zone	x	y	faction
 1937	Apothecary Renferrel	Royal Apothecary Society	Silverpine Forest	42.9	40.9	horde
 2390	Aranae Venomblood	Herbalist	Hillsbrad Foothills	61.6	19.7	horde
 32287	Archmage Alvareaux		Alterac Mountains	14.0	63.4	alliance
+10856	Argent Quartermaster Hasana	The Argent Dawn	Tirisfal Glades	83.2	68.1	
 10857	Argent Quartermaster Lightspark	The Argent Dawn	Western Plaguelands	42.9	83.7	
 4573	Armand Cromwell	Fishing Trainer	Undercity	80.6	31.0	horde
 3373	Arnok	First Aid Trainer	Orgrimmar	34.3	84.5	horde
@@ -41,7 +42,7 @@ npcId	name	title	zone	x	y	faction
 2806	Bale	General Goods	Felwood	34.7	53.1	horde
 6291	Balthus Stoneflayer	Skinning Trainer	Ironforge	39.5	32.6	alliance
 989	Banalash	Trade Goods	Swamp of Sorrows	44.8	56.8	horde
-4605	Basil Frye	Journeyman Blacksmith	Undercity	60.1	28.7	horde
+4605	Basil Frye	Journeyman Blacksmith	Undercity	60.1	29.0	horde
 256575	Basket of Textile Supplies		The Barrens	49.6	29.6	horde
 256741	Basket of Textile Supplies		Redridge Mountains	10.1	73.1	alliance
 3009	Bena Winterhoof	Expert Alchemist	Thunder Bluff	46.7	33.6	horde
@@ -50,7 +51,7 @@ npcId	name	title	zone	x	y	faction
 11068	Betty Quin	Journeyman Enchanter	Stormwind City	53.0	73.8	alliance
 12957	Blimo Gadgetspring	Trade Supplier	Azshara	45.3	90.8	
 2846	Blixrez Goodstitch	Leatherworking Supplies	Stranglethorn Vale	28.2	77.5	
-8131	Blizrik Buckshot	Gunsmith	Tanaris	50.7	27.6	
+8131	Blizrik Buckshot	Gunsmith	Tanaris	50.8	27.6	
 2481	Bliztik	Alchemy Supplies	Duskwood	18.0	54.5	
 5128	Bombus Finespindle	Leatherworking Supplies	Ironforge	39.5	34.1	alliance
 258466	Boramu		Thunder Bluff	44.1	45.1	horde
@@ -58,7 +59,7 @@ npcId	name	title	zone	x	y	faction
 7232	Borgus Steelhand	Weapon Crafter	Stormwind City	59.4	34.3	alliance
 3364	Borya	Tailoring Supplies	Orgrimmar	63.3	51.2	horde
 3523	Bowen Brisboise	Journeyman Tailor	Tirisfal Glades	52.6	55.6	horde
-7946	Brannock	Fisherman	Feralas	32.3	41.6	alliance
+7946	Brannock	Fisherman	Feralas	32.3	41.7	alliance
 1385	Brawn	Expert Leatherworker	Stranglethorn Vale	31.7	28.9	horde
 3001	Brek Stonehoof	Mining Trainer	Thunder Bluff	34.7	57.7	horde
 6576	Brienna Starglow	Tailoring Supplies	Feralas	89.0	45.9	alliance
@@ -81,9 +82,9 @@ npcId	name	title	zone	x	y	faction
 3136	Clarise Gnarltree	Expert Blacksmith	Duskwood	74.0	48.5	alliance
 5690	Clyde Kellen	Fisherman	Tirisfal Glades	67.2	51.1	horde
 2697	Clyde Ranthal	Leatherworking Supplies	Redridge Mountains	83.8	70.9	alliance
-3522	Constance Brisboise	Apprentice Clothier	Tirisfal Glades	52.5	55.7	horde
+3522	Constance Brisboise	Apprentice Clothier	Tirisfal Glades	52.6	55.6	horde
 1355	Cook Ghilm	Cooking Trainer	Dun Morogh	68.3	54.4	alliance
-3191	Cook Torka		Durotar	51.0	42.5	horde
+3191	Cook Torka		Durotar	51.2	42.6	horde
 734	Corporal Bluth	Camp Trader	Stranglethorn Vale	38.0	3.0	alliance
 2672	Cowardly Crosby	Tailoring Supplies	Stranglethorn Vale	27.0	82.6	
 256573	Crate of Enchanting Supplies		The Barrens	49.7	29.7	horde
@@ -106,7 +107,7 @@ npcId	name	title	zone	x	y	faction
 11083	Darianna	Journeyman Leatherworker	Darnassus	64.5	21.0	alliance
 7940	Darnall	Tailoring Supplies	Moonglade	51.6	33.2	
 5159	Daryl Riknussun	Cooking Trainer	Ironforge	60.0	36.6	alliance
-2399	Daryl Stack	Master Tailor	Hillsbrad Foothills	63.6	20.8	horde
+2399	Daryl Stack	Master Tailor	Hillsbrad Foothills	63.6	20.9	horde
 3290	Deek Fizzlebizz	Journeyman Engineer	Loch Modan	45.8	13.6	alliance
 1669	Defias Profiteer	Free Wheeling Merchant	Westfall	43.5	66.9	
 6299	Delfrum Flintbeard	Journeyman Blacksmith	Darkshore	38.2	41.0	alliance
@@ -147,7 +148,7 @@ npcId	name	title	zone	x	y	faction
 4204	Firodren Mooncaller	Herbalism Trainer	Darnassus	47.9	68.5	alliance
 260566	Fizzix Boomshot		Riverglades	78.6	53.6	
 248200	Fizzlefuse		The Barrens	49.8	29.7	horde
-3168	Flakk	Trade Supplies	Durotar	53.0	42.0	horde
+3168	Flakk	Trade Supplies	Durotar	53.0	42.1	horde
 908	Flora Silverwind	Superior Herbalist	Stranglethorn Vale	27.7	77.8	
 2682	Fradd Swiftgear	Engineering Supplies	Wetlands	26.4	25.9	alliance
 3091	Franklin Hamar	Tailoring Supplies	Redridge Mountains	22.1	45.4	alliance
@@ -162,8 +163,8 @@ npcId	name	title	zone	x	y	faction
 4254	Geofram Bouldertoe	Mining Trainer	Ironforge	50.3	26.0	alliance
 2698	George Candarte	Leatherworking Supplies	Hillsbrad Foothills	91.9	38.3	horde
 1346	Georgio Bolero	Artisan Tailor	Stormwind City	53.3	81.4	alliance
-1470	Ghak Healtouch	Journeyman Alchemist	Loch Modan	37.1	49.3	alliance
-8176	Gharash	Blacksmithing Supplies	Swamp of Sorrows	45.4	51.5	horde
+1470	Ghak Healtouch	Journeyman Alchemist	Loch Modan	37.1	49.2	alliance
+8176	Gharash	Blacksmithing Supplies	Swamp of Sorrows	45.4	51.6	horde
 6567	Ghok'kah	Tailoring Supplies	Dustwallow Marsh	35.2	30.8	horde
 8137	Gikkix	Fisherman	Tanaris	66.6	22.1	
 5157	Gimble Thistlefuzz	Expert Enchanter	Ironforge	60.1	45.3	alliance
@@ -182,7 +183,7 @@ npcId	name	title	zone	x	y	faction
 1466	Gretta Finespindle	Journeyman Leatherworker	Ironforge	39.2	33.4	alliance
 8508	Gretta Ganter	Fisherman Supplies	Dun Morogh	31.5	44.7	alliance
 5161	Grimnur Stonebrand	Fishing Trainer	Ironforge	48.4	6.6	alliance
-3881	Grimtak	Butcher	Durotar	51.2	42.5	horde
+3881	Grimtak	Butcher	Durotar	51.2	42.6	horde
 260487	Gritta Chumwater		Riverglades	78.4	55.0	
 255895	Grizzek		Riverglades	76.7	53.2	
 4193	Grondal Moonbreeze	Journeyman Tailor	Darkshore	38.2	40.5	alliance
@@ -190,6 +191,7 @@ npcId	name	title	zone	x	y	faction
 5164	Grumnus Steelshaper	Armor Crafter	Ironforge	49.9	42.4	alliance
 255891	Grungle		Riverglades	77.7	51.9	
 3557	Guillaume Sorouy	Journeyman Blacksmith	Silverpine Forest	43.2	41.0	horde
+256658	Gur'dok		Riverglades	60.0	46.2	
 3335	Hagrus	Reagents Vendor	Orgrimmar	46.1	45.9	horde
 11098	Hahrana Ironhide	Master Leatherworker	Feralas	74.4	43.1	horde
 257021	Halassa Fernbreeze	Herbalist	Zephras Isle	43.0	43.5	
@@ -250,8 +252,8 @@ npcId	name	title	zone	x	y	faction
 2998	Karn Stonehoof	Expert Blacksmith	Thunder Bluff	39.5	55.8	horde
 3365	Karolek	Expert Leatherworker	Orgrimmar	62.8	44.4	horde
 252084	Katherine Lee		Alterac Mountains	12.6	65.9	
-14740	Katoom the Angler	Fishing Trainer & Supplies	The Hinterlands	80.3	81.4	horde
-249235	Kaylaena Springwhisper		Mount Hyjal	60.2	61.4	
+14740	Katoom the Angler	Fishing Trainer & Supplies	The Hinterlands	80.4	81.5	horde
+249235	Kaylaena Springwhisper	?33C@	Mount Hyjal	60.2	61.4	
 2821	Keena	Trade Goods	Arathi Highlands	74.0	32.8	horde
 7231	Kelgruk Bloodaxe	Weapon Crafter	Orgrimmar	81.9	18.0	horde
 2664	Kelsey Yance	Cook	Stranglethorn Vale	28.2	74.4	
@@ -274,7 +276,7 @@ npcId	name	title	zone	x	y	faction
 4305	Kriggon Talsone	Fisherman	Westfall	36.2	90.1	alliance
 5411	Krinkle Goodsteel	Blacksmithing Supplies	Tanaris	51.4	28.8	
 3703	Krulmoo Fullmoon	Expert Leatherworker	The Barrens	44.9	59.4	horde
-3175	Krunn	Miner	Durotar	51.8	40.9	horde
+3175	Krunn	Miner	Durotar	51.9	40.9	horde
 8144	Kulleg Stonehorn	Skinning Trainer	Feralas	74.5	43.0	horde
 12043	Kulwia	Trade Supplies	Stonetalon Mountains	45.4	59.4	horde
 6297	Kurdram Stonehammer	Mining Trainer	Darkshore	38.2	41.0	alliance
@@ -300,9 +302,10 @@ npcId	name	title	zone	x	y	faction
 1672	Lohgan Eva	Tailoring Supplies	Duskwood	75.8	44.5	alliance
 12022	Lorelae Wintersong	Trade Supplies	Moonglade	48.3	40.0	
 1317	Lucan Cordell	Expert Enchanter	Stormwind City	53.1	74.3	alliance
-12032	Lui'Mala	Fisherman	Desolace	22.8	72.5	horde
+12032	Lui'Mala	Fisherman	Desolace	22.8	72.4	horde
 3332	Lumak	Fishing Trainer	Orgrimmar	69.8	29.3	horde
 3363	Magar	Expert Tailor	Orgrimmar	63.4	50.3	horde
+11278	Magnus Frostwake		Western Plaguelands	68.1	77.6	
 3704	Mahani	Expert Tailor	The Barrens	44.9	59.4	horde
 3005	Mahu	Leatherworking & Tailoring Supplies	Thunder Bluff	44.1	45.1	horde
 3008	Mak	Journeyman Leatherworker	Thunder Bluff	42.3	43.2	horde
@@ -316,7 +319,7 @@ npcId	name	title	zone	x	y	faction
 1313	Maria Lumere	Alchemy Supplies	Stormwind City	55.7	85.6	alliance
 1292	Maris Granger	Skinning Trainer	Stormwind City	72.3	62.4	alliance
 4614	Martha Alliestar	Herbalism Trainer	Undercity	54.3	49.6	horde
-259860	Martha Wellsworth		Riverglades	64.3	84.1	alliance
+259860	Martha Wellsworth		Riverglades	64.2	84.2	alliance
 3550	Martine Tramblay	Fishing Supplies	Tirisfal Glades	65.8	59.7	horde
 4591	Mary Edras	First Aid Trainer	Undercity	73.5	55.7	horde
 11874	Masat T'andr	Superior Leatherworker	Swamp of Sorrows	26.3	31.6	
@@ -336,7 +339,7 @@ npcId	name	title	zone	x	y	faction
 2329	Michelle Belle	Physician	Elwynn Forest	43.4	65.7	alliance
 11041	Milla Fairancora	Journeyman Alchemist	Darnassus	55.2	23.0	alliance
 4577	Millie Gregorian	Tailoring Supplies	Undercity	70.5	29.5	horde
-272646	Miranda Turner		Riverglades	63.5	82.4	alliance
+272646	Miranda Turner		Riverglades	63.5	82.5	alliance
 3185	Mishiki	Herbalist	Durotar	55.5	75.1	horde
 15179	Mishta	General Trade Goods Vendor	Silithus	50.0	36.4	
 256735	Mivin Shadowweave		Redridge Mountains	10.1	73.1	alliance
@@ -351,10 +354,9 @@ npcId	name	title	zone	x	y	faction
 4229	Mythrin'dir	General Trade Supplier	Darnassus	61.2	18.1	alliance
 251978	NPC 251978		Alterac Mountains	16.8	62.2	
 252388	NPC 252388	Mining Trainer	Zephras Isle	65.4	80.4	
-252479	NPC 252479	Blacksmith	Zephras Isle	65.5	80.3	
-253004	NPC 253004	Alchemist	Zephras Isle	66.3	79.6	
+252479	NPC 252479	Blacksmith	Zephras Isle	65.4	80.1	
+253004	NPC 253004	Alchemist	Zephras Isle	66.3	79.5	
 255721	NPC 255721		Shen'dralas	42.6	77.6	
-256658	NPC 256658		Riverglades	60.0	46.2	
 257007	NPC 257007	Medic	Zephras Isle	63.2	72.6	
 256728	Na'zok		Riverglades	70.7	28.2	horde
 3027	Naal Mistrunner	Cooking Supplier	Thunder Bluff	50.8	52.2	horde
@@ -378,12 +380,13 @@ npcId	name	title	zone	x	y	faction
 3412	Nogg	Expert Engineer	Orgrimmar	75.9	25.2	horde
 251997	Norvin Alderman		Alterac Mountains	15.9	65.5	alliance
 5759	Nurse Neela	First Aid Trainer	Tirisfal Glades	61.8	52.7	horde
-257006	Nyalah Brightfire	Cook	Zephras Isle	60.7	72.7	
+257006	Nyalah Brightfire	Cook	Zephras Isle	60.7	72.8	
 257019	Nyassa Swiftdraught	Alchemist	Zephras Isle	43.7	43.5	
 4265	Nyoma	Cooking Supplies	Teldrassil	57.2	61.1	alliance
 4879	Ogg'marr	Butcher	Dustwallow Marsh	36.8	31.1	horde
 7406	Oglethorpe Obnoticus	Master Gnome Engineer	Stranglethorn Vale	28.4	76.3	
 11177	Okothos Ironrager	Armorsmith	Orgrimmar	79.8	24.1	horde
+244512	Ortak Lomgok		Mount Hyjal	13.0	52.8	
 252380	Othesia Evengale	Tailor	Zephras Isle	64.4	81.1	
 14738	Otho Moji'ko	Cooking Supplier	The Hinterlands	79.3	79.1	horde
 8681	Outfitter Eric	Speciality Tailoring Supplies	Ironforge	43.3	29.0	alliance
@@ -410,7 +413,7 @@ npcId	name	title	zone	x	y	faction
 8177	Rartar	Alchemy Supplies	Swamp of Sorrows	45.5	57.0	horde
 5943	Rawrk	First Aid Trainer	Durotar	54.1	41.9	horde
 242498	Reagent Bot		Dun Morogh	77.7	59.3	
-254695	Repair Bot		Searing Gorge	35.1	84.4	
+254695	Repair Bot		Eastern Plaguelands	41.6	18.3	
 5137	Reyna Stonebranch	Herbalism Trainer	Ironforge	55.6	59.1	alliance
 11049	Rhiannon Davis	Expert Tailor	Undercity	70.2	30.2	horde
 2699	Rikqiz	Leatherworking Supplies	Stranglethorn Vale	28.5	76.0	
@@ -455,7 +458,7 @@ npcId	name	title	zone	x	y	faction
 11042	Sylvanna Forestmoon	Expert Alchemist	Darnassus	56.2	24.5	alliance
 254345	Syriel Nightrain	Herbalist	Zephras Isle	57.9	75.5	
 4213	Taladan	Expert Enchanter	Darnassus	58.5	13.4	alliance
-251991	Taleen Shimmerthread	Tailor	Zephras Isle	44.8	44.3	
+251991	Taleen Shimmerthread	Tailor	Zephras Isle	44.8	44.2	
 5177	Tally Berryfizz	Expert Alchemist	Ironforge	66.6	55.4	alliance
 3366	Tamar	Leatherworking Supplies	Orgrimmar	63.0	45.3	horde
 5566	Tannysa	Herbalism Trainer	Stormwind City	54.4	84.1	alliance
@@ -478,7 +481,7 @@ npcId	name	title	zone	x	y	faction
 2857	Thund	Journeyman Engineer	Orgrimmar	75.9	24.5	horde
 7088	Thuwd	Skinning Trainer	Orgrimmar	63.2	45.2	horde
 5158	Tilli Thistlefuzz	Enchanting Supplies	Ironforge	60.8	44.0	alliance
-11052	Timothy Worthington	Master Tailor	Dustwallow Marsh	66.2	51.8	alliance
+11052	Timothy Worthington	Master Tailor	Dustwallow Marsh	66.2	51.7	alliance
 3494	Tinkerwiz	Journeyman Engineer	The Barrens	62.7	36.3	
 7944	Tinkmaster Overspark	Master Gnome Engineer	Ironforge	69.8	50.5	alliance
 1241	Tognus Flintfire	Journeyman Blacksmith	Dun Morogh	45.3	52.0	alliance
@@ -517,7 +520,7 @@ npcId	name	title	zone	x	y	faction
 12943	Werg Thickblade	Leatherworking Supplies	Tirisfal Glades	83.3	69.9	horde
 11046	Whuut	Journeyman Alchemist	Orgrimmar	56.1	33.0	horde
 12962	Wik'Tar	Fish Merchant & Supplies	Ashenvale	11.7	34.1	horde
-265944	William Pickman		Tirisfal Glades	61.8	51.5	
+265944	William Pickman	Cooking Trainer	Tirisfal Glades	61.8	51.5	
 6295	Wilma Ranthal	Skinning Trainer	Redridge Mountains	83.6	71.2	alliance
 3485	Wrahk	Tailoring Supplies	The Barrens	52.2	31.7	horde
 12033	Wulan	Cooking Supplies	Desolace	26.1	69.6	horde
@@ -531,7 +534,7 @@ npcId	name	title	zone	x	y	faction
 3347	Yelmak	Expert Alchemist	Orgrimmar	56.7	33.5	horde
 5944	Yonada	Tailoring & Leatherworking Supplies	The Barrens	45.0	59.3	horde
 6290	Yonn Deepcut	Skinner	Mulgore	45.0	61.4	horde
-9544	Yuka Screwspigot		Burning Steppes	66.0	21.9	
+9544	Yuka Screwspigot		Burning Steppes	66.0	22.0	
 3399	Zamja	Cooking Trainer	Orgrimmar	57.4	53.9	horde
 6777	Zan Shivsproket	Speciality Engineer	Alterac Mountains	85.9	80.0	
 12956	Zannok Hidepiercer	Leatherworking Supplies	Silithus	82.0	17.6	
@@ -539,6 +542,6 @@ npcId	name	title	zone	x	y	faction
 2482	Zarena Cromwind	Superior Weaponsmith	Stranglethorn Vale	28.4	75.4	
 3489	Zargh	Butcher	The Barrens	52.6	29.9	horde
 6286	Zarrin	Cook	Teldrassil	57.1	61.2	alliance
-251905	Zerril Softbreeze	Cook	Zephras Isle	43.9	43.9	
+251905	Zerril Softbreeze	Cook	Zephras Isle	43.8	43.9	
 3537	Zixil	Merchant Supreme	Hillsbrad Foothills	60.7	19.9	
-14637	Zorbin Fandazzle		Feralas	44.9	43.4	
+14637	Zorbin Fandazzle		Feralas	44.8	43.4	

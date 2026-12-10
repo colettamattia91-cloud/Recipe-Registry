@@ -158,6 +158,15 @@ Nato il 26/11 per le diciotto ricette vanilla a cui il dataset TBC dava NPC di
 Outland o delle zone di partenza TBC (Nakodu a Shattrath, Erilia a Eversong
 Woods), che su Forever non ci sono.
 
+`captures/manual-npcs.tsv` da' la posizione di un NPC (`name`, `zone`, `x`,
+`y`, `faction`) quando le fonti non la sanno dire in coordinate di zona. Non
+tocca le provenienze: riempie le coordinate di vendor e trainer come
+`foreverdb-npcs.tsv`, e vince su di lui. Nato il 09/12 per gli NPC che
+foreverdb e Wowhead mettono solo sulla mappa del continente (Odd Child,
+"Eastern Kingdoms 41.2, 79"), che lo scraper scarta. La zona e le coordinate
+si ricavano da quelle del continente con la tabella `UiMapAssignment` del
+client, che dice dove sta ogni mappa nel mondo.
+
 ## Ordine
 
 Le righe sono ordinate per banda (prima `forever`, che e' l'unica di cui

@@ -14,7 +14,7 @@ OUT = os.path.join(HERE, "acquisition-worksheet.tsv")
 HARVEST = os.path.join(HERE, "captures", "foreverchanges-2026-09-24.tsv")
 # Il dataset del datamining da cui si prendono le ricette e gli oggetti del
 # client. Va tenuto uguale al bundle con cui si genera il database.
-MINING_REF = "forever-local-1.60.1.71309"
+MINING_REF = "forever-local-1.60.1.71346"
 
 # Le discordanze fra foreverchanges e Wowhead si decidono caso per caso, e
 # questi sono i casi decisi a favore di Wowhead. 18/11: tre pattern SoD di
@@ -538,6 +538,14 @@ def main():
     if os.path.exists(npcs_path):
         for n in csv.DictReader(open(npcs_path, encoding="utf-8"), delimiter="\t"):
             fdb_npcs.setdefault(n["name"].lower(), []).append(n)
+    # Le posizioni messe a mano (captures/manual-npcs.tsv), che vincono su
+    # foreverdb. Nato il 09/12 per gli NPC che foreverdb e Wowhead mettono solo
+    # sulla mappa del continente, che lo scraper scarta: Odd Child, in un
+    # fienile di Moonbrook, e' "Eastern Kingdoms 41.2, 79" per tutti e due.
+    manual_npcs_path = os.path.join(HERE, "captures", "manual-npcs.tsv")
+    if os.path.exists(manual_npcs_path):
+        for n in csv.DictReader(open(manual_npcs_path, encoding="utf-8"), delimiter="\t"):
+            fdb_npcs[n["name"].lower()] = [dict(n, manual=True)]
 
     # Le correzioni dell'utente (captures/manual-sources.tsv), dopo tutte le
     # fonti: le ha viste in gioco, e sono le uniche che tolgono qualcosa.
@@ -626,7 +634,7 @@ def main():
             n = len(names)
             zone, faction = positions(src["zone"], n, True), positions(src["faction"], n, True)
             x, y = positions(src["x"], n, False), positions(src["y"], n, False)
-            touched = False
+            touched = manual = False
             for i, name in enumerate(names):
                 spots = fdb_npcs.get(name.lower()) if name else None
                 if x[i] or not spots or len(spots) != 1:
@@ -645,10 +653,13 @@ def main():
                     fdb_factions += 1
                 fdb_coords += 1
                 touched = True
+                manual = manual or spot.get("manual", False)
             if touched:
                 src.update(zone=" | ".join(zone), x=" | ".join(x), y=" | ".join(y),
                            faction=" | ".join(faction) if any(faction) else "")
-                if "foreverdb" not in src["notes"]:
+                if manual and "coordinate a mano" not in src["notes"]:
+                    src["notes"] = (src["notes"] + " + " if src["notes"] else "") + "coordinate a mano"
+                elif not manual and "foreverdb" not in src["notes"]:
                     src["notes"] = (src["notes"] + " + " if src["notes"] else "") + "coordinate da foreverdb"
 
     # Il livello del mob, dal DB cmangos: sono creature vanilla e i loro livelli
