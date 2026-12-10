@@ -2,7 +2,7 @@
 
 All notable changes to this addon are documented in this file.
 
-## [Unreleased]
+## [0.2.4] - 2026-12-10
 
 ### Added
 
