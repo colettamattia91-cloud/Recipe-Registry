@@ -16,13 +16,6 @@ HARVEST = os.path.join(HERE, "captures", "foreverchanges-2026-09-24.tsv")
 # client. Va tenuto uguale al bundle con cui si genera il database.
 MINING_REF = "forever-local-1.60.1.71346"
 
-# Le discordanze fra foreverchanges e Wowhead si decidono caso per caso, e
-# questi sono i casi decisi a favore di Wowhead. 18/11: tre pattern SoD di
-# Tailoring (Phoenix Bindings, Invoker's Cord, Invoker's Mantle) che Wowhead
-# vede vendere dai mercanti di stoffa di sei citta' e foreverchanges da' drop
-# da un mob qualsiasi, letto da un addon.
-PREFER_WOWHEAD = {428424, 435841, 435848}
-
 COLS = ["profession", "learnSkill", "name", "spellId", "recipeItemId", "band",
         "sourceKind", "npcName", "zone", "x", "y", "faction",
         "bossDrop", "worldDrop", "trainerTitle", "mobLevel", "notes"]
@@ -356,23 +349,37 @@ def main():
     # il suo tipo non e' quello principale: le due fonti possono essere vere
     # insieme, e il conteggio dice dove guardare se non lo sono.
     # Piu' righe per oggetto dal 26/11, una per tipo, la principale per prima.
+    #
+    # Senza i venditori, dal 11/12 (utente: "non farei piu' affidamento su
+    # wowhead, sono dati troppo obsoleti"). Contro gli inventari che EG Link ha
+    # visto, i venditori di Wowhead sono smentiti il 17,9% delle volte, il
+    # peggiore delle fonti (dataset TBC 13,3, foreverchanges 3,9, foreverdb
+    # 0,2, la cattura in gioco 0); quelli che da' solo lui, 60, mai confermati
+    # e 11 smentiti. Pix Xizzix a Booty Bay, per Wowhead, vende le cinque fiale:
+    # aperto 13 volte in 7 build, non ha mai avuto una ricetta.
     wowhead = {}
     wowhead_path = os.path.join(HERE, "captures", "wowhead-recipes.tsv")
     if os.path.exists(wowhead_path):
         for w in csv.DictReader(open(wowhead_path, encoding="utf-8"), delimiter="\t"):
-            wowhead.setdefault(int(w["recipeItemId"]), []).append(w)
+            if w["sourceKind"] != "vendor":
+                wowhead.setdefault(int(w["recipeItemId"]), []).append(w)
 
-    # Due eccezioni, e restano sostituzioni anche con piu' provenienze.
+    # Un'eccezione, e resta una sostituzione anche con piu' provenienze,
+    # misurata il 25/10: il "trainer" che il dataset TBC da' a ricette vanilla
+    # che su Forever droppano. TBC ha messo dal trainer molte ricette che in
+    # vanilla si trovavano solo in giro -- 47 delle 54 hanno in cmangos TBC sia
+    # il trainer sia la loot -- e il dataset ha scelto il trainer. Forever e'
+    # vanilla, e Wowhead Forever le vede droppare: li' vince Wowhead, e il
+    # trainer, che su Forever non c'e', se ne va. Ricontrollata l'11/12 sui dati
+    # osservati, regge: 54 di quelle ricette nessun trainer visto le insegna, e
+    # 30 le hanno viste droppare.
     #
-    # La prima, misurata il 25/10: il "trainer" che il dataset TBC da' a
-    # ricette vanilla che su Forever droppano. TBC ha messo dal trainer molte
-    # ricette che in vanilla si trovavano solo in giro -- 47 delle 54 hanno in
-    # cmangos TBC sia il trainer sia la loot -- e il dataset ha scelto il
-    # trainer. Forever e' vanilla, e Wowhead Forever le vede droppare: li'
-    # vince Wowhead, e il trainer, che su Forever non c'e', se ne va.
-    #
-    # La seconda, PREFER_WOWHEAD: i casi in cui l'utente ha deciso che l'altra
-    # fonte sbaglia. Resta solo Wowhead.
+    # Fino all'11/12 ce n'era una seconda, PREFER_WOWHEAD: tre pattern SoD di
+    # Tailoring (Phoenix Bindings, Invoker's Cord, Invoker's Mantle) che
+    # Wowhead vedeva vendere nelle capitali e foreverchanges dava drop, decisi
+    # a favore di Wowhead il 18/11. I drop visti su Forever hanno dato ragione
+    # a foreverchanges -- Invoker's Cord cade dagli Skeletal Fiend, visto 30
+    # volte -- e Borya, che per Wowhead la vende, aperto 39 volte non l'aveva.
     from_wowhead, tbc_trainer_fixed, disagree = 0, 0, []
     for row in rows:
         found = wowhead.get(int(row["recipeItemId"])) if row["recipeItemId"] else None
@@ -383,9 +390,8 @@ def main():
         sources = [source(sourceKind=w["sourceKind"], npcName=w["npcName"] or quest_name(w),
                           zone=w["zone"], faction=w["faction"], bossDrop=w["bossDrop"],
                           worldDrop=w["worldDrop"], notes=w["notes"]) for w in found]
-        # Le due eccezioni guardano la principale di Wowhead, come quando ne
-        # dava una sola; le sue altre righe entrano dopo, come quelle di
-        # chiunque altro.
+        # L'eccezione guarda la principale di Wowhead, come quando ne dava una
+        # sola; le sue altre righe entrano dopo, come quelle di chiunque altro.
         w, ws, rest = found[0], sources[0], sources[1:]
         primary = row["sources"][0] if row["sources"] else None
         if (primary and primary["sourceKind"] == "trainer"
@@ -407,13 +413,6 @@ def main():
             for extra in rest:
                 add_source(row, extra)
             tbc_trainer_fixed += 1
-            continue
-        if int(row["spellId"]) in PREFER_WOWHEAD:
-            ws["notes"] = w["notes"] + " (scelta dell'utente sul disaccordo)"
-            row["sources"] = [ws]
-            for extra in rest:
-                add_source(row, extra)
-            from_wowhead += 1
             continue
         if primary:
             if primary["sourceKind"] != w["sourceKind"]:
@@ -492,6 +491,35 @@ def main():
                       notes=(vendor["notes"] + " + " if vendor["notes"] else "") + "catturato in gioco")
         from_ingame += 1
 
+    # EG Link (Tools/scrape-eglink.py), dal 11/12: i venditori e i trainer che
+    # i giocatori del suo addon hanno aperto su Forever, con la ricetta nella
+    # lista. Visti come la cattura in gioco, quindi i venditori si sommano a
+    # quelli che la ricetta ha gia' (merge_vendors). I trainer entrano piu'
+    # avanti, dopo foreverdb, e dopo foreverdb anche cio' che gli inventari
+    # visti tolgono alle altre fonti (smentiti).
+    def grouped(path, key):
+        out = {}
+        if os.path.exists(path):
+            for e in csv.DictReader(open(path, encoding="utf-8"), delimiter="\t"):
+                out.setdefault(int(e[key]), []).append(e)
+        return out
+
+    def seen_source(kind, found, notes):
+        src = source(sourceKind=kind, notes=notes)
+        pack(src, [[e["npcName"], e["zone"], e["x"], e["y"], e["faction"]] for e in found])
+        return src
+
+    eg_vendors = grouped(os.path.join(HERE, "captures", "eglink-vendors.tsv"), "recipeItemId")
+    eg_trainers = grouped(os.path.join(HERE, "captures", "eglink-trainers.tsv"), "spellId")
+    from_eg_vendor, from_eg_trainer = 0, 0
+    for row in rows:
+        found = eg_vendors.get(int(row["recipeItemId"])) if row["recipeItemId"] else None
+        if found:
+            before = len(VENDOR_MERGES.get(row["spellId"], []))
+            if (add_source(row, seen_source("vendor", found, "eglink, venditore visto"))
+                    or len(VENDOR_MERGES.get(row["spellId"], [])) > before):
+                from_eg_vendor += 1
+
     # La fazione quando il sito la mette fra parentesi nella zona.
     for row in rows:
         for src in row["sources"]:
@@ -505,7 +533,7 @@ def main():
     # con la loro posizione. Riempie le ricette che nessuno ha riempito,
     # aggiunge un tipo che le altre fonti non hanno, e mette le coordinate
     # dove mancano; non corregge niente.
-    from_fdb, fdb_coords, fdb_factions, fdb_zone_conflicts = 0, 0, 0, []
+    from_fdb, fdb_coords, fdb_factions, fdb_zone_conflicts, eg_coords = 0, 0, 0, [], 0
     fdb_path = os.path.join(HERE, "captures", "foreverdb-recipes.tsv")
     if os.path.exists(fdb_path):
         for f in csv.DictReader(open(fdb_path, encoding="utf-8"), delimiter="\t"):
@@ -519,9 +547,150 @@ def main():
                 if was_empty:
                     from_fdb += 1
 
+    # L'inventario visto vince, dal 11/12 (scelta dell'utente): un venditore di
+    # cui EG Link ha visto l'inventario, e che la ricetta non l'aveva mai, esce
+    # da quella ricetta, qualunque fonte ce l'abbia messo. Dopo tutte le fonti
+    # che portano venditori, cosi' toglie a tutte; prima dei drop di foreverdb,
+    # che riempiono le ricette rimaste vuote; prima delle correzioni a mano,
+    # che restano l'ultima parola. La scorta limitata, che sparisce dalla lista
+    # quando e' esaurita, non pesa: dei 414 venditori-ricetta che foreverdb ha
+    # visto per conto suo e di cui EG Link ha l'inventario, ne smentisce uno.
+    # E quell'uno resta: dove foreverdb o la cattura in gioco hanno VISTO il
+    # venditore con la ricetta, l'inventario senza e' una scorta esaurita, non
+    # una smentita (Enchant Gloves - Superior Strength da Alynsia e Beneris).
+    # foreverdb si confronta per spell: l'oggetto che scrive puo' essere un
+    # altro di quelli che insegnano la ricetta.
+    seen_selling = {(item, name.lower()) for item, got in ingame.items() for name in got["npcName"]}
+    if os.path.exists(fdb_path):
+        for f in csv.DictReader(open(fdb_path, encoding="utf-8"), delimiter="\t"):
+            row = rows_by_spell.get(int(f["spellId"]))
+            if f["sourceKind"] == "vendor" and row is not None and row["recipeItemId"]:
+                seen_selling |= {(int(row["recipeItemId"]), n.strip().lower())
+                                 for n in f["npcName"].split("|") if n.strip()}
+    opened = {}         # nome -> [visite, build, ultima data], sommati sugli NPC con quel nome
+    opened_path = os.path.join(HERE, "captures", "eglink-seen-vendors.tsv")
+    if os.path.exists(opened_path):
+        for e in csv.DictReader(open(opened_path, encoding="utf-8"), delimiter="\t"):
+            got = opened.setdefault(e["npcName"].lower(), [0, 0, ""])
+            got[0] += int(e["visits"] or 0)
+            got[1] = max(got[1], int(e["builds"] or 0))
+            got[2] = max(got[2], e.get("lastSeen") or "")
+    eg_sold = {(item, e["npcName"].lower()) for item, found in eg_vendors.items() for e in found}
+    eg_sold |= seen_selling
+    refuted = []        # (ricetta, venditore, visite, build, ultima data, fonte)
+    for row in rows:
+        if not row["recipeItemId"]:
+            continue
+        item = int(row["recipeItemId"])
+        kept = []
+        for src in row["sources"]:
+            if src["sourceKind"] != "vendor":
+                kept.append(src)
+                continue
+            places = unpack(src)
+            out = [p for p in places if p[0].lower() in opened and (item, p[0].lower()) not in eg_sold]
+            if not out:
+                kept.append(src)
+                continue
+            for p in out:
+                refuted.append((row["name"], p[0]) + tuple(opened[p[0].lower()]) + (origin(src),))
+            left = [p for p in places if p not in out]
+            if left:
+                pack(src, left)
+                src["notes"] += " + tolti, aperti senza la ricetta: " + ", ".join(p[0] for p in out)
+                kept.append(src)
+        row["sources"] = kept
+
+    # I trainer di EG Link: dove la ricetta non ne ha, come ogni altro tipo, e
+    # dopo foreverdb. Due liste di trainer visti non si sommano: il dataset non
+    # lo fa per nessuna fonte di trainer (26/11), e EG Link prima di foreverdb
+    # cambiava i nomi di 88 ricette senza aggiungere niente di vero.
+    for row in rows:
+        found = eg_trainers.get(int(row["spellId"]))
+        if found and add_source(row, seen_source("trainer", found, "eglink, trainer visto")):
+            from_eg_trainer += 1
+
+    # I drop VISTI su Forever, dal 11/12: EG Link (i corpi saccheggiati dai
+    # giocatori del suo addon) e foreverdb (le voci "forever" dei suoi file
+    # sources/), sommati per mob. Entrano come ogni tipo: dove la ricetta non
+    # ha gia' un drop. E' il caso che li ha fatti entrare: Formula: Enchant
+    # Chest - Major Stamina tutte le fonti la davano da Qia, e su Forever cade
+    # dai Blackrock Sorcerer.
+    #
+    # Pochi mob sono un drop, e si scrivono i loro nomi, dal piu' visto. Tanti
+    # mob, quasi tutti all'aperto e visti una volta, sono un world drop: 167
+    # ricette ne hanno dieci o piu', e scriverne i nomi direbbe al giocatore di
+    # cacciare un Goblin Engineer qualsiasi. La soglia e' quella delle righe
+    # che la Collezione mostra per una ricetta, quattro. Tanti mob per lo piu'
+    # dentro le istanze invece restano un drop coi loro nomi: Justicar's Boots
+    # cade dai boss di cinque istanze, e non e' un world drop.
+    SEEN_DROP_MOBS = 4
+    seen_mobs = {}      # recipeItemId -> npcId -> il mob
+    for fname, label in (("eglink-drops.tsv", "eglink"), ("foreverdb-seen-drops.tsv", "foreverdb")):
+        path = os.path.join(HERE, "captures", fname)
+        if not os.path.exists(path):
+            continue
+        for e in csv.DictReader(open(path, encoding="utf-8"), delimiter="\t"):
+            # foreverdb scrive l'oggetto che usa lui, e due ricette ne hanno un
+            # altro che insegna lo stesso spell; lo scraper di EG Link scrive gia'
+            # quello del foglio (teaching_items).
+            item = int(e["recipeItemId"])
+            if e.get("spellId") and rows_by_spell.get(int(e["spellId"]), {}).get("recipeItemId"):
+                item = int(rows_by_spell[int(e["spellId"])]["recipeItemId"])
+            mob = seen_mobs.setdefault(item, {}).setdefault(e["npcId"], {
+                "name": "", "count": 0, "zone": "", "instance": False, "boss": False,
+                "labels": set()})
+            mob["name"] = mob["name"] or e["npcName"]
+            mob["count"] += int(e["count"] or 1)
+            mob["zone"] = mob["zone"] or e["zone"]
+            mob["instance"] = mob["instance"] or e["instance"] == "true"
+            mob["boss"] = mob["boss"] or e["bossDrop"] == "true"
+            mob["labels"].add(label)
+
+    def seen_drop(mobs):
+        labels = sorted(set().union(*(m["labels"] for m in mobs)))
+        notes = "%s, drop vist%s su Forever" % (" e ".join(labels), "i" if len(mobs) > 1 else "o")
+        if len(mobs) > SEEN_DROP_MOBS and 2 * sum(m["instance"] for m in mobs) <= len(mobs):
+            return source(sourceKind="worldDrop", worldDrop="true",
+                          notes="%s (%d mob)" % (notes, len(mobs)))
+        src = source(sourceKind="drop", notes=notes,
+                     bossDrop="true" if all(m["boss"] for m in mobs) else "")
+        named = sorted((m for m in mobs if m["name"]), key=lambda m: (-m["count"], m["name"]))
+        if named:
+            pack(src, [[m["name"], m["zone"], "", "", ""] for m in named])
+        else:
+            # Nessun mob ha un nome che si possa scrivere: resta un drop, nelle
+            # zone che si sanno.
+            src["zone"] = " | ".join(sorted({m["zone"] for m in mobs if m["zone"]}))
+        return src
+
+    from_seen_drops, seen_world, seen_other_mob = 0, 0, []
+    for row in rows:
+        mobs = seen_mobs.get(int(row["recipeItemId"])) if row["recipeItemId"] else None
+        if not mobs:
+            continue
+        src = seen_drop(list(mobs.values()))
+        have = next((s for s in row["sources"] if family(s["sourceKind"]) == "drop"), None)
+        if have is None:
+            if add_source(row, src):
+                from_seen_drops += 1
+                seen_world += src["sourceKind"] == "worldDrop"
+        elif (src["sourceKind"] == "drop" and have["npcName"] and src["npcName"]
+              and not {p[0] for p in unpack(have)} & {m["name"] for m in mobs.values()}):
+            # Un drop che le fonti danno da un mob e i giocatori hanno visto
+            # cadere da altri: non si sa chi abbia ragione, si conta e basta.
+            seen_other_mob.append((row["name"], have["npcName"], src["npcName"]))
+        elif {p[0] for p in unpack(have) if p[0]} & {m["name"] for m in mobs.values()}:
+            # Lo stesso mob: la fonte resta quella che c'era, e la nota dice
+            # che i giocatori lo hanno visto (Green Dragonscale Breastplate,
+            # 12/12, che Wowhead riletto da' dagli stessi Atal'ai Witch Doctor).
+            have["notes"] += " + " + src["notes"]
+
     # I drop di foreverdb, scelta dell'utente del 07/12: solo sulle ricette che
     # dopo tutto il resto sono ancora vuote, e senza aggiungere un tipo a
     # quelle che qualcosa ce l'hanno. Le zone le ha gia' messe lo scraper.
+    # Dal 11/12 vengono dopo i drop visti: il campo "d" mescola Classic e
+    # osservato, e resta l'ultimo ripiego.
     from_fdb_drops = 0
     drops_path = os.path.join(HERE, "captures", "foreverdb-drops.tsv")
     if os.path.exists(drops_path):
@@ -546,6 +715,18 @@ def main():
     if os.path.exists(manual_npcs_path):
         for n in csv.DictReader(open(manual_npcs_path, encoding="utf-8"), delimiter="\t"):
             fdb_npcs[n["name"].lower()] = [dict(n, manual=True)]
+    # Le posizioni di EG Link (11/12), per ultime: solo per i nomi che
+    # foreverdb e le posizioni a mano non hanno. Sono dove stava il giocatore
+    # quando ha aperto la finestra dell'NPC, cioe' davanti a lui.
+    eg_spots = {}
+    for found in list(eg_vendors.values()) + list(eg_trainers.values()):
+        for e in found:
+            if e["x"]:
+                eg_spots.setdefault(e["npcName"].lower(), {})[e["npcId"]] = dict(
+                    e, name=e["npcName"], eglink=True)
+    for name, by_id in eg_spots.items():
+        if name not in fdb_npcs:
+            fdb_npcs[name] = list(by_id.values())
 
     # Le correzioni dell'utente (captures/manual-sources.tsv), dopo tutte le
     # fonti: le ha viste in gioco, e sono le uniche che tolgono qualcosa.
@@ -634,7 +815,7 @@ def main():
             n = len(names)
             zone, faction = positions(src["zone"], n, True), positions(src["faction"], n, True)
             x, y = positions(src["x"], n, False), positions(src["y"], n, False)
-            touched = manual = False
+            touched = manual = fdb = eglink = False
             for i, name in enumerate(names):
                 spots = fdb_npcs.get(name.lower()) if name else None
                 if x[i] or not spots or len(spots) != 1:
@@ -651,16 +832,23 @@ def main():
                 if not faction[i] and spot["faction"]:
                     faction[i] = spot["faction"]
                     fdb_factions += 1
-                fdb_coords += 1
                 touched = True
-                manual = manual or spot.get("manual", False)
+                if spot.get("eglink"):
+                    eg_coords += 1
+                    eglink = True
+                else:
+                    fdb_coords += 1
+                    manual = manual or spot.get("manual", False)
+                    fdb = fdb or not spot.get("manual", False)
             if touched:
                 src.update(zone=" | ".join(zone), x=" | ".join(x), y=" | ".join(y),
                            faction=" | ".join(faction) if any(faction) else "")
                 if manual and "coordinate a mano" not in src["notes"]:
                     src["notes"] = (src["notes"] + " + " if src["notes"] else "") + "coordinate a mano"
-                elif not manual and "foreverdb" not in src["notes"]:
+                elif fdb and not manual and "foreverdb" not in src["notes"]:
                     src["notes"] = (src["notes"] + " + " if src["notes"] else "") + "coordinate da foreverdb"
+                if eglink and "eglink" not in src["notes"]:
+                    src["notes"] = (src["notes"] + " + " if src["notes"] else "") + "coordinate da eglink"
 
     # Il livello del mob, dal DB cmangos: sono creature vanilla e i loro livelli
     # non sono provenienza, sono anagrafica -- per questo si possono usare.
@@ -727,8 +915,19 @@ def main():
     print("venditori sommati da un'altra fonte: %d NPC su %d ricette (%s)"
           % (len(merged), len(VENDOR_MERGES),
              ", ".join("%s %d" % kv for kv in Counter(m[2] for m in merged).most_common())))
-    print("coordinate da foreverdb: %d NPC (%d con la fazione); zona diversa, lasciati: %d"
-          % (fdb_coords, fdb_factions, len(fdb_zone_conflicts)))
+    print("venditori aperti senza la ricetta, tolti: %d su %d ricette (%s)"
+          % (len(refuted), len({r[0] for r in refuted}),
+             ", ".join("%s %d" % kv for kv in Counter(r[5] for r in refuted).most_common())))
+    for recipe, npc, visits, builds, last, src in sorted(refuted, key=lambda r: (r[1], r[0])):
+        print("  %-28s %-38s aperto %3d volte in %2d build, l'ultima il %s | %s"
+              % (npc[:28], recipe[:38], visits, builds, last or "?", src))
+    print("eglink: venditori su %d ricette, trainer su %d | drop visti su Forever: %d ricette"
+          " (%d come world drop); visti da altri mob che il drop che diamo: %d"
+          % (from_eg_vendor, from_eg_trainer, from_seen_drops, seen_world, len(seen_other_mob)))
+    for recipe, ours, theirs in seen_other_mob[:12]:
+        print("  %-30s noi %-28s visti %s" % (recipe[:30], ours[:28], theirs[:60]))
+    print("coordinate da foreverdb: %d NPC, da eglink: %d (%d con la fazione); zona diversa, lasciati: %d"
+          % (fdb_coords, eg_coords, fdb_factions, len(fdb_zone_conflicts)))
     for recipe, npc, ours, theirs in fdb_zone_conflicts[:12]:
         print("  %-30s %-22s noi %-28s foreverdb %s" % (recipe[:30], npc[:22], ours[:28], theirs))
     if disagree:

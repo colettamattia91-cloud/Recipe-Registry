@@ -4,6 +4,7 @@ npcId	name	title	zone	x	y	faction
 1632	Adele Fielder	Journeyman Leatherworker	Elwynn Forest	46.3	62.1	alliance
 251913	Aedi Thriceforged	Blacksmith	Zephras Isle	44.9	44.4	
 4160	Ainethil	Artisan Alchemist	Darnassus	55.1	23.9	alliance
+264797	Aisarra Nightmeadow		Mount Hyjal	71.0	51.2	
 3606	Alanna Raveneye	Journeyman Enchanter	Teldrassil	36.7	34.2	alliance
 28694	Alard Schmied		Alterac Mountains	19.8	63.4	
 1215	Alchemist Mallory	Journeyman Alchemist	Elwynn Forest	39.9	48.4	alliance
@@ -246,6 +247,7 @@ npcId	name	title	zone	x	y	faction
 2843	Jutak	Blade Trader	Stranglethorn Vale	27.5	77.5	
 3028	Kah Mistrunner	Fishing Trainer	Thunder Bluff	56.1	47.0	horde
 5512	Kaita Deepforge	Blacksmithing Supplies	Stormwind City	63.3	37.5	alliance
+1473	Kali Healtouch	Herbalist	Loch Modan	36.4	48.3	alliance
 256731	Kalsey Sanden		Redridge Mountains	10.7	72.6	alliance
 5811	Kamari	Journeyman Leatherworker	Orgrimmar	63.3	44.6	horde
 15419	Kania	Enchanting Supplier	Silithus	52.0	39.6	
@@ -397,6 +399,7 @@ npcId	name	title	zone	x	y	faction
 248201	Pawani		The Barrens	49.6	29.7	horde
 1700	Paxton Ganter	Fisherman	Dun Morogh	35.5	40.3	alliance
 7866	Peter Galen	Master Dragonscale Leatherworker	Azshara	37.6	65.4	alliance
+266901	Pexmit		Mount Hyjal	58.6	34.0	
 8128	Pikkle	Miner	Tanaris	51.1	28.0	
 5154	Poranna Snowbraid	Tailoring Supplies	Ironforge	43.3	28.0	alliance
 7852	Pratt McGrubben	Leatherworking Supplies	Feralas	30.6	42.6	alliance
@@ -413,7 +416,7 @@ npcId	name	title	zone	x	y	faction
 8177	Rartar	Alchemy Supplies	Swamp of Sorrows	45.5	57.0	horde
 5943	Rawrk	First Aid Trainer	Durotar	54.1	41.9	horde
 242498	Reagent Bot		Dun Morogh	77.7	59.3	
-254695	Repair Bot		Eastern Plaguelands	41.6	18.3	
+254695	Repair Bot		Searing Gorge	35.1	84.4	
 5137	Reyna Stonebranch	Herbalism Trainer	Ironforge	55.6	59.1	alliance
 11049	Rhiannon Davis	Expert Tailor	Undercity	70.2	30.2	horde
 2699	Rikqiz	Leatherworking Supplies	Stranglethorn Vale	28.5	76.0	

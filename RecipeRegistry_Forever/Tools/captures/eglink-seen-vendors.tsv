@@ -1,0 +1,604 @@
+npcId	npcName	visits	builds	lastSeen	notes
+54	Corina Steele	2	1	2026-11-13	eglink, inventario visto
+66	Tharynn Bouden	11	2	2026-11-17	eglink, inventario visto
+74	Kurran Steele	15	3	2026-11-16	eglink, inventario visto
+151	Brog Hamfist	10	3	2026-11-28	eglink, inventario visto
+152	Brother Danil	22	3	2026-11-28	eglink, inventario visto
+190	Dermot Johns	3	2	2026-11-15	eglink, inventario visto
+222	Nillen Andemar	2	1	2026-11-19	eglink, inventario visto
+225	Gavin Gnarltree	5	3	2026-12-11	eglink, inventario visto
+226	Morg Gnarltree	9	5	2026-12-11	eglink, inventario visto
+227	Mabel Solaj	19	4	2026-12-09	eglink, inventario visto
+233	Farmer Saldean	6	3	2026-11-28	eglink, inventario visto
+258	Joshua Maclure	3	2	2026-11-28	eglink, inventario visto
+274	Barkeep Hann	4	2	2026-12-11	eglink, inventario visto
+295	Innkeeper Farley	12	5	2026-12-03	eglink, inventario visto
+340	Kendor Kabonka	1	1	2026-12-11	eglink, inventario visto
+465	Barkeep Dobbins	1	1	2026-11-28	eglink, inventario visto
+491	Quartermaster Lewis	8	4	2026-11-16	eglink, inventario visto
+734	Corporal Bluth	7	4	2026-11-28	eglink, inventario visto
+777	Amy Davenport	13	4	2026-12-10	eglink, inventario visto
+789	Kimberly Hiett	7	2	2026-11-19	eglink, inventario visto
+791	Lindsay Ashlock	28	6	2026-12-10	eglink, inventario visto
+843	Gina MacGregor	17	6	2026-11-29	eglink, inventario visto
+956	Dorin Songblade	14	5	2026-12-10	eglink, inventario visto
+982	Thultash	9	4	2026-11-30	eglink, inventario visto
+983	Thultazor	5	3	2026-11-25	eglink, inventario visto
+984	Thralosh	1	1	2026-11-21	eglink, inventario visto
+1146	Vharr	23	7	2026-12-05	eglink, inventario visto
+1147	Hragran	6	4	2026-12-05	eglink, inventario visto
+1148	Nerrist	19	5	2026-12-05	eglink, inventario visto
+1149	Uthok	3	2	2026-12-05	eglink, inventario visto
+1198	Rallic Finn	1	1	2026-11-13	eglink, inventario visto
+1213	Godric Rothgar	8	2	2026-12-11	eglink, inventario visto
+1214	Aldren Cordon	5	2	2026-12-10	eglink, inventario visto
+1247	Innkeeper Belm	1	1	2026-12-02	eglink, inventario visto
+1257	Keldric Boucher	1	1	2026-11-06	eglink, inventario visto
+1263	Yarlyn Amberstill	1	1	2026-12-02	eglink, inventario visto
+1286	Edna Mullby	80	9	2026-12-10	eglink, inventario visto
+1287	Marda Weller	4	4	2026-11-30	eglink, inventario visto
+1289	Gunther Weller	52	10	2026-12-12	eglink, inventario visto
+1291	Carla Granger	440	6	2026-12-09	eglink, inventario visto
+1295	Lara Moore	3	2	2026-12-04	eglink, inventario visto
+1296	Felder Stover	4	1	2026-12-05	eglink, inventario visto
+1297	Lina Stover	4	2	2026-12-02	eglink, inventario visto
+1298	Frederick Stover	11	4	2026-11-30	eglink, inventario visto
+1303	Felicia Gump	1	1	2026-12-11	eglink, inventario visto
+1305	Jarel Moor	1	1	2026-12-05	eglink, inventario visto
+1308	Owen Vaughn	1	1	2026-12-05	eglink, inventario visto
+1309	Wynne Larson	1	1	2026-12-05	eglink, inventario visto
+1310	Evan Larson	5	5	2026-12-11	eglink, inventario visto
+1311	Joachim Brenlow	2	1	2026-12-04	eglink, inventario visto
+1313	Maria Lumere	4	1	2026-11-29	eglink, inventario visto
+1314	Duncan Cullen	1	1	2026-12-05	eglink, inventario visto
+1315	Allan Hafgan	1	1	2026-12-05	eglink, inventario visto
+1318	Jessara Cordell	9	3	2026-11-15	eglink, inventario visto
+1320	Seoman Griffith	1	1	2026-11-12	eglink, inventario visto
+1321	Alyssa Griffith	2	2	2026-11-13	eglink, inventario visto
+1323	Osric Strang	1	1	2026-11-07	eglink, inventario visto
+1325	Jasper Fel	1	1	2026-12-11	eglink, inventario visto
+1326	Sloan McCoy	1	1	2026-12-10	eglink, inventario visto
+1347	Alexandra Bolero	10	5	2026-12-05	eglink, inventario visto
+1351	Brother Cassius	2	2	2026-12-01	eglink, inventario visto
+1407	Sranda	17	7	2026-12-09	eglink, inventario visto
+1441	Brak Durnad	1	1	2026-11-21	eglink, inventario visto
+1448	Neal Allen	2	2	2026-12-10	eglink, inventario visto
+1452	Gruham Rumdnul	3	3	2026-12-11	eglink, inventario visto
+1453	Dewin Shimmerdawn	1	1	2026-11-27	eglink, inventario visto
+1454	Jennabink Powerseam	1	1	2026-11-18	eglink, inventario visto
+1456	Kersok Prond	2	1	2026-11-18	eglink, inventario visto
+1457	Samor Festivus	1	1	2026-11-18	eglink, inventario visto
+1459	Naela Trance	1	1	2026-11-27	eglink, inventario visto
+1461	Murndan Derth	1	1	2026-11-21	eglink, inventario visto
+1462	Edwina Monzor	13	4	2026-12-11	eglink, inventario visto
+1464	Innkeeper Helbrek	1	1	2026-11-21	eglink, inventario visto
+1465	Drac Roughcut	1	1	2026-11-19	eglink, inventario visto
+1650	Terry Palin	2	1	2026-11-16	eglink, inventario visto
+1668	William MacGregor	35	8	2026-12-12	eglink, inventario visto
+1669	Defias Profiteer	4	3	2026-11-29	eglink, inventario visto
+1670	Mike Miller	1	1	2026-11-07	eglink, inventario visto
+1673	Alyssa Eva	1	1	2026-11-28	eglink, inventario visto
+1678	Vernon Hale	2	1	2026-12-10	eglink, inventario visto
+1682	Yanni Stoutheart	2	2	2026-11-28	eglink, inventario visto
+1684	Khara Deepwater	1	1	2026-12-01	eglink, inventario visto
+1695	Rendow	2	1	2026-12-01	eglink, inventario visto
+1698	Frast Dokner	2	1	2026-12-02	eglink, inventario visto
+2046	Andrew Krighton	5	3	2026-11-28	eglink, inventario visto
+2113	Archibald Kava	5	3	2026-12-09	eglink, inventario visto
+2115	Joshua Kien	29	8	2026-12-04	eglink, inventario visto
+2116	Blacksmith Rand	15	6	2026-12-09	eglink, inventario visto
+2117	Harold Raims	7	4	2026-12-04	eglink, inventario visto
+2118	Abigail Shiel	44	8	2026-12-09	eglink, inventario visto
+2134	Mrs. Winters	20	7	2026-12-04	eglink, inventario visto
+2136	Oliver Dwor	2	2	2026-12-04	eglink, inventario visto
+2137	Eliza Callen	3	2	2026-12-02	eglink, inventario visto
+2140	Edwin Harly	21	6	2026-11-22	eglink, inventario visto
+2265	Hillsbrad Apprentice Blacksmith	2	1	2026-11-27	eglink, inventario visto
+2352	Innkeeper Anderson	10	3	2026-11-25	eglink, inventario visto
+2364	Neema	6	3	2026-11-25	eglink, inventario visto
+2365	Bront Coldcleave	1	1	2026-11-22	eglink, inventario visto
+2366	Barkeep Kelly	3	3	2026-11-27	eglink, inventario visto
+2381	Micha Yance	5	2	2026-11-22	eglink, inventario visto
+2388	Innkeeper Shay	15	6	2026-12-07	eglink, inventario visto
+2393	Christoph Jeffcoat	2	2	2026-12-07	eglink, inventario visto
+2394	Mallen Swain	14	6	2026-12-09	eglink, inventario visto
+2397	Derak Nightfall	6	5	2026-12-09	eglink, inventario visto
+2401	Kayren Soothallow	13	4	2026-12-08	eglink, inventario visto
+2482	Zarena Cromwind	1	1	2026-11-17	eglink, inventario visto
+2483	Jaquilina Dramet	27	5	2026-11-29	eglink, inventario visto
+2519	Kin'weelay	2	1	2026-11-13	eglink, inventario visto
+2622	Sly Garrett	1	1	2026-11-25	eglink, inventario visto
+2626	Old Man Heming	8	5	2026-12-08	eglink, inventario visto
+2663	Narkk	5	4	2026-11-25	eglink, inventario visto
+2664	Kelsey Yance	3	3	2026-11-25	eglink, inventario visto
+2672	Cowardly Crosby	2	1	2026-11-22	eglink, inventario visto
+2679	Wenna Silkbeard	4	2	2026-11-21	eglink, inventario visto
+2682	Fradd Swiftgear	2	2	2026-11-21	eglink, inventario visto
+2685	Mazk Snipeshot	1	1	2026-11-20	eglink, inventario visto
+2699	Rikqiz	3	2	2026-11-25	eglink, inventario visto
+2808	Vikki Lonsav	4	1	2026-11-22	eglink, inventario visto
+2810	Hammon Karwn	2	1	2026-11-22	eglink, inventario visto
+2814	Narj Deepslice	1	1	2026-11-21	eglink, inventario visto
+2816	Androd Fadran	1	1	2026-11-21	eglink, inventario visto
+2821	Keena	1	1	2026-11-13	eglink, inventario visto
+2832	Nixxrax Fillamug	7	3	2026-12-08	eglink, inventario visto
+2839	Haren Kanmae	3	3	2026-11-30	eglink, inventario visto
+2842	Wigcik	1	1	2026-12-08	eglink, inventario visto
+2843	Jutak	15	6	2026-12-09	eglink, inventario visto
+2844	Hurklor	1	1	2026-11-25	eglink, inventario visto
+2845	Fargon Mortalak	2	2	2026-11-29	eglink, inventario visto
+2846	Blixrez Goodstitch	6	5	2026-11-28	eglink, inventario visto
+2847	Jansen Underwood	6	3	2026-12-01	eglink, inventario visto
+2848	Glyx Brewright	1	1	2026-11-12	eglink, inventario visto
+2908	Grawl	10	4	2026-12-09	eglink, inventario visto
+2997	Jyn Stonehoof	5	4	2026-12-10	eglink, inventario visto
+2999	Taur Stonehoof	14	4	2026-12-02	eglink, inventario visto
+3000	Gibbert	8	3	2026-11-30	eglink, inventario visto
+3003	Fyr Mistrunner	68	10	2026-12-12	eglink, inventario visto
+3005	Mahu	44	4	2026-12-01	eglink, inventario visto
+3010	Mani Winterhoof	3	3	2026-12-04	eglink, inventario visto
+3012	Nata Dawnstrider	9	3	2026-12-04	eglink, inventario visto
+3014	Nida Winterhoof	3	1	2026-11-05	eglink, inventario visto
+3015	Kuna Thunderhorn	4	4	2026-12-10	eglink, inventario visto
+3016	Tand	1	1	2026-11-07	eglink, inventario visto
+3017	Nan Mistrunner	1	1	2026-11-05	eglink, inventario visto
+3018	Hogor Thunderhoof	1	1	2026-11-07	eglink, inventario visto
+3020	Etu Ragetotem	1	1	2026-11-21	eglink, inventario visto
+3022	Sunn Ragetotem	2	2	2026-12-02	eglink, inventario visto
+3025	Kaga Mistrunner	1	1	2026-11-20	eglink, inventario visto
+3027	Naal Mistrunner	12	2	2026-11-11	eglink, inventario visto
+3029	Sewa Mistrunner	8	4	2026-12-05	eglink, inventario visto
+3053	Synge	3	3	2026-11-25	eglink, inventario visto
+3072	Kawnie Softbreeze	2	2	2026-12-03	eglink, inventario visto
+3073	Marjak Keenblade	2	1	2026-12-03	eglink, inventario visto
+3074	Varia Hardhide	1	1	2026-11-15	eglink, inventario visto
+3075	Bronk Steelrage	1	1	2026-11-15	eglink, inventario visto
+3076	Moorat Longstride	1	1	2026-11-15	eglink, inventario visto
+3080	Harant Ironbrace	1	1	2026-12-02	eglink, inventario visto
+3085	Gloria Femmel	3	2	2026-12-06	eglink, inventario visto
+3089	Sherman Femmel	5	3	2026-12-06	eglink, inventario visto
+3092	Tagain	7	2	2026-11-11	eglink, inventario visto
+3093	Grod	2	2	2026-11-25	eglink, inventario visto
+3095	Fela	1	1	2026-11-11	eglink, inventario visto
+3096	Captured Servant of Azora	3	2	2026-12-10	eglink, inventario visto
+3097	Bernard Brubaker	1	1	2026-11-14	eglink, inventario visto
+3133	Herble Baubbletump	1	1	2026-12-10	eglink, inventario visto
+3134	Kzixx	3	2	2026-12-07	eglink, inventario visto
+3158	Duokna	25	4	2026-12-12	eglink, inventario visto
+3159	Kzan Thornslash	6	2	2026-12-12	eglink, inventario visto
+3163	Uhgar	7	4	2026-12-10	eglink, inventario visto
+3164	Jark	2	1	2026-11-05	eglink, inventario visto
+3165	Ghrawt	5	3	2026-11-28	eglink, inventario visto
+3166	Cutac	2	1	2026-11-06	eglink, inventario visto
+3167	Wuark	9	7	2026-12-07	eglink, inventario visto
+3168	Flakk	10	2	2026-12-12	eglink, inventario visto
+3178	Stuart Fleming	2	1	2026-12-02	eglink, inventario visto
+3180	Dark Iron Entrepreneur	1	1	2026-11-21	eglink, inventario visto
+3186	K'waii	6	3	2026-12-12	eglink, inventario visto
+3187	Tai'tasi	4	3	2026-12-12	eglink, inventario visto
+3291	Greishan Ironstove	1	1	2026-12-02	eglink, inventario visto
+3313	Trak'gen	4	3	2026-12-06	eglink, inventario visto
+3314	Urtharo	1	1	2026-12-10	eglink, inventario visto
+3316	Handor	8	3	2026-12-10	eglink, inventario visto
+3319	Sana	7	3	2026-12-03	eglink, inventario visto
+3322	Kaja	471	12	2026-12-11	eglink, inventario visto
+3323	Horthus	10	6	2026-12-04	eglink, inventario visto
+3329	Kor'jus	2	1	2026-11-05	eglink, inventario visto
+3331	Kareth	2	2	2026-12-10	eglink, inventario visto
+3333	Shankys	4	2	2026-11-25	eglink, inventario visto
+3335	Hagrus	1	1	2026-11-07	eglink, inventario visto
+3346	Kithas	6	3	2026-12-04	eglink, inventario visto
+3348	Kor'geld	27	6	2026-12-10	eglink, inventario visto
+3350	Asoran	1	1	2026-12-04	eglink, inventario visto
+3351	Magenius	2	2	2026-12-04	eglink, inventario visto
+3356	Sumi	4	3	2026-12-02	eglink, inventario visto
+3358	Gorina	7	3	2026-11-22	eglink, inventario visto
+3359	Kiro	1	1	2026-12-05	eglink, inventario visto
+3361	Shoma	4	2	2026-12-10	eglink, inventario visto
+3364	Borya	39	6	2026-12-04	eglink, inventario visto
+3366	Tamar	41	5	2026-11-16	eglink, inventario visto
+3367	Felika	16	7	2026-12-05	eglink, inventario visto
+3368	Borstan	8	5	2026-12-03	eglink, inventario visto
+3369	Gotri	1	1	2026-12-04	eglink, inventario visto
+3400	Xen'to	22	8	2026-12-08	eglink, inventario visto
+3409	Zendo'jian	1	1	2026-11-15	eglink, inventario visto
+3410	Jin'sora	1	1	2026-12-05	eglink, inventario visto
+3411	Denni'ka	2	2	2026-12-08	eglink, inventario visto
+3413	Sovik	12	5	2026-12-12	eglink, inventario visto
+3479	Nargal Deatheye	3	2	2026-12-02	eglink, inventario visto
+3480	Moorane Hearthgrain	2	2	2026-11-08	eglink, inventario visto
+3481	Barg	11	2	2026-12-03	eglink, inventario visto
+3482	Tari'qa	13	3	2026-12-03	eglink, inventario visto
+3485	Wrahk	2	2	2026-12-10	eglink, inventario visto
+3486	Halija Whitestrider	4	3	2026-11-21	eglink, inventario visto
+3488	Uthrok	8	4	2026-12-08	eglink, inventario visto
+3489	Zargh	8	4	2026-11-22	eglink, inventario visto
+3490	Hula'mahi	5	2	2026-12-10	eglink, inventario visto
+3491	Ironzar	7	4	2026-11-22	eglink, inventario visto
+3493	Grazlix	2	2	2026-11-08	eglink, inventario visto
+3495	Gagsprocket	3	2	2026-12-08	eglink, inventario visto
+3497	Kilxx	4	3	2026-11-24	eglink, inventario visto
+3498	Jazzik	1	1	2026-11-08	eglink, inventario visto
+3518	Thomas Miller	1	1	2026-11-30	eglink, inventario visto
+3522	Constance Brisboise	2	2	2026-12-04	eglink, inventario visto
+3536	Kris Legace	3	2	2026-11-18	eglink, inventario visto
+3537	Zixil	10	7	2026-12-09	eglink, inventario visto
+3539	Ott	3	2	2026-11-19	eglink, inventario visto
+3540	Hal McAllister	1	1	2026-11-22	eglink, inventario visto
+3541	Sarah Raycroft	1	1	2026-11-18	eglink, inventario visto
+3543	Robert Aebischer	5	2	2026-11-25	eglink, inventario visto
+3544	Jason Lemieux	6	3	2026-11-10	eglink, inventario visto
+3547	Hamlin Atkins	4	2	2026-12-09	eglink, inventario visto
+3548	Selina Weston	2	2	2026-11-05	eglink, inventario visto
+3550	Martine Tramblay	6	3	2026-12-02	eglink, inventario visto
+3551	Patrice Dwyer	2	1	2026-11-06	eglink, inventario visto
+3552	Alexandre Lefevre	2	2	2026-11-07	eglink, inventario visto
+3554	Andrea Boynton	5	4	2026-11-07	eglink, inventario visto
+3556	Andrew Hilbert	3	2	2026-11-22	eglink, inventario visto
+3562	Alaindia	2	1	2026-11-24	eglink, inventario visto
+3572	Zizzek	5	4	2026-11-24	eglink, inventario visto
+3589	Keina	3	1	2026-11-05	eglink, inventario visto
+3605	Nadyia Maneweaver	9	1	2026-11-05	eglink, inventario visto
+3608	Aldia	1	1	2026-11-05	eglink, inventario visto
+3610	Jeena Featherbow	10	2	2026-11-21	eglink, inventario visto
+3612	Sinda	2	1	2026-11-05	eglink, inventario visto
+3614	Narret Shadowgrove	1	1	2026-11-05	eglink, inventario visto
+3658	Lizzarik	2	2	2026-11-07	eglink, inventario visto
+3682	Vrang Wildgore	9	4	2026-11-29	eglink, inventario visto
+3683	Kiknikle	2	1	2026-11-05	eglink, inventario visto
+3684	Pizznukle	2	1	2026-11-05	eglink, inventario visto
+3689	Laer Stepperunner	11	3	2026-12-08	eglink, inventario visto
+3705	Gahroot	2	2	2026-11-06	eglink, inventario visto
+3708	Gruna	3	2	2026-12-03	eglink, inventario visto
+3881	Grimtak	14	6	2026-12-01	eglink, inventario visto
+3882	Zlagk	10	3	2026-11-18	eglink, inventario visto
+3883	Moodan Sungrain	2	1	2026-12-03	eglink, inventario visto
+3933	Hai'zan	9	4	2026-12-01	eglink, inventario visto
+3934	Innkeeper Boorand Plainswind	18	7	2026-12-03	eglink, inventario visto
+3935	Toddrick	3	3	2026-11-28	eglink, inventario visto
+3954	Dalria	1	1	2026-11-19	eglink, inventario visto
+3961	Maliynn	2	1	2026-11-16	eglink, inventario visto
+3962	Haljan Oakheart	3	1	2026-11-19	eglink, inventario visto
+4082	Grawnal	1	1	2026-11-08	eglink, inventario visto
+4083	Jeeda	2	2	2026-12-08	eglink, inventario visto
+4164	Cylania	2	2	2026-11-24	eglink, inventario visto
+4167	Dendrythis	2	2	2026-11-24	eglink, inventario visto
+4168	Elynna	1	1	2026-11-21	eglink, inventario visto
+4169	Jaeana	2	1	2026-11-05	eglink, inventario visto
+4170	Ellandrieth	3	1	2026-11-24	eglink, inventario visto
+4172	Anadyia	2	1	2026-11-24	eglink, inventario visto
+4175	Vinasia	1	1	2026-11-24	eglink, inventario visto
+4182	Dalmond	7	3	2026-11-27	eglink, inventario visto
+4183	Naram Longclaw	1	1	2026-11-27	eglink, inventario visto
+4184	Geenia Sunshadow	1	1	2026-12-11	eglink, inventario visto
+4185	Shaldyn	3	1	2026-11-22	eglink, inventario visto
+4191	Allyndia	3	2	2026-12-01	eglink, inventario visto
+4192	Taldan	7	3	2026-12-01	eglink, inventario visto
+4200	Laird	4	2	2026-11-25	eglink, inventario visto
+4216	Chardryn	1	1	2026-11-24	eglink, inventario visto
+4220	Cyroen	1	1	2026-11-30	eglink, inventario visto
+4221	Talaelar	1	1	2026-11-27	eglink, inventario visto
+4222	Voloren	1	1	2026-11-27	eglink, inventario visto
+4223	Fyldan	2	2	2026-12-01	eglink, inventario visto
+4225	Saenorion	11	1	2026-12-02	eglink, inventario visto
+4226	Ulthir	1	1	2026-12-01	eglink, inventario visto
+4234	Andrus	1	1	2026-11-24	eglink, inventario visto
+4259	Thurgrum Deepforge	5	3	2026-12-10	eglink, inventario visto
+4265	Nyoma	4	2	2026-11-21	eglink, inventario visto
+4266	Danlyia	1	1	2026-11-05	eglink, inventario visto
+4307	Heldan Galesong	1	1	2026-11-23	eglink, inventario visto
+4553	Ronald Burch	36	11	2026-12-11	eglink, inventario visto
+4554	Tawny Grisette	5	2	2026-11-19	eglink, inventario visto
+4555	Eleanor Rusk	6	5	2026-12-11	eglink, inventario visto
+4556	Gordon Wendham	7	4	2026-11-26	eglink, inventario visto
+4557	Louis Warren	1	1	2026-11-16	eglink, inventario visto
+4558	Lauren Newcomb	5	4	2026-12-05	eglink, inventario visto
+4559	Timothy Weldon	1	1	2026-10-19	eglink, inventario visto
+4561	Daniel Bartlett	5	4	2026-12-11	eglink, inventario visto
+4562	Thomas Mordan	6	6	2026-12-11	eglink, inventario visto
+4571	Morley Bates	3	3	2026-11-25	eglink, inventario visto
+4574	Lizbeth Cromwell	1	1	2026-11-05	eglink, inventario visto
+4575	Hannah Akeley	14	6	2026-12-10	eglink, inventario visto
+4577	Millie Gregorian	68	8	2026-12-08	eglink, inventario visto
+4581	Salazar Bloch	18	8	2026-11-29	eglink, inventario visto
+4585	Ezekiel Graves	5	2	2026-11-19	eglink, inventario visto
+4587	Elizabeth Van Talen	4	2	2026-11-21	eglink, inventario visto
+4589	Joseph Moore	6	4	2026-11-15	eglink, inventario visto
+4597	Samuel Van Brunt	8	4	2026-11-18	eglink, inventario visto
+4600	Geoffrey Hartwell	2	1	2026-11-25	eglink, inventario visto
+4602	Benijah Fenner	1	1	2026-11-25	eglink, inventario visto
+4603	Nicholas Atwood	1	1	2026-11-25	eglink, inventario visto
+4604	Abigail Sawyer	2	2	2026-11-25	eglink, inventario visto
+4610	Algernon	11	4	2026-12-07	eglink, inventario visto
+4612	Boyle	3	2	2026-12-02	eglink, inventario visto
+4615	Katrina Alliestar	6	3	2026-12-04	eglink, inventario visto
+4617	Thaddeus Webb	12	5	2026-12-04	eglink, inventario visto
+4730	Lelanai	4	1	2026-11-29	eglink, inventario visto
+4775	Felicia Doan	30	11	2026-12-09	eglink, inventario visto
+4875	Turhaw	3	2	2026-12-09	eglink, inventario visto
+4876	Jawn Highmesa	3	2	2026-11-10	eglink, inventario visto
+4877	Jandia	2	2	2026-12-07	eglink, inventario visto
+4878	Montarr	6	2	2026-11-11	eglink, inventario visto
+4879	Ogg'marr	4	3	2026-11-25	eglink, inventario visto
+4883	Krak	1	1	2026-12-01	eglink, inventario visto
+4884	Zulrg	6	4	2026-11-29	eglink, inventario visto
+4954	Uttnar	5	3	2026-12-11	eglink, inventario visto
+4963	Mikhail	1	1	2026-11-27	eglink, inventario visto
+5101	Bryllia Ironbrand	1	1	2026-12-05	eglink, inventario visto
+5102	Dolman Steelfury	1	1	2026-12-05	eglink, inventario visto
+5103	Grenil Steelfury	4	1	2026-12-02	eglink, inventario visto
+5107	Mangorn Flinthammer	1	1	2026-12-05	eglink, inventario visto
+5108	Raena Flinthammer	2	1	2026-11-18	eglink, inventario visto
+5111	Innkeeper Firebrew	1	1	2026-12-10	eglink, inventario visto
+5121	Kelomir Ironhand	1	1	2026-11-21	eglink, inventario visto
+5128	Bombus Finespindle	13	2	2026-12-02	eglink, inventario visto
+5132	Pithwick	1	1	2026-12-05	eglink, inventario visto
+5163	Burbik Gearspanner	1	1	2026-11-18	eglink, inventario visto
+5170	Hjoldir Stoneblade	2	1	2026-11-28	eglink, inventario visto
+5175	Gearcutter Cogspinner	1	1	2026-11-13	eglink, inventario visto
+5188	Garyl	2	2	2026-11-24	eglink, inventario visto
+5190	Merill Pleasance	27	2	2026-12-08	eglink, inventario visto
+5411	Krinkle Goodsteel	7	4	2026-11-25	eglink, inventario visto
+5483	Erika Tate	5	3	2026-12-11	eglink, inventario visto
+5494	Catherine Leland	1	1	2026-12-11	eglink, inventario visto
+5512	Kaita Deepforge	4	2	2026-11-16	eglink, inventario visto
+5514	Brooke Stonebraid	1	1	2026-11-13	eglink, inventario visto
+5519	Billibub Cogspinner	8	2	2026-12-11	eglink, inventario visto
+5565	Jillian Tanner	11	4	2026-11-21	eglink, inventario visto
+5594	Alchemist Pestlezugg	4	4	2026-12-06	eglink, inventario visto
+5611	Barkeep Morag	12	7	2026-12-11	eglink, inventario visto
+5620	Bartender Wental	2	1	2026-11-15	eglink, inventario visto
+5688	Innkeeper Renee	17	8	2026-12-09	eglink, inventario visto
+5695	Vance Undergloom	1	1	2026-11-07	eglink, inventario visto
+5748	Killian Sanatha	6	4	2026-11-07	eglink, inventario visto
+5754	Zane Bradford	3	2	2026-11-06	eglink, inventario visto
+5757	Lilly	1	1	2026-11-07	eglink, inventario visto
+5783	Kalldan Felmoon	5	1	2026-11-06	eglink, inventario visto
+5812	Tumi	4	3	2026-12-02	eglink, inventario visto
+5814	Innkeeper Thulbek	3	2	2026-11-14	eglink, inventario visto
+5815	Kurgul	4	2	2026-12-09	eglink, inventario visto
+5817	Shimra	9	3	2026-12-06	eglink, inventario visto
+5819	Mirelle Tremayne	7	4	2026-12-05	eglink, inventario visto
+5820	Gillian Moore	5	2	2026-11-05	eglink, inventario visto
+5821	Sheldon Von Croy	1	1	2026-10-16	eglink, inventario visto
+5870	Krond	1	1	2026-11-08	eglink, inventario visto
+5886	Gwyn Farrow	3	3	2026-11-22	eglink, inventario visto
+5940	Harn Longcast	2	2	2026-11-15	eglink, inventario visto
+5942	Zansoa	6	2	2026-11-30	eglink, inventario visto
+5944	Yonada	2	2	2026-11-07	eglink, inventario visto
+6027	Kitha	3	3	2026-12-12	eglink, inventario visto
+6028	Burkrum	6	2	2026-11-16	eglink, inventario visto
+6091	Dellylah	4	1	2026-11-05	eglink, inventario visto
+6300	Elisa Steelhand	3	3	2026-12-05	eglink, inventario visto
+6301	Gorbold Steelhand	15	4	2026-12-05	eglink, inventario visto
+6373	Dane Winslow	4	1	2026-11-28	eglink, inventario visto
+6374	Cylina Darkheart	1	1	2026-11-28	eglink, inventario visto
+6495	Riznek	3	3	2026-12-08	eglink, inventario visto
+6496	Brivelthwerp	1	1	2026-11-23	eglink, inventario visto
+6548	Magus Tirth	3	1	2026-11-11	eglink, inventario visto
+6567	Ghok'kah	3	2	2026-11-30	eglink, inventario visto
+6568	Vizzklick	4	3	2026-12-06	eglink, inventario visto
+6574	Jun'ha	2	2	2026-11-25	eglink, inventario visto
+6727	Innkeeper Brianna	3	3	2026-12-06	eglink, inventario visto
+6730	Jinky Twizzlefixxit	5	2	2026-11-23	eglink, inventario visto
+6731	Harlown Darkweave	2	1	2026-11-19	eglink, inventario visto
+6734	Innkeeper Hearthstove	3	2	2026-12-10	eglink, inventario visto
+6737	Innkeeper Shaussiy	9	5	2026-12-05	eglink, inventario visto
+6739	Innkeeper Bates	11	5	2026-12-07	eglink, inventario visto
+6740	Innkeeper Allison	72	9	2026-12-12	eglink, inventario visto
+6741	Innkeeper Norman	3	2	2026-11-11	eglink, inventario visto
+6746	Innkeeper Pala	17	5	2026-12-11	eglink, inventario visto
+6747	Innkeeper Kauth	3	2	2026-12-10	eglink, inventario visto
+6790	Innkeeper Trelayne	10	4	2026-12-11	eglink, inventario visto
+6791	Innkeeper Wiley	5	3	2026-11-22	eglink, inventario visto
+6807	Innkeeper Skindle	2	2	2026-11-29	eglink, inventario visto
+6928	Innkeeper Grosk	16	8	2026-12-10	eglink, inventario visto
+6929	Innkeeper Gryshka	44	8	2026-12-11	eglink, inventario visto
+6930	Innkeeper Karakul	3	2	2026-11-30	eglink, inventario visto
+7485	Nargatt	2	2	2026-12-05	eglink, inventario visto
+7564	Marin Noggenfogger	3	3	2026-12-07	eglink, inventario visto
+7683	Alessandro Luca	6	4	2026-11-19	eglink, inventario visto
+7714	Innkeeper Byula	5	2	2026-11-08	eglink, inventario visto
+7731	Innkeeper Jayka	5	3	2026-11-21	eglink, inventario visto
+7733	Innkeeper Fizzgrimble	20	5	2026-12-06	eglink, inventario visto
+7737	Innkeeper Greul	1	1	2026-11-16	eglink, inventario visto
+7775	Gregan Brewspewer	2	1	2026-12-06	eglink, inventario visto
+7854	Jangdor Swiftstrider	7	4	2026-11-30	eglink, inventario visto
+7940	Darnall	1	1	2026-11-25	eglink, inventario visto
+7952	Zjolnir	1	1	2026-11-25	eglink, inventario visto
+8125	Dirge Quikcleave	14	3	2026-12-06	eglink, inventario visto
+8129	Wrinkle Goodsteel	1	1	2026-12-06	eglink, inventario visto
+8131	Blizrik Buckshot	1	1	2026-11-29	eglink, inventario visto
+8137	Gikkix	13	3	2026-12-06	eglink, inventario visto
+8139	Jabbey	14	3	2026-12-06	eglink, inventario visto
+8143	Loorana	8	4	2026-12-04	eglink, inventario visto
+8145	Sheendra Tallgrass	14	4	2026-11-24	eglink, inventario visto
+8158	Bronk	4	2	2026-11-15	eglink, inventario visto
+8159	Worb Strongstitch	3	2	2026-11-25	eglink, inventario visto
+8176	Gharash	2	1	2026-11-30	eglink, inventario visto
+8305	Kixxle	4	2	2026-12-10	eglink, inventario visto
+8307	Tarban Hearthgrain	1	1	2026-11-08	eglink, inventario visto
+8358	Hewa	4	2	2026-11-11	eglink, inventario visto
+8359	Ahanu	8	3	2026-12-10	eglink, inventario visto
+8360	Elki	5	4	2026-12-08	eglink, inventario visto
+8361	Chepi	2	2	2026-12-11	eglink, inventario visto
+8362	Kuruk	3	3	2026-12-05	eglink, inventario visto
+8363	Shadi Mistrunner	6	2	2026-11-28	eglink, inventario visto
+8364	Pakwa	2	1	2026-11-11	eglink, inventario visto
+8398	Ohanko	1	1	2026-11-21	eglink, inventario visto
+8401	Halpa	1	1	2026-11-07	eglink, inventario visto
+8404	Xan'tish	2	2	2026-11-24	eglink, inventario visto
+8878	Muuran	2	1	2026-11-11	eglink, inventario visto
+8931	Innkeeper Heather	46	6	2026-12-01	eglink, inventario visto
+8934	Christopher Hewen	18	5	2026-11-29	eglink, inventario visto
+9087	Bashana Runetotem	1	1	2026-11-23	eglink, inventario visto
+9099	Sraaz	1	1	2026-11-29	eglink, inventario visto
+9179	Jazzrik	13	2	2026-11-23	eglink, inventario visto
+9356	Innkeeper Shul'kar	10	4	2026-12-09	eglink, inventario visto
+9501	Innkeeper Adegwa	5	3	2026-11-25	eglink, inventario visto
+9544	Yuka Screwspigot	9	3	2026-12-09	eglink, inventario visto
+9551	Starn	1	1	2026-12-09	eglink, inventario visto
+9553	Nadia Vernon	2	2	2026-11-22	eglink, inventario visto
+9555	Mu'uta	2	2	2026-12-11	eglink, inventario visto
+10118	Nessa Shadowsong	1	1	2026-11-24	eglink, inventario visto
+10216	Gubber Blump	2	1	2026-11-24	eglink, inventario visto
+10361	Gruul Darkblade	3	2	2026-12-10	eglink, inventario visto
+10369	Trayexir	2	2	2026-11-24	eglink, inventario visto
+10380	Sanuye Runetotem	18	7	2026-12-10	eglink, inventario visto
+10856	Argent Quartermaster Hasana	1	1	2026-11-29	eglink, inventario visto
+11038	Caretaker Alen	2	1	2026-12-04	eglink, inventario visto
+11057	Apothecary Dithers	1	1	2026-12-07	eglink, inventario visto
+11106	Innkeeper Sikewa	2	2	2026-11-21	eglink, inventario visto
+11116	Innkeeper Abeqwa	3	3	2026-11-25	eglink, inventario visto
+11118	Innkeeper Vizzie	1	1	2026-11-23	eglink, inventario visto
+11182	Nixxrak	3	1	2026-12-10	eglink, inventario visto
+11185	Xizzer Fizzbolt	3	2	2026-11-24	eglink, inventario visto
+11188	Evie Whirlbrew	2	2	2026-12-03	eglink, inventario visto
+11189	Qia	2	1	2026-11-25	eglink, inventario visto
+11278	Magnus Frostwake	1	1	2026-12-09	eglink, inventario visto
+11536	Quartermaster Miranda Breechlock	1	1	2026-12-08	eglink, inventario visto
+11874	Masat T'andr	2	1	2026-11-16	eglink, inventario visto
+12021	Daeolyn Summerleaf	4	2	2026-12-01	eglink, inventario visto
+12023	Kharedon	3	2	2026-11-21	eglink, inventario visto
+12024	Meliri	3	2	2026-12-08	eglink, inventario visto
+12026	My'lanna	1	1	2026-11-29	eglink, inventario visto
+12027	Tukk	4	3	2026-11-26	eglink, inventario visto
+12028	Lah'Mawhani	3	3	2026-12-11	eglink, inventario visto
+12029	Narianna	1	1	2026-11-29	eglink, inventario visto
+12031	Mai'Lahii	3	3	2026-11-21	eglink, inventario visto
+12033	Wulan	2	2	2026-11-19	eglink, inventario visto
+12043	Kulwia	3	2	2026-11-10	eglink, inventario visto
+12045	Hae'Wilani	4	1	2026-11-12	eglink, inventario visto
+12196	Innkeeper Kaylisk	1	1	2026-11-07	eglink, inventario visto
+12245	Vendor-Tron 1000	3	2	2026-11-21	eglink, inventario visto
+12776	Hraug	4	2	2026-12-12	eglink, inventario visto
+12792	Lady Palanseer	7	2	2026-12-07	eglink, inventario visto
+12793	Brave Stonehide	2	2	2026-12-07	eglink, inventario visto
+12794	Stone Guard Zarg	1	1	2026-12-04	eglink, inventario visto
+12796	Raider Bork	1	1	2026-12-03	eglink, inventario visto
+12941	Jase Farlane	11	2	2026-12-08	eglink, inventario visto
+12962	Wik'Tar	8	2	2026-11-08	eglink, inventario visto
+13217	Thanthaldis Snowgleam	1	1	2026-11-22	eglink, inventario visto
+13219	Jekyll Flandring	2	2	2026-12-03	eglink, inventario visto
+13476	Balai Lok'Wein	3	3	2026-12-01	eglink, inventario visto
+14581	Sergeant Thunderhorn	2	1	2026-12-04	eglink, inventario visto
+14624	Master Smith Burninate	6	2	2026-12-08	eglink, inventario visto
+14731	Lard	7	4	2026-11-27	eglink, inventario visto
+14737	Smith Slagtree	6	3	2026-12-06	eglink, inventario visto
+14738	Otho Moji'ko	6	3	2026-11-30	eglink, inventario visto
+14739	Mystic Yayo'jin	7	2	2026-11-28	eglink, inventario visto
+14740	Katoom the Angler	3	3	2026-11-21	eglink, inventario visto
+14754	Kelm Hargunth	1	1	2026-11-16	eglink, inventario visto
+14828	Gelvas Grimegate	2	2	2026-11-15	eglink, inventario visto
+14844	Sylannia	1	1	2026-11-12	eglink, inventario visto
+14845	Stamp Thunderhorn	1	1	2026-11-12	eglink, inventario visto
+14962	Dillord Copperpinch	1	1	2026-11-24	eglink, inventario visto
+15126	Rutherford Twing	5	3	2026-12-11	eglink, inventario visto
+15176	Vargus	2	1	2026-12-05	eglink, inventario visto
+16015	Vi'el	1	1	2026-12-06	eglink, inventario visto
+217412	Amaryllis Webb	1	1	2026-11-16	eglink, inventario visto
+227853	Pix Xizzix	14	8	2026-12-11	eglink, inventario visto
+230317	Mokvar	13	1	2026-12-07	eglink, inventario visto
+242498	Reagent Bot	4	1	2026-11-08	eglink, inventario visto
+243815	Sebelia	2	1	2026-11-25	eglink, inventario visto
+243855	Toron Rockhoof	4	1	2026-11-24	eglink, inventario visto
+244512	Ortak Lomgok	3	1	2026-11-25	eglink, inventario visto
+247226	Kelsey Fargo	2	1	2026-11-15	eglink, inventario visto
+247227	Riley Peltskinner	5	2	2026-11-28	eglink, inventario visto
+248197	Gor'mak	3	3	2026-11-21	eglink, inventario visto
+248198	Aza'bek	2	2	2026-11-15	eglink, inventario visto
+248199	Beneris	3	1	2026-10-10	eglink, inventario visto
+248201	Pawani	2	1	2026-11-10	eglink, inventario visto
+248202	Jim'bek	1	1	2026-10-10	eglink, inventario visto
+248809	Jenna	1	1	2026-11-25	eglink, inventario visto
+251364	Destin Thriceforged	6	3	2026-12-11	eglink, inventario visto
+251365	Jolee Brightmeadows	4	3	2026-12-10	eglink, inventario visto
+251537	Uualia Suncrest	16	5	2026-12-11	eglink, inventario visto
+251905	Zerril Softbreeze	9	3	2026-12-10	eglink, inventario visto
+251913	Aedi Thriceforged	3	2	2026-12-01	eglink, inventario visto
+251965	Fevrath Skyhammer	6	4	2026-11-27	eglink, inventario visto
+251992	Fenn Fairweather	6	3	2026-12-10	eglink, inventario visto
+251993	Indari Sunseam	26	4	2026-12-10	eglink, inventario visto
+252040	Hagatha Moorehead	1	1	2026-11-25	eglink, inventario visto
+252380	Othesia Evengale	10	1	2026-11-28	eglink, inventario visto
+252390	Antelariaa Cloudgaze	5	2	2026-11-28	eglink, inventario visto
+252449	Iallion Featherfall	5	3	2026-12-11	eglink, inventario visto
+253004	Iaadaria Bitterwind	2	1	2026-11-28	eglink, inventario visto
+253139	Gorhak	2	2	2026-11-27	eglink, inventario visto
+253140	Molkar	2	1	2026-11-12	eglink, inventario visto
+254089	Coriella Calmbreeze	6	4	2026-12-10	eglink, inventario visto
+254151	Vayn Moongaze	2	1	2026-11-28	eglink, inventario visto
+254358	Veena Vericloud	1	1	2026-12-10	eglink, inventario visto
+254360	Belandiel Farflight	5	3	2026-12-01	eglink, inventario visto
+255894	Innkeeper Zizplink	9	3	2026-11-27	eglink, inventario visto
+255895	Grizzek	4	2	2026-11-26	eglink, inventario visto
+255897	Friz Frazzlespark	12	4	2026-11-26	eglink, inventario visto
+255940	Donaal Downbreeze	10	4	2026-12-11	eglink, inventario visto
+256400	Okamache	3	2	2026-11-10	eglink, inventario visto
+256507	Belann Windwood	2	1	2026-11-05	eglink, inventario visto
+256575	Basket of Textile Supplies	1	1	2026-11-10	eglink, inventario visto
+256629	Dala Fairmaw	1	1	2026-11-24	eglink, inventario visto
+256657	Kreza Darkthorn	29	5	2026-12-05	eglink, inventario visto
+256675	Innkeeper Toka	10	2	2026-11-18	eglink, inventario visto
+256731	Kalsey Sanden	7	2	2026-11-26	eglink, inventario visto
+256732	Alynsia	2	2	2026-11-14	eglink, inventario visto
+256734	Daniel Stitchsong	9	5	2026-11-26	eglink, inventario visto
+257003	Ishlee Breezewhisper	3	3	2026-12-11	eglink, inventario visto
+257004	Eaysaa Brightgust	3	1	2026-11-28	eglink, inventario visto
+257005	Valiena Swiftgale	1	1	2026-11-28	eglink, inventario visto
+257006	Nyalah Brightfire	11	3	2026-11-28	eglink, inventario visto
+257008	Baelann Swiftcurrent	4	2	2026-11-28	eglink, inventario visto
+257024	Mendalass Tattermend	1	1	2026-12-10	eglink, inventario visto
+257057	Glop	3	1	2026-11-24	eglink, inventario visto
+257421	Tephri Thriceforged	8	4	2026-12-10	eglink, inventario visto
+257422	Railee Thriceforged	4	3	2026-12-11	eglink, inventario visto
+257595	Barracks Master Harlan	6	3	2026-12-06	eglink, inventario visto
+258306	Granny Finespindle	10	2	2026-11-28	eglink, inventario visto
+258415	Angela Ward	13	5	2026-12-08	eglink, inventario visto
+258463	Darah	5	5	2026-12-06	eglink, inventario visto
+258466	Boramu	1	1	2026-11-11	eglink, inventario visto
+258568	Antonio Bolero	6	4	2026-12-05	eglink, inventario visto
+258572	Dani'ill	1	1	2026-11-24	eglink, inventario visto
+259766	Mika Darby	1	1	2026-11-26	eglink, inventario visto
+259860	Martha Wellsworth	5	2	2026-11-29	eglink, inventario visto
+259861	Paige Armstrong	6	1	2026-11-29	eglink, inventario visto
+259863	Cassandra Wheeler	2	1	2026-11-26	eglink, inventario visto
+259962	Fimbo Greasemitz	2	2	2026-12-05	eglink, inventario visto
+260343	Maka	6	3	2026-11-24	eglink, inventario visto
+260487	Gritta Chumwater	4	2	2026-11-26	eglink, inventario visto
+260559	Gilliwigs	4	4	2026-11-26	eglink, inventario visto
+260560	Krikshank	3	1	2026-11-26	eglink, inventario visto
+260565	Kor'gar	1	1	2026-11-26	eglink, inventario visto
+260566	Fizzix Boomshot	13	6	2026-11-29	eglink, inventario visto
+261313	Naluk	7	2	2026-11-22	eglink, inventario visto
+262469	Tuu'li	2	2	2026-11-05	eglink, inventario visto
+262471	Xaphod Bizznox	4	2	2026-11-05	eglink, inventario visto
+263230	Dorb	1	1	2026-11-24	eglink, inventario visto
+263440	Hamur	1	1	2026-11-23	eglink, inventario visto
+263570	Creeg Bothunk	2	2	2026-11-28	eglink, inventario visto
+264078	Sutara Plainstalker	11	5	2026-12-03	eglink, inventario visto
+265347	Bhalir Firebrew	2	1	2026-12-10	eglink, inventario visto
+265574	Winklespark	28	10	2026-12-10	eglink, inventario visto
+265575	Gezzy Gunkgear	6	3	2026-11-25	eglink, inventario visto
+265576	Rettrick	14	4	2026-12-06	eglink, inventario visto
+265577	Zippie Fizzbolt	2	2	2026-12-02	eglink, inventario visto
+265756	Genn Fairweather	6	2	2026-12-04	eglink, inventario visto
+266861	Nelanna Keeneye	2	1	2026-12-11	eglink, inventario visto
+267325	Walter Mason	2	2	2026-10-15	eglink, inventario visto
+267327	Kagil	1	1	2026-11-04	eglink, inventario visto
+267328	Norzsh	1	1	2026-12-12	eglink, inventario visto
+267331	Vartha Rockmane	2	2	2026-12-03	eglink, inventario visto
+267333	Terunne Bearshaper	1	1	2026-11-05	eglink, inventario visto
+268238	Nordun Steadysight	3	1	2026-11-13	eglink, inventario visto
+268663	Penny Pinderton	5	2	2026-12-05	eglink, inventario visto
+268745	Mayhoa Skyhoof	3	1	2026-11-05	eglink, inventario visto
+270780	Qujo	5	2	2026-11-28	eglink, inventario visto
+271005	Burt Lazlo	1	1	2026-11-26	eglink, inventario visto
+271465	Falfaan Halfwind	4	3	2026-12-11	eglink, inventario visto
+271478	Elaria Anvilwind	3	3	2026-12-11	eglink, inventario visto
+271480	Taliaa Brightsky	3	2	2026-11-28	eglink, inventario visto
+271483	Ergaan Eastwind	9	3	2026-12-11	eglink, inventario visto
+272435	Goren Grayfellow	2	1	2026-11-26	eglink, inventario visto
+272437	Marla Bell	1	1	2026-11-25	eglink, inventario visto
+276067	Angus Hammerhand	4	2	2026-12-11	eglink, inventario visto
+278680	Gabbi Goodwhistle	2	1	2026-10-23	eglink, inventario visto

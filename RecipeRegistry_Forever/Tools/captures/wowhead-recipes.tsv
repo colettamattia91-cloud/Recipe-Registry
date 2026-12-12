@@ -68,6 +68,8 @@ spellId	recipeItemId	name	sourceKind	npcName	zone	faction	bossDrop	worldDrop	not
 3860	4352	Boots of the Enchanter	worldDrop					true	wowhead, elenco
 3863	4353	Spider Belt	worldDrop					true	wowhead, elenco
 3872	4354	Rich Purple Silk Shirt	drop						wowhead, elenco
+3862	4355	Icy Cloak	vendor	Micha Yance | Ghok'kah	Hillsbrad Foothills | Dustwallow Marsh	alliance | horde			wowhead
+3862	4355	Icy Cloak	drop	Shadowforge Surveyor	Badlands				wowhead
 3864	4356	Star Belt	drop						wowhead, elenco
 3928	4408	Mechanical Squirrel	worldDrop					true	wowhead, elenco
 3933	4409	Small Seaforium Charge	worldDrop					true	wowhead, elenco
@@ -106,7 +108,7 @@ spellId	recipeItemId	name	sourceKind	npcName	zone	faction	bossDrop	worldDrop	not
 7629	6271	Red Linen Vest	worldDrop					true	wowhead, elenco
 7443	6342	Enchant Chest - Minor Intellect	worldDrop					true	wowhead, elenco
 7766	6344	Enchant Bracer - Minor Spirit	worldDrop					true	wowhead, elenco
-7776	6346	Enchant Chest - Lesser Intellect	drop						wowhead, elenco
+7776	6346	Enchant Chest - Lesser Intellect	drop	Wrathtail Sea Witch	Ashenvale				wowhead
 7782	6347	Enchant Bracer - Minor Strength	worldDrop					true	wowhead, elenco
 7786	6348	Enchant Weapon - Minor Beastslayer	worldDrop					true	wowhead, elenco
 7859	6375	Enchant Bracer - Lesser Spirit	worldDrop					true	wowhead, elenco
@@ -130,9 +132,11 @@ spellId	recipeItemId	name	sourceKind	npcName	zone	faction	bossDrop	worldDrop	not
 8895	7192	Goblin Rocket Boots	drop	Mekgineer Thermaplugg	Gnomeregan				wowhead, elenco
 9064	7288	Rugged Leather Pants	worldDrop					true	wowhead, elenco
 9070	7289	Black Whelp Cloak	drop	Redridge Mongrel	Redridge Mountains				wowhead, elenco
-9072	7290	Red Whelp Gloves	drop	Dragonmaw Scout	Wetlands				wowhead, elenco
+9072	7290	Red Whelp Gloves	vendor	Wenna Silkbeard	Wetlands	alliance			wowhead
+9072	7290	Red Whelp Gloves	drop	Dragonmaw Scout	Wetlands				wowhead
 3765	7360	Dark Leather Gloves	worldDrop					true	wowhead, elenco
-9146	7361	Herbalist's Gloves	drop	Shadethicket Raincaller	Ashenvale				wowhead, elenco
+9146	7361	Herbalist's Gloves	vendor	Harlown Darkweave	Ashenvale	alliance			wowhead
+9146	7361	Herbalist's Gloves	drop	Shadethicket Raincaller	Ashenvale				wowhead
 9147	7362	Earthen Leather Shoulders	vendor	Zixil	Hillsbrad Foothills				wowhead, elenco
 9148	7363	Pilferer's Gloves	worldDrop					true	wowhead, elenco
 9149	7364	Heavy Earthen Gloves	worldDrop					true	wowhead, elenco
@@ -141,7 +145,8 @@ spellId	recipeItemId	name	sourceKind	npcName	zone	faction	bossDrop	worldDrop	not
 9207	7452	Dusky Boots	drop						wowhead, elenco
 9208	7453	Swift Boots	worldDrop					true	wowhead, elenco
 9269	7560	Gnomish Universal Remote	drop	Mekgineer Thermaplugg	Gnomeregan				wowhead, elenco
-9273	7561	Goblin Jumper Cables	drop						wowhead, elenco
+9273	7561	Goblin Jumper Cables	vendor	Kzixx | Zixil | Veenix | Super-Seller 680	Duskwood | Hillsbrad Foothills | Stonetalon Mountains | Desolace				wowhead
+9273	7561	Goblin Jumper Cables	drop	Daggerspine Siren	Hillsbrad Foothills				wowhead
 3971	7742	Gnomish Cloaking Device	drop	Mekgineer Thermaplugg	Gnomeregan				wowhead, elenco
 9933	7975	Heavy Mithril Pants	worldDrop					true	wowhead, elenco
 9939	7976	Mithril Shield Spike	drop						wowhead, elenco
@@ -192,6 +197,8 @@ spellId	recipeItemId	name	sourceKind	npcName	zone	faction	bossDrop	worldDrop	not
 12066	10312	Red Mageweave Gloves	worldDrop					true	wowhead, elenco
 12078	10315	Red Mageweave Shoulders	worldDrop					true	wowhead, elenco
 12047	10316	Colorful Kilt	worldDrop					true	wowhead, elenco
+12081	10318	Admiral's Hat	vendor	Cowardly Crosby	Stranglethorn Vale				wowhead
+12081	10318	Admiral's Hat	drop	Bloodsail Swabby	Stranglethorn Vale				wowhead
 12084	10320	Red Mageweave Headband	worldDrop					true	wowhead, elenco
 12259	10424	Silvered Bronze Leggings	worldDrop					true	wowhead, elenco
 12086	10463	Shadoweave Mask	quest						wowhead, elenco, quest: The Undermarket
@@ -229,6 +236,9 @@ spellId	recipeItemId	name	sourceKind	npcName	zone	faction	bossDrop	worldDrop	not
 15293	11614	Dark Iron Mail	container	Blacksmithing Plans	Blackrock Depths				wowhead, elenco
 15295	11615	Dark Iron Shoulders	container	Blacksmithing Plans	Blackrock Depths				wowhead, elenco
 15596	11813	Smoking Heart of the Mountain	drop	Lord Roccor	Blackrock Depths				wowhead, elenco
+15853	12227	Lean Wolf Steak	vendor	Super-Seller 680	Desolace				wowhead, elenco
+15906	12239	Dragonbreath Chili	vendor	Ogg'marr | Helenia Olden | Super-Seller 680	Dustwallow Marsh | Dustwallow Marsh | Desolace	horde | alliance | 			wowhead
+15906	12239	Dragonbreath Chili	drop	Searing Hatchling	Dustwallow Marsh				wowhead
 15973	12261	Searing Golden Blade	drop						wowhead, elenco
 16642	12682	Thorium Armor	worldDrop					true	wowhead, elenco
 16643	12683	Thorium Belt	worldDrop					true	wowhead, elenco
@@ -281,7 +291,8 @@ spellId	recipeItemId	name	sourceKind	npcName	zone	faction	bossDrop	worldDrop	not
 16994	12838	Arcanite Reaper	drop	Bannok Grimaxe	Blackrock Spire				wowhead, elenco
 16995	12839	Heartseeker	drop	Cannon Master Willey	Stratholme				wowhead, elenco
 4096	13287	Raptor Hide Harness	drop	Dragonmaw Centurion	Wetlands				wowhead, elenco
-4097	13288	Raptor Hide Belt	drop	Daggerspine Shorestalker	Hillsbrad Foothills				wowhead, elenco
+4097	13288	Raptor Hide Belt	vendor	Androd Fadran	Arathi Highlands	alliance			wowhead
+4097	13288	Raptor Hide Belt	drop	Daggerspine Shorestalker	Hillsbrad Foothills				wowhead
 17552	13476	Mighty Rage Potion	drop	Blackrock Slayer	Burning Steppes				wowhead, elenco
 17555	13479	Elixir of the Sages	drop		Eastern Plaguelands				wowhead, elenco
 17557	13481	Elixir of Brute Force	container	Small Brown-wrapped Package					wowhead, elenco
@@ -313,6 +324,8 @@ spellId	recipeItemId	name	sourceKind	npcName	zone	faction	bossDrop	worldDrop	not
 17638	13522	Flask of Chromatic Resistance	drop	Gyth	Blackrock Spire				wowhead, elenco
 18403	14466	Frostweave Tunic	worldDrop					true	wowhead, elenco
 18404	14467	Frostweave Robe	worldDrop					true	wowhead, elenco
+18405	14468	Runecloth Bag	vendor	Qia	Winterspring				wowhead
+18405	14468	Runecloth Bag	drop	Ice Thistle Yeti	Winterspring				wowhead
 18407	14470	Runecloth Tunic	worldDrop					true	wowhead, elenco
 18408	14471	Cindercloth Vest	drop	Twilight Fire Guard	Searing Gorge				wowhead, elenco
 18410	14473	Ghostweave Belt	drop	Lingering Highborne	Azshara				wowhead, elenco
@@ -322,6 +335,7 @@ spellId	recipeItemId	name	sourceKind	npcName	zone	faction	bossDrop	worldDrop	not
 18414	14478	Brightcloth Robe	worldDrop					true	wowhead, elenco
 18415	14479	Brightcloth Gloves	worldDrop					true	wowhead, elenco
 18416	14480	Ghostweave Vest	drop	Unseen Servant	Eastern Plaguelands				wowhead, elenco
+18417	14481	Runecloth Gloves	vendor	Qia	Winterspring				wowhead, elenco
 18418	14482	Cindercloth Cloak	drop	Thaurissan Firewalker	Burning Steppes				wowhead, elenco
 18420	14484	Brightcloth Cloak	worldDrop					true	wowhead, elenco
 18421	14485	Wizardweave Leggings	drop	Dark Summoner	Eastern Plaguelands				wowhead, elenco
@@ -350,17 +364,26 @@ spellId	recipeItemId	name	sourceKind	npcName	zone	faction	bossDrop	worldDrop	not
 18456	14512	Truefaith Vestments	drop		Stratholme				wowhead, elenco
 18457	14513	Robe of the Archmage	drop	Firebrand Pyromancer	Blackrock Spire				wowhead, elenco
 18458	14514	Robe of the Void	drop	Darkmaster Gandling	Scholomance				wowhead, elenco
-3778	14635	Gem-studded Leather Belt	drop	Haunting Phantasm	Scarlet Monastery				wowhead, elenco
-3952	14639	Minor Recombobulator	drop	Black Ooze	Wetlands				wowhead, elenco
+18560	14526	Mooncloth	vendor	Qia	Winterspring				wowhead, elenco
+3778	14635	Gem-studded Leather Belt	vendor	Rikqiz | Vendor-Tron 1000	Stranglethorn Vale | Desolace				wowhead
+3778	14635	Gem-studded Leather Belt	drop	Haunting Phantasm	Scarlet Monastery				wowhead
+3952	14639	Minor Recombobulator	vendor	Fradd Swiftgear | Namdo Bizzfizzle | Namdo Bizzfizzle	Wetlands |  | 	alliance | alliance | alliance			wowhead
+3952	14639	Minor Recombobulator	drop	Black Ooze | Tar Ooze	Wetlands | Excavation Site: Wetlands				wowhead
+19049	15725	Wicked Leather Gauntlets	vendor	Leonard Porter | Werg Thickblade	Western Plaguelands | Tirisfal Glades	alliance | horde			wowhead
+19050	15726	Green Dragonscale Breastplate	vendor	Masat T'andr	Swamp of Sorrows				wowhead
+19050	15726	Green Dragonscale Breastplate	drop	Atal'ai Witch Doctor	The Temple of Atal'Hakkar				wowhead
 19051	15727	Heavy Scorpid Vest	drop	Portal Seeker	Blasted Lands				wowhead, elenco
 19052	15728	Wicked Leather Bracers	drop	Legashi Rogue	Azshara				wowhead, elenco
 19054	15730	Red Dragonscale Breastplate	drop	General Drakkisath	Blackrock Spire				wowhead, elenco
 19055	15731	Runic Leather Gauntlets	worldDrop					true	wowhead, elenco
 19059	15732	Volcanic Leggings	drop	Firegut Brute	Burning Steppes				wowhead, elenco
 19060	15733	Green Dragonscale Leggings	drop	Murk Worm	The Temple of Atal'Hakkar				wowhead, elenco
+19061	15734	Living Shoulders	vendor	Pratt McGrubben | Jangdor Swiftstrider	Feralas | Feralas	alliance | horde			wowhead
 19063	15737	Chimeric Boots	worldDrop					true	wowhead, elenco
 19064	15738	Heavy Scorpid Gauntlets	drop	Blackrock Soldier	Burning Steppes				wowhead, elenco
 19065	15739	Runic Leather Bracers	drop	Jaedenar Cultist	Felwood				wowhead, elenco
+19066	15740	Frostsaber Boots	vendor	Qia	Winterspring				wowhead, elenco
+19067	15741	Stormshroud Pants	vendor	Leonard Porter | Werg Thickblade	Western Plaguelands | Tirisfal Glades	alliance | horde			wowhead
 19068	15742	Warbear Harness	drop						wowhead, elenco
 19070	15743	Heavy Scorpid Belt	worldDrop					true	wowhead, elenco
 19071	15744	Wicked Leather Headband	drop	Jadefire Trickster	Felwood				wowhead, elenco
@@ -394,6 +417,7 @@ spellId	recipeItemId	name	sourceKind	npcName	zone	faction	bossDrop	worldDrop	not
 19794	16045	Spellpower Goggles Xtreme Plus	drop	Spitelash Siren	Azshara				wowhead, elenco
 19796	16048	Dark Iron Rifle	drop	Doomforge Craftsman	Blackrock Depths				wowhead, elenco
 19799	16049	Dark Iron Bomb	drop	Weapon Technician	Blackrock Depths				wowhead, elenco
+19815	16050	Delicate Arcanite Converter	vendor	Xizzer Fizzbolt	Winterspring				wowhead, elenco
 19800	16051	Thorium Shells	worldDrop					true	wowhead, elenco
 19819	16052	Voice Amplification Modulator	drop	Crimson Inquisitor	Stratholme				wowhead, elenco
 19825	16053	Master Engineer's Goggles	drop	Doomforge Arcanasmith	Blackrock Depths				wowhead, elenco
@@ -406,6 +430,7 @@ spellId	recipeItemId	name	sourceKind	npcName	zone	faction	bossDrop	worldDrop	not
 20009	16218	Enchant Bracer - Superior Spirit	worldDrop					true	wowhead, elenco
 20012	16219	Enchant Gloves - Greater Agility	drop	Legashi Rogue	Azshara				wowhead, elenco
 20024	16220	Enchant Boots - Spirit	worldDrop					true	wowhead, elenco
+20026	16221	Enchant Chest - Major Stamina	vendor	Qia	Winterspring				wowhead, elenco
 20016	16222	Enchant Shield - Superior Spirit	drop	Scarlet Warder	Eastern Plaguelands				wowhead, elenco
 20029	16223	Enchant Weapon - Icy Chill	drop	Anguished Highborne	Winterspring				wowhead, elenco
 20028	16242	Enchant Chest - Major Intellect	drop	Scarlet Enchanter	Eastern Plaguelands				wowhead, elenco
@@ -439,6 +464,8 @@ spellId	recipeItemId	name	sourceKind	npcName	zone	faction	bossDrop	worldDrop	not
 21945	17724	Green Holiday Shirt	drop						wowhead, elenco
 21931	17725	Enchant Weapon - Winter's Might	drop						wowhead, elenco
 	18160		quest						wowhead, elenco, quest: 
+22711	18239	Shadowskin Gloves	vendor	Rikqiz	Stranglethorn Vale				wowhead
+22711	18239	Shadowskin Gloves	drop	Argus Shadow Mage	Alterac Mountains				wowhead
 22727	18252	Core Armor Kit	drop		Molten Core				wowhead, elenco
 22732	18257	Major Rejuvenation Potion	drop		Molten Core				wowhead, elenco
 22749	18259	Enchant Weapon - Spell Power	drop		Molten Core				wowhead, elenco
@@ -461,12 +488,17 @@ spellId	recipeItemId	name	sourceKind	npcName	zone	faction	bossDrop	worldDrop	not
 22927	18518	Hide of the Wild	container	Knot Thimblejack's Cache	Dire Maul				wowhead, elenco
 22928	18519	Shifting Cloak	container	Knot Thimblejack's Cache	Dire Maul				wowhead, elenco
 21161	18592	Sulfuron Hammer	quest		Blackrock Depths				wowhead, elenco, quest: A Binding Contract
+23077	18652	Gyrofreeze Ice Reflector	vendor	Xizzer Fizzbolt	Winterspring				wowhead
 23078	18653	Goblin Jumper Cables XL	drop	Plugger Spazzring	Blackrock Depths				wowhead, elenco
 23096	18654	Alarm-O-Bot	drop	Weapon Technician	Blackrock Depths				wowhead, elenco
 23079	18655	Major Recombobulator	container	Gordok Tribute	Dire Maul				wowhead, elenco
+23080	18656	Powerful Seaforium Charge	vendor	Xizzer Fizzbolt	Winterspring				wowhead
+23080	18656	Powerful Seaforium Charge	drop	Scarlet Sentinel	Western Plaguelands				wowhead
 23081	18657	Hyper-Radiant Flame Reflector	drop	Solakar Flamewreath	Blackrock Spire				wowhead, elenco
 23082	18658	Ultra-Flash Shadow Reflector	drop	Crimson Inquisitor	Stratholme				wowhead, elenco
 23129	18661	World Enlarger	drop	Weapon Technician	Blackrock Depths				wowhead, elenco
+23399	18949	Barbaric Bracers	vendor	Saenorion | Joseph Moore	Darnassus | Undercity	alliance | horde			wowhead
+23399	18949	Barbaric Bracers	drop	Withered Ancient	Ashenvale				wowhead
 23628	19202	Heavy Timbermaw Belt	vendor	Meilosh	Felwood				wowhead, elenco
 23629	19204	Heavy Timbermaw Boots	vendor	Meilosh	Felwood				wowhead, elenco
 23636	19206	Dark Iron Helm	vendor	Lokhtos Darkbargainer	Blackrock Depths				wowhead, elenco
@@ -511,6 +543,7 @@ spellId	recipeItemId	name	sourceKind	npcName	zone	faction	bossDrop	worldDrop	not
 24367	20013	Living Action Potion	vendor	Rin'wosho the Trader	Stranglethorn Vale				wowhead, elenco
 24368	20014	Major Troll's Blood Elixir	vendor	Rin'wosho the Trader	Stranglethorn Vale				wowhead, elenco
 24399	20040	Dark Iron Boots	vendor	Lokhtos Darkbargainer	Blackrock Depths				wowhead, elenco
+24418	20075	Heavy Crocolisk Stew	vendor	Ogg'marr	Dustwallow Marsh	horde			wowhead, elenco
 	20253		vendor	Meilosh	Felwood				wowhead, elenco
 	20253		drop						wowhead, elenco
 19080	20254	Warbear Woolies	vendor	Meilosh	Felwood				wowhead, elenco
@@ -520,7 +553,8 @@ spellId	recipeItemId	name	sourceKind	npcName	zone	faction	bossDrop	worldDrop	not
 24912	20553	Darkrune Gauntlets	container	Decoded True Believer Clippings					wowhead, elenco
 24914	20554	Darkrune Breastplate	container	Decoded True Believer Clippings					wowhead, elenco
 24913	20555	Darkrune Helm	drop		Silithus				wowhead, elenco
-24940	20576	Black Whelp Tunic	drop	Black Dragon Whelp	Redridge Mountains				wowhead, elenco
+24940	20576	Black Whelp Tunic	vendor	Amy Davenport	Redridge Mountains	alliance			wowhead
+24940	20576	Black Whelp Tunic	drop	Black Dragon Whelp	Redridge Mountains				wowhead
 25072	20726	Enchant Gloves - Threat	drop	Emperor Vek'nilash	Ahn'Qiraj				wowhead, elenco
 25073	20727	Enchant Gloves - Shadow Power	drop						wowhead, elenco
 25074	20728	Enchant Gloves - Frost Power	drop						wowhead, elenco
@@ -552,24 +586,26 @@ spellId	recipeItemId	name	sourceKind	npcName	zone	faction	bossDrop	worldDrop	not
 27830	22390	Persuader	drop						wowhead, elenco
 27837	22392	Enchant 2H Weapon - Agility	vendor	Meilosh	Felwood				wowhead, elenco
 28210	22683	Gaea's Embrace	vendor	Mishta	Silithus				wowhead, elenco
-28327	22729	Steam Tonk Controller	quest						wowhead, elenco, quest: 40 Tickets - Schematic: Steam Tonk Controller
+28327	22729	Steam Tonk Controller	vendor	Gelvas Grimegate	Elwynn Forest	horde			wowhead
+28327	22729	Steam Tonk Controller	quest		-364				wowhead, quest: 40 Tickets - Schematic: Steam Tonk Controller
 28482	22772	Sylvan Shoulders	vendor	Mishta	Silithus				wowhead, elenco
 28481	22773	Sylvan Crown	vendor	Mishta	Silithus				wowhead, elenco
 28480	22774	Sylvan Vest	vendor	Mishta	Silithus				wowhead, elenco
-426607	210709	Elixir of Coalesced Regret	vendor	Kzixx | Zixil	Duskwood | Hillsbrad Foothills	alliance | 			wowhead
+426607	210709	Elixir of Coalesced Regret	vendor	Kzixx | Zixil	Duskwood | Hillsbrad Foothills				wowhead
 428424	211247	Phoenix Bindings	vendor	Elaine Compton | Jornah | Dokimi | Gishah | Tamelyn Aldridge | Marcy Baker	Stormwind City | Orgrimmar | Thunder Bluff | Undercity | Ironforge | Darnassus	alliance | horde | horde | horde | alliance | alliance			wowhead
+428424	211247	Phoenix Bindings	drop	Burning Blade Augur	Desolace				wowhead
 431362	212230	Soul Vessel	vendor	Elaine Compton | Jornah | Dokimi | Gishah | Tamelyn Aldridge | Marcy Baker	Stormwind City | Orgrimmar | Thunder Bluff | Undercity | Ironforge | Darnassus	alliance | horde | horde | horde | alliance | alliance			wowhead
-435481	215129	Enchant Weapon - Dismantle	vendor	Ziri "The Wrench" Littlesprocket	Gnomeregan				wowhead, elenco
-435903	215138	Enchant Chest - Retricutioner	vendor	Ziri "The Wrench" Littlesprocket	Gnomeregan				wowhead, elenco
-439156	215141	Sigil of Innovation	vendor	Ziri "The Wrench" Littlesprocket	Gnomeregan				wowhead, elenco
+435481	215129	Enchant Weapon - Dismantle	vendor	Ziri "The Wrench" Littlesprocket	Gnomeregan				wowhead
+435903	215138	Enchant Chest - Retricutioner	vendor	Ziri "The Wrench" Littlesprocket	Gnomeregan				wowhead
+439156	215141	Sigil of Innovation	vendor	Ziri "The Wrench" Littlesprocket	Gnomeregan				wowhead
 	215149		vendor	Ziri "The Wrench" Littlesprocket	Gnomeregan				wowhead, elenco
 	215152		vendor	Ziri "The Wrench" Littlesprocket	Gnomeregan				wowhead, elenco
 	215153		vendor	Ziri "The Wrench" Littlesprocket	Gnomeregan				wowhead, elenco
 	215155		vendor	Ziri "The Wrench" Littlesprocket	Gnomeregan				wowhead, elenco
 	215156		vendor	Ziri "The Wrench" Littlesprocket	Gnomeregan				wowhead, elenco
 	215163		vendor	Ziri "The Wrench" Littlesprocket	Gnomeregan				wowhead, elenco
-435819	215367	Faintly Glowing Leather	vendor	Ziri "The Wrench" Littlesprocket	Gnomeregan				wowhead, elenco
-435827	215368	Hyperconductive Arcano-Filament	vendor	Ziri "The Wrench" Littlesprocket	Gnomeregan				wowhead, elenco
+435819	215367	Faintly Glowing Leather	vendor	Ziri "The Wrench" Littlesprocket	Gnomeregan				wowhead
+435827	215368	Hyperconductive Arcano-Filament	vendor	Ziri "The Wrench" Littlesprocket	Gnomeregan				wowhead
 435841	215369	Invoker's Cord	vendor	Borya | Elynna	Orgrimmar | Darnassus	horde | alliance			wowhead
 435841	215369	Invoker's Cord	drop	Skeletal Fiend	Duskwood				wowhead
 435848	215370	Invoker's Mantle	vendor	Borya | Elynna	Orgrimmar | Darnassus	horde | alliance			wowhead
@@ -579,9 +615,9 @@ spellId	recipeItemId	name	sourceKind	npcName	zone	faction	bossDrop	worldDrop	not
 	215422		vendor	Ziri "The Wrench" Littlesprocket	Gnomeregan				wowhead, elenco
 	215423		vendor	Ziri "The Wrench" Littlesprocket	Gnomeregan				wowhead, elenco
 	215424		vendor	Ziri "The Wrench" Littlesprocket	Gnomeregan				wowhead, elenco
-435956	215429	Polished Truesilver Gears	vendor	Ziri "The Wrench" Littlesprocket	Gnomeregan				wowhead, elenco
-435964	215431	High-Yield Radiation Bomb	vendor	Ziri "The Wrench" Littlesprocket	Gnomeregan				wowhead, elenco
-435966	215432	Ez-Thro Radiation Bomb	vendor	Ziri "The Wrench" Littlesprocket	Gnomeregan				wowhead, elenco
+435956	215429	Polished Truesilver Gears	vendor	Ziri "The Wrench" Littlesprocket	Gnomeregan				wowhead
+435964	215431	High-Yield Radiation Bomb	vendor	Ziri "The Wrench" Littlesprocket	Gnomeregan				wowhead
+435966	215432	Ez-Thro Radiation Bomb	vendor	Ziri "The Wrench" Littlesprocket	Gnomeregan				wowhead
 	215433		vendor	Ziri "The Wrench" Littlesprocket	Gnomeregan				wowhead, elenco
 	217249		drop						wowhead, elenco
 	217251		drop						wowhead, elenco
@@ -591,8 +627,6 @@ spellId	recipeItemId	name	sourceKind	npcName	zone	faction	bossDrop	worldDrop	not
 	217264		drop						wowhead, elenco
 	217266		container	Large Solid Chest					wowhead, elenco
 439118	217271	Turtle Scale Gloves	vendor	Pratt McGrubben | Jangdor Swiftstrider	Feralas | Feralas	alliance | horde			wowhead
-439118	217271	Turtle Scale Gloves	worldDrop					true	wowhead
-439118	217271	Turtle Scale Gloves	container	Mysterious Lockbox | Steel Lockbox | Reinforced Steel Lockbox | Lard's Special Picnic Basket | Witch Doctor's Chest | Ancient Treasure | Solid Chest | Large Solid Chest | Half-Buried Bottle	 |  |  |  | Alterac Valley | Uldaman | Stranglethorn Vale | Alterac Valley | Stranglethorn Vale				wowhead
 	217276		drop	Scarlet Protector	Scarlet Monastery				wowhead, elenco
 	217278		drop						wowhead, elenco
 	217284		drop						wowhead, elenco
@@ -616,6 +650,7 @@ spellId	recipeItemId	name	sourceKind	npcName	zone	faction	bossDrop	worldDrop	not
 	228250		drop						wowhead, elenco
 	228276		container	Knot Thimblejack's Cache	Dire Maul				wowhead, elenco
 	228301		container	Knot Thimblejack's Cache	Dire Maul				wowhead, elenco
+	228309		vendor	Masat T'andr	Swamp of Sorrows				wowhead, elenco
 	228310		drop						wowhead, elenco
 	228312		drop	Goraluk Anvilcrack	Blackrock Spire				wowhead, elenco
 	228313		drop						wowhead, elenco
@@ -669,6 +704,7 @@ spellId	recipeItemId	name	sourceKind	npcName	zone	faction	bossDrop	worldDrop	not
 1248460	249486	Enchant Bracer - Lesser Agility	quest		Desolace				wowhead, elenco, quest: Mysterious Mysticism
 1248498	249489	Enchant Bracer - Lesser Healing Power	quest		Desolace				wowhead, elenco, quest: Mysterious Mysticism
 1248511	249513	Enchant 2H Weapon - Lesser Strength	drop	Hatecrest Sorceress	Feralas				wowhead, elenco
+1248668	249523	Enchant 2H Weapon - Strength	drop	Spectral Tutor	Scholomance				wowhead
 1249957	249879	Peace Tea	drop	Frostmane Seer	Dun Morogh				wowhead, elenco
 1249958	249880	Royal Tea	drop	Windshear Geomancer	Stonetalon Mountains				wowhead, elenco
 1249959	249881	Root Tea	drop	Torn Fin Oracle	Hillsbrad Foothills				wowhead, elenco
@@ -692,6 +728,8 @@ spellId	recipeItemId	name	sourceKind	npcName	zone	faction	bossDrop	worldDrop	not
 1251738	250985	Greater Frenzy Potion	quest		Desolace				wowhead, elenco, quest: A New Need for Shadow Protection
 1251741	250988	Minor Mender's Potion	drop						wowhead, elenco
 1251742	250989	Lesser Mender's Potion	drop						wowhead, elenco
+1251753	250999	Potion of Beast Slaying	vendor	Maria Lumere | Algernon	Stormwind City | Undercity	alliance | horde			wowhead
+1251753	250999	Potion of Beast Slaying	quest		Azshara	alliance			wowhead, quest: Gettin' Buzzed
 1252232	251335	Sterling Silver Boots	drop	Syndicate Watchman	Hillsbrad Foothills				wowhead, elenco
 1252233	251336	Sterling Silver Leggings	drop	Skeletal Warrior	Duskwood				wowhead, elenco
 1252234	251337	Sterling Silver Gauntlet	drop	Wrathtail Myrmidon	Ashenvale				wowhead, elenco
@@ -741,7 +779,8 @@ spellId	recipeItemId	name	sourceKind	npcName	zone	faction	bossDrop	worldDrop	not
 1252354	251457	Steel Spear	drop	Saltstone Crystalhide	Thousand Needles				wowhead, elenco
 1252355	251458	Iron Morningstar	quest		Desolace				wowhead, elenco, quest: Big, No, MASSIVE Iron Axes
 1252356	251459	Mithril Shortsword	drop	Mirefin Coastrunner	Dustwallow Marsh				wowhead, elenco
-1252357	251460	Mithril Warhammer	quest		Riverglades				wowhead, elenco, quest: Step Two: More Rock
+1252357	251460	Mithril Warhammer	vendor	Martha Wellsworth | Hamur	Riverglades | Riverglades				wowhead
+1252357	251460	Mithril Warhammer	quest		Riverglades	horde			wowhead, quest: Step Two: More Rock
 1252358	251461	Mithril Claws	drop	Stonevault Bonesnapper	Badlands				wowhead, elenco
 1252360	251463	Mithril Stiletto	drop	Lost One Hunter	Swamp of Sorrows				wowhead, elenco
 1252566	251526	Savory Whimsyfin Delight	drop		Redridge Mountains | Elwynn Forest | Westfall				wowhead
@@ -829,21 +868,20 @@ spellId	recipeItemId	name	sourceKind	npcName	zone	faction	bossDrop	worldDrop	not
 1283400	273087	Journeyman Campfire	drop	Lord Serpentis	Wailing Caverns				wowhead, elenco
 1263034	273092	Repair Bot	drop	Sneed	The Deadmines				wowhead, elenco
 1263031	273096	Tanning Rack	drop	Razorclaw the Butcher	Shadowfang Keep				wowhead, elenco
-1262985	273098	Field Guide	vendor	Happy Camper	Durotar	horde			wowhead
 1262985	273098	Field Guide	drop	Lady Anacondra	Wailing Caverns				wowhead
 1263032	273099	Spinning Wheel	drop	Unstable Sentinel	Alterac Mountains				wowhead, elenco
 1262978	273102	Cookie's Feast	drop	Cookie	The Deadmines				wowhead, elenco
 1263056	273103	Arcane Salvager	drop						wowhead, elenco
 1262996	273105	Toxin Study	drop	Commander Springvale	Shadowfang Keep				wowhead, elenco
-1262980	273106	Greenhouse	vendor	Happy Camper	Durotar	horde			wowhead
 1262980	273106	Greenhouse	drop	Shadetooth	Excavation Site: Wetlands				wowhead
 1262982	273109	Trapper's Workbench	drop	Houndmaster Loksey	Scarlet Monastery				wowhead
-1262990	273141	Fishing Rack	vendor	Happy Camper	Durotar	horde			wowhead
 1262990	273141	Fishing Rack	drop	Gelihast	Blackfathom Deeps				wowhead
 1293088	274049	9-60 Battery Pack	drop	Crowd Pummeler 9-60	Gnomeregan				wowhead, elenco
 1294014	274415	Sweetpaw Jam	vendor	Dala Fairmaw	Mount Hyjal				wowhead
 1294054	274424	Enchant Gloves - Lotus Claw	vendor	Dala Fairmaw	Mount Hyjal				wowhead, elenco
-1295805	274972	Briny Seafood Stew	quest		Riverglades				wowhead, elenco, quest: A Taste of the Sea
+1295805	274972	Briny Seafood Stew	vendor	Fimbo Greasemitz	Riverglades				wowhead
+1295805	274972	Briny Seafood Stew	quest		Riverglades				wowhead, quest: A Taste of the Sea
+1295834	274977	Plain Ol' Paletusk	vendor	Martha Wellsworth	Riverglades				wowhead, elenco
 1295834	274977	Plain Ol' Paletusk	quest		Riverglades				wowhead, elenco, quest: Paletusk Harvesting
 1297120	275580	Venomspew Gloves	vendor	Mishta	Silithus				wowhead, elenco
 1297121	275581	Venomspew Cord	vendor	Mishta	Silithus				wowhead, elenco
@@ -908,7 +946,8 @@ spellId	recipeItemId	name	sourceKind	npcName	zone	faction	bossDrop	worldDrop	not
 1302161	277470	Harvester Override Signalcaster	drop	Decrepit Harvester	Tirisfal Glades				wowhead, elenco
 1302161	277470	Harvester Override Signalcaster	quest		Westfall				wowhead, elenco, quest: Harvesting the Harvesters
 1302598	277673	Rough Copper Chain Boots	quest						wowhead, elenco, quest: 
-1302604	277716	Light Leather Reagent Bag	quest		Durotar				wowhead, elenco, quest: Beasts of Thunder Ridge
+1302604	277716	Light Leather Reagent Bag	vendor	Flakk | Saenorion	Durotar | Darnassus	horde | alliance			wowhead
+1302604	277716	Light Leather Reagent Bag	quest		Durotar	horde			wowhead, quest: Beasts of Thunder Ridge
 1317962	285289	Cracked Blacksmith Hammer	vendor	Gor'mak | Stondry Darkhammer	The Barrens | Redridge Mountains				wowhead
 1317963	285290	Mithril Blacksmith Hammer	vendor	Gor'mak | Stondry Darkhammer	The Barrens | Redridge Mountains				wowhead
 1317964	285291	Arcanite Blacksmith Hammer	vendor	Gor'mak | Stondry Darkhammer	The Barrens | Redridge Mountains				wowhead

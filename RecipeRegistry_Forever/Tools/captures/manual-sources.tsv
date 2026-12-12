@@ -1,11 +1,8 @@
 spellId	name	action	sourceKind	npcName	zone	faction	bossDrop	notes
 17632	Alchemist's Stone	set	vendor	Dala Fairmaw	Mount Hyjal			verificato in gioco dall'utente, 26/11
-17638	Flask of Chromatic Resistance	set	vendor	Pix Xizzix	Stranglethorn Vale			verificato in gioco dall'utente, 26/11
-17638	Flask of Chromatic Resistance	set	drop	Gyth	Blackrock Spire		true	verificato in gioco dall'utente, 26/11
-17636	Flask of Distilled Wisdom	set	vendor	Pix Xizzix	Stranglethorn Vale			verificato in gioco dall'utente, 26/11
-17636	Flask of Distilled Wisdom	set	drop	Grand Crusader Dathrohan | Balnazzar	Stratholme		true	verificato in gioco dall'utente, 26/11
-17635	Flask of the Titans	set	vendor	Pix Xizzix	Stranglethorn Vale			verificato in gioco dall'utente, 26/11
-17635	Flask of the Titans	set	drop	General Drakkisath	Blackrock Spire		true	verificato in gioco dall'utente, 26/11
+17638	Flask of Chromatic Resistance	set	drop	Gyth	Blackrock Spire		true	utente, 26/11, da Wowhead e non visto in gioco; Gyth visto droppare su Forever; Pix Xizzix: in 7 build non vende ricette, l'elenco di Wowhead e' smentito dai suoi commenti (11/12)
+17636	Flask of Distilled Wisdom	set	drop	Grand Crusader Dathrohan | Balnazzar	Stratholme		true	utente, 26/11 e 11/12 (Wowhead Forever); Dathrohan visto droppare su Forever; Pix Xizzix: in 7 build non vende ricette, l'elenco di Wowhead e' smentito dai suoi commenti (11/12)
+17635	Flask of the Titans	set	drop	General Drakkisath	Blackrock Spire		true	utente, 26/11, da Wowhead e non visto in gioco; Pix Xizzix: in 7 build non vende ricette, l'elenco di Wowhead e' smentito dai suoi commenti (11/12)
 25086	Enchant Cloak - Dodge	set	drop		Ruins of Ahn'Qiraj | Temple of Ahn'Qiraj		true	utente: i boss di Ahn'Qiraj; cMaNGOS: 15 boss di Ruins e Temple (non gli Imperatori ne' C'Thun), 26/11
 25083	Enchant Cloak - Stealth	set	drop		Ruins of Ahn'Qiraj | Temple of Ahn'Qiraj		true	utente: i boss di Ahn'Qiraj; cMaNGOS: 15 boss di Ruins e Temple (non gli Imperatori ne' C'Thun), 26/11
 25084	Enchant Cloak - Subtlety	set	drop	Emperor Vek'lor	Temple of Ahn'Qiraj		true	verificato dall'utente, 26/11; cMaNGOS concorda
@@ -29,3 +26,8 @@ spellId	name	action	sourceKind	npcName	zone	faction	bossDrop	notes
 1229504	Faction Banner	set	trainer	Bowen Brisboise | Eldrin | Georgio Bolero	Tirisfal Glades | Elwynn Forest | Stormwind City	horde | alliance | alliance		Blueprint di tier 1, dal trainer a 20; trainer di foreverdb del 03/12, che il 07/12 non la pubblica piu' (07/12)
 1263425	Faction Banner	set	trainer	Bowen Brisboise | Eldrin | Georgio Bolero	Tirisfal Glades | Elwynn Forest | Stormwind City	horde | alliance | alliance		Blueprint di tier 1, dal trainer a 20; trainer di foreverdb del 03/12, che il 07/12 non la pubblica piu' (07/12)
 1257495	Bottomless Reagent Bag	set	drop	Venom Belcher	Stratholme			utente, 07/12: droppata a Stratholme, come danno Wowhead e foreverdb; un compagno di gilda l'ha droppata altrove, non si sa dove
+20026	Enchant Chest - Major Stamina	set	drop	Blackrock Sorcerer	Burning Steppes			utente, 11/12: un drop, non Qia; Wowhead Forever: Blackrock Sorcerer 33 su 2421; Qia non la vende (commento Wowhead del 19/11, foreverdb la da' solo come dato Classic)
+25080	Enchant Gloves - Superior Agility	set	drop		Ruins of Ahn'Qiraj | Temple of Ahn'Qiraj		true	utente, 11/12: drop di Ahn'Qiraj; Alurmi e' il quartermaster di TBC nelle Caverns of Time; foreverdb: 12 boss di Ruins e Temple (Classic)
+17637	Flask of Supreme Power	remove		Alurmi				quartermaster di TBC nelle Caverns of Time, dal dataset TBC come per 25080 (11/12)
+23077	Gyrofreeze Ice Reflector	set	vendor	Xizzer Fizzbolt	Winterspring			utente, 12/12: Xizzer Fizzbolt la vende di nuovo (commento Wowhead del 08/12, il giorno della patch che ha rimesso in vendita ricette mancanti); l'inventario senza e' del 24/11
+15906	Dragonbreath Chili	remove		Helenia Olden | Super-Seller 680				utente, 12/12: nessuno dei due la vende (commenti Wowhead dal 17/11 al 03/12, votati fino a +30); cade dai Searing Hatchling, visto su Forever

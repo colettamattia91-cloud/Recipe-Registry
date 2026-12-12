@@ -36,6 +36,10 @@ pubbliche che sembrano averla sono tutte lo stesso dato di seconda mano:
   soli. Dal 25/10 si legge direttamente, una pagina-oggetto per ricetta, con
   `Tools/scrape-wowhead.py` (in `captures/wowhead-recipes.tsv`): riempie le
   righe che foreverchanges lascia vuote, e conta dove i due non concordano.
+  **Dall'11/12 senza i suoi venditori**: contro gli inventari visti da EG Link
+  sono smentiti il 17,9% delle volte, la fonte peggiore, e quelli che da' solo
+  lui non sono mai confermati (Pix Xizzix non vende le fiale). Restano i suoi
+  drop, le quest e la correzione dei trainer TBC, che i dati visti confermano.
 - **foreverdb.net** (dal 18/11) e' CMaNGOS Classic piu' cio' che il suo addon
   companion ha visto su Forever. Si prende solo la seconda parte: trainer
   visti insegnare la ricetta, venditori visti venderla, posizione degli NPC
@@ -48,7 +52,16 @@ pubbliche che sembrano averla sono tutte lo stesso dato di seconda mano:
   scrive `captures/foreverdb-recipes.tsv`, `captures/foreverdb-drops.tsv` e
   `captures/foreverdb-npcs.tsv`; `--save <cartella>` tiene gli snapshot
   scaricati (serve una cartella che esiste), `--from <cartella>` li rilegge
-  senza rete.
+  senza rete. Dall'11/12 anche `captures/foreverdb-seen-drops.tsv`, i drop che
+  il sito segna come visti su Forever (i file `sources/`), e i venditori
+  segnati `cl` (dato Classic, non visto) non entrano piu'.
+- **EG Link** (dall'11/12, scelta dell'utente) e' l'output pubblico di un
+  addon che registra cio' che i giocatori vedono: venditori e trainer aperti,
+  corpi saccheggiati. Solo osservato, di tutte le build live sommate.
+  `python Tools/scrape-eglink.py` scrive `captures/eglink-vendors.tsv`,
+  `eglink-trainers.tsv`, `eglink-drops.tsv` e `eglink-seen-vendors.tsv` (ogni
+  venditore di cui si e' visto l'inventario, anche senza ricette); `--save` e
+  `--from` come per foreverdb. Per ora non si cita fuori da `Tools/`.
 
 Quindi le righe vuote qui sono il residuo dopo aver spremuto tutto il
 replicabile: 994 il 24/09, 424 il 25/10 dopo Wowhead. Di queste, 265
@@ -116,8 +129,9 @@ Prima la prima fonte che riempiva la riga cancellava le altre.
 - **La prima riga e' la principale**, ed e' quella che il foglio avrebbe avuto
   con una riga sola: le fonti entrano nello stesso ordine di fiducia di prima
   (TBC, foreverchanges, Wowhead, raccolta di settembre, cattura in gioco,
-  foreverdb). Il generatore la scrive nei campi di sempre; le altre vanno in
-  `alsoSources`, nello stesso ordine.
+  venditori di EG Link, foreverdb, trainer di EG Link, drop visti su Forever,
+  drop di foreverdb). Il generatore la scrive nei campi di sempre; le altre
+  vanno in `alsoSources`, nello stesso ordine.
 - **Un tipo per ricetta**: ogni fonte aggiunge solo un tipo che la ricetta non
   ha, e drop e world drop contano come uno. Due fonti che danno lo stesso tipo
   con cose diverse non diventano due righe: una delle due sbaglia.
@@ -126,11 +140,26 @@ Prima la prima fonte che riempiva la riga cancellava le altre.
   entrano in coda coi loro. Gingerbread Cookie aveva dal dataset TBC i
   venditori di Stormwind e Thunder Bluff, e foreverchanges porta quelli di
   Ironforge, Orgrimmar e Undercity.
-- **Restano sostituzioni** le due eccezioni decise: il trainer che il dataset
+- **Resta una sostituzione** l'eccezione decisa: il trainer che il dataset
   TBC da' a ricette vanilla che su Forever droppano (vince Wowhead, il trainer
-  sparisce) e `PREFER_WOWHEAD` (resta solo Wowhead).
-  Quando il drop di Wowhead che sostituisce il trainer non dice ne' chi ne'
-  dove, e un'altra fonte lo sa, sostituisce il drop di quella.
+  sparisce). Quando il drop di Wowhead che sostituisce il trainer non dice ne'
+  chi ne' dove, e un'altra fonte lo sa, sostituisce il drop di quella. Fino
+  all'11/12 ce n'era una seconda, `PREFER_WOWHEAD`, per tre pattern SoD che i
+  drop visti su Forever hanno poi dato a foreverchanges.
+- **L'inventario visto vince** (dall'11/12): un venditore di cui EG Link ha
+  visto l'inventario senza la ricetta esce da quella ricetta, qualunque fonte
+  ce l'abbia messo. La nota della riga dice chi e' stato tolto, e il builder
+  li elenca in fondo con l'ultima data in cui il venditore e' stato aperto.
+  Viene dopo tutte le fonti di venditori e prima delle correzioni a mano.
+  Un'apertura senza nemmeno un oggetto non conta (11 su 1503: Werg Thickblade
+  c'era solo cosi'). E l'assenza e' vera alla data in cui e' stata vista: la
+  patch del 08/12 ha rimesso in vendita ricette che mancavano (Stormshroud
+  Pants), e un venditore aperto solo prima di allora puo' venderle di nuovo.
+  Quei casi si rimettono a mano, quando qualcuno li vede.
+- **I drop visti su Forever** (EG Link e foreverdb, sommati per mob) entrano
+  dove la ricetta non ha gia' un drop: pochi mob coi nomi, dal piu' visto; piu'
+  di quattro, per lo piu' all'aperto, un world drop. Dove il drop c'e' gia'
+  dallo stesso mob, la riga resta quella e la nota dice che e' stato visto.
 - **Wowhead da' piu' righe per oggetto** (`scrape-wowhead.py --report`): sulla
   pagina-oggetto venditori, drop, contenitori e quest; negli elenchi i codici
   di `source` con le voci di `sourcemore`, in parallelo quando sono lunghe
@@ -143,9 +172,11 @@ Prima la prima fonte che riempiva la riga cancellava le altre.
 
 ## Correzioni a mano
 
-`captures/manual-sources.tsv` e' l'unico posto dove una provenienza si toglie.
-Ci va cio' che l'utente ha verificato in gioco, e il builder lo applica dopo
-tutte le fonti:
+`captures/manual-sources.tsv` e' il posto dove una provenienza si toglie a
+mano; l'altro modo e' l'inventario visto, che toglie solo venditori. Ci vanno
+le correzioni decise dall'utente, e il builder le applica dopo tutte le fonti.
+La nota dice da dove viene la correzione: quelle del 26/11 scritte "verificato
+in gioco" non lo erano tutte (le fiale venivano da Wowhead, corrette l'11/12).
 
 - `set` -- le righe di quella ricetta diventano tutte le sue provenienze, in
   ordine (la prima e' la principale). Un NPC che le fonti avevano gia' tiene la

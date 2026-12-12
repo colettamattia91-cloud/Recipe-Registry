@@ -1,0 +1,207 @@
+recipeItemId	npcId	npcName	count	zone	instance	bossDrop	notes
+2406	3129	Kul Tiras Marine	1	Durotar			eglink, drop visto
+2406	113	Stonetusk Boar	1	Elwynn Forest			eglink, drop visto
+2406	3117	Dustwind Savage	1	Durotar			eglink, drop visto
+2408	11322	Searing Blade Cultist	1	Ragefire Chasm	true		eglink, drop visto
+2409	3244	Greater Plainstrider	1	The Barrens			eglink, drop visto
+2555	448	Hogger	1	Elwynn Forest			eglink, drop visto
+2698	114	Harvest Watcher	1	Westfall			eglink, drop visto
+2698	454	Young Goretusk	1	Westfall			eglink, drop visto
+3393	2384	Starving Mountain Lion	1	Hillsbrad Foothills			eglink, drop visto
+3395	674	Venture Co. Strip Miner	2	Stranglethorn Vale			eglink, drop visto
+3396	4812	Twilight Loreseeker	2	Blackfathom Deeps	true		eglink, drop visto
+3610	1545	Vile Fin Muckdweller	1	Tirisfal Glades			eglink, drop visto
+3611	3637	Deviate Guardian	1	Wailing Caverns	true		eglink, drop visto
+3611	2269	Hillsbrad Miner	1	Hillsbrad Foothills			eglink, drop visto
+3611	436	Blackrock Shadowcaster	1	Redridge Mountains			eglink, drop visto
+3612	4064	Blackrock Scout	1	Redridge Mountains			eglink, drop visto
+3866	2271	Dalaran Shield Guard	1	Alterac Mountains			eglink, drop visto
+3867	6207	Caverndeep Ambusher	1	Gnomeregan	true		eglink, drop visto
+3867	1707	Defias Captive	1				eglink, drop visto
+3871	7873	Razorfen Battleguard	1	The Barrens			eglink, drop visto
+3872	1053	Dark Iron Tunneler	1	Wetlands			eglink, drop visto
+3874	2556	Witherbark Headhunter	1	Arathi Highlands			eglink, drop visto
+4294	1007	Mosshide Gnoll	1	Wetlands			eglink, drop visto
+4297	5761	Deviate Shambler	2	Wailing Caverns	true		eglink, drop visto
+4299	4436	Razorfen Quilguard	1				eglink, drop visto
+4300	2250	Mountain Yeti	1	Alterac Mountains			eglink, drop visto
+4300	4518	Death's Head Sage	1				eglink, drop visto
+4345	1914	Dalaran Mage	1	Silverpine Forest			eglink, drop visto
+4349	3989	Venture Co. Logger	1	Stonetalon Mountains			eglink, drop visto
+4352	3875	Haunted Servitor	1	Shadowfang Keep	true		eglink, drop visto
+4352	604	Plague Spreader	1	Duskwood			eglink, drop visto
+4352	6207	Caverndeep Ambusher	1	Gnomeregan	true		eglink, drop visto
+4408	3112	Razormane Scout	1	Durotar			eglink, drop visto
+4408	3130	Thunder Lizard	1	Durotar			eglink, drop visto
+4409	3566	Flatland Prowler	1	Mulgore			eglink, drop visto
+4410	5756	Deviate Venomwing	1	Wailing Caverns	true		eglink, drop visto
+5578	5048	Deviate Adder	1	Wailing Caverns	true		eglink, drop visto
+5773	910	Defias Enchanter	1	Duskwood			eglink, drop visto
+5774	4150	Saltstone Gazer	1	Thousand Needles			eglink, drop visto
+5774	4104	Screeching Windcaller	1	Thousand Needles			eglink, drop visto
+5775	4834	Theramore Infiltrator	1	Dustwallow Marsh			eglink, drop visto
+5787	657	Defias Pirate	1	Deadmines	true		eglink, drop visto
+5972	263470	Bloodhound Runt	1				eglink, drop visto
+5972	3989	Venture Co. Logger	1	Stonetalon Mountains			eglink, drop visto
+6044	2408	Snapjaw	1	Alterac Mountains			eglink, drop visto
+6046	250187	Bladetooth Frenzy	1				eglink, drop visto
+6211	1708	Defias Inmate	1				eglink, drop visto
+6271	1766	Mottled Worg	1	Silverpine Forest			eglink, drop visto
+6344	250626	Skeletal Soldier	1				eglink, drop visto
+6344	263396	Dark Iron Looter	1				eglink, drop visto
+6347	2069	Moonstalker	1	Darkshore			eglink, drop visto
+6348	3269	Razormane Geomancer	1	The Barrens			eglink, drop visto
+6348	3381	Southsea Brigand	1	The Barrens			eglink, drop visto
+6454	2261	Syndicate Watchman	1	Hillsbrad Foothills			eglink, drop visto
+6661	3381	Southsea Brigand	1	The Barrens			eglink, drop visto
+6663	3238	Stormhide	1	The Barrens			eglink, drop visto
+6716	1998	Webwood Lurker	1	Teldrassil			eglink, drop visto
+6716	3875	Haunted Servitor	1	Shadowfang Keep	true		eglink, drop visto
+7084	255851	Mature Paletusk	1	Riverglades			eglink, drop visto
+7086	4299	Scarlet Chaplain	2	Scarlet Monastery	true		eglink, drop visto
+7086	2271	Dalaran Shield Guard	1	Alterac Mountains			eglink, drop visto
+7086	879	Saltscale Hunter	1	Stranglethorn Vale			eglink, drop visto
+7090	4813	Twilight Shadowmage	1	Blackfathom Deeps	true		eglink, drop visto
+7289	423	Redridge Mongrel	1	Redridge Mountains			eglink, drop visto
+7364	3887	Baron Silverlaine	1	Shadowfang Keep	true	true	eglink, drop visto
+7449	682	Stranglethorn Tiger	1	Stranglethorn Vale			eglink, drop visto
+7453	6907	Eric "The Swift"	1	Uldaman	true	true	eglink, drop visto
+7989	13142	Deeprot Tangler	1	Maraudon	true		eglink, drop visto
+8387	256749	Rog'mar Trainee	1	Riverglades			eglink, drop visto
+8388	253524	Bristleback Nomad	2	Shen'dralas			eglink, drop visto
+8390	5649	Sandfury Blood Drinker	1				eglink, drop visto
+8390	263196	Profane Necromancer	1				eglink, drop visto
+8395	5618	Wastewander Bandit	2	Tanaris			eglink, drop visto
+8397	5617	Wastewander Shadow Mage	1	Tanaris			eglink, drop visto
+8398	5616	Wastewander Thief	5	Tanaris			eglink, drop visto
+8399	5615	Wastewander Rogue	3	Tanaris			eglink, drop visto
+8400	5623	Wastewander Assassin	2	Tanaris			eglink, drop visto
+8401	5615	Wastewander Rogue	5	Tanaris			eglink, drop visto
+8402	5623	Wastewander Assassin	1	Tanaris			eglink, drop visto
+9294	4466	Vilebranch Scalper	1	The Hinterlands			eglink, drop visto
+9294	4467	Vilebranch Soothsayer	1	The Hinterlands			eglink, drop visto
+9295	260968	Twilight Mauler	1	Riverglades			eglink, drop visto
+9295	5228	Saturated Ooze	1				eglink, drop visto
+10300	687	Jungle Stalker	2	Stranglethorn Vale			eglink, drop visto
+10302	14123	Steeljaw Snapper	1	Tanaris			eglink, drop visto
+10312	4295	Scarlet Myrmidon	1	Scarlet Monastery	true		eglink, drop visto
+10606	871	Saltscale Warrior	1	Stranglethorn Vale			eglink, drop visto
+11039	3840	Druid of the Fang	1	Wailing Caverns	true		eglink, drop visto
+11039	3240	Stormsnout	1	The Barrens			eglink, drop visto
+11081	3283	Venture Co. Enforcer	1	The Barrens			eglink, drop visto
+11098	4511	Agam'ar	1				eglink, drop visto
+11152	2376	Torn Fin Oracle	1	Hillsbrad Foothills			eglink, drop visto
+11164	3923	Thistlefur Den Watcher	1	Ashenvale			eglink, drop visto
+11164	785	Skeletal Warder	1	Duskwood			eglink, drop visto
+11165	6206	Caverndeep Burrower	1				eglink, drop visto
+11202	2587	Syndicate Pathstalker	1	Arathi Highlands			eglink, drop visto
+11203	674	Venture Co. Strip Miner	5	Stranglethorn Vale			eglink, drop visto
+11204	2893	Stonevault Bonesnapper	2	Badlands			eglink, drop visto
+11225	5254	Woodpaw Mystic	1	Feralas			eglink, drop visto
+11225	2736	Greater Rock Elemental	1	Badlands			eglink, drop visto
+12682	5267	Unliving Atal'ai	1	Sunken Temple	true		eglink, drop visto
+12684	255309	Defias Bounty Hunter	1				eglink, drop visto
+12713	9268	Smolderthorn Berserker	2	Blackrock Spire	true		eglink, drop visto
+12713	10317	Blackhand Elite	1	Blackrock Spire	true		eglink, drop visto
+13490	6519	Tar Lord	1	Un'Goro Crater			eglink, drop visto
+13490	6551	Gorishi Wasp	1	Un'Goro Crater			eglink, drop visto
+13501	1853	Darkmaster Gandling	1	Scholomance	true	true	eglink, drop visto
+13522	10339	Gyth	2				eglink, drop visto
+14468	7458	Ice Thistle Yeti	1	Winterspring			eglink, drop visto
+14491	10487	Risen Protector	1	Scholomance	true		eglink, drop visto
+14494	8893	Anvilrage Soldier	2	Blackrock Depths	true		eglink, drop visto
+14494	9264	Firebrand Pyromancer	1	Blackrock Spire	true		eglink, drop visto
+14494	255394	Blackmaw Champion	1				eglink, drop visto
+14504	9198	Spirestone Mystic	2	Blackrock Spire	true		eglink, drop visto
+14504	10472	Scholomance Occultist	1	Scholomance	true		eglink, drop visto
+14504	8905	Warbringer Construct	1	Blackrock Depths	true		eglink, drop visto
+14504	9818	Blackhand Summoner	1	Blackrock Spire	true		eglink, drop visto
+14508	10390	Skeletal Guardian	2	Stratholme	true		eglink, drop visto
+15726	5259	Atal'ai Witch Doctor	2	Sunken Temple	true		eglink, drop visto
+15745	2643	Vilebranch Berserker	1	The Hinterlands			eglink, drop visto
+15747	7440	Winterfall Den Watcher	2	Winterspring			eglink, drop visto
+15760	2644	Vilebranch Hideskinner	2	The Hinterlands			eglink, drop visto
+15761	7441	Winterfall Totemic	1	Winterspring			eglink, drop visto
+16043	258687	Krol'dok Brute	1				eglink, drop visto
+16049	8920	Weapon Technician	1	Blackrock Depths	true		eglink, drop visto
+16216	5259	Atal'ai Witch Doctor	2	Sunken Temple	true		eglink, drop visto
+16251	10421	Crimson Defender	1	Stratholme	true		eglink, drop visto
+18267	14354	Pusillin	2	Dire Maul	true	true	eglink, drop visto
+18653	9499	Plugger Spazzring	1	Blackrock Depths	true	true	eglink, drop visto
+18661	8920	Weapon Technician	4	Blackrock Depths	true		eglink, drop visto
+20576	441	Black Dragon Whelp	1	Redridge Mountains			eglink, drop visto
+249881	2376	Torn Fin Oracle	1	Hillsbrad Foothills			eglink, drop visto
+250175	8602	Monstrous Plaguebat	1	Eastern Plaguelands			eglink, drop visto
+250182	3809	Ashenvale Bear	1	Ashenvale			eglink, drop visto
+250185	855	Young Stranglethorn Raptor	1	Stranglethorn Vale			eglink, drop visto
+250187	3255	Sunscale Screecher	1	The Barrens			eglink, drop visto
+250188	428	Dire Condor	3	Redridge Mountains			eglink, drop visto
+250380	3128	Kul Tiras Sailor	1	Durotar			eglink, drop visto
+250382	4022	Bloodfury Harpy	1	Stonetalon Mountains			eglink, drop visto
+250982	2963	Windfury Wind Witch	1	Mulgore			eglink, drop visto
+251336	48	Skeletal Warrior	1	Duskwood			eglink, drop visto
+251338	433	Shadowhide Gnoll	2	Redridge Mountains			eglink, drop visto
+251340	644	Rhahk'Zor	1	Deadmines	true	true	eglink, drop visto
+251345	3886	Razorclaw the Butcher	1	Shadowfang Keep	true	true	eglink, drop visto
+251348	639	Edwin VanCleef	1	Deadmines	true	true	eglink, drop visto
+251349	3674	Skum	1	Wailing Caverns	true	true	eglink, drop visto
+251349	4275	Archmage Arugal	1	Shadowfang Keep	true	true	eglink, drop visto
+251350	4420	Overlord Ramtusk	1	Razorfen Kraul	true	true	eglink, drop visto
+251350	4424	Aggem Thorncurse	1	Razorfen Kraul	true	true	eglink, drop visto
+251350	6229	Crowd Pummeler 9-60	1	Gnomeregan	true	true	eglink, drop visto
+251353	4421	Charlga Razorflank	1	Razorfen Kraul	true	true	eglink, drop visto
+251386	267065	Syndicate Smuggler	1	Arathi Highlands			eglink, drop visto
+251392	11559	Outcast Necromancer	1	Shen'dralas			eglink, drop visto
+251395	1907	Naga Explorer	1	Stranglethorn Vale			eglink, drop visto
+251401	7358	Amnennar the Coldbringer	1	Razorfen Downs	true	true	eglink, drop visto
+251402	4854	Grimlok	1	Uldaman	true	true	eglink, drop visto
+251403	12258	Razorlash	1	Maraudon	true	true	eglink, drop visto
+251403	9025	Lord Roccor	1	Blackrock Depths	true	true	eglink, drop visto
+251404	9018	High Interrogator Gerstahn	2	Blackrock Depths	true	true	eglink, drop visto
+251406	5721	Dreamscythe	2	Sunken Temple	true	true	eglink, drop visto
+251441	6199	Blood Elf Reclaimer	1	Azshara			eglink, drop visto
+251457	4151	Saltstone Crystalhide	1	Thousand Needles			eglink, drop visto
+252773	11517	Oggleflint	2	Ragefire Chasm	true	true	eglink, drop visto
+252775	3864	Fel Steed	1				eglink, drop visto
+252793	639	Edwin VanCleef	1	Deadmines	true	true	eglink, drop visto
+252845	6907	Eric "The Swift"	1	Uldaman	true	true	eglink, drop visto
+252846	3977	High Inquisitor Whitemane	1	Scarlet Monastery	true	true	eglink, drop visto
+252847	4542	High Inquisitor Fairbanks	1	Scarlet Monastery	true	true	eglink, drop visto
+252866	7153	Deadwood Warrior	1	Felwood			eglink, drop visto
+252868	5709	Shade of Eranikus	2	Sunken Temple	true	true	eglink, drop visto
+252869	8580	Atal'alarion	2	Sunken Temple	true	true	eglink, drop visto
+252870	13282	Noxxion	1	Maraudon	true	true	eglink, drop visto
+252883	6005	Shadowsworn Thug	1	Blasted Lands			eglink, drop visto
+252890	7440	Winterfall Den Watcher	1	Winterspring			eglink, drop visto
+252908	5471	Dunemaul Ogre	1	Tanaris			eglink, drop visto
+252909	5296	Rage Scar Yeti	1	Feralas			eglink, drop visto
+252918	9543	Ribbly Screwspigot	1	Blackrock Depths	true	true	eglink, drop visto
+252920	2748	Archaedas	1	Uldaman	true	true	eglink, drop visto
+252921	7273	Gahz'rilla	3	Zul'Farrak	true	true	eglink, drop visto
+252927	6527	Tar Creeper	1	Un'Goro Crater			eglink, drop visto
+253908	11520	Taragaman the Hungerer	1	Ragefire Chasm	true	true	eglink, drop visto
+253910	11518	Jergosh the Invoker	1	Ragefire Chasm	true	true	eglink, drop visto
+253912	3914	Rethilgore	1	Shadowfang Keep	true	true	eglink, drop visto
+253938	4887	Ghamoo-ra	2	Blackfathom Deeps	true	true	eglink, drop visto
+253940	1696	Targorr the Dread	1	Stormwind Stockade	true	true	eglink, drop visto
+253976	6489	Ironspine	1				eglink, drop visto
+253978	1663	Dextren Ward	1	Stormwind Stockade	true	true	eglink, drop visto
+253982	7361	Grubbis	1	Gnomeregan	true	true	eglink, drop visto
+254042	3976	Scarlet Commander Mograine	1	Scarlet Monastery	true		eglink, drop visto
+254046	6910	Revelosh	2	Uldaman	true	true	eglink, drop visto
+254078	4467	Vilebranch Soothsayer	3	The Hinterlands			eglink, drop visto
+254098	12237	Meshlok the Harvester	1	Maraudon	true		eglink, drop visto
+254100	9024	Pyromancer Loregrain	2	Blackrock Depths	true	true	eglink, drop visto
+254102	9056	Fineous Darkvire	2	Blackrock Depths	true	true	eglink, drop visto
+254104	7796	Nekrum Gutchewer	1	Zul'Farrak	true	true	eglink, drop visto
+255723	2589	Syndicate Mercenary	4	Arathi Highlands			eglink, drop visto
+255728	760	Lost One Muckdweller	1	Swamp of Sorrows			eglink, drop visto
+264229	10498	Spectral Tutor	1	Scholomance	true		eglink, drop visto
+273087	3673	Lord Serpentis	2	Wailing Caverns	true	true	eglink, drop visto
+273096	3886	Razorclaw the Butcher	1	Shadowfang Keep	true	true	eglink, drop visto
+273099	246017	Unstable Sentinel	1				eglink, drop visto
+273103	4421	Charlga Razorflank	1	Razorfen Kraul	true	true	eglink, drop visto
+273115	9736	Quartermaster Zigris	1	Blackrock Spire	true	true	eglink, drop visto
+273118	11261	Doctor Theolen Krastinov	1	Scholomance	true	true	eglink, drop visto
+273124	10436	Baroness Anastari	2	Stratholme	true	true	eglink, drop visto
+274049	6229	Crowd Pummeler 9-60	1	Gnomeregan	true	true	eglink, drop visto
