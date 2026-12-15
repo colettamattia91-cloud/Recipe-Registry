@@ -14,7 +14,7 @@ OUT = os.path.join(HERE, "acquisition-worksheet.tsv")
 HARVEST = os.path.join(HERE, "captures", "foreverchanges-2026-09-24.tsv")
 # Il dataset del datamining da cui si prendono le ricette e gli oggetti del
 # client. Va tenuto uguale al bundle con cui si genera il database.
-MINING_REF = "forever-local-1.60.1.71346"
+MINING_REF = "forever-local-1.60.1.71427"
 
 COLS = ["profession", "learnSkill", "name", "spellId", "recipeItemId", "band",
         "sourceKind", "npcName", "zone", "x", "y", "faction",
@@ -647,9 +647,27 @@ def main():
             mob["boss"] = mob["boss"] or e["bossDrop"] == "true"
             mob["labels"].add(label)
 
+    # foreverdb lascia senza nome i mob che non conosce, tutti nuovi di Forever
+    # (100 il 15/12, nessuno in cMaNGOS); EG Link ne nomina quasi tutti dalla
+    # cache inglese del client, e lo scraper li scrive a parte. Scelta
+    # dell'utente del 15/12: il nome e basta, la zona resta quella che si sa
+    # (EG Link non ha le loro posizioni). La nota lo dice, perche' il drop
+    # l'ha visto foreverdb e non EG Link.
+    names_path = os.path.join(HERE, "captures", "eglink-mob-names.tsv")
+    if os.path.exists(names_path):
+        eg_name = {e["npcId"]: e["npcName"]
+                   for e in csv.DictReader(open(names_path, encoding="utf-8"), delimiter="\t")}
+        for mobs in seen_mobs.values():
+            for npc_id, mob in mobs.items():
+                if not mob["name"] and eg_name.get(npc_id):
+                    mob["name"] = eg_name[npc_id]
+                    mob["nameFromEglink"] = True
+
     def seen_drop(mobs):
         labels = sorted(set().union(*(m["labels"] for m in mobs)))
         notes = "%s, drop vist%s su Forever" % (" e ".join(labels), "i" if len(mobs) > 1 else "o")
+        if any(m.get("nameFromEglink") for m in mobs):
+            notes += ", nome del mob da eglink"
         if len(mobs) > SEEN_DROP_MOBS and 2 * sum(m["instance"] for m in mobs) <= len(mobs):
             return source(sourceKind="worldDrop", worldDrop="true",
                           notes="%s (%d mob)" % (notes, len(mobs)))

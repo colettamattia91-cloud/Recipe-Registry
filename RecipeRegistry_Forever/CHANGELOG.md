@@ -2,6 +2,19 @@
 
 All notable changes to this addon are documented in this file.
 
+## [Unreleased]
+
+### Added
+
+- **21 more recipes show where to get them.**
+- **Coordinates for the vendors and trainers of 9 more recipes.**
+
+### Changed
+
+- **78 recipes show updated information on where to get them.**
+- **Recipe data from game build 1.60.1.71427.** 26 recipes need different
+  reagents.
+
 ## [0.2.5] - 2026-12-12
 
 ### Added

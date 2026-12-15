@@ -42,6 +42,10 @@ Scrive in captures/, una riga per NPC e ricetta:
     eglink-seen-vendors.tsv  ogni venditore di cui si e' visto l'inventario, con quante
                           volte, in quante build e l'ultima data: anche chi non vende
                           ricette
+    eglink-mob-names.tsv  il nome dei mob che foreverdb-seen-drops.tsv lascia senza:
+                          foreverdb non conosce i mob nuovi di Forever, EG Link si'
+                          (15/12). Per averli tutti, scrape-foreverdb.py va lanciato
+                          prima di questo
 
     python Tools/scrape-eglink.py
     python Tools/scrape-eglink.py --save <cartella>   tiene i JSON scaricati
@@ -56,6 +60,8 @@ OUT_VENDORS = os.path.join(HERE, "captures", "eglink-vendors.tsv")
 OUT_TRAINERS = os.path.join(HERE, "captures", "eglink-trainers.tsv")
 OUT_DROPS = os.path.join(HERE, "captures", "eglink-drops.tsv")
 OUT_SEEN_VENDORS = os.path.join(HERE, "captures", "eglink-seen-vendors.tsv")
+OUT_MOB_NAMES = os.path.join(HERE, "captures", "eglink-mob-names.tsv")
+FDB_SEEN_DROPS = os.path.join(HERE, "captures", "foreverdb-seen-drops.tsv")
 BASE = "https://raw.githubusercontent.com/JIVESCORP/eg-link-output-wowf/main/data/"
 FDB = "https://foreverdb.net/data/"
 PRODUCT = "wowf"
@@ -69,6 +75,7 @@ VENDOR_COLS = ["recipeItemId"] + NPC_COLS + ["limited", "notes"]
 TRAINER_COLS = ["spellId"] + NPC_COLS + ["notes"]
 DROP_COLS = ["recipeItemId", "npcId", "npcName", "count", "zone", "instance", "bossDrop", "notes"]
 SEEN_VENDOR_COLS = ["npcId", "npcName", "visits", "builds", "lastSeen", "notes"]
+MOB_NAME_COLS = ["npcId", "npcName"]
 SIDE = {"Alliance": "alliance", "Horde": "horde"}
 
 
@@ -293,6 +300,13 @@ def main():
     wanted |= {npc for sellers in sold.values() for npc in sellers}
     wanted |= {npc for teachers in taught.values() for npc in teachers}
     wanted |= set(opened)
+    # I mob che foreverdb ha visto far cadere una ricetta ma non sa nominare:
+    # 100 il 15/12, tutti nuovi di Forever, nessuno in cMaNGOS.
+    fdb_unnamed = set()
+    if os.path.exists(FDB_SEEN_DROPS):
+        fdb_unnamed = {r["npcId"] for r in csv.DictReader(open(FDB_SEEN_DROPS, encoding="utf-8"),
+                                                          delimiter="\t") if not r["npcName"]}
+    wanted |= fdb_unnamed
     name_of = {}
     for build in reversed(used):
         missing = wanted - set(name_of)
@@ -359,6 +373,9 @@ def main():
     write_tsv(OUT_TRAINERS, TRAINER_COLS, trainers)
     write_tsv(OUT_DROPS, DROP_COLS, drops)
     write_tsv(OUT_SEEN_VENDORS, SEEN_VENDOR_COLS, seen_vendors)
+    mob_names = [{"npcId": npc_id, "npcName": name_of[npc_id]}
+                 for npc_id in sorted(fdb_unnamed, key=int) if npc_id in name_of]
+    write_tsv(OUT_MOB_NAMES, MOB_NAME_COLS, mob_names)
     print("build %s lette: %d (%s .. %s)" % (PRODUCT, len(used), used[0], used[-1]))
     print("venditori visti vendere una ricetta: %d righe, %d ricette -> %s"
           % (len(vendors), len({v["recipeItemId"] for v in vendors}), OUT_VENDORS))
@@ -368,6 +385,8 @@ def main():
           % (len(drops), len({d["recipeItemId"] for d in drops}), unnamed, OUT_DROPS))
     print("venditori di cui si e' visto l'inventario: %d (senza nome, saltati: %d) -> %s"
           % (len(seen_vendors), len(opened) - len(seen_vendors), OUT_SEEN_VENDORS))
+    print("mob che foreverdb non nomina: %d, con un nome qui: %d -> %s"
+          % (len(fdb_unnamed), len(mob_names), OUT_MOB_NAMES))
     if unknown_maps:
         print("mappe che foreverdb non nomina (posizioni ignorate): %s"
               % ", ".join("%s x%d" % kv for kv in unknown_maps.most_common(10)))

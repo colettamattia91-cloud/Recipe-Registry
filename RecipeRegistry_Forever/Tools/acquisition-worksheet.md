@@ -62,6 +62,10 @@ pubbliche che sembrano averla sono tutte lo stesso dato di seconda mano:
   `eglink-trainers.tsv`, `eglink-drops.tsv` e `eglink-seen-vendors.tsv` (ogni
   venditore di cui si e' visto l'inventario, anche senza ricette); `--save` e
   `--from` come per foreverdb. Per ora non si cita fuori da `Tools/`.
+  Dal 15/12 scrive anche `eglink-mob-names.tsv`: il nome dei mob che
+  `foreverdb-seen-drops.tsv` lascia senza (i mob nuovi di Forever, che
+  foreverdb non conosce). Il builder lo usa solo per quei mob, e la nota del
+  drop lo dice. Per averli tutti, lanciare prima scrape-foreverdb.py.
 
 Quindi le righe vuote qui sono il residuo dopo aver spremuto tutto il
 replicabile: 994 il 24/09, 424 il 25/10 dopo Wowhead. Di queste, 265

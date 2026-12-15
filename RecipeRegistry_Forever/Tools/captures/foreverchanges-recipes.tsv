@@ -89,7 +89,7 @@ spellId	recipeItemId	name	sourceKind	npcName	zone	faction	worldDrop	notes
 10509	8385	Pattern: Turtle Scale Gloves	vendor	Pratt McGrubben | Jangdor Swiftstrider	Feralas | Feralas	alliance | horde		foreverchanges, letto da addon
 10509	8385	Pattern: Turtle Scale Gloves	worldDrop				true	foreverchanges, letto da addon
 10516	8409	Pattern: Nightscape Shoulders	vendor	Nioma | Jangdor Swiftstrider	The Hinterlands | Feralas	alliance | horde		foreverchanges, letto da addon
-10520	8386	Pattern: Big Voodoo Robe	drop	Syndicate Assassin | Caretaker Weston | Syndicate Conjuror | Bubbling Swamp Ooze | Stonevault Rockchewer | Shadowshard Smasher | Crushridge Warmonger | Mirefin Puddlejumper	Alterac Mountains | Arathi Highlands | Arathi Highlands | Dustwallow Marsh | Badlands |  | Alterac Mountains | Dustwallow Marsh			foreverchanges, letto da addon
+10520	8386	Pattern: Big Voodoo Robe	worldDrop				true	foreverchanges, letto da addon
 10525	8395	Pattern: Tough Scorpid Breastplate	drop	Wastewander Bandit	Tanaris			foreverchanges, letto da classic
 10529	8403	Pattern: Wild Leather Shoulders	quest	Wild Leather Shoulders				foreverchanges, letto da classic
 10531	8387	Pattern: Big Voodoo Mask	worldDrop				true	foreverchanges, letto da addon
@@ -108,7 +108,7 @@ spellId	recipeItemId	name	sourceKind	npcName	zone	faction	worldDrop	notes
 10574	8408	Pattern: Wild Leather Cloak	quest	Master of the Wild Leather				foreverchanges, letto da classic
 10840	16113	Manual: Mageweave Bandage	vendor	Deneb Walker | Balai Lok'Wein	Arathi Highlands | Dustwallow Marsh	alliance | horde		foreverchanges, letto da addon
 11453	9293	Recipe: Magic Resistance Potion	worldDrop				true	foreverchanges, letto da addon
-11458	9294	Recipe: Wildvine Potion	drop	Gan'zulah | Vilebranch Witch Doctor | Zalas Witherbark | Vilebranch Soul Eater | Qiaga the Keeper | Mith'rethis the Enchanter | Vilebranch Warrior | Skullsplitter Headhunter	Stranglethorn Vale | The Hinterlands | Arathi Highlands | The Hinterlands | The Hinterlands | The Hinterlands | The Hinterlands | Stranglethorn Vale			foreverchanges, letto da addon
+11458	9294	Recipe: Wildvine Potion	drop	Vilebranch Witch Doctor | Gan'zulah | Zalas Witherbark | Vilebranch Soul Eater | Mith'rethis the Enchanter | Qiaga the Keeper | Yenniku | Vilebranch Blood Drinker	The Hinterlands | Stranglethorn Vale | Arathi Highlands | The Hinterlands | The Hinterlands | The Hinterlands | Stranglethorn Vale | The Hinterlands			foreverchanges, letto da addon
 11459	9303	Recipe: Philosopher's Stone	vendor	Alchemist Pestlezugg	Tanaris			foreverchanges, letto da addon
 11464	9295	Recipe: Invisibility Potion	worldDrop				true	foreverchanges, letto da addon
 11466	9296	Recipe: Gift of Arthas	drop	Slavering Ghoul | Skeletal Flayer	Western Plaguelands | Western Plaguelands			foreverchanges, letto da classic
@@ -120,7 +120,7 @@ spellId	recipeItemId	name	sourceKind	npcName	zone	faction	worldDrop	notes
 11479	9304	Recipe: Transmute Iron to Gold	vendor	Alchemist Pestlezugg	Tanaris			foreverchanges, letto da addon
 11480	9305	Recipe: Transmute Mithril to Truesilver	vendor	Alchemist Pestlezugg	Tanaris			foreverchanges, letto da addon
 11643	9367	Plans: Golden Scale Gauntlets	quest	The Origins of Smithing		alliance		foreverchanges, letto da classic
-12047	10316	Pattern: Colorful Kilt	worldDrop				true	foreverchanges, letto da addon
+12047	10316	Pattern: Colorful Kilt	drop	Raging Cliff Stormer | Hecklefang Snarler | Mo'grosh Brute | Deviate Stalker | Kolkar Marauder | Venture Co. Operator | Riverpaw Bandit | Azzere the Skyblade	Stonetalon Mountains | The Barrens | Loch Modan |  | The Barrens | Stonetalon Mountains | Westfall | The Barrens			foreverchanges, letto da addon
 12056	10300	Pattern: Red Mageweave Vest	worldDrop				true	foreverchanges, letto da addon
 12059	10301	Pattern: White Bandit Mask	worldDrop				true	foreverchanges, letto da addon
 12060	10302	Pattern: Red Mageweave Pants	worldDrop				true	foreverchanges, letto da addon
@@ -133,7 +133,7 @@ spellId	recipeItemId	name	sourceKind	npcName	zone	faction	worldDrop	notes
 12081	10318	Pattern: Admiral's Hat	vendor	Cowardly Crosby	Stranglethorn Vale			foreverchanges, letto da addon
 12081	10318	Pattern: Admiral's Hat	drop	Bloodsail Swabby	Stranglethorn Vale			foreverchanges, letto da addon
 12083	254684	Pattern: Stormcloth Headband	drop	Firemane Flamecaller	Dustwallow Marsh			foreverchanges, letto da addon
-12084	10320	Pattern: Red Mageweave Headband	worldDrop				true	foreverchanges, letto da addon
+12084	10320	Pattern: Red Mageweave Headband	drop	Brineshell Snapper | Grimungous | Ambereye Reaver | Ambereye Basilisk | Deatheye | Vilebranch Blood Drinker | Bolder'ok Brute | Gorlash	Riverglades | The Hinterlands |  |  | Blasted Lands | The Hinterlands | Riverglades | Stranglethorn Vale			foreverchanges, letto da addon
 12085	10321	Pattern: Tuxedo Shirt	vendor	Outfitter Eric | Millie Gregorian	Ironforge | Undercity	alliance | horde		foreverchanges, letto da addon
 12086	10463	Pattern: Shadoweave Mask	quest	The Undermarket				foreverchanges, letto da classic
 12087	254685	Pattern: Stormcloth Shoulders	drop	Glassweb Spider	Searing Gorge			foreverchanges, letto da addon
@@ -160,6 +160,7 @@ spellId	recipeItemId	name	sourceKind	npcName	zone	faction	worldDrop	notes
 1250142	250173	Recipe: Savory Stag Sliders	vendor	Qia	Winterspring			foreverchanges, letto da addon
 1250144	250175	Recipe: Bat Hachee	drop	Monstrous Plaguebat	Eastern Plaguelands			foreverchanges, letto da addon
 1250145	250176	Recipe: Savory Turtle Stew	drop	Child of Tortolla	Mount Hyjal			foreverchanges, letto da addon
+1250146	250177	Recipe: Flank au Poivre	drop	Ghostfang Alpha	Mount Hyjal			foreverchanges, letto da addon
 1250147	250178	Recipe: Bear Bruscitti	drop	Rabid Shardtooth	Winterspring			foreverchanges, letto da addon
 1250149	250180	Recipe: Swiftstrike Steak	drop	Frostsaber Pride Watcher	Winterspring			foreverchanges, letto da addon
 1250150	250181	Recipe: Raging Raptor Ribs	drop	Venomhide Ravasaur	Un'Goro Crater			foreverchanges, letto da addon
@@ -197,7 +198,7 @@ spellId	recipeItemId	name	sourceKind	npcName	zone	faction	worldDrop	notes
 1250801	250388	Recipe: Elixir of Lesser Intellect	vendor	Nina Surefire | Apothecary Durelle	Redridge Mountains | The Barrens	alliance | horde		foreverchanges, letto da db
 1250802	250389	Recipe: Elixir of Intellect	drop	Galak Mauler	Thousand Needles			foreverchanges, letto da addon
 1251729	250976	Recipe: Minor Spellblasting Potion	drop	Dustwind Harpy | Kobold Geomancer	Durotar | Elwynn Forest			foreverchanges, letto da addon
-1251730	250977	Recipe: Lesser Spellblasting Potion	drop	Blackwood Totemic | Witchwing Windcaller	Darkshore | The Barrens			foreverchanges, letto da addon
+1251730	250977	Recipe: Lesser Spellblasting Potion	drop	Witchwing Windcaller | Blackwood Totemic	The Barrens | Darkshore			foreverchanges, letto da addon
 1251731	250978	Recipe: Spellblasting Potion	vendor	Nina Surefire | Apothecary Durelle	Redridge Mountains | The Barrens	alliance | horde		foreverchanges, letto da db
 1251732	250979	Recipe: Greater Spellblasting Potion	vendor	Gorhak	Desolace			foreverchanges, letto da db
 1251733	250980	Recipe: Superior Spellblasting Potion	drop	Spitelash Screamer	Azshara			foreverchanges, letto da addon
@@ -216,7 +217,7 @@ spellId	recipeItemId	name	sourceKind	npcName	zone	faction	worldDrop	notes
 1251749	250995	Recipe: Caustic Smog Potion	vendor	Nina Surefire | Apothecary Durelle	Redridge Mountains | The Barrens	alliance | horde		foreverchanges, letto da db
 1251751	250997	Recipe: Dragonfire Potion	vendor	Nina Surefire | Apothecary Durelle	Redridge Mountains | The Barrens	alliance | horde		foreverchanges, letto da db
 1251752	250998	Recipe: Potion of Elemental Purging	vendor	Nina Surefire | Apothecary Durelle	Redridge Mountains | The Barrens	alliance | horde		foreverchanges, letto da db
-1251753	250999	Recipe: Potion of Beast Slaying	vendor	Algernon	Undercity	horde		foreverchanges, letto da addon
+1251753	250999	Recipe: Potion of Beast Slaying	vendor	Maria Lumere | Algernon	Stormwind City | Undercity	alliance | horde		foreverchanges, letto da addon
 1252232	251335	Plans: Sterling Silver Boots	drop	Syndicate Watchman	Hillsbrad Foothills			foreverchanges, letto da db
 1252233	251336	Plans: Sterling Silver Leggings	drop	Skeletal Warrior	Duskwood			foreverchanges, letto da addon
 1252235	251338	Plans: Sterling Silver Shoulders	drop	Shadowhide Gnoll	Redridge Mountains			foreverchanges, letto da addon
@@ -293,10 +294,10 @@ spellId	recipeItemId	name	sourceKind	npcName	zone	faction	worldDrop	notes
 1252336	251439	Plans: Blessed Plate Boots	drop	Dark Iron Lookout | Dark Iron Taskmaster	Searing Gorge | Searing Gorge			foreverchanges, letto da addon
 1252337	251440	Plans: Blessed Plate Gauntlet	drop	Deadwood Pathfinder | Deadwood Gardener | Deadwood Warrior	Felwood | Felwood | Felwood			foreverchanges, letto da addon
 1252338	251441	Plans: Imperial Plate Gauntlets	drop	Blood Elf Reclaimer	Azshara			foreverchanges, letto da addon
-1252339	251442	Plans: Blessed Plate Bracers	drop	Jadefire Trickster	Felwood			foreverchanges, letto da addon
-1252340	251443	Plans: Blessed Plate Leggings	drop	Raging Owlbeast | Crazed Owlbeast | Moontouched Owlbeast	Winterspring | Winterspring | Winterspring			foreverchanges, letto da addon
-1252341	251444	Plans: Blessed Plate Belt	drop	Plaguehound Runt | Plaguebat | Noxious Plaguebat	Eastern Plaguelands | Eastern Plaguelands | Eastern Plaguelands			foreverchanges, letto da addon
-1252342	251445	Plans: Blessed Plate Helm	drop	Scarlet Sentinel | Scarlet Paladin	Western Plaguelands | Western Plaguelands			foreverchanges, letto da addon
+1252339	251442	Plans: Blessed Plate Bracers	drop	Jadefire Betrayer | Jadefire Trickster	Felwood | Felwood			foreverchanges, letto da addon
+1252340	251443	Plans: Blessed Plate Leggings	drop	Moontouched Owlbeast | Raging Owlbeast | Crazed Owlbeast | Berserk Owlbeast	Winterspring | Winterspring | Winterspring | Winterspring			foreverchanges, letto da addon
+1252341	251444	Plans: Blessed Plate Belt	drop	Plaguebat | Plaguehound Runt | Noxious Plaguebat	Eastern Plaguelands | Eastern Plaguelands | Eastern Plaguelands			foreverchanges, letto da addon
+1252342	251445	Plans: Blessed Plate Helm	drop	Scarlet Sentinel | Scarlet Priest | Scarlet Paladin	Western Plaguelands | Western Plaguelands | Western Plaguelands			foreverchanges, letto da addon
 1252343	251446	Plans: Blessed Plate Chest	drop	Wormwing Harpy | Wormwing Ambusher | Zarrat Wormwing | Wormwing Windwitch	Mount Hyjal | Mount Hyjal | Mount Hyjal | Mount Hyjal			foreverchanges, letto da addon
 1252344	251447	Plans: Enriched Thorium Breastplate	vendor	Stondry Darkhammer | Gor'mak	Redridge Mountains | The Barrens	alliance | horde		foreverchanges, letto da db
 1252345	251448	Plans: Enriched Thorium Leggings	vendor	Stondry Darkhammer | Gor'mak	Redridge Mountains | The Barrens	alliance | horde		foreverchanges, letto da db
@@ -318,7 +319,7 @@ spellId	recipeItemId	name	sourceKind	npcName	zone	faction	worldDrop	notes
 1252366	251469	Plans: Stormcarver	vendor	Meilosh	Felwood			foreverchanges, letto da addon
 1252367	251470	Plans: Bagh Nakh	vendor	Meilosh	Felwood			foreverchanges, letto da addon
 1252368	251471	Plans: Legionite Glaive	vendor	Stondry Darkhammer | Gor'mak	Redridge Mountains | The Barrens	alliance | horde		foreverchanges, letto da db
-1252566	251526	Recipe: Savory Whimsyfin Delight	drop	Greater Tarantula | Redridge Drudger | Blackrock Grunt | Great Goretusk	Redridge Mountains | Redridge Mountains | Redridge Mountains | Redridge Mountains			foreverchanges, letto da addon
+1252566	251526	Recipe: Savory Whimsyfin Delight	drop	Greater Tarantula | Redridge Drudger | Tarantula | Blackrock Grunt | Great Goretusk	Redridge Mountains | Redridge Mountains | Redridge Mountains | Redridge Mountains | Redridge Mountains			foreverchanges, letto da addon
 1254965	252942	Pattern: Forceful Rugged Armor Kit	vendor	Jangdor Swiftstrider | Nioma	Feralas | The Hinterlands			foreverchanges, letto da addon
 1254966	252941	Pattern: Mystic Rugged Armor Kit	vendor	Daniel Stitchsong | Pawani	Redridge Mountains | The Barrens	alliance | horde		foreverchanges, letto da db
 1254971	252936	Pattern: Charged Scorpid Boots	drop	Deadwind Ogre Mage	Deadwind Pass			foreverchanges, letto da addon
@@ -344,6 +345,7 @@ spellId	recipeItemId	name	sourceKind	npcName	zone	faction	worldDrop	notes
 1254996	252911	Pattern: Skycaller's Mail Sabatons	vendor	Daniel Stitchsong | Pawani	Redridge Mountains | The Barrens	alliance | horde		foreverchanges, letto da db
 1254997	252910	Pattern: Stalker's Mail Sabatons	vendor	Daniel Stitchsong | Pawani	Redridge Mountains | The Barrens	alliance | horde		foreverchanges, letto da db
 1254998	252909	Pattern: Charged Scorpid Belt	drop	Rage Scar Yeti	Feralas			foreverchanges, letto da addon
+1254999	252908	Pattern: Supple Scorpid Boots	drop	Dunemaul Ogre	Tanaris			foreverchanges, letto da addon
 1255000	252907	Pattern: Mender's Mail Bracers	vendor	Daniel Stitchsong | Pawani	Redridge Mountains | The Barrens	alliance | horde		foreverchanges, letto da db
 1255001	252906	Pattern: Skirmisher's Mail Bracers	vendor	Daniel Stitchsong | Pawani	Redridge Mountains | The Barrens	alliance | horde		foreverchanges, letto da db
 1255002	252905	Pattern: Skycaller's Mail Bracers	vendor	Daniel Stitchsong | Pawani	Redridge Mountains | The Barrens	alliance | horde		foreverchanges, letto da db
@@ -359,6 +361,7 @@ spellId	recipeItemId	name	sourceKind	npcName	zone	faction	worldDrop	notes
 1255022	252885	Pattern: Tooled Leather Bracers	drop	Putrid Gargoyle	Eastern Plaguelands			foreverchanges, letto da addon
 1255024	252883	Pattern: Blue Suede Armor	drop	Shadowsworn Thug	Blasted Lands			foreverchanges, letto da addon
 1255025	252882	Pattern: Tooled Leather Crown	drop	Scorching Elemental	Un'Goro Crater			foreverchanges, letto da addon
+1255026	252881	Pattern: Blue Suede Shoulders	drop	Scarlet Hunter	Western Plaguelands			foreverchanges, letto da addon
 1255028	252879	Pattern: Wicked Leather Boots	drop	Entropic Beast	Felwood			foreverchanges, letto da addon
 1255029	252878	Pattern: Blue Suede Pants	drop	Primal Ooze	Un'Goro Crater			foreverchanges, letto da addon
 1255030	252877	Pattern: Tooled Leather Armor	vendor	Pexmit	Mount Hyjal			foreverchanges, letto da addon
@@ -445,8 +448,8 @@ spellId	recipeItemId	name	sourceKind	npcName	zone	faction	worldDrop	notes
 1255144	252763	Pattern: Murloc Scale Shoes	vendor	Granny Finespindle	Ironforge	alliance		foreverchanges, letto da addon
 1255145	252762	Pattern: Dark Leather Boots	vendor	Granny Finespindle	Ironforge	alliance		foreverchanges, letto da addon
 1255146	252761	Pattern: Black Whelp Slippers	vendor	Granny Finespindle	Ironforge	alliance		foreverchanges, letto da addon
-1257013	253665	Pattern: Linen Reagent Bag	vendor	Dani'ill | Borya | Elynna | Ellie Stonebrow | Outfitter Eric | Poranna Snowbraid | Darah | Alexandra Bolero | Antonio Bolero | Boramu | Mahu | Angela Ward | Millie Gregorian | Dominique Stefano | Valdaron | Danielle Zipstitch | Lohgan Eva | Brienna Starglow | Mallen Swain | Rann Flamespinner | Basket of Textile Supplies | Franklin Hamar | Wrahk | Yonada | Jennabink Powerseam | Othesia Evengale | Jun'ha | Sheri Zipstitch | Ghok'kah | Meilosh | Darnall | Captured Servant of Azora | Stitch Pinwizzle | Cowardly Crosby | Xizk Goodstitch | Repair Bot | Vizzklick | Reagent Bot | Taleen Shimmerthread	Darnassus | Orgrimmar | Darnassus | Ironforge | Ironforge | Ironforge | Orgrimmar | Stormwind City | Stormwind City | Thunder Bluff | Thunder Bluff | Undercity | Undercity | Alterac Mountains | Darkshore | Duskwood | Duskwood | Feralas | Hillsbrad Foothills | Loch Modan | Redridge Mountains | Redridge Mountains | The Barrens | The Barrens | Wetlands | Zephras Isle | Arathi Highlands | Duskwood | Dustwallow Marsh | Felwood | Moonglade | Redridge Mountains | Riverglades | Stranglethorn Vale | Stranglethorn Vale | Swamp of Sorrows | Tanaris | Western Plaguelands | Zephras Isle	alliance | horde | alliance | alliance | alliance | alliance | horde | alliance | alliance | horde | horde | horde | horde | alliance | alliance | alliance | alliance | alliance | horde | alliance | horde | alliance | horde | horde | alliance | alliance |  |  |  |  |  |  |  |  |  |  |  |  | 		foreverchanges, letto da addon
-1257017	253668	Pattern: Woolen Reagent Bag	vendor	Dani'ill | Borya | Elynna | Ellie Stonebrow | Outfitter Eric | Poranna Snowbraid | Darah | Alexandra Bolero | Antonio Bolero | Boramu | Mahu | Angela Ward | Millie Gregorian | Dominique Stefano | Valdaron | Danielle Zipstitch | Lohgan Eva | Brienna Starglow | Mallen Swain | Rann Flamespinner | Basket of Textile Supplies | Franklin Hamar | Wrahk | Yonada | Jennabink Powerseam | Othesia Evengale | Jun'ha | Sheri Zipstitch | Ghok'kah | Meilosh | Darnall | Captured Servant of Azora | Stitch Pinwizzle | Cowardly Crosby | Xizk Goodstitch | Repair Bot | Vizzklick | Reagent Bot | Taleen Shimmerthread	Darnassus | Orgrimmar | Darnassus | Ironforge | Ironforge | Ironforge | Orgrimmar | Stormwind City | Stormwind City | Thunder Bluff | Thunder Bluff | Undercity | Undercity | Alterac Mountains | Darkshore | Duskwood | Duskwood | Feralas | Hillsbrad Foothills | Loch Modan | Redridge Mountains | Redridge Mountains | The Barrens | The Barrens | Wetlands | Zephras Isle | Arathi Highlands | Duskwood | Dustwallow Marsh | Felwood | Moonglade | Redridge Mountains | Riverglades | Stranglethorn Vale | Stranglethorn Vale | Swamp of Sorrows | Tanaris | Western Plaguelands | Zephras Isle	alliance | horde | alliance | alliance | alliance | alliance | horde | alliance | alliance | horde | horde | horde | horde | alliance | alliance | alliance | alliance | alliance | horde | alliance | horde | alliance | horde | horde | alliance | alliance |  |  |  |  |  |  |  |  |  |  |  |  | 		foreverchanges, letto da addon
+1257013	253665	Pattern: Linen Reagent Bag	vendor	Dani'ill | Borya | Elynna | Ellie Stonebrow | Outfitter Eric | Poranna Snowbraid | Darah | Alexandra Bolero | Antonio Bolero | Boramu | Mahu | Angela Ward | Millie Gregorian | Dominique Stefano | Valdaron | Danielle Zipstitch | Lohgan Eva | Brienna Starglow | Mallen Swain | Rann Flamespinner | Basket of Textile Supplies | Franklin Hamar | Wrahk | Yonada | Reagent Bot | Jennabink Powerseam | Othesia Evengale | Repair Bot | Jun'ha | Sheri Zipstitch | Ghok'kah | Meilosh | Darnall | Captured Servant of Azora | Stitch Pinwizzle | Cowardly Crosby | Xizk Goodstitch | Vizzklick | Taleen Shimmerthread	Darnassus | Orgrimmar | Darnassus | Ironforge | Ironforge | Ironforge | Orgrimmar | Stormwind City | Stormwind City | Thunder Bluff | Thunder Bluff | Undercity | Undercity | Alterac Mountains | Darkshore | Duskwood | Duskwood | Feralas | Hillsbrad Foothills | Loch Modan | Redridge Mountains | Redridge Mountains | The Barrens | The Barrens | Westfall | Wetlands | Zephras Isle |  | Arathi Highlands | Duskwood | Dustwallow Marsh | Felwood | Moonglade | Redridge Mountains | Riverglades | Stranglethorn Vale | Stranglethorn Vale | Tanaris | Zephras Isle	alliance | horde | alliance | alliance | alliance | alliance | horde | alliance | alliance | horde | horde | horde | horde | alliance | alliance | alliance | alliance | alliance | horde | alliance | horde | alliance | horde | horde | alliance | alliance | alliance |  |  |  |  |  |  |  |  |  |  |  | 		foreverchanges, letto da addon
+1257017	253668	Pattern: Woolen Reagent Bag	vendor	Dani'ill | Borya | Elynna | Ellie Stonebrow | Outfitter Eric | Poranna Snowbraid | Darah | Alexandra Bolero | Antonio Bolero | Boramu | Mahu | Angela Ward | Millie Gregorian | Dominique Stefano | Valdaron | Danielle Zipstitch | Lohgan Eva | Brienna Starglow | Mallen Swain | Rann Flamespinner | Basket of Textile Supplies | Franklin Hamar | Wrahk | Yonada | Reagent Bot | Jennabink Powerseam | Othesia Evengale | Repair Bot | Jun'ha | Sheri Zipstitch | Ghok'kah | Meilosh | Darnall | Captured Servant of Azora | Stitch Pinwizzle | Cowardly Crosby | Xizk Goodstitch | Vizzklick | Taleen Shimmerthread	Darnassus | Orgrimmar | Darnassus | Ironforge | Ironforge | Ironforge | Orgrimmar | Stormwind City | Stormwind City | Thunder Bluff | Thunder Bluff | Undercity | Undercity | Alterac Mountains | Darkshore | Duskwood | Duskwood | Feralas | Hillsbrad Foothills | Loch Modan | Redridge Mountains | Redridge Mountains | The Barrens | The Barrens | Westfall | Wetlands | Zephras Isle |  | Arathi Highlands | Duskwood | Dustwallow Marsh | Felwood | Moonglade | Redridge Mountains | Riverglades | Stranglethorn Vale | Stranglethorn Vale | Tanaris | Zephras Isle	alliance | horde | alliance | alliance | alliance | alliance | horde | alliance | alliance | horde | horde | horde | horde | alliance | alliance | alliance | alliance | alliance | horde | alliance | horde | alliance | horde | horde | alliance | alliance | alliance |  |  |  |  |  |  |  |  |  |  |  | 		foreverchanges, letto da addon
 1257370	253890	Pattern: Pristine Boots	vendor	Mivin Shadowweave | Jim'bek	Redridge Mountains | The Barrens	alliance | horde		foreverchanges, letto da db
 1257371	253892	Pattern: Silky Boots	vendor	Mivin Shadowweave | Jim'bek	Redridge Mountains | The Barrens	alliance | horde		foreverchanges, letto da db
 1257372	253894	Pattern: Flame Boots	vendor	Mivin Shadowweave | Jim'bek	Redridge Mountains | The Barrens	alliance | horde		foreverchanges, letto da db
@@ -548,6 +551,8 @@ spellId	recipeItemId	name	sourceKind	npcName	zone	faction	worldDrop	notes
 1257486	254122	Pattern: Earthenweave Vest	drop	Suffering Highborne	Winterspring			foreverchanges, letto da addon
 1257487	254124	Pattern: Runecloth Cuffs	vendor	Pexmit	Mount Hyjal			foreverchanges, letto da addon
 1257488	254126	Pattern: Earthenweave Leggings	drop	Irontree Stomper	Felwood			foreverchanges, letto da addon
+1257489	254128	Pattern: Ghostweave Mantle	drop	Dreadmaul Warlock	Blasted Lands			foreverchanges, letto da addon
+1257490	254130	Pattern: Ghostweave Boots	drop	Plague Ravager	Eastern Plaguelands			foreverchanges, letto da addon
 1257491	254132	Pattern: Earthenweave Cuffs	drop	Tortured Druid	Silithus			foreverchanges, letto da addon
 1257494	254138	Pattern: Earthenweave Crown	drop	Searing Ghoul	Western Plaguelands			foreverchanges, letto da addon
 12587	10601	Schematic: Bright-Eye Goggles	worldDrop				true	foreverchanges, letto da addon
@@ -586,8 +591,10 @@ spellId	recipeItemId	name	sourceKind	npcName	zone	faction	worldDrop	notes
 1266924	264221	Schematic: Gnomish Army Knife	vendor	Fritz Fizzle | Fizzlefuse	Redridge Mountains | The Barrens	alliance | horde		foreverchanges, letto da db
 1266925	264222	Schematic: Loot-A-Rang	vendor	Fritz Fizzle | Fizzlefuse	Redridge Mountains | The Barrens	alliance | horde		foreverchanges, letto da db
 1266927	264224	Schematic: SAF-T Clever Dynamite	drop	Firegut Ogre	Burning Steppes			foreverchanges, letto da addon
+1266928	264225	Schematic: EZ-Thro Shell	drop	Deadwind Warlock	Deadwind Pass			foreverchanges, letto da addon
 1266929	264226	Schematic: EZ-Thro Thorium Grenade	drop	Scourge Guard	Eastern Plaguelands			foreverchanges, letto da addon
 1266931	264228	Schematic: EZ-Thro Mana Bomb	drop	Jaedenar Legionnaire	Felwood			foreverchanges, letto da addon
+1266934	264231	Schematic: EZ and SAF Field Transporter: Mt. Hyjal	drop	Blackmaw Headhunter	Azshara			foreverchanges, letto da addon
 1266935	264232	Schematic: Ultrasafe Rechargeable Battery	vendor	Fritz Fizzle | Fizzlefuse	Redridge Mountains | The Barrens	alliance | horde		foreverchanges, letto da db
 1266936	264233	Schematic: Dimensional Transporter: Mt. Hyjal	vendor	Pexmit	Mount Hyjal			foreverchanges, letto da addon
 1266937	264234	Schematic: Gnomish Poultryizer	vendor	Fritz Fizzle | Fizzlefuse	Redridge Mountains | The Barrens	alliance | horde		foreverchanges, letto da db
@@ -673,6 +680,18 @@ spellId	recipeItemId	name	sourceKind	npcName	zone	faction	worldDrop	notes
 1297123	275583	Pattern: Swarmtender's Gloves	vendor	Mishta	Silithus			foreverchanges, letto da addon
 1297124	275584	Pattern: Swarmtender's Cord	vendor	Mishta	Silithus			foreverchanges, letto da addon
 1297125	275585	Pattern: Swarmtender's Footpads	vendor	Mishta	Silithus			foreverchanges, letto da addon
+1297126	275586	Pattern: Bileblister Claws	vendor	Aendel Windspear	Silithus			foreverchanges, letto da addon
+1297127	275587	Pattern: Bileblister Girdle	vendor	Aendel Windspear	Silithus			foreverchanges, letto da addon
+1297128	275588	Pattern: Bileblister Boots	vendor	Aendel Windspear	Silithus			foreverchanges, letto da addon
+1297129	275589	Pattern: Hivethrasher's Claws	vendor	Aendel Windspear	Silithus			foreverchanges, letto da addon
+1297130	275590	Pattern: Hivethrasher's Girdle	vendor	Aendel Windspear	Silithus			foreverchanges, letto da addon
+1297131	275591	Pattern: Hivethrasher's Boots	vendor	Aendel Windspear	Silithus			foreverchanges, letto da addon
+1297132	275592	Pattern: Scalegut Clenchers	vendor	Aendel Windspear	Silithus			foreverchanges, letto da addon
+1297133	275593	Pattern: Scalegut Belt	vendor	Aendel Windspear	Silithus			foreverchanges, letto da addon
+1297134	275594	Pattern: Scalegut Treaders	vendor	Aendel Windspear	Silithus			foreverchanges, letto da addon
+1297135	275595	Pattern: Broodwatcher's Clenchers	vendor	Aendel Windspear	Silithus			foreverchanges, letto da addon
+1297136	275596	Pattern: Broodwatcher's Belt	vendor	Aendel Windspear	Silithus			foreverchanges, letto da addon
+1297137	275597	Pattern: Broodwatcher's Treaders	vendor	Aendel Windspear	Silithus			foreverchanges, letto da addon
 1297138	275598	Plans: Goregasher Grips	vendor	Vargus	Silithus			foreverchanges, letto da addon
 1297139	275599	Plans: Goregasher Support	vendor	Vargus	Silithus			foreverchanges, letto da addon
 1297140	275600	Plans: Goregasher Stompers	vendor	Vargus	Silithus			foreverchanges, letto da addon
@@ -760,7 +779,7 @@ spellId	recipeItemId	name	sourceKind	npcName	zone	faction	worldDrop	notes
 1308185	280327	Schematic: Stuckbutton Goggles	vendor	Fritz Fizzle | Fizzlefuse	Redridge Mountains | The Barrens	alliance | horde		foreverchanges, letto da db
 1308186	280328	Schematic: Dented Goggles	vendor	Fritz Fizzle | Fizzlefuse	Redridge Mountains | The Barrens	alliance | horde		foreverchanges, letto da db
 1317270	284870	Schematic: Unsanctified Grenade	drop	Crushridge Warmonger	Alterac Mountains			foreverchanges, letto da addon
-1317279	284871	Recipe: Transmute Legionite	drop	Mazzogore the Weak | Felguard Sentinel	Mount Hyjal | Mount Hyjal			foreverchanges, letto da addon
+1317279	284871	Recipe: Transmute Legionite	drop	Mazzogore | Felguard Sentinel	Mount Hyjal | Mount Hyjal			foreverchanges, letto da addon
 1317958	285285	Schematic: Satchel of Copper Bombs	vendor	Fritz Fizzle | Fizzlefuse	Redridge Mountains | The Barrens	alliance | horde		foreverchanges, letto da db
 1317959	285286	Schematic: Satchel of Bronze Bombs	vendor	Fritz Fizzle | Fizzlefuse	Redridge Mountains | The Barrens	alliance | horde		foreverchanges, letto da db
 1317960	285287	Schematic: Satchel of Iron Bombs	vendor	Fritz Fizzle | Fizzlefuse	Redridge Mountains | The Barrens	alliance | horde		foreverchanges, letto da db
@@ -784,7 +803,7 @@ spellId	recipeItemId	name	sourceKind	npcName	zone	faction	worldDrop	notes
 15935	12226	Recipe: Crispy Bat Wing	vendor	Abigail Shiel	Tirisfal Glades	horde		foreverchanges, letto da addon
 15973	12261	Plans: Searing Golden Blade	drop	Adolescent Whelp | Boulderfist Magus | Gritjaw Basilisk	Swamp of Sorrows | Arathi Highlands | Desolace			foreverchanges, letto da classic
 16642	12682	Plans: Thorium Armor	worldDrop				true	foreverchanges, letto da addon
-16643	12683	Plans: Thorium Belt	drop	Scarlet Executioner | Uhk'loc | Felpaw Scavenger | Lord Banehollow	Western Plaguelands | Un'Goro Crater | Felwood | Felwood			foreverchanges, letto da addon
+16643	12683	Plans: Thorium Belt	drop	Scarlet Executioner | Uhk'loc | Scarlet Priest | Lord Banehollow | Felpaw Scavenger	Western Plaguelands | Un'Goro Crater | Western Plaguelands | Felwood | Felwood			foreverchanges, letto da addon
 16644	12684	Plans: Thorium Bracers	worldDrop				true	foreverchanges, letto da addon
 16645	12685	Plans: Radiant Belt	drop	Anguished Highborne | Arkkoran Oracle | Black Dragonspawn	Winterspring | Azshara | Burning Steppes			foreverchanges, letto da classic
 16646	12687	Plans: Imperial Plate Shoulders	quest	Imperial Plate Shoulders				foreverchanges, letto da classic
@@ -793,7 +812,7 @@ spellId	recipeItemId	name	sourceKind	npcName	zone	faction	worldDrop	notes
 16649	12690	Plans: Imperial Plate Bracers	quest	Imperial Plate Bracer				foreverchanges, letto da classic
 16650	12691	Pattern: Wildthorn Mail	worldDrop				true	foreverchanges, letto da addon
 16651	12692	Plans: Thorium Shield Spike	drop	Angerclaw Mauler | Black Dragonspawn | Black Wyrmkin	Felwood | Burning Steppes | Burning Steppes			foreverchanges, letto da classic
-16652	12693	Plans: Thorium Boots	drop	Gorishi Hive Guard | Foreman Jerris | Dreamstalker | Spectral Attendant | Deadwood Den Watcher	Un'Goro Crater | Western Plaguelands | Ashenvale | Western Plaguelands | Felwood			foreverchanges, letto da addon
+16652	12693	Plans: Thorium Boots	drop	Xavathras | Gorishi Hive Guard | Foreman Jerris | Dreamstalker | Jaedenar Adept | Spectral Attendant | Tar Lurker | Deadwood Den Watcher	Felwood | Un'Goro Crater | Western Plaguelands | Ashenvale | Felwood | Western Plaguelands | Un'Goro Crater | Felwood			foreverchanges, letto da addon
 16653	12694	Plans: Thorium Helm	worldDrop				true	foreverchanges, letto da addon
 16654	12695	Plans: Radiant Gloves	worldDrop				true	foreverchanges, letto da addon
 16655	12699	Plans: Fiery Plate Gauntlets	quest	Fiery Plate Gauntlets				foreverchanges, letto da classic
@@ -830,6 +849,7 @@ spellId	recipeItemId	name	sourceKind	npcName	zone	faction	worldDrop	notes
 16988	12833	Plans: Hammer of the Titans	drop	Maleki the Pallid	Stratholme			foreverchanges, letto da classic
 16990	12834	Plans: Arcanite Champion	drop	Goraluk Anvilcrack	Blackrock Spire			foreverchanges, letto da classic
 16991	12835	Plans: Annihilator	drop	Quartermaster Zigris	Blackrock Spire			foreverchanges, letto da classic
+16992	12836	Plans: Frostguard	drop	Foreman Marcrid	Western Plaguelands			foreverchanges, letto da addon
 16993	12837	Plans: Masterwork Stormhammer	drop	Goraluk Anvilcrack	Blackrock Spire			foreverchanges, letto da classic
 16994	12838	Plans: Arcanite Reaper	drop	Bannok Grimaxe	Blackrock Spire			foreverchanges, letto da classic
 16995	12839	Plans: Heartseeker	drop	Cannon Master Willey	Stratholme			foreverchanges, letto da classic
@@ -842,21 +862,22 @@ spellId	recipeItemId	name	sourceKind	npcName	zone	faction	worldDrop	notes
 17560	13483	Recipe: Transmute Fire to Earth	vendor	Plugger Spazzring	Blackrock Depths			foreverchanges, letto da classic
 17561	13484	Recipe: Transmute Earth to Water	vendor	Meilosh	Felwood			foreverchanges, letto da addon
 17562	13485	Recipe: Transmute Water to Air	vendor	Magnus Frostwake	Western Plaguelands			foreverchanges, letto da addon
-17563	13486	Recipe: Transmute Undeath to Water	drop	Living Blaze | Angerclaw Grizzly | Arkkoran Pincer | Black Broodling	Un'Goro Crater | Felwood | Azshara | Burning Steppes			foreverchanges, letto da addon
+17563	13486	Recipe: Transmute Undeath to Water	worldDrop				true	foreverchanges, letto da addon
 17564	13487	Recipe: Transmute Water to Undeath	drop	Angerclaw Mauler | Black Broodling | Black Dragonspawn	Felwood | Burning Steppes | Burning Steppes			foreverchanges, letto da classic
 17565	13488	Recipe: Transmute Life to Earth	drop	Anguished Highborne | Black Dragonspawn | Black Wyrmkin	Winterspring | Burning Steppes | Burning Steppes			foreverchanges, letto da classic
 17566	13489	Recipe: Transmute Earth to Life	drop	Anguished Highborne | Blackrock Slayer | Blighted Zombie	Winterspring | Burning Steppes | Western Plaguelands			foreverchanges, letto da classic
 17570	13490	Recipe: Greater Stoneshield Potion	worldDrop				true	foreverchanges, letto da addon
-17571	13491	Recipe: Elixir of the Mongoose	drop	Jadefire Rogue | Legashi Rogue	Felwood | Azshara			foreverchanges, letto da classic
+17571	13491	Recipe: Elixir of the Mongoose	drop	Jadefire Rogue | Legashi Rogue | Legashi Blackguard	Felwood | Azshara | Azshara			foreverchanges, letto da addon
 17572	13492	Recipe: Purification Potion	drop	Lethlas | Rak'shiri | Crimson Courier	Feralas | Winterspring | Eastern Plaguelands			foreverchanges, letto da classic
 17573	13493	Recipe: Greater Arcane Elixir	drop	Angerclaw Grizzly | Blighted Horror | Blighted Zombie	Felwood | Eastern Plaguelands | Western Plaguelands			foreverchanges, letto da classic
 17574	13494	Recipe: Greater Fire Protection Potion	drop	Firebrand Invoker | Firebrand Pyromancer	Blackrock Spire | Blackrock Spire			foreverchanges, letto da classic
 17575	13495	Recipe: Greater Frost Protection Potion	drop	Frostmaul Giant	Winterspring			foreverchanges, letto da classic
 17576	13496	Recipe: Greater Nature Protection Potion	drop	Rotting Behemoth | Decaying Horror	Western Plaguelands | Western Plaguelands			foreverchanges, letto da classic
 17577	13497	Recipe: Greater Arcane Protection Potion	drop	Cobalt Mageweaver	Winterspring			foreverchanges, letto da classic
+17578	13499	Recipe: Greater Shadow Protection Potion	drop	Shadowmage	Eastern Plaguelands			foreverchanges, letto da addon
 17579	13500	Recipe: Greater Holy Protection Potion	drop	Scarlet Alchemist	Scarlet Enclave			foreverchanges, letto da db
 17580	13501	Recipe: Major Mana Potion	vendor	Magnus Frostwake	Western Plaguelands			foreverchanges, letto da addon
-17634	13518	Recipe: Flask of Petrification	drop	Frostmaul Giant | Chieftain Bloodmaw | Cobalt Scalebane	Winterspring | Felwood | Winterspring			foreverchanges, letto da classic
+17634	13518	Recipe: Flask of Petrification	drop	Carrion Lurker | Blackmaw Berserker | Frostmaul Giant | Chieftain Bloodmaw | Cobalt Scalebane	Western Plaguelands | Azshara | Winterspring | Felwood | Winterspring			foreverchanges, letto da addon
 17635	13519	Recipe: Flask of the Titans	drop	General Drakkisath	Blackrock Spire			foreverchanges, letto da classic
 17636	13520	Recipe: Flask of Distilled Wisdom	vendor	Pix Xizzix	Stranglethorn Vale			foreverchanges, letto da db
 17637	13521	Recipe: Flask of Supreme Power	drop	Ras Frostwhisper	Scholomance			foreverchanges, letto da classic
@@ -877,11 +898,11 @@ spellId	recipeItemId	name	sourceKind	npcName	zone	faction	worldDrop	notes
 18405	14468	Pattern: Runecloth Bag	vendor	Qia	Winterspring			foreverchanges, letto da addon
 18405	14468	Pattern: Runecloth Bag	drop	Ice Thistle Yeti	Winterspring			foreverchanges, letto da addon
 18406	14469	Pattern: Runecloth Robe	vendor	Darnall	Moonglade			foreverchanges, letto da addon
-18407	14470	Pattern: Runecloth Tunic	drop	Anvilrage Warden | Emerald Ooze | Vilebranch Soothsayer | Gordok Enforcer | Clunk	Searing Gorge | The Hinterlands | The Hinterlands | Feralas | Searing Gorge			foreverchanges, letto da addon
+18407	14470	Pattern: Runecloth Tunic	drop	Emerald Ooze | Gordok Enforcer | Vilebranch Soothsayer | Clunk | Anvilrage Warden	The Hinterlands | Feralas | The Hinterlands | Searing Gorge | Searing Gorge			foreverchanges, letto da addon
 18408	14471	Pattern: Cindercloth Vest	drop	Twilight Fire Guard	Searing Gorge			foreverchanges, letto da classic
 18409	14472	Pattern: Runecloth Cloak	vendor	Darnall	Moonglade			foreverchanges, letto da addon
 18410	14473	Pattern: Ghostweave Belt	drop	Lingering Highborne	Azshara			foreverchanges, letto da classic
-18411	14474	Pattern: Frostweave Gloves	drop	Ashmane Boar | High Priestess Hai'watna | Tick | Warlord Krellian	Blasted Lands | Stranglethorn Vale | Tanaris | Azshara			foreverchanges, letto da addon
+18411	14474	Pattern: Frostweave Gloves	worldDrop				true	foreverchanges, letto da addon
 18412	14476	Pattern: Cindercloth Gloves	drop	Twilight Fire Guard	Searing Gorge			foreverchanges, letto da classic
 18413	14477	Pattern: Ghostweave Gloves	drop	Lingering Highborne | Unseen Servant	Azshara | Eastern Plaguelands			foreverchanges, letto da classic
 18414	14478	Pattern: Brightcloth Robe	worldDrop				true	foreverchanges, letto da addon
@@ -894,17 +915,17 @@ spellId	recipeItemId	name	sourceKind	npcName	zone	faction	worldDrop	notes
 18421	14485	Pattern: Wizardweave Leggings	drop	Dark Summoner	Eastern Plaguelands			foreverchanges, letto da classic
 18422	14486	Pattern: Cloak of Fire	drop	Overmaster Pyron	Searing Gorge			foreverchanges, letto da classic
 18423	14488	Pattern: Runecloth Boots	vendor	Darnall	Moonglade			foreverchanges, letto da addon
-18424	14489	Pattern: Frostweave Pants	drop	Malfunctioning Reaver | Scarlet Judge | Uhk'loc | Frenzied Pterrordax	Burning Steppes | Western Plaguelands | Un'Goro Crater | Un'Goro Crater			foreverchanges, letto da addon
+18424	14489	Pattern: Frostweave Pants	drop	Malfunctioning Reaver | Scarlet Judge | Uhk'loc | Pterrordax | War Reaver | Frenzied Pterrordax	Burning Steppes | Western Plaguelands | Un'Goro Crater | Un'Goro Crater | Burning Steppes | Un'Goro Crater			foreverchanges, letto da addon
 18434	14490	Pattern: Cindercloth Pants	drop	Thaurissan Firewalker	Burning Steppes			foreverchanges, letto da classic
 18436	14493	Pattern: Robe of Winter Night	drop	Cobalt Mageweaver	Winterspring			foreverchanges, letto da classic
-18437	14492	Pattern: Felcloth Boots	drop	Demetria | Nethergarde Elite | Winterfall Den Watcher | Chillwind Chimaera | Cyclone Warrior	Eastern Plaguelands | Blasted Lands | Winterspring | Winterspring | Silithus			foreverchanges, letto da addon
+18437	14492	Pattern: Felcloth Boots	worldDrop				true	foreverchanges, letto da addon
 18438	14491	Pattern: Runecloth Pants	worldDrop				true	foreverchanges, letto da addon
 18439	14494	Pattern: Brightcloth Pants	worldDrop				true	foreverchanges, letto da addon
 18440	14497	Pattern: Mooncloth Leggings	drop	Black Wyrmkin | Blackrock Slayer | Blackrock Warlock	Burning Steppes | Burning Steppes | Burning Steppes			foreverchanges, letto da classic
 18441	14495	Pattern: Ghostweave Pants	drop	Spectral Citizen	Stratholme			foreverchanges, letto da classic
 18442	14496	Pattern: Felcloth Hood	worldDrop				true	foreverchanges, letto da addon
 18444	14498	Pattern: Runecloth Headband	worldDrop				true	foreverchanges, letto da addon
-18445	14499	Pattern: Mooncloth Bag	drop	Hive'Regal Burrower | General Colbatann | Manaclaw	Silithus | Winterspring | Winterspring			foreverchanges, letto da classic
+18445	14499	Pattern: Mooncloth Bag	drop	Hive'Regal Burrower | Blood Elf Defender | General Colbatann | Vilebranch Berserker | Vilebranch Aman'zasi Guard | Manaclaw	Silithus | Azshara | Winterspring | The Hinterlands | The Hinterlands | Winterspring			foreverchanges, letto da addon
 18446	14500	Pattern: Wizardweave Robe	drop	Dark Caster	Eastern Plaguelands			foreverchanges, letto da classic
 18447	14501	Pattern: Mooncloth Vest	drop	Black Dragonspawn | Blackrock Warlock | Blood Elf Reclaimer	Burning Steppes | Burning Steppes | Azshara			foreverchanges, letto da classic
 18448	14507	Pattern: Mooncloth Shoulders	drop	Huntsman Radley | Necromancer | Abomination	Western Plaguelands | Eastern Plaguelands | Eastern Plaguelands			foreverchanges, letto da classic
@@ -913,7 +934,7 @@ spellId	recipeItemId	name	sourceKind	npcName	zone	faction	worldDrop	notes
 18451	14506	Pattern: Felcloth Robe	worldDrop				true	foreverchanges, letto da addon
 18452	14509	Pattern: Mooncloth Circlet	worldDrop				true	foreverchanges, letto da classic
 18453	14508	Pattern: Felcloth Shoulders	worldDrop				true	foreverchanges, letto da addon
-18454	14511	Pattern: Gloves of Spell Mastery	worldDrop				true	foreverchanges, letto da classic
+18454	14511	Pattern: Gloves of Spell Mastery	worldDrop				true	foreverchanges, letto da addon
 18455	14510	Pattern: Bottomless Bag	drop	Dreamroarer | Hive'Regal Hive Lord	Feralas | Silithus			foreverchanges, letto da classic
 18457	14513	Pattern: Robe of the Archmage	drop	Firebrand Pyromancer	Blackrock Spire			foreverchanges, letto da classic
 18458	14514	Pattern: Robe of the Void	drop	Darkmaster Gandling	Scholomance			foreverchanges, letto da db
@@ -925,7 +946,7 @@ spellId	recipeItemId	name	sourceKind	npcName	zone	faction	worldDrop	notes
 19052	15728	Pattern: Wicked Leather Bracers	drop	Legashi Rogue | Legashi Blackguard	Azshara | Azshara			foreverchanges, letto da addon
 19053	15729	Pattern: Chimeric Gloves	vendor	Blimo Gadgetspring	Azshara			foreverchanges, letto da addon
 19054	15730	Pattern: Red Dragonscale Breastplate	drop	General Drakkisath	Blackrock Spire			foreverchanges, letto da classic
-19055	15731	Pattern: Runic Leather Gauntlets	drop	Volchan | Blighthound | Highlord Mastrogonde | Anvilrage Warden | Southsea Dock Worker	Burning Steppes | Eastern Plaguelands | Searing Gorge | Searing Gorge | Tanaris			foreverchanges, letto da addon
+19055	15731	Pattern: Runic Leather Gauntlets	worldDrop				true	foreverchanges, letto da addon
 19059	15732	Pattern: Volcanic Leggings	drop	Firegut Brute	Burning Steppes			foreverchanges, letto da classic
 19060	15733	Pattern: Green Dragonscale Leggings	drop	Murk Worm	The Temple of Atal'Hakkar			foreverchanges, letto da db
 19061	15734	Pattern: Living Shoulders	vendor	Pratt McGrubben | Jangdor Swiftstrider	Feralas | Feralas	alliance | horde		foreverchanges, letto da classic
@@ -935,11 +956,11 @@ spellId	recipeItemId	name	sourceKind	npcName	zone	faction	worldDrop	notes
 19064	15738	Pattern: Heavy Scorpid Gauntlets	drop	Blackrock Soldier	Burning Steppes			foreverchanges, letto da classic
 19065	15739	Pattern: Runic Leather Bracers	drop	Jaedenar Cultist	Felwood			foreverchanges, letto da classic
 19066	15740	Pattern: Frostsaber Boots	vendor	Qia	Winterspring			foreverchanges, letto da addon
-19067	15741	Pattern: Stormshroud Pants	vendor	Leonard Porter | Werg Thickblade	Western Plaguelands | Tirisfal Glades	alliance | horde		foreverchanges, letto da classic
+19067	15741	Pattern: Stormshroud Pants	vendor	Leonard Porter | Werg Thickblade	Western Plaguelands | Tirisfal Glades	alliance | horde		foreverchanges, letto da addon
 19068	15742	Pattern: Warbear Harness	drop	Teremus the Devourer | Devilsaur | Blackrock Worg	Blasted Lands | Un'Goro Crater | Burning Steppes			foreverchanges, letto da classic
-19070	15743	Pattern: Heavy Scorpid Belt	drop	High General Abbendis | Twilight Geolord | Black Wyrmkin | Spellmaw | Rak'shiri	Eastern Plaguelands | Silithus | Burning Steppes | Winterspring | Winterspring			foreverchanges, letto da addon
+19070	15743	Pattern: Heavy Scorpid Belt	worldDrop				true	foreverchanges, letto da addon
 19071	15744	Pattern: Wicked Leather Headband	drop	Jadefire Trickster	Felwood			foreverchanges, letto da classic
-19072	15745	Pattern: Runic Leather Belt	drop	Rustleaf Fox | Emeraldon Oracle | Volchan | Hive'Zora Tunneler	Mount Hyjal | Ashenvale | Burning Steppes | Silithus			foreverchanges, letto da addon
+19072	15745	Pattern: Runic Leather Belt	worldDrop				true	foreverchanges, letto da addon
 19073	15746	Pattern: Chimeric Leggings	worldDrop				true	foreverchanges, letto da addon
 19074	15747	Pattern: Frostsaber Leggings	drop	Winterfall Den Watcher	Winterspring			foreverchanges, letto da classic
 19075	15748	Pattern: Heavy Scorpid Leggings	drop	Blackrock Slayer	Burning Steppes			foreverchanges, letto da classic
@@ -949,10 +970,11 @@ spellId	recipeItemId	name	sourceKind	npcName	zone	faction	worldDrop	notes
 19078	15752	Pattern: Living Leggings	drop	Deadwood Shaman	Felwood			foreverchanges, letto da classic
 19079	15753	Pattern: Stormshroud Armor	drop	Arkkoran Oracle	Azshara			foreverchanges, letto da classic
 19080	20254	Pattern: Warbear Woolies	vendor	Meilosh	Felwood			foreverchanges, letto da addon
-19081	15755	Pattern: Chimeric Vest	drop	Scarlet Executioner | Pathstrider | Blighted Zombie | Blackmaw Headhunter | Caravan Master Tset | Strashaz Myrmidon	Western Plaguelands | Eastern Plaguelands | Western Plaguelands | Azshara | Azshara | Dustwallow Marsh			foreverchanges, letto da addon
+19081	15755	Pattern: Chimeric Vest	worldDrop				true	foreverchanges, letto da addon
 19082	15756	Pattern: Runic Leather Headband	vendor	Jase Farlane	Eastern Plaguelands			foreverchanges, letto da addon
 19083	15757	Pattern: Wicked Leather Pants	worldDrop				true	foreverchanges, letto da addon
-19084	15758	Pattern: Devilsaur Gauntlets	vendor	Nergal	Un'Goro Crater			foreverchanges, letto da classic
+19084	15758	Pattern: Devilsaur Gauntlets	vendor	Nergal	Un'Goro Crater			foreverchanges, letto da addon
+19084	15758	Pattern: Devilsaur Gauntlets	drop	Devilsaur	Un'Goro Crater			foreverchanges, letto da addon
 19085	15759	Pattern: Black Dragonscale Breastplate	vendor	Plugger Spazzring	Blackrock Depths			foreverchanges, letto da classic
 19086	15760	Pattern: Ironfeather Breastplate	drop	Vilebranch Hideskinner	The Hinterlands			foreverchanges, letto da classic
 19087	15761	Pattern: Frostsaber Gloves	drop	Winterfall Totemic	Winterspring			foreverchanges, letto da classic
@@ -973,7 +995,7 @@ spellId	recipeItemId	name	sourceKind	npcName	zone	faction	worldDrop	notes
 19107	15781	Pattern: Black Dragonscale Leggings	drop	Anvilrage Captain	Blackrock Depths			foreverchanges, letto da classic
 19790	16041	Schematic: Thorium Grenade	vendor	Gearcutter Cogspinner | Sovik	Ironforge | Orgrimmar	alliance | horde		foreverchanges, letto da addon
 19791	16042	Schematic: Thorium Widget	vendor	Gearcutter Cogspinner | Sovik	Ironforge | Orgrimmar	alliance | horde		foreverchanges, letto da addon
-19792	16043	Schematic: Thorium Rifle	drop	Skullsplitter Beastmaster | Crimson Courier | Obsidion | Mai'Zoth	Stranglethorn Vale | Eastern Plaguelands | Searing Gorge | Stranglethorn Vale			foreverchanges, letto da addon
+19792	16043	Schematic: Thorium Rifle	drop	Skullsplitter Beastmaster | Wave Strider | Crimson Courier | Obsidion | Mai'Zoth	Stranglethorn Vale | Feralas | Eastern Plaguelands | Searing Gorge | Stranglethorn Vale			foreverchanges, letto da addon
 19793	16044	Schematic: Lifelike Mechanical Toad	drop	Highvale Scout | Angerclaw Grizzly | Anguished Highborne | Black Dragonspawn	The Hinterlands | Felwood | Winterspring | Burning Steppes			foreverchanges, letto da addon
 19794	16045	Schematic: Spellpower Goggles Xtreme Plus	drop	Spitelash Siren	Azshara			foreverchanges, letto da classic
 19795	16047	Schematic: Thorium Tube	vendor	Kor'gar | Xizzer Fizzbolt	Riverglades | Winterspring			foreverchanges, letto da addon
@@ -1006,7 +1028,7 @@ spellId	recipeItemId	name	sourceKind	npcName	zone	faction	worldDrop	notes
 2158	2406	Pattern: Fine Leather Boots	worldDrop				true	foreverchanges, letto da addon
 2163	2407	Pattern: White Leather Jerkin	worldDrop				true	foreverchanges, letto da addon
 2164	2408	Pattern: Fine Leather Gloves	worldDrop				true	foreverchanges, letto da addon
-2169	2409	Pattern: Dark Leather Tunic	worldDrop				true	foreverchanges, letto da addon
+2169	2409	Pattern: Dark Leather Tunic	drop	Longsnout | Hogger | Vile Fin Lakestalker | Sickly Refugee | Frostmane Snowstrider | Cracked Golem | Pyrewood Sentry | Undead Dynamiter	Elwynn Forest | Elwynn Forest | Silverpine Forest | Silverpine Forest | Dun Morogh | Darkshore | Silverpine Forest | 			foreverchanges, letto da addon
 21913	17706	Plans: Edge of Winter	drop	Redridge Alpha	Redridge Mountains			foreverchanges, letto da classic
 21923	17709	Recipe: Elixir of Frost Power	drop	Frenzied Plaguehound	Eastern Plaguelands			foreverchanges, letto da classic
 21943	17722	Pattern: Gloves of the Greatfather	drop	Southsea Freebooter	Tanaris			foreverchanges, letto da classic
@@ -1027,7 +1049,7 @@ spellId	recipeItemId	name	sourceKind	npcName	zone	faction	worldDrop	notes
 23068	18648	Schematic: Green Firework	vendor	Crazk Sparks | Gagsprocket	Stranglethorn Vale | The Barrens			foreverchanges, letto da addon
 23069	18650	Schematic: EZ-Thro Dynamite II	vendor	Fizzix Boomshot | Blizrik Buckshot	Riverglades | Tanaris			foreverchanges, letto da addon
 23071	18651	Schematic: Truesilver Transformer	vendor	Mazk Snipeshot	Stranglethorn Vale			foreverchanges, letto da addon
-23077	18652	Schematic: Gyrofreeze Ice Reflector	vendor	Xizzer Fizzbolt	Winterspring			foreverchanges, letto da classic
+23077	18652	Schematic: Gyrofreeze Ice Reflector	vendor	Xizzer Fizzbolt	Winterspring			foreverchanges, letto da addon
 23078	18653	Schematic: Goblin Jumper Cables XL	drop	Plugger Spazzring	Blackrock Depths			foreverchanges, letto da classic
 23080	18656	Schematic: Powerful Seaforium Charge	vendor	Xizzer Fizzbolt	Winterspring			foreverchanges, letto da classic
 23081	18657	Schematic: Hyper-Radiant Flame Reflector	drop	Solakar Flamewreath	Blackrock Spire			foreverchanges, letto da db
@@ -1099,16 +1121,16 @@ spellId	recipeItemId	name	sourceKind	npcName	zone	faction	worldDrop	notes
 2543	728	Recipe: Westfall Stew	vendor	Kendor Kabonka	Stormwind City	alliance		foreverchanges, letto da addon
 2543	728	Recipe: Westfall Stew	quest	Westfall Stew		alliance		foreverchanges, letto da addon
 2545	2698	Recipe: Cooked Crab Claw	vendor	Kendor Kabonka	Stormwind City	alliance		foreverchanges, letto da addon
-2545	2698	Recipe: Cooked Crab Claw	drop	Jai'vhanel | Lord Sinslayer | Greymist Tidehunter | Reef Frenzy | Defias Raider | Pygmy Tide Crawler | Blackwood Pathfinder | Encrusted Tide Crawler	Darkshore | Darkshore | Darkshore | Silverpine Forest | Westfall | Darkshore | Darkshore | Darkshore			foreverchanges, letto da addon
+2545	2698	Recipe: Cooked Crab Claw	drop	Jai'vhanel | Lord Sinslayer | Reef Frenzy | Greymist Tidehunter | Defias Raider | Pygmy Tide Crawler | Blackwood Pathfinder | Encrusted Tide Crawler	Darkshore | Darkshore | Silverpine Forest | Darkshore | Westfall | Darkshore | Darkshore | Darkshore			foreverchanges, letto da addon
 2547	2699	Recipe: Redridge Goulash	vendor	Kendor Kabonka	Stormwind City	alliance		foreverchanges, letto da addon
 2547	2699	Recipe: Redridge Goulash	quest	Redridge Goulash		alliance		foreverchanges, letto da addon
 2548	2700	Recipe: Succulent Pork Ribs	vendor	Kendor Kabonka	Stormwind City	alliance		foreverchanges, letto da addon
-2548	2700	Recipe: Succulent Pork Ribs	drop	Chok'sul | Shanda the Spinner | Lord Condar | Mo'grosh Brute | Snarlflare | Loch Crocolisk | Mountain Buzzard | Mountain Boar	Loch Modan | Loch Modan | Loch Modan | Loch Modan | Redridge Mountains | Loch Modan | Loch Modan | Loch Modan			foreverchanges, letto da addon
+2548	2700	Recipe: Succulent Pork Ribs	drop	Chok'sul | Shanda the Spinner | Lord Condar | Snarlflare | Mo'grosh Brute | Loch Crocolisk | Elder Black Bear | Mountain Buzzard	Loch Modan | Loch Modan | Loch Modan | Redridge Mountains | Loch Modan | Loch Modan | Loch Modan | Loch Modan			foreverchanges, letto da addon
 2549	2701	Recipe: Seasoned Wolf Kabob	vendor	Kendor Kabonka	Stormwind City	alliance		foreverchanges, letto da addon
 2549	2701	Recipe: Seasoned Wolf Kabob	quest	Seasoned Wolf Kabobs		alliance		foreverchanges, letto da addon
 25659	21025	Recipe: Dirge's Kickin' Chimaerok Chops	quest	Dirge's Kickin' Chimaerok Chops				foreverchanges, letto da classic
-25704	21099	Recipe: Smoked Sagefish	vendor	Fyldan | Xen'to | Emrul Riknussun | Erika Tate | Naal Mistrunner | Ronald Burch | Wulan | Derak Nightfall | Micha Yance | Gloria Femmel | Nyoma | Aza'bek | Tarban Hearthgrain | Otho Moji'ko | Derek Odds | Paige | Kalsey Sanden | Fimbo Greasemitz | Miranda Turner | Kelsey Yance | Repair Bot | Qujo | Reagent Bot | Nyalah Brightfire | Zerril Softbreeze	Darnassus | Orgrimmar | Ironforge | Stormwind City | Thunder Bluff | Undercity | Desolace | Hillsbrad Foothills | Hillsbrad Foothills | Redridge Mountains | Teldrassil | The Barrens | The Barrens | The Hinterlands | Alterac Mountains | Alterac Mountains | Redridge Mountains | Riverglades | Riverglades | Stranglethorn Vale | Swamp of Sorrows | The Hinterlands | Western Plaguelands | Zephras Isle | Zephras Isle	alliance | horde | alliance | alliance | horde | horde | horde | horde | alliance | alliance | alliance | horde | horde | horde |  |  |  |  |  |  |  |  |  |  | 		foreverchanges, letto da addon
-25954	21219	Recipe: Sagefish Delight	vendor	Fyldan | Xen'to | Emrul Riknussun | Erika Tate | Naal Mistrunner | Ronald Burch | Wulan | Derak Nightfall | Micha Yance | Gloria Femmel | Nyoma | Aza'bek | Tarban Hearthgrain | Otho Moji'ko | Derek Odds | Paige | Kalsey Sanden | Fimbo Greasemitz | Miranda Turner | Kelsey Yance | Repair Bot | Qujo | Reagent Bot | Nyalah Brightfire | Zerril Softbreeze	Darnassus | Orgrimmar | Ironforge | Stormwind City | Thunder Bluff | Undercity | Desolace | Hillsbrad Foothills | Hillsbrad Foothills | Redridge Mountains | Teldrassil | The Barrens | The Barrens | The Hinterlands | Alterac Mountains | Alterac Mountains | Redridge Mountains | Riverglades | Riverglades | Stranglethorn Vale | Swamp of Sorrows | The Hinterlands | Western Plaguelands | Zephras Isle | Zephras Isle	alliance | horde | alliance | alliance | horde | horde | horde | horde | alliance | alliance | alliance | horde | horde | horde |  |  |  |  |  |  |  |  |  |  | 		foreverchanges, letto da addon
+25704	21099	Recipe: Smoked Sagefish	vendor	Fyldan | Xen'to | Emrul Riknussun | Erika Tate | Naal Mistrunner | Ronald Burch | Wulan | Derak Nightfall | Micha Yance | Gloria Femmel | Nyoma | Aza'bek | Tarban Hearthgrain | Otho Moji'ko | Reagent Bot | Repair Bot | Derek Odds | Paige | Kalsey Sanden | Fimbo Greasemitz | Miranda Turner | Kelsey Yance | Qujo | Nyalah Brightfire | Zerril Softbreeze	Darnassus | Orgrimmar | Ironforge | Stormwind City | Thunder Bluff | Undercity | Desolace | Hillsbrad Foothills | Hillsbrad Foothills | Redridge Mountains | Teldrassil | The Barrens | The Barrens | The Hinterlands | Westfall |  | Alterac Mountains | Alterac Mountains | Redridge Mountains | Riverglades | Riverglades | Stranglethorn Vale | The Hinterlands | Zephras Isle | Zephras Isle	alliance | horde | alliance | alliance | horde | horde | horde | horde | alliance | alliance | alliance | horde | horde | horde | alliance |  |  |  |  |  |  |  |  |  | 		foreverchanges, letto da addon
+25954	21219	Recipe: Sagefish Delight	vendor	Fyldan | Xen'to | Emrul Riknussun | Erika Tate | Naal Mistrunner | Ronald Burch | Wulan | Derak Nightfall | Micha Yance | Gloria Femmel | Nyoma | Aza'bek | Tarban Hearthgrain | Otho Moji'ko | Reagent Bot | Repair Bot | Derek Odds | Paige | Kalsey Sanden | Fimbo Greasemitz | Miranda Turner | Kelsey Yance | Qujo | Nyalah Brightfire | Zerril Softbreeze	Darnassus | Orgrimmar | Ironforge | Stormwind City | Thunder Bluff | Undercity | Desolace | Hillsbrad Foothills | Hillsbrad Foothills | Redridge Mountains | Teldrassil | The Barrens | The Barrens | The Hinterlands | Westfall |  | Alterac Mountains | Alterac Mountains | Redridge Mountains | Riverglades | Riverglades | Stranglethorn Vale | The Hinterlands | Zephras Isle | Zephras Isle	alliance | horde | alliance | alliance | horde | horde | horde | horde | alliance | alliance | alliance | horde | horde | horde | alliance |  |  |  |  |  |  |  |  |  | 		foreverchanges, letto da addon
 26085	21358	Pattern: Soul Pouch	vendor	Stitch Pinwizzle | Vizzklick	Riverglades | Tanaris			foreverchanges, letto da addon
 26277	21547	Recipe: Elixir of Holy Power	drop	Dark Iron Watchman | Dark Iron Slaver | Dark Iron Taskmaster	Searing Gorge | Searing Gorge | Searing Gorge			foreverchanges, letto da classic
 26279	21548	Pattern: Stormshroud Gloves	drop	The Windreaver | Princess Tempestria	Silithus | Winterspring			foreverchanges, letto da db
@@ -1117,7 +1139,7 @@ spellId	recipeItemId	name	sourceKind	npcName	zone	faction	worldDrop	notes
 26442	21738	Schematic: Firework Launcher	quest	Firework Launcher				foreverchanges, letto da classic
 26443	21737	Schematic: Cluster Launcher	quest	Cluster Launcher				foreverchanges, letto da classic
 2667	2881	Plans: Runed Copper Breastplate	worldDrop				true	foreverchanges, letto da addon
-2673	5578	Plans: Silvered Bronze Breastplate	worldDrop				true	foreverchanges, letto da addon
+2673	5578	Plans: Silvered Bronze Breastplate	drop	Blackfathom Tide Priestess | Carnivous the Breaker | Hecklefang Stalker | Murloc Tidehunter | Stonesplinter Digger | Grizzled Thistle Bear | Razorfen Servitor | Swiftmane	 | Darkshore | The Barrens | Westfall | Loch Modan | Darkshore | The Barrens | The Barrens			foreverchanges, letto da addon
 27586	22219	Plans: Jagged Obsidian Shield	vendor	Lieutenant General Andorov	Ruins of Ahn'Qiraj			foreverchanges, letto da db
 27587	22222	Plans: Thick Obsidian Breastplate	drop	The Prophet Skeram	Ahn'Qiraj Temple			foreverchanges, letto da classic
 27589	22220	Plans: Black Grasp of the Destroyer	drop	Moam	Ruins of Ahn'Qiraj			foreverchanges, letto da classic
@@ -1125,7 +1147,7 @@ spellId	recipeItemId	name	sourceKind	npcName	zone	faction	worldDrop	notes
 27658	22307	Pattern: Enchanted Mageweave Pouch	vendor	Vaean | Kithas | Tilli Thistlefuzz | Jessara Cordell | Nata Dawnstrider | Thaddeus Webb | Crate of Enchanting Supplies | Leo Sarn | Lilly | Kania | Nasalanna Windsinger	Darnassus | Orgrimmar | Ironforge | Stormwind City | Thunder Bluff | Undercity | Redridge Mountains | Silverpine Forest | Silverpine Forest | Silithus | Zephras Isle	alliance | horde | alliance | alliance | horde | horde | horde | horde | horde |  | 		foreverchanges, letto da addon
 27659	22308	Pattern: Enchanted Runecloth Bag	vendor	Kania	Silithus			foreverchanges, letto da addon
 27660	22309	Pattern: Big Bag of Enchantment	drop	Magister Kalendris	Dire Maul			foreverchanges, letto da classic
-27724	22310	Pattern: Cenarion Herb Bag	vendor	Mishta	Silithus			foreverchanges, letto da classic
+27724	22310	Pattern: Cenarion Herb Bag	vendor	Mishta	Silithus			foreverchanges, letto da addon
 27725	22312	Pattern: Satchel of Cenarius	vendor	Mishta	Silithus			foreverchanges, letto da classic
 27829	22388	Plans: Titanic Leggings	drop	Hive'Zora Reaver	Silithus			foreverchanges, letto da classic
 27830	22390	Plans: Persuader	worldDrop				true	foreverchanges, letto da classic
@@ -1137,18 +1159,18 @@ spellId	recipeItemId	name	sourceKind	npcName	zone	faction	worldDrop	notes
 28480	22774	Pattern: Sylvan Vest	vendor	Mishta	Silithus			foreverchanges, letto da classic
 28481	22773	Pattern: Sylvan Crown	vendor	Mishta	Silithus			foreverchanges, letto da classic
 28482	22772	Pattern: Sylvan Shoulders	vendor	Mishta	Silithus			foreverchanges, letto da classic
-3172	3393	Recipe: Minor Magic Resistance Potion	worldDrop				true	foreverchanges, letto da addon
+3172	3393	Recipe: Minor Magic Resistance Potion	drop	Ravenclaw Servant | Deviate Coiler | Gogger Rock Keeper | Hannah Bladeleaf | Undead Excavator | Grawmug | Windshear Digger | Rocklance	Silverpine Forest |  | Stonetalon Mountains | The Barrens |  | Loch Modan | Stonetalon Mountains | The Barrens			foreverchanges, letto da addon
 3174	3394	Recipe: Potion of Poison Cleansing	drop	Dal Bloodclaw | Hagg Taurenbane | Lake Thresher	Ashenvale | The Barrens | Redridge Mountains			foreverchanges, letto da classic
 3175	3395	Recipe: Limited Invulnerability Potion	worldDrop				true	foreverchanges, letto da addon
 3188	6211	Recipe: Elixir of Ogre's Strength	drop	Splinter Fist Firemonger | Mudsnout Shaman | Ro'Bark | Splinter Fist Fire Weaver | Thistlefur Den Watcher | Deviate Lurker | Grimtotem Geomancer | Young Black Ravager	Duskwood | Hillsbrad Foothills | Hillsbrad Foothills | Duskwood | Ashenvale |  | Thousand Needles | Duskwood			foreverchanges, letto da addon
 3230	2553	Recipe: Elixir of Minor Agility	worldDrop				true	foreverchanges, letto da addon
 3295	2883	Plans: Deadly Bronze Poniard	worldDrop				true	foreverchanges, letto da addon
-3297	3608	Plans: Mighty Iron Hammer	worldDrop				true	foreverchanges, letto da addon
+3297	3608	Plans: Mighty Iron Hammer	drop	Blackrock Scout | Deviate Stinglash | Blackrock Sentry | Deviate Creeper | Blackrock Shadowcaster | Marcus Bel | Defias Night Blade | Dalaran Wizard	Redridge Mountains |  | Redridge Mountains |  | Redridge Mountains | The Barrens | Duskwood | Silverpine Forest			foreverchanges, letto da addon
 3321	3609	Plans: Copper Chain Vest	worldDrop				true	foreverchanges, letto da addon
 3321	3609	Plans: Copper Chain Vest	quest	Supplying the Front		alliance		foreverchanges, letto da addon
 3325	3610	Plans: Gemmed Copper Gauntlets	worldDrop				true	foreverchanges, letto da addon
 3330	2882	Plans: Silvered Bronze Shoulders	worldDrop				true	foreverchanges, letto da addon
-3334	3611	Plans: Green Iron Boots	drop	Ursangous | Gobbler | Silithid Swarmer | Wetlands Crocolisk | Bloodfury Ripper | Fallenroot Satyr | Pridewing Wyvern | Nal'taszar	Ashenvale | Wetlands | The Barrens | Wetlands | Stonetalon Mountains |  | Stonetalon Mountains | Stonetalon Mountains			foreverchanges, letto da addon
+3334	3611	Plans: Green Iron Boots	drop	Ursangous | Gobbler | Silithid Swarmer | Bloodfury Ripper | Wetlands Crocolisk | Fallenroot Satyr | Dragonmaw Soulbinder | Pridewing Wyvern	Ashenvale | Wetlands | The Barrens | Stonetalon Mountains | Wetlands |  | Wetlands | Stonetalon Mountains			foreverchanges, letto da addon
 3336	3612	Plans: Green Iron Gauntlets	worldDrop				true	foreverchanges, letto da addon
 3370	3678	Recipe: Crocolisk Steak	vendor	Kendor Kabonka	Stormwind City	alliance		foreverchanges, letto da addon
 3370	3678	Recipe: Crocolisk Steak	quest	Crocolisk Hunting		alliance		foreverchanges, letto da addon
@@ -1187,8 +1209,8 @@ spellId	recipeItemId	name	sourceKind	npcName	zone	faction	worldDrop	notes
 3507	3872	Plans: Golden Scale Leggings	worldDrop				true	foreverchanges, letto da addon
 3511	3873	Plans: Golden Scale Cuirass	worldDrop				true	foreverchanges, letto da addon
 3513	3874	Plans: Polished Steel Boots	worldDrop				true	foreverchanges, letto da addon
-3515	3875	Plans: Golden Scale Boots	drop	Stranglethorn Tiger | Singer | Bloodsail Warlock | Bloodscalp Berserker	Stranglethorn Vale | Arathi Highlands | Stranglethorn Vale | Stranglethorn Vale			foreverchanges, letto da addon
-3758	4292	Pattern: Green Woolen Bag	worldDrop				true	foreverchanges, letto da addon
+3515	3875	Plans: Golden Scale Boots	drop	Singer | Stranglethorn Tiger | Bloodsail Warlock | Bloodscalp Berserker	Arathi Highlands | Stranglethorn Vale | Stranglethorn Vale | Stranglethorn Vale			foreverchanges, letto da addon
+3758	4292	Pattern: Green Woolen Bag	drop	Zalazane | Swinegart Spearhide | Dreadmaw Crocolisk | Riverpaw Overseer | Kolkar Pack Runner | Devouring Ectoplasm | Tarnished Drudge | Aean Swiftriver	Durotar | The Barrens | The Barrens | Westfall | The Barrens |  | Tirisfal Glades | The Barrens			foreverchanges, letto da addon
 3762	4293	Pattern: Hillman's Leather Vest	worldDrop				true	foreverchanges, letto da addon
 3765	7360	Pattern: Dark Leather Gloves	worldDrop				true	foreverchanges, letto da addon
 3767	4294	Pattern: Hillman's Belt	worldDrop				true	foreverchanges, letto da addon
@@ -1199,13 +1221,13 @@ spellId	recipeItemId	name	sourceKind	npcName	zone	faction	worldDrop	notes
 3775	4298	Pattern: Guardian Belt	drop	Sparkleshell Tortoise | Daggerspine Siren | Bloodscalp Axe Thrower | Bloodscalp Scavenger | Bloodscalp Shaman	Thousand Needles | Hillsbrad Foothills | Stranglethorn Vale | Stranglethorn Vale | Stranglethorn Vale			foreverchanges, letto da addon
 3777	4300	Pattern: Guardian Leather Bracers	worldDrop				true	foreverchanges, letto da addon
 3778	14635	Pattern: Gem-studded Leather Belt	vendor	Rikqiz	Stranglethorn Vale			foreverchanges, letto da classic
-3779	4301	Pattern: Barbaric Belt	drop	Bloodsail Mage | Boulderfist Brute | Boulderfist Mauler	Stranglethorn Vale | Arathi Highlands | Arathi Highlands			foreverchanges, letto da classic
-3844	4346	Pattern: Heavy Woolen Cloak	drop	Kolkar Stormseer | Murloc Netter | Hecklefang Hyena | Wailing Highborne | Mad Magglish | Moonstalker | Old Murk-Eye | Zhevra Runner	The Barrens | Westfall | The Barrens | Darkshore | The Barrens | Darkshore | Westfall | The Barrens			foreverchanges, letto da addon
+3779	4301	Pattern: Barbaric Belt	drop	Elder Stranglethorn Tiger | Bloodsail Mage | Boulderfist Brute | Boulderfist Mauler	Stranglethorn Vale | Stranglethorn Vale | Arathi Highlands | Arathi Highlands			foreverchanges, letto da addon
+3844	4346	Pattern: Heavy Woolen Cloak	drop	Kolkar Stormseer | Murloc Netter | Hecklefang Hyena | Sunscale Lashtail | Mad Magglish | Wailing Highborne | Old Murk-Eye | Riverpaw Miner	The Barrens | Westfall | The Barrens | The Barrens | The Barrens | Darkshore | Westfall | Westfall			foreverchanges, letto da addon
 3847	4345	Pattern: Red Woolen Boots	worldDrop				true	foreverchanges, letto da addon
-3849	4347	Pattern: Reinforced Woolen Shoulders	drop	Cloud Serpent | Defias Conjurer | Mo'grosh Mystic | Deviate Lurker | Galak Packhound | Gesharahan | Rabid Dire Wolf | Lok Orcbane	Thousand Needles |  | Loch Modan |  | Thousand Needles | The Barrens | Duskwood | The Barrens			foreverchanges, letto da addon
-3851	4349	Pattern: Phoenix Pants	drop	Trigore the Lasher | Swinegart Spearhide | Defias Watchman | Ravenclaw Regent | Undead Excavator | Zhevra Runner | Venture Co. Logger | Bristleback Geomancer	The Barrens | The Barrens |  | Silverpine Forest |  | The Barrens | Stonetalon Mountains | The Barrens			foreverchanges, letto da addon
+3849	4347	Pattern: Reinforced Woolen Shoulders	worldDrop				true	foreverchanges, letto da addon
+3851	4349	Pattern: Phoenix Pants	drop	Trigore the Lasher | Swinegart Spearhide | Defias Watchman | Ravenclaw Regent | Undead Excavator | Ashenvale Bear | Zhevra Runner | Venture Co. Logger	The Barrens | The Barrens |  | Silverpine Forest |  | Ashenvale | The Barrens | Stonetalon Mountains			foreverchanges, letto da addon
 3854	7114	Pattern: Azure Silk Gloves	vendor	Wenna Silkbeard | Kireena	Wetlands | Desolace	alliance | horde		foreverchanges, letto da addon
-3856	4350	Pattern: Spider Silk Slippers	drop	Tor'gan | Zaruk | Fallenroot Satyr | Dragonmaw Infiltrator | Bloodfury Ripper | Dragonmaw Swamprunner | Grimtotem Bandit | Grimtotem Geomancer	Arathi Highlands | Arathi Highlands |  | Wetlands | Stonetalon Mountains | Wetlands | Thousand Needles | Thousand Needles			foreverchanges, letto da addon
+3856	4350	Pattern: Spider Silk Slippers	drop	Tor'gan | Zaruk | Fallenroot Satyr | Dragonmaw Infiltrator | Bloodfury Ripper | Dragonmaw Swamprunner | Grimtotem Geomancer | Grimtotem Bandit	Arathi Highlands | Arathi Highlands |  | Wetlands | Stonetalon Mountains | Wetlands | Thousand Needles | Thousand Needles			foreverchanges, letto da addon
 3857	14630	Pattern: Enchanter's Cowl	vendor	Super-Seller 680 | Xizk Goodstitch	Desolace | Stranglethorn Vale			foreverchanges, letto da addon
 3858	4351	Pattern: Shadow Hood	drop	Scarlet Sentry | Otto | Bleakheart Hellcaller | Bleakheart Satyr	Tirisfal Glades | Arathi Highlands | Ashenvale | Ashenvale			foreverchanges, letto da addon
 3860	4352	Pattern: Boots of the Enchanter	worldDrop				true	foreverchanges, letto da addon
@@ -1221,11 +1243,11 @@ spellId	recipeItemId	name	sourceKind	npcName	zone	faction	worldDrop	notes
 3928	4408	Schematic: Mechanical Squirrel	worldDrop				true	foreverchanges, letto da addon
 3933	4409	Schematic: Small Seaforium Charge	worldDrop				true	foreverchanges, letto da addon
 3939	13309	Schematic: Lovingly Crafted Boomstick	vendor	Fradd Swiftgear | Jinky Twizzlefixxit	Wetlands | Thousand Needles	alliance | 		foreverchanges, letto da addon
-3940	4410	Schematic: Shadow Goggles	drop	Serena Bloodfeather | Supervisor Lugwizzle | Fallenroot Satyr | Blackfathom Tide Priestess | Riverpaw Taskmaster | Defias Digger | Rot Hide Savage | Mystlash Flayer	The Barrens | The Barrens |  |  | Westfall |  | Silverpine Forest | Ashenvale			foreverchanges, letto da addon
+3940	4410	Schematic: Shadow Goggles	drop	Serena Bloodfeather | Supervisor Lugwizzle | Fallenroot Satyr | Blackfathom Tide Priestess | Riverpaw Taskmaster | Defias Digger | Mystlash Flayer | Deviate Slayer	The Barrens | The Barrens |  |  | Westfall |  | Ashenvale | 			foreverchanges, letto da addon
 3944	4411	Schematic: Flame Deflector	drop	Mekgineer Thermaplugg	Gnomeregan			foreverchanges, letto da classic
 3952	14639	Schematic: Minor Recombobulator	vendor	Namdo Bizzfizzle | Fradd Swiftgear | Gagsprocket	Dun Morogh | Wetlands | The Barrens	alliance | alliance | 		foreverchanges, letto da addon
 3952	14639	Schematic: Minor Recombobulator	drop	Black Ooze	Wetlands			foreverchanges, letto da addon
-3954	4412	Schematic: Moonsight Rifle	drop	Thistlefur Pathfinder | Cracked Golem | Wandering Protector | Blackrock Shadowcaster | Foulweald Totemic | Dun Garok Mountaineer | Blackrock Grunt | Lake Thresher	Ashenvale | Darkshore | Ashenvale | Redridge Mountains | Ashenvale | Hillsbrad Foothills | Redridge Mountains | Redridge Mountains			foreverchanges, letto da addon
+3954	4412	Schematic: Moonsight Rifle	drop	Ghostpaw Howler | Thistlefur Pathfinder | Cracked Golem | Wandering Protector | Blackrock Shadowcaster | Foulweald Totemic | Dun Garok Mountaineer | Lake Thresher	Ashenvale | Ashenvale | Darkshore | Ashenvale | Redridge Mountains | Ashenvale | Hillsbrad Foothills | Redridge Mountains			foreverchanges, letto da addon
 3957	13308	Schematic: Ice Deflector	vendor	Rizz Loosebolt | Super-Seller 680	Alterac Mountains | Desolace			foreverchanges, letto da addon
 3959	4413	Schematic: Discombobulator Ray	drop	Mekgineer Thermaplugg	Gnomeregan			foreverchanges, letto da classic
 3960	4414	Schematic: Portable Bronze Mortar	worldDrop				true	foreverchanges, letto da addon
@@ -1246,6 +1268,7 @@ spellId	recipeItemId	name	sourceKind	npcName	zone	faction	worldDrop	notes
 428424	211247	Pattern: Phoenix Bindings	drop	Burning Blade Augur	Desolace			foreverchanges, letto da addon
 435841	215369	Pattern: Invoker's Cord	drop	Skeletal Fiend	Duskwood			foreverchanges, letto da addon
 435848	215370	Pattern: Invoker's Mantle	drop	Shadowhide Darkweaver	Redridge Mountains			foreverchanges, letto da addon
+44958	34319	Pattern: Red Winter Clothes	vendor	Khole Jinglepocket	Stormwind City	alliance		foreverchanges, letto da addon
 4508	4597	Recipe: Minor Discolored Healing Potion	quest	Wild Hearts		horde		foreverchanges, letto da classic
 4942	4624	Recipe: Lesser Stoneshield Potion	quest	Liquid Stone				foreverchanges, letto da classic
 5244	5083	Pattern: Kodo Hide Bag	quest	Kodo Hide Bag		horde		foreverchanges, letto da classic
@@ -1302,21 +1325,21 @@ spellId	recipeItemId	name	sourceKind	npcName	zone	faction	worldDrop	notes
 7827	6368	Recipe: Rainbow Fin Albacore	vendor	Catherine Leland | Shankys | Ronald Burch | Heldan Galesong | Zansoa | Killian Sanatha | Nessa Shadowsong | Kriggon Talsone | Stuart Fleming | Gritta Chumwater | Kilxx	Stormwind City | Orgrimmar | Undercity | Darkshore | Durotar | Silverpine Forest | Teldrassil | Westfall | Wetlands | Riverglades | The Barrens	alliance | horde | horde | alliance | horde | horde | alliance | alliance | alliance |  | 		foreverchanges, letto da addon
 7828	6369	Recipe: Rockscale Cod	vendor	Tansy Puddlefizz | Shankys | Lizbeth Cromwell | Wik'Tar | Heldan Galesong | Wulan | Lindea Rabonne | Stuart Fleming | Kelsey Yance	Ironforge | Orgrimmar | Undercity | Ashenvale | Darkshore | Desolace | Hillsbrad Foothills | Wetlands | Stranglethorn Vale	alliance | horde | horde | horde | alliance | horde | alliance | alliance | 		foreverchanges, letto da addon
 7892	6390	Pattern: Stylish Blue Shirt	worldDrop				true	foreverchanges, letto da addon
-7893	6391	Pattern: Stylish Green Shirt	drop	Blackrock Scout | Wetlands Crocolisk | Theramore Preserver | Blackrock Renegade | Southsea Cutthroat | Rot Hide Brute | Murloc Minor Tidecaller | Defias Digger	Redridge Mountains | Wetlands | The Barrens | Redridge Mountains | The Barrens | Silverpine Forest | Redridge Mountains | 			foreverchanges, letto da addon
+7893	6391	Pattern: Stylish Green Shirt	worldDrop				true	foreverchanges, letto da addon
 7929	16112	Manual: Heavy Silk Bandage	vendor	Deneb Walker | Balai Lok'Wein	Arathi Highlands | Dustwallow Marsh	alliance | horde		foreverchanges, letto da addon
 7935	6454	Manual: Strong Anti-Venom	worldDrop				true	foreverchanges, letto da addon
 7953	6474	Pattern: Deviate Scale Cloak	vendor	Kalldan Felmoon	The Barrens			foreverchanges, letto da addon
 7954	6475	Pattern: Deviate Scale Gloves	vendor	Kalldan Felmoon	The Barrens			foreverchanges, letto da addon
 7955	6476	Pattern: Deviate Scale Belt	quest	Deviate Eradication				foreverchanges, letto da classic
-8238	6661	Recipe: Savory Deviate Delight	drop	Kolkar Stormseer | Zhevra Charger | Kolkar Pack Runner | Kolkar Bloodcharger | Witchwing Harpy | Venture Co. Peon | Razormane Raider | Sunscale Screecher	The Barrens | The Barrens | The Barrens | The Barrens | The Barrens | The Barrens | The Barrens | The Barrens			foreverchanges, letto da addon
-8240	6663	Recipe: Elixir of Giant Growth	drop	Captain Gerogg Hammertoe | Burning Blade Bruiser | Burning Blade Acolyte | Silithid Harvester | Rocklance | Hecklefang Hyena | Thunderhead | Zhevra Runner	The Barrens | The Barrens | The Barrens | The Barrens | The Barrens | The Barrens | The Barrens | The Barrens			foreverchanges, letto da addon
+8238	6661	Recipe: Savory Deviate Delight	drop	Kolkar Stormseer | Zhevra Charger | Savannah Huntress | Kolkar Pack Runner | Hecklefang Hyena | Venture Co. Overseer | Witchwing Harpy | Kolkar Bloodcharger	The Barrens | The Barrens | The Barrens | The Barrens | The Barrens | The Barrens | The Barrens | The Barrens			foreverchanges, letto da addon
+8240	6663	Recipe: Elixir of Giant Growth	drop	Snort the Heckler | Captain Gerogg Hammertoe | Silithid Harvester | Rocklance | Burning Blade Bruiser | Burning Blade Acolyte | Venture Co. Mercenary | Hecklefang Hyena	The Barrens | The Barrens | The Barrens | The Barrens | The Barrens | The Barrens | The Barrens | The Barrens			foreverchanges, letto da addon
 8243	6672	Schematic: Flash Bomb	quest	Flash Bomb Recipe				foreverchanges, letto da classic
 8322	6710	Pattern: Moonglow Vest	quest	Moonglow Vest		alliance		foreverchanges, letto da classic
-8339	6716	Schematic: EZ-Thro Dynamite	drop	Savannah Huntress | Mystlash Flayer | Mine Spider | Swinegart Spearhide | Rocklance | Hecklefang Hyena | Razormane Dustrunner | Defias Digger	The Barrens | Ashenvale | Elwynn Forest | The Barrens | The Barrens | The Barrens | Durotar | 			foreverchanges, letto da addon
+8339	6716	Schematic: EZ-Thro Dynamite	drop	Savannah Huntress | Mystlash Flayer | Swinegart Spearhide | Mine Spider | Rocklance | Hecklefang Hyena | Razormane Dustrunner | Defias Digger	The Barrens | Ashenvale | The Barrens | Elwynn Forest | The Barrens | The Barrens | Durotar | 			foreverchanges, letto da addon
 8367	6735	Plans: Ironforge Breastplate	quest	Gearing Redridge		alliance		foreverchanges, letto da classic
 8607	6892	Recipe: Smoked Bear Meat	vendor	Drac Roughcut | Andrew Hilbert	Loch Modan | Silverpine Forest	alliance | horde		foreverchanges, letto da addon
-8780	7092	Pattern: Hands of Darkness	worldDrop				true	foreverchanges, letto da addon
-8782	7091	Pattern: Truefaith Gloves	drop	Swinegart Spearhide | Dragonmaw Infiltrator | Blackfathom Oracle | Wetlands Crocolisk | Taskmaster Whipfang | Sister Riven | Razormane Warfrenzy | Mottled Screecher	The Barrens | Wetlands |  | Wetlands | Stonetalon Mountains | Stonetalon Mountains | The Barrens | Wetlands			foreverchanges, letto da addon
+8780	7092	Pattern: Hands of Darkness	drop	Isaac Pearson | Irradiated Invader | Rot Hide Bruiser | Cenarion Botanist | Silverwing Sentinel | Hannah Bladeleaf | Laughing Sister | Deviate Slayer	The Barrens |  | Silverpine Forest | Stonetalon Mountains | Ashenvale | The Barrens | Ashenvale | 			foreverchanges, letto da addon
+8782	7091	Pattern: Truefaith Gloves	drop	Swinegart Spearhide | Dragonmaw Infiltrator | Blackfathom Oracle | Taskmaster Whipfang | Sister Riven | Wetlands Crocolisk | Forest Moss Creeper | Razormane Warfrenzy	The Barrens | Wetlands |  | Stonetalon Mountains | Stonetalon Mountains | Wetlands | Hillsbrad Foothills | The Barrens			foreverchanges, letto da addon
 8784	7090	Pattern: Green Silk Armor	worldDrop				true	foreverchanges, letto da addon
 8786	7089	Pattern: Azure Silk Cloak	vendor	Brienna Starglow | Jun'ha | Norvin Alderman	Feralas | Arathi Highlands | Alterac Mountains	alliance | horde | 		foreverchanges, letto da addon
 8789	7087	Pattern: Crimson Silk Cloak	vendor	Norvin Alderman | Super-Seller 680 | Xizk Goodstitch	Alterac Mountains | Desolace | Stranglethorn Vale			foreverchanges, letto da addon
