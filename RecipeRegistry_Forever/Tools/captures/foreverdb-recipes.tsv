@@ -1,7 +1,7 @@
 spellId	recipeItemId	profession	sourceKind	npcName	zone	x	y	faction	notes
-2153		leatherworking	trainer	Aayndia Floralwind | Adele Fielder | Brawn	Ashenvale | Elwynn Forest | Stranglethorn Vale	35.9 | 46.3 | 31.7	52.1 | 62.1 | 28.9	alliance | alliance | horde	foreverdb, trainer visto su Forever
+2153		leatherworking	trainer	Aayndia Floralwind | Adele Fielder | Arthur Moore	Ashenvale | Elwynn Forest | Undercity	35.9 | 46.3 | 70.3	52.1 | 62.1 | 57.8	alliance | alliance | horde	foreverdb, trainer visto su Forever
 2159		leatherworking	trainer	Aayndia Floralwind | Arthur Moore | Brawn	Ashenvale | Undercity | Stranglethorn Vale	35.9 | 70.3 | 31.7	52.1 | 57.8 | 28.9	alliance | horde | horde	foreverdb, trainer visto su Forever
-2160		leatherworking	trainer	Aayndia Floralwind | Adele Fielder | Brawn	Ashenvale | Elwynn Forest | Stranglethorn Vale	35.9 | 46.3 | 31.7	52.1 | 62.1 | 28.9	alliance | alliance | horde	foreverdb, trainer visto su Forever
+2160		leatherworking	trainer	Aayndia Floralwind | Adele Fielder | Arthur Moore	Ashenvale | Elwynn Forest | Undercity	35.9 | 46.3 | 70.3	52.1 | 62.1 | 57.8	alliance | alliance | horde	foreverdb, trainer visto su Forever
 2161		leatherworking	trainer	Aayndia Floralwind | Adele Fielder | Arthur Moore	Ashenvale | Elwynn Forest | Undercity	35.9 | 46.3 | 70.3	52.1 | 62.1 | 57.8	alliance | alliance | horde	foreverdb, trainer visto su Forever
 2162		leatherworking	trainer	Aayndia Floralwind | Adele Fielder | Arthur Moore	Ashenvale | Elwynn Forest | Undercity	35.9 | 46.3 | 70.3	52.1 | 62.1 | 57.8	alliance | alliance | horde	foreverdb, trainer visto su Forever
 2165		leatherworking	trainer	Aayndia Floralwind | Arthur Moore | Drakk Stonehand	Ashenvale | Undercity | The Hinterlands	35.9 | 70.3 | 13.4	52.1 | 57.8 | 43.4	alliance | horde | alliance	foreverdb, trainer visto su Forever
@@ -12,24 +12,24 @@ spellId	recipeItemId	profession	sourceKind	npcName	zone	x	y	faction	notes
 2331		alchemy	trainer	Ainethil | Alchemist Mallory | Bena Winterhoof	Darnassus | Elwynn Forest | Thunder Bluff	55.1 | 39.9 | 46.7	23.9 | 48.4 | 33.6	alliance | alliance | horde	foreverdb, trainer visto su Forever
 2332		alchemy	trainer	Ainethil | Alchemist Mallory | Bena Winterhoof	Darnassus | Elwynn Forest | Thunder Bluff	55.1 | 39.9 | 46.7	23.9 | 48.4 | 33.6	alliance | alliance | horde	foreverdb, trainer visto su Forever
 2334		alchemy	trainer	Ainethil | Alchemist Mallory | Bena Winterhoof	Darnassus | Elwynn Forest | Thunder Bluff	55.1 | 39.9 | 46.7	23.9 | 48.4 | 33.6	alliance | alliance | horde	foreverdb, trainer visto su Forever
-2385		tailoring	trainer	Bowen Brisboise | Daryl Stack | Eldrin	Tirisfal Glades | Hillsbrad Foothills | Elwynn Forest	52.6 | 63.6 | 79.3	55.6 | 20.9 | 69.0	horde | horde | alliance	foreverdb, trainer visto su Forever
-2386		tailoring	trainer	Bowen Brisboise | Daryl Stack | Eldrin	Tirisfal Glades | Hillsbrad Foothills | Elwynn Forest	52.6 | 63.6 | 79.3	55.6 | 20.9 | 69.0	horde | horde | alliance	foreverdb, trainer visto su Forever
+2385		tailoring	trainer	Bowen Brisboise | Charles Worth | Daryl Stack	Tirisfal Glades | Alterac Mountains | Hillsbrad Foothills	52.6 | 17.7 | 63.6	55.6 | 60.3 | 20.9	horde | alliance | horde	foreverdb, trainer visto su Forever
+2386		tailoring	trainer	Bowen Brisboise | Charles Worth | Daryl Stack	Tirisfal Glades | Alterac Mountains | Hillsbrad Foothills	52.6 | 17.7 | 63.6	55.6 | 60.3 | 20.9	horde | alliance | horde	foreverdb, trainer visto su Forever
 2392		tailoring	trainer	Bowen Brisboise | Charles Worth | Daryl Stack	Tirisfal Glades | Alterac Mountains | Hillsbrad Foothills	52.6 | 17.7 | 63.6	55.6 | 60.3 | 20.9	horde | alliance | horde	foreverdb, trainer visto su Forever
-2393		tailoring	trainer	Bowen Brisboise | Daryl Stack | Eldrin	Tirisfal Glades | Hillsbrad Foothills | Elwynn Forest	52.6 | 63.6 | 79.3	55.6 | 20.9 | 69.0	horde | horde | alliance	foreverdb, trainer visto su Forever
-2394		tailoring	trainer	Bowen Brisboise | Daryl Stack | Eldrin	Tirisfal Glades | Hillsbrad Foothills | Elwynn Forest	52.6 | 63.6 | 79.3	55.6 | 20.9 | 69.0	horde | horde | alliance	foreverdb, trainer visto su Forever
-2395		tailoring	trainer	Bowen Brisboise | Daryl Stack | Eldrin	Tirisfal Glades | Hillsbrad Foothills | Elwynn Forest	52.6 | 63.6 | 79.3	55.6 | 20.9 | 69.0	horde | horde | alliance	foreverdb, trainer visto su Forever
-2396		tailoring	trainer	Bowen Brisboise | Daryl Stack | Eldrin	Tirisfal Glades | Hillsbrad Foothills | Elwynn Forest	52.6 | 63.6 | 79.3	55.6 | 20.9 | 69.0	horde | horde | alliance	foreverdb, trainer visto su Forever
-2397		tailoring	trainer	Bowen Brisboise | Daryl Stack | Eldrin	Tirisfal Glades | Hillsbrad Foothills | Elwynn Forest	52.6 | 63.6 | 79.3	55.6 | 20.9 | 69.0	horde | horde | alliance	foreverdb, trainer visto su Forever
-2399		tailoring	trainer	Daryl Stack | Georgio Bolero | Grarnik Goodstitch	Hillsbrad Foothills | Stormwind City | Stranglethorn Vale	63.6 | 53.3 | 28.7	20.9 | 81.4 | 76.8	horde | alliance | 	foreverdb, trainer visto su Forever
+2393		tailoring	trainer	Bowen Brisboise | Charles Worth | Daryl Stack	Tirisfal Glades | Alterac Mountains | Hillsbrad Foothills	52.6 | 17.7 | 63.6	55.6 | 60.3 | 20.9	horde | alliance | horde	foreverdb, trainer visto su Forever
+2394		tailoring	trainer	Bowen Brisboise | Charles Worth | Daryl Stack	Tirisfal Glades | Alterac Mountains | Hillsbrad Foothills	52.6 | 17.7 | 63.6	55.6 | 60.3 | 20.9	horde | alliance | horde	foreverdb, trainer visto su Forever
+2395		tailoring	trainer	Bowen Brisboise | Charles Worth | Daryl Stack	Tirisfal Glades | Alterac Mountains | Hillsbrad Foothills	52.6 | 17.7 | 63.6	55.6 | 60.3 | 20.9	horde | alliance | horde	foreverdb, trainer visto su Forever
+2396		tailoring	trainer	Bowen Brisboise | Charles Worth | Daryl Stack	Tirisfal Glades | Alterac Mountains | Hillsbrad Foothills	52.6 | 17.7 | 63.6	55.6 | 60.3 | 20.9	horde | alliance | horde	foreverdb, trainer visto su Forever
+2397		tailoring	trainer	Bowen Brisboise | Charles Worth | Daryl Stack	Tirisfal Glades | Alterac Mountains | Hillsbrad Foothills	52.6 | 17.7 | 63.6	55.6 | 60.3 | 20.9	horde | alliance | horde	foreverdb, trainer visto su Forever
+2399		tailoring	trainer	Charles Worth | Daryl Stack | Georgio Bolero	Alterac Mountains | Hillsbrad Foothills | Stormwind City	17.7 | 63.6 | 53.3	60.3 | 20.9 | 81.4	alliance | horde | alliance	foreverdb, trainer visto su Forever
 2401		tailoring	trainer	Charles Worth | Daryl Stack | Georgio Bolero	Alterac Mountains | Hillsbrad Foothills | Stormwind City	17.7 | 63.6 | 53.3	60.3 | 20.9 | 81.4	alliance | horde | alliance	foreverdb, trainer visto su Forever
-2402		tailoring	trainer	Bowen Brisboise | Daryl Stack | Eldrin	Tirisfal Glades | Hillsbrad Foothills | Elwynn Forest	52.6 | 63.6 | 79.3	55.6 | 20.9 | 69.0	horde | horde | alliance	foreverdb, trainer visto su Forever
-2406		tailoring	trainer	Daryl Stack | Georgio Bolero | Grarnik Goodstitch	Hillsbrad Foothills | Stormwind City | Stranglethorn Vale	63.6 | 53.3 | 28.7	20.9 | 81.4 | 76.8	horde | alliance | 	foreverdb, trainer visto su Forever
+2402		tailoring	trainer	Bowen Brisboise | Charles Worth | Daryl Stack	Tirisfal Glades | Alterac Mountains | Hillsbrad Foothills	52.6 | 17.7 | 63.6	55.6 | 60.3 | 20.9	horde | alliance | horde	foreverdb, trainer visto su Forever
+2406		tailoring	trainer	Charles Worth | Daryl Stack | Georgio Bolero	Alterac Mountains | Hillsbrad Foothills | Stormwind City	17.7 | 63.6 | 53.3	60.3 | 20.9 | 81.4	alliance | horde | alliance	foreverdb, trainer visto su Forever
 2539		cooking	trainer	Alegorn | Aska Mistrunner | Cook Torka	Darnassus | Thunder Bluff | Durotar	48.8 | 50.8 | 51.2	21.5 | 52.2 | 42.6	alliance | horde | horde	foreverdb, trainer visto su Forever
 2541		cooking	trainer	Alegorn | Aska Mistrunner | Cook Torka	Darnassus | Thunder Bluff | Durotar	48.8 | 50.8 | 51.2	21.5 | 52.2 | 42.6	alliance | horde | horde	foreverdb, trainer visto su Forever
 2544		cooking	trainer	Alegorn | Aska Mistrunner | Cook Torka	Darnassus | Thunder Bluff | Durotar	48.8 | 50.8 | 51.2	21.5 | 52.2 | 42.6	alliance | horde | horde	foreverdb, trainer visto su Forever
 2546		cooking	trainer	Alegorn | Aska Mistrunner | Cook Torka	Darnassus | Thunder Bluff | Durotar	48.8 | 50.8 | 51.2	21.5 | 52.2 | 42.6	alliance | horde | horde	foreverdb, trainer visto su Forever
-2658		mining	trainer	Brock Stoneseeker | Brom Killian | Dank Drizzlecut	Loch Modan | Undercity | Dun Morogh	37.1 | 56.1 | 69.3	47.9 | 37.0 | 55.4	alliance | horde | alliance	foreverdb, trainer visto su Forever
-2659		mining	trainer	Brock Stoneseeker | Dank Drizzlecut | Gelman Stonehand	Loch Modan | Dun Morogh | Stormwind City	37.1 | 69.3 | 59.0	47.9 | 55.4 | 37.7	alliance | alliance | alliance	foreverdb, trainer visto su Forever
+2658		mining	trainer	Brek Stonehoof | Brock Stoneseeker | Brom Killian	Thunder Bluff | Loch Modan | Undercity	34.7 | 37.1 | 56.1	57.7 | 47.9 | 37.0	horde | alliance | horde	foreverdb, trainer visto su Forever
+2659		mining	trainer	Brock Stoneseeker | Brom Killian | Dank Drizzlecut	Loch Modan | Undercity | Dun Morogh	37.1 | 56.1 | 69.3	47.9 | 37.0 | 55.4	alliance | horde | alliance	foreverdb, trainer visto su Forever
 2661		blacksmithing	trainer	Aedi Thriceforged | Alard Schmied | Alphonse Dumas	Zephras Isle | Alterac Mountains | Riverglades	44.9 | 19.8 | 64.4	44.4 | 63.4 | 82.0	 | alliance | alliance	foreverdb, trainer visto su Forever
 2662		blacksmithing	trainer	Aedi Thriceforged | Alard Schmied | Alphonse Dumas	Zephras Isle | Alterac Mountains | Riverglades	44.9 | 19.8 | 64.4	44.4 | 63.4 | 82.0	 | alliance | alliance	foreverdb, trainer visto su Forever
 2664		blacksmithing	trainer	Alard Schmied | Angus Hammerhand	Alterac Mountains | Tirisfal Glades	19.8 | 21.2	63.4 | 45.8	alliance | horde	foreverdb, trainer visto su Forever
@@ -46,7 +46,7 @@ spellId	recipeItemId	profession	sourceKind	npcName	zone	x	y	faction	notes
 2740		blacksmithing	trainer	Alard Schmied | Angus Hammerhand	Alterac Mountains | Tirisfal Glades	19.8 | 21.2	63.4 | 45.8	alliance | horde	foreverdb, trainer visto su Forever
 2741		blacksmithing	trainer	Alard Schmied | Angus Hammerhand	Alterac Mountains | Tirisfal Glades	19.8 | 21.2	63.4 | 45.8	alliance | horde	foreverdb, trainer visto su Forever
 2742		blacksmithing	trainer	Alard Schmied | Angus Hammerhand	Alterac Mountains | Tirisfal Glades	19.8 | 21.2	63.4 | 45.8	alliance | horde	foreverdb, trainer visto su Forever
-2964		tailoring	trainer	Bowen Brisboise | Daryl Stack | Eldrin	Tirisfal Glades | Hillsbrad Foothills | Elwynn Forest	52.6 | 63.6 | 79.3	55.6 | 20.9 | 69.0	horde | horde | alliance	foreverdb, trainer visto su Forever
+2964		tailoring	trainer	Bowen Brisboise | Charles Worth | Daryl Stack	Tirisfal Glades | Alterac Mountains | Hillsbrad Foothills	52.6 | 17.7 | 63.6	55.6 | 60.3 | 20.9	horde | alliance | horde	foreverdb, trainer visto su Forever
 3116		blacksmithing	trainer	Aedi Thriceforged | Alard Schmied | Alphonse Dumas	Zephras Isle | Alterac Mountains | Riverglades	44.9 | 19.8 | 64.4	44.4 | 63.4 | 82.0	 | alliance | alliance	foreverdb, trainer visto su Forever
 3117		blacksmithing	trainer	Alard Schmied | Angus Hammerhand	Alterac Mountains | Tirisfal Glades	19.8 | 21.2	63.4 | 45.8	alliance | horde	foreverdb, trainer visto su Forever
 3170		alchemy	trainer	Ainethil | Alchemist Mallory | Bena Winterhoof	Darnassus | Elwynn Forest | Thunder Bluff	55.1 | 39.9 | 46.7	23.9 | 48.4 | 33.6	alliance | alliance | horde	foreverdb, trainer visto su Forever
@@ -54,7 +54,7 @@ spellId	recipeItemId	profession	sourceKind	npcName	zone	x	y	faction	notes
 3173		alchemy	trainer	Ainethil | Bena Winterhoof | Doctor Herbert Halsey	Darnassus | Thunder Bluff | Undercity	55.1 | 46.7 | 47.8	23.9 | 33.6 | 72.8	alliance | horde | horde	foreverdb, trainer visto su Forever
 3176		alchemy	trainer	Ainethil | Bena Winterhoof | Doctor Herbert Halsey	Darnassus | Thunder Bluff | Undercity	55.1 | 46.7 | 47.8	23.9 | 33.6 | 72.8	alliance | horde | horde	foreverdb, trainer visto su Forever
 3177		alchemy	trainer	Ainethil | Bena Winterhoof | Doctor Herbert Halsey	Darnassus | Thunder Bluff | Undercity	55.1 | 46.7 | 47.8	23.9 | 33.6 | 72.8	alliance | horde | horde	foreverdb, trainer visto su Forever
-3276		first-aid	trainer	Arnok | Byancie | Dannelor	Orgrimmar | Teldrassil | Darnassus	34.3 | 55.3 | 51.6	84.5 | 56.8 | 12.3	horde | alliance | alliance	foreverdb, trainer visto su Forever
+3276		first-aid	trainer	Angelique Butler | Arnok | Byancie	Alterac Mountains | Orgrimmar | Teldrassil	17.1 | 34.3 | 55.3	61.1 | 84.5 | 56.8	alliance | horde | alliance	foreverdb, trainer visto su Forever
 3277		first-aid	trainer	Angelique Butler | Arnok | Byancie	Alterac Mountains | Orgrimmar | Teldrassil	17.1 | 34.3 | 55.3	61.1 | 84.5 | 56.8	alliance | horde | alliance	foreverdb, trainer visto su Forever
 3278		first-aid	trainer	Angelique Butler | Arnok | Byancie	Alterac Mountains | Orgrimmar | Teldrassil	17.1 | 34.3 | 55.3	61.1 | 84.5 | 56.8	alliance | horde | alliance	foreverdb, trainer visto su Forever
 3292		blacksmithing	trainer	Alard Schmied | Angus Hammerhand	Alterac Mountains | Tirisfal Glades	19.8 | 21.2	63.4 | 45.8	alliance | horde	foreverdb, trainer visto su Forever
@@ -82,9 +82,9 @@ spellId	recipeItemId	profession	sourceKind	npcName	zone	x	y	faction	notes
 3506		blacksmithing	trainer	Alard Schmied | Brikk Keencraft	Alterac Mountains | Stranglethorn Vale	19.8 | 29.0	63.4 | 75.5	alliance | 	foreverdb, trainer visto su Forever
 3508		blacksmithing	trainer	Alard Schmied | Brikk Keencraft	Alterac Mountains | Stranglethorn Vale	19.8 | 29.0	63.4 | 75.5	alliance | 	foreverdb, trainer visto su Forever
 3569		mining	trainer	Brek Stonehoof | Brock Stoneseeker | Brom Killian	Thunder Bluff | Loch Modan | Undercity	34.7 | 37.1 | 56.1	57.7 | 47.9 | 37.0	horde | alliance | horde	foreverdb, trainer visto su Forever
-3753		leatherworking	trainer	Aayndia Floralwind | Adele Fielder | Brawn	Ashenvale | Elwynn Forest | Stranglethorn Vale	35.9 | 46.3 | 31.7	52.1 | 62.1 | 28.9	alliance | alliance | horde	foreverdb, trainer visto su Forever
-3755		tailoring	trainer	Bowen Brisboise | Daryl Stack | Eldrin	Tirisfal Glades | Hillsbrad Foothills | Elwynn Forest	52.6 | 63.6 | 79.3	55.6 | 20.9 | 69.0	horde | horde | alliance	foreverdb, trainer visto su Forever
-3756		leatherworking	trainer	Aayndia Floralwind | Adele Fielder | Chaw Stronghide	Ashenvale | Elwynn Forest | Mulgore	35.9 | 46.3 | 45.0	52.1 | 62.1 | 61.5	alliance | alliance | horde	foreverdb, trainer visto su Forever
+3753		leatherworking	trainer	Aayndia Floralwind | Adele Fielder | Arthur Moore	Ashenvale | Elwynn Forest | Undercity	35.9 | 46.3 | 70.3	52.1 | 62.1 | 57.8	alliance | alliance | horde	foreverdb, trainer visto su Forever
+3755		tailoring	trainer	Bowen Brisboise | Charles Worth | Daryl Stack	Tirisfal Glades | Alterac Mountains | Hillsbrad Foothills	52.6 | 17.7 | 63.6	55.6 | 60.3 | 20.9	horde | alliance | horde	foreverdb, trainer visto su Forever
+3756		leatherworking	trainer	Aayndia Floralwind | Adele Fielder | Arthur Moore	Ashenvale | Elwynn Forest | Undercity	35.9 | 46.3 | 70.3	52.1 | 62.1 | 57.8	alliance | alliance | horde	foreverdb, trainer visto su Forever
 3757		tailoring	trainer	Charles Worth | Daryl Stack | Georgio Bolero	Alterac Mountains | Hillsbrad Foothills | Stormwind City	17.7 | 63.6 | 53.3	60.3 | 20.9 | 81.4	alliance | horde | alliance	foreverdb, trainer visto su Forever
 3759		leatherworking	trainer	Aayndia Floralwind | Adele Fielder | Arthur Moore	Ashenvale | Elwynn Forest | Undercity	35.9 | 46.3 | 70.3	52.1 | 62.1 | 57.8	alliance | alliance | horde	foreverdb, trainer visto su Forever
 3760		leatherworking	trainer	Aayndia Floralwind | Arthur Moore | Brawn	Ashenvale | Undercity | Stranglethorn Vale	35.9 | 70.3 | 31.7	52.1 | 57.8 | 28.9	alliance | horde | horde	foreverdb, trainer visto su Forever
@@ -94,23 +94,23 @@ spellId	recipeItemId	profession	sourceKind	npcName	zone	x	y	faction	notes
 3766		leatherworking	trainer	Aayndia Floralwind | Arthur Moore | Brawn	Ashenvale | Undercity | Stranglethorn Vale	35.9 | 70.3 | 31.7	52.1 | 57.8 | 28.9	alliance | horde | horde	foreverdb, trainer visto su Forever
 3768		leatherworking	trainer	Aayndia Floralwind | Arthur Moore | Brawn	Ashenvale | Undercity | Stranglethorn Vale	35.9 | 70.3 | 31.7	52.1 | 57.8 | 28.9	alliance | horde | horde	foreverdb, trainer visto su Forever
 3770		leatherworking	trainer	Aayndia Floralwind | Arthur Moore | Brawn	Ashenvale | Undercity | Stranglethorn Vale	35.9 | 70.3 | 31.7	52.1 | 57.8 | 28.9	alliance | horde | horde	foreverdb, trainer visto su Forever
-3774		leatherworking	trainer	Drakk Stonehand | Telonis	The Hinterlands | Darnassus	13.4 | 64.2	43.4 | 21.6	alliance | alliance	foreverdb, trainer visto su Forever
+3774		leatherworking	trainer	Drakk Stonehand | Jarael | Telonis	The Hinterlands | Shen'dralas | Darnassus	13.4 | 42.6 | 64.2	43.4 | 77.6 | 21.6	alliance |  | alliance	foreverdb, trainer visto su Forever
 3776		leatherworking	trainer	Drakk Stonehand | Hahrana Ironhide | Telonis	The Hinterlands | Feralas | Darnassus	13.4 | 74.4 | 64.2	43.4 | 43.1 | 21.6	alliance | horde | alliance	foreverdb, trainer visto su Forever
 3780		leatherworking	trainer	Aayndia Floralwind | Arthur Moore | Brawn	Ashenvale | Undercity | Stranglethorn Vale	35.9 | 70.3 | 31.7	52.1 | 57.8 | 28.9	alliance | horde | horde	foreverdb, trainer visto su Forever
 3813		tailoring	trainer	Charles Worth | Daryl Stack | Georgio Bolero	Alterac Mountains | Hillsbrad Foothills | Stormwind City	17.7 | 63.6 | 53.3	60.3 | 20.9 | 81.4	alliance | horde | alliance	foreverdb, trainer visto su Forever
 3816		leatherworking	trainer	Aayndia Floralwind | Adele Fielder | Arthur Moore	Ashenvale | Elwynn Forest | Undercity	35.9 | 46.3 | 70.3	52.1 | 62.1 | 57.8	alliance | alliance | horde	foreverdb, trainer visto su Forever
 3817		leatherworking	trainer	Aayndia Floralwind | Arthur Moore | Emerii Tallgust	Ashenvale | Undercity | Zephras Isle	35.9 | 70.3 | 63.8	52.1 | 57.8 | 80.7	alliance | horde | 	foreverdb, trainer visto su Forever
 3818		leatherworking	trainer	Aayndia Floralwind | Arthur Moore | Brawn	Ashenvale | Undercity | Stranglethorn Vale	35.9 | 70.3 | 31.7	52.1 | 57.8 | 28.9	alliance | horde | horde	foreverdb, trainer visto su Forever
-3839		tailoring	trainer	Daryl Stack | Georgio Bolero | Jormund Stonebrow	Hillsbrad Foothills | Stormwind City | Ironforge	63.6 | 53.3 | 43.4	20.9 | 81.4 | 28.7	horde | alliance | alliance	foreverdb, trainer visto su Forever
+3839		tailoring	trainer	Charles Worth | Daryl Stack | Georgio Bolero	Alterac Mountains | Hillsbrad Foothills | Stormwind City	17.7 | 63.6 | 53.3	60.3 | 20.9 | 81.4	alliance | horde | alliance	foreverdb, trainer visto su Forever
 3840		tailoring	trainer	Bowen Brisboise | Charles Worth | Daryl Stack	Tirisfal Glades | Alterac Mountains | Hillsbrad Foothills	52.6 | 17.7 | 63.6	55.6 | 60.3 | 20.9	horde | alliance | horde	foreverdb, trainer visto su Forever
 3841		tailoring	trainer	Bowen Brisboise | Charles Worth | Daryl Stack	Tirisfal Glades | Alterac Mountains | Hillsbrad Foothills	52.6 | 17.7 | 63.6	55.6 | 60.3 | 20.9	horde | alliance | horde	foreverdb, trainer visto su Forever
-3842		tailoring	trainer	Bowen Brisboise | Daryl Stack | Eldrin	Tirisfal Glades | Hillsbrad Foothills | Elwynn Forest	52.6 | 63.6 | 79.3	55.6 | 20.9 | 69.0	horde | horde | alliance	foreverdb, trainer visto su Forever
-3843		tailoring	trainer	Daryl Stack | Georgio Bolero | Grarnik Goodstitch	Hillsbrad Foothills | Stormwind City | Stranglethorn Vale	63.6 | 53.3 | 28.7	20.9 | 81.4 | 76.8	horde | alliance | 	foreverdb, trainer visto su Forever
+3842		tailoring	trainer	Bowen Brisboise | Charles Worth | Daryl Stack	Tirisfal Glades | Alterac Mountains | Hillsbrad Foothills	52.6 | 17.7 | 63.6	55.6 | 60.3 | 20.9	horde | alliance | horde	foreverdb, trainer visto su Forever
+3843		tailoring	trainer	Charles Worth | Daryl Stack | Georgio Bolero	Alterac Mountains | Hillsbrad Foothills | Stormwind City	17.7 | 63.6 | 53.3	60.3 | 20.9 | 81.4	alliance | horde | alliance	foreverdb, trainer visto su Forever
 3845		tailoring	trainer	Charles Worth | Daryl Stack | Georgio Bolero	Alterac Mountains | Hillsbrad Foothills | Stormwind City	17.7 | 63.6 | 53.3	60.3 | 20.9 | 81.4	alliance | horde | alliance	foreverdb, trainer visto su Forever
-3848		tailoring	trainer	Daryl Stack | Georgio Bolero | Grarnik Goodstitch	Hillsbrad Foothills | Stormwind City | Stranglethorn Vale	63.6 | 53.3 | 28.7	20.9 | 81.4 | 76.8	horde | alliance | 	foreverdb, trainer visto su Forever
-3850		tailoring	trainer	Daryl Stack | Georgio Bolero | Grarnik Goodstitch	Hillsbrad Foothills | Stormwind City | Stranglethorn Vale	63.6 | 53.3 | 28.7	20.9 | 81.4 | 76.8	horde | alliance | 	foreverdb, trainer visto su Forever
+3848		tailoring	trainer	Charles Worth | Daryl Stack | Georgio Bolero	Alterac Mountains | Hillsbrad Foothills | Stormwind City	17.7 | 63.6 | 53.3	60.3 | 20.9 | 81.4	alliance | horde | alliance	foreverdb, trainer visto su Forever
+3850		tailoring	trainer	Charles Worth | Daryl Stack | Georgio Bolero	Alterac Mountains | Hillsbrad Foothills | Stormwind City	17.7 | 63.6 | 53.3	60.3 | 20.9 | 81.4	alliance | horde | alliance	foreverdb, trainer visto su Forever
 3852		tailoring	trainer	Charles Worth | Daryl Stack | Georgio Bolero	Alterac Mountains | Hillsbrad Foothills | Stormwind City	17.7 | 63.6 | 53.3	60.3 | 20.9 | 81.4	alliance | horde | alliance	foreverdb, trainer visto su Forever
-3855		tailoring	trainer	Daryl Stack | Georgio Bolero | Grarnik Goodstitch	Hillsbrad Foothills | Stormwind City | Stranglethorn Vale	63.6 | 53.3 | 28.7	20.9 | 81.4 | 76.8	horde | alliance | 	foreverdb, trainer visto su Forever
+3855		tailoring	trainer	Charles Worth | Daryl Stack | Georgio Bolero	Alterac Mountains | Hillsbrad Foothills | Stormwind City	17.7 | 63.6 | 53.3	60.3 | 20.9 | 81.4	alliance | horde | alliance	foreverdb, trainer visto su Forever
 3859		tailoring	trainer	Charles Worth | Daryl Stack | Georgio Bolero	Alterac Mountains | Hillsbrad Foothills | Stormwind City	17.7 | 63.6 | 53.3	60.3 | 20.9 | 81.4	alliance | horde | alliance	foreverdb, trainer visto su Forever
 3861		tailoring	trainer	Charles Worth | Daryl Stack | Georgio Bolero	Alterac Mountains | Hillsbrad Foothills | Stormwind City	17.7 | 63.6 | 53.3	60.3 | 20.9 | 81.4	alliance | horde | alliance	foreverdb, trainer visto su Forever
 3865		tailoring	trainer	Charles Worth | Daryl Stack | Georgio Bolero	Alterac Mountains | Hillsbrad Foothills | Stormwind City	17.7 | 63.6 | 53.3	60.3 | 20.9 | 81.4	alliance | horde | alliance	foreverdb, trainer visto su Forever
@@ -127,8 +127,8 @@ spellId	recipeItemId	profession	sourceKind	npcName	zone	x	y	faction	notes
 3931		engineering	trainer	Bronk Guzzlegear | Deek Fizzlebizz | Finbus Geargrind	Dun Morogh | Loch Modan | Duskwood	50.1 | 45.8 | 77.4	50.4 | 13.6 | 48.7	alliance | alliance | alliance	foreverdb, trainer visto su Forever
 3932		engineering	trainer	Buzzek Bracketswing | Franklin Lloyd | Kaylaena Springwhisper	Tanaris | Undercity | Mount Hyjal	52.3 | 75.7 | 60.2	27.8 | 73.8 | 61.4	 | horde | 	foreverdb, trainer visto su Forever
 3934		engineering	trainer	Buzzek Bracketswing | Franklin Lloyd | Kaylaena Springwhisper	Tanaris | Undercity | Mount Hyjal	52.3 | 75.7 | 60.2	27.8 | 73.8 | 61.4	 | horde | 	foreverdb, trainer visto su Forever
-3936		engineering	trainer	Buzzek Bracketswing | Franklin Lloyd | Kaylaena Springwhisper	Tanaris | Undercity | Mount Hyjal	52.3 | 75.7 | 60.2	27.8 | 73.8 | 61.4	 | horde | 	foreverdb, trainer visto su Forever
-3937		engineering	trainer	Buzzek Bracketswing | Franklin Lloyd | Kaylaena Springwhisper	Tanaris | Undercity | Mount Hyjal	52.3 | 75.7 | 60.2	27.8 | 73.8 | 61.4	 | horde | 	foreverdb, trainer visto su Forever
+3936		engineering	trainer	Buzzek Bracketswing | Finbus Geargrind | Franklin Lloyd	Tanaris | Duskwood | Undercity	52.3 | 77.4 | 75.7	27.8 | 48.7 | 73.8	 | alliance | horde	foreverdb, trainer visto su Forever
+3937		engineering	trainer	Buzzek Bracketswing | Finbus Geargrind | Franklin Lloyd	Tanaris | Duskwood | Undercity	52.3 | 77.4 | 75.7	27.8 | 48.7 | 73.8	 | alliance | horde	foreverdb, trainer visto su Forever
 3938		engineering	trainer	Franklin Lloyd | Kaylaena Springwhisper | Lilliam Sparkspindle	Undercity | Mount Hyjal | Stormwind City	75.7 | 60.2 | 62.1	73.8 | 61.4 | 30.6	horde |  | alliance	foreverdb, trainer visto su Forever
 3941		engineering	trainer	Buzzek Bracketswing | Finbus Geargrind | Franklin Lloyd	Tanaris | Duskwood | Undercity	52.3 | 77.4 | 75.7	27.8 | 48.7 | 73.8	 | alliance | horde	foreverdb, trainer visto su Forever
 3942		engineering	trainer	Buzzek Bracketswing | Finbus Geargrind | Franklin Lloyd	Tanaris | Duskwood | Undercity	52.3 | 77.4 | 75.7	27.8 | 48.7 | 73.8	 | alliance | horde	foreverdb, trainer visto su Forever
@@ -145,7 +145,7 @@ spellId	recipeItemId	profession	sourceKind	npcName	zone	x	y	faction	notes
 3962		engineering	trainer	Buzzek Bracketswing | Kaylaena Springwhisper | Roxxik	Tanaris | Mount Hyjal | Orgrimmar	52.3 | 60.2 | 76.1	27.8 | 61.4 | 25.1	 |  | horde	foreverdb, trainer visto su Forever
 3963		engineering	trainer	Buzzek Bracketswing | Kaylaena Springwhisper | Roxxik	Tanaris | Mount Hyjal | Orgrimmar	52.3 | 60.2 | 76.1	27.8 | 61.4 | 25.1	 |  | horde	foreverdb, trainer visto su Forever
 3965		engineering	trainer	Buzzek Bracketswing | Kaylaena Springwhisper | Roxxik	Tanaris | Mount Hyjal | Orgrimmar	52.3 | 60.2 | 76.1	27.8 | 61.4 | 25.1	 |  | horde	foreverdb, trainer visto su Forever
-3967		engineering	trainer	Kaylaena Springwhisper | Roxxik | Springspindle Fizzlegear	Mount Hyjal | Orgrimmar | Ironforge	60.2 | 76.1 | 68.2	61.4 | 25.1 | 43.4	 | horde | alliance	foreverdb, trainer visto su Forever
+3967		engineering	trainer	Kaylaena Springwhisper | Roxxik | Springspindle Fizzlegear	Mount Hyjal | Orgrimmar | Ironforge	60.2 | 76.1 | 68.3	61.4 | 25.1 | 43.5	 | horde | alliance	foreverdb, trainer visto su Forever
 3973		engineering	trainer	Buzzek Bracketswing | Franklin Lloyd | Kaylaena Springwhisper	Tanaris | Undercity | Mount Hyjal	52.3 | 75.7 | 60.2	27.8 | 73.8 | 61.4	 | horde | 	foreverdb, trainer visto su Forever
 3977		engineering	trainer	Bronk Guzzlegear | Buzzek Bracketswing | Deek Fizzlebizz	Dun Morogh | Tanaris | Loch Modan	50.1 | 52.3 | 45.8	50.4 | 27.8 | 13.6	alliance |  | alliance	foreverdb, trainer visto su Forever
 3978		engineering	trainer	Buzzek Bracketswing | Franklin Lloyd | Kaylaena Springwhisper	Tanaris | Undercity | Mount Hyjal	52.3 | 75.7 | 60.2	27.8 | 73.8 | 61.4	 | horde | 	foreverdb, trainer visto su Forever
@@ -154,13 +154,13 @@ spellId	recipeItemId	profession	sourceKind	npcName	zone	x	y	faction	notes
 6499		cooking	trainer	Alegorn | Aska Mistrunner | Cook Torka	Darnassus | Thunder Bluff | Durotar	48.8 | 50.8 | 51.2	21.5 | 52.2 | 42.6	alliance | horde | horde	foreverdb, trainer visto su Forever
 6500		cooking	trainer	Alegorn | Aska Mistrunner | Cook Torka	Darnassus | Thunder Bluff | Durotar	48.8 | 50.8 | 51.2	21.5 | 52.2 | 42.6	alliance | horde | horde	foreverdb, trainer visto su Forever
 6517		blacksmithing	trainer	Alard Schmied | Angus Hammerhand	Alterac Mountains | Tirisfal Glades	19.8 | 21.2	63.4 | 45.8	alliance | horde	foreverdb, trainer visto su Forever
-6521		tailoring	trainer	Daryl Stack | Georgio Bolero | Grarnik Goodstitch	Hillsbrad Foothills | Stormwind City | Stranglethorn Vale	63.6 | 53.3 | 28.7	20.9 | 81.4 | 76.8	horde | alliance | 	foreverdb, trainer visto su Forever
-6661		leatherworking	trainer	Drakk Stonehand | Hahrana Ironhide	The Hinterlands | Feralas	13.4 | 74.4	43.4 | 43.1	alliance | horde	foreverdb, trainer visto su Forever
+6521		tailoring	trainer	Charles Worth | Daryl Stack | Georgio Bolero	Alterac Mountains | Hillsbrad Foothills | Stormwind City	17.7 | 63.6 | 53.3	60.3 | 20.9 | 81.4	alliance | horde | alliance	foreverdb, trainer visto su Forever
+6661		leatherworking	trainer	Drakk Stonehand | Hahrana Ironhide | Jarael	The Hinterlands | Feralas | Shen'dralas	13.4 | 74.4 | 42.6	43.4 | 43.1 | 77.6	alliance | horde | 	foreverdb, trainer visto su Forever
 6690		tailoring	trainer	Charles Worth | Daryl Stack | Georgio Bolero	Alterac Mountains | Hillsbrad Foothills | Stormwind City	17.7 | 63.6 | 53.3	60.3 | 20.9 | 81.4	alliance | horde | alliance	foreverdb, trainer visto su Forever
 7135		leatherworking	trainer	Aayndia Floralwind | Arthur Moore | Brawn	Ashenvale | Undercity | Stranglethorn Vale	35.9 | 70.3 | 31.7	52.1 | 57.8 | 28.9	alliance | horde | horde	foreverdb, trainer visto su Forever
-7147		leatherworking	trainer	Drakk Stonehand | Hahrana Ironhide	The Hinterlands | Feralas	13.4 | 74.4	43.4 | 43.1	alliance | horde	foreverdb, trainer visto su Forever
-7151		leatherworking	trainer	Drakk Stonehand | Telonis	The Hinterlands | Darnassus	13.4 | 64.2	43.4 | 21.6	alliance | alliance	foreverdb, trainer visto su Forever
-7156		leatherworking	trainer	Drakk Stonehand | Hahrana Ironhide	The Hinterlands | Feralas	13.4 | 74.4	43.4 | 43.1	alliance | horde	foreverdb, trainer visto su Forever
+7147		leatherworking	trainer	Drakk Stonehand | Hahrana Ironhide | Jarael	The Hinterlands | Feralas | Shen'dralas	13.4 | 74.4 | 42.6	43.4 | 43.1 | 77.6	alliance | horde | 	foreverdb, trainer visto su Forever
+7151		leatherworking	trainer	Drakk Stonehand | Jarael | Telonis	The Hinterlands | Shen'dralas | Darnassus	13.4 | 42.6 | 64.2	43.4 | 77.6 | 21.6	alliance |  | alliance	foreverdb, trainer visto su Forever
+7156		leatherworking	trainer	Drakk Stonehand | Hahrana Ironhide | Jarael	The Hinterlands | Feralas | Shen'dralas	13.4 | 74.4 | 42.6	43.4 | 43.1 | 77.6	alliance | horde | 	foreverdb, trainer visto su Forever
 7179		alchemy	trainer	Ainethil | Bena Winterhoof | Doctor Herbert Halsey	Darnassus | Thunder Bluff | Undercity	55.1 | 46.7 | 47.8	23.9 | 33.6 | 72.8	alliance | horde | horde	foreverdb, trainer visto su Forever
 7223		blacksmithing	trainer	Alard Schmied | Brikk Keencraft	Alterac Mountains | Stranglethorn Vale	19.8 | 29.0	63.4 | 75.5	alliance | 	foreverdb, trainer visto su Forever
 7408		blacksmithing	trainer	Aedi Thriceforged | Alard Schmied | Alphonse Dumas	Zephras Isle | Alterac Mountains | Riverglades	44.9 | 19.8 | 64.4	44.4 | 63.4 | 82.0	 | alliance | alliance	foreverdb, trainer visto su Forever
@@ -169,7 +169,7 @@ spellId	recipeItemId	profession	sourceKind	npcName	zone	x	y	faction	notes
 7430		engineering	trainer	Bronk Guzzlegear | Buzzek Bracketswing | Deek Fizzlebizz	Dun Morogh | Tanaris | Loch Modan	50.1 | 52.3 | 45.8	50.4 | 27.8 | 13.6	alliance |  | alliance	foreverdb, trainer visto su Forever
 7454		enchanting	trainer	Alanna Raveneye | Betty Quin | Eaysaa Brightgust	Teldrassil | Stormwind City | Zephras Isle	36.7 | 53.0 | 59.2	34.2 | 73.8 | 76.4	alliance | alliance | 	foreverdb, trainer visto su Forever
 7457		enchanting	trainer	Alanna Raveneye | Betty Quin | Eaysaa Brightgust	Teldrassil | Stormwind City | Zephras Isle	36.7 | 53.0 | 59.2	34.2 | 73.8 | 76.4	alliance | alliance | 	foreverdb, trainer visto su Forever
-7623		tailoring	trainer	Bowen Brisboise | Daryl Stack | Eldrin	Tirisfal Glades | Hillsbrad Foothills | Elwynn Forest	52.6 | 63.6 | 79.3	55.6 | 20.9 | 69.0	horde | horde | alliance	foreverdb, trainer visto su Forever
+7623		tailoring	trainer	Bowen Brisboise | Charles Worth | Daryl Stack	Tirisfal Glades | Alterac Mountains | Hillsbrad Foothills	52.6 | 17.7 | 63.6	55.6 | 60.3 | 20.9	horde | alliance | horde	foreverdb, trainer visto su Forever
 7624		tailoring	trainer	Bowen Brisboise | Charles Worth | Daryl Stack	Tirisfal Glades | Alterac Mountains | Hillsbrad Foothills	52.6 | 17.7 | 63.6	55.6 | 60.3 | 20.9	horde | alliance | horde	foreverdb, trainer visto su Forever
 7745		enchanting	trainer	Gimble Thistlefuzz | Godan | Hgarth	Ironforge | Orgrimmar | Stonetalon Mountains	60.1 | 53.7 | 49.2	45.3 | 38.3 | 57.1	alliance | horde | horde	foreverdb, trainer visto su Forever
 7748		enchanting	trainer	Alanna Raveneye | Betty Quin | Eaysaa Brightgust	Teldrassil | Stormwind City | Zephras Isle	36.7 | 53.0 | 59.2	34.2 | 73.8 | 76.4	alliance | alliance | 	foreverdb, trainer visto su Forever
@@ -188,7 +188,7 @@ spellId	recipeItemId	profession	sourceKind	npcName	zone	x	y	faction	notes
 7863	6376	enchanting	trainer	Gimble Thistlefuzz | Godan | Hgarth	Ironforge | Orgrimmar | Stonetalon Mountains	60.1 | 53.7 | 49.2	45.3 | 38.3 | 57.1	alliance | horde | horde	foreverdb, trainer visto su Forever
 7928		first-aid	trainer	Angelique Butler | Arnok | Byancie	Alterac Mountains | Orgrimmar | Teldrassil	17.1 | 34.3 | 55.3	61.1 | 84.5 | 56.8	alliance | horde | alliance	foreverdb, trainer visto su Forever
 7934		first-aid	trainer	Angelique Butler | Arnok | Byancie	Alterac Mountains | Orgrimmar | Teldrassil	17.1 | 34.3 | 55.3	61.1 | 84.5 | 56.8	alliance | horde | alliance	foreverdb, trainer visto su Forever
-8334		engineering	trainer	Buzzek Bracketswing | Franklin Lloyd | Kaylaena Springwhisper	Tanaris | Undercity | Mount Hyjal	52.3 | 75.7 | 60.2	27.8 | 73.8 | 61.4	 | horde | 	foreverdb, trainer visto su Forever
+8334		engineering	trainer	Buzzek Bracketswing | Finbus Geargrind | Franklin Lloyd	Tanaris | Duskwood | Undercity	52.3 | 77.4 | 75.7	27.8 | 48.7 | 73.8	 | alliance | horde	foreverdb, trainer visto su Forever
 8465		tailoring	trainer	Bowen Brisboise | Charles Worth | Daryl Stack	Tirisfal Glades | Alterac Mountains | Hillsbrad Foothills	52.6 | 17.7 | 63.6	55.6 | 60.3 | 20.9	horde | alliance | horde	foreverdb, trainer visto su Forever
 8467		tailoring	trainer	Charles Worth | Daryl Stack | Georgio Bolero	Alterac Mountains | Hillsbrad Foothills | Stormwind City	17.7 | 63.6 | 53.3	60.3 | 20.9 | 81.4	alliance | horde | alliance	foreverdb, trainer visto su Forever
 8483		tailoring	trainer	Charles Worth | Daryl Stack | Georgio Bolero	Alterac Mountains | Hillsbrad Foothills | Stormwind City	17.7 | 63.6 | 53.3	60.3 | 20.9 | 81.4	alliance | horde | alliance	foreverdb, trainer visto su Forever
@@ -217,8 +217,8 @@ spellId	recipeItemId	profession	sourceKind	npcName	zone	x	y	faction	notes
 9193		leatherworking	trainer	Aayndia Floralwind | Arthur Moore | Brawn	Ashenvale | Undercity | Stranglethorn Vale	35.9 | 70.3 | 31.7	52.1 | 57.8 | 28.9	alliance | horde | horde	foreverdb, trainer visto su Forever
 9194		leatherworking	trainer	Aayndia Floralwind | Arthur Moore | Brawn	Ashenvale | Undercity | Stranglethorn Vale	35.9 | 70.3 | 31.7	52.1 | 57.8 | 28.9	alliance | horde | horde	foreverdb, trainer visto su Forever
 9196		leatherworking	trainer	Drakk Stonehand | Hahrana Ironhide | Telonis	The Hinterlands | Feralas | Darnassus	13.4 | 74.4 | 64.2	43.4 | 43.1 | 21.6	alliance | horde | alliance	foreverdb, trainer visto su Forever
-9198		leatherworking	trainer	Drakk Stonehand | Hahrana Ironhide	The Hinterlands | Feralas	13.4 | 74.4	43.4 | 43.1	alliance | horde	foreverdb, trainer visto su Forever
-9201		leatherworking	trainer	Drakk Stonehand | Hahrana Ironhide	The Hinterlands | Feralas	13.4 | 74.4	43.4 | 43.1	alliance | horde	foreverdb, trainer visto su Forever
+9198		leatherworking	trainer	Drakk Stonehand | Hahrana Ironhide | Jarael	The Hinterlands | Feralas | Shen'dralas	13.4 | 74.4 | 42.6	43.4 | 43.1 | 77.6	alliance | horde | 	foreverdb, trainer visto su Forever
+9201		leatherworking	trainer	Drakk Stonehand | Hahrana Ironhide | Jarael	The Hinterlands | Feralas | Shen'dralas	13.4 | 74.4 | 42.6	43.4 | 43.1 | 77.6	alliance | horde | 	foreverdb, trainer visto su Forever
 9206		leatherworking	trainer	Drakk Stonehand | Hahrana Ironhide | Telonis	The Hinterlands | Feralas | Darnassus	13.4 | 74.4 | 64.2	43.4 | 43.1 | 21.6	alliance | horde | alliance	foreverdb, trainer visto su Forever
 9271		engineering	trainer	Buzzek Bracketswing | Finbus Geargrind | Franklin Lloyd	Tanaris | Duskwood | Undercity	52.3 | 77.4 | 75.7	27.8 | 48.7 | 73.8	 | alliance | horde	foreverdb, trainer visto su Forever
 9916		blacksmithing	trainer	Alard Schmied | Brikk Keencraft	Alterac Mountains | Stranglethorn Vale	19.8 | 29.0	63.4 | 75.5	alliance | 	foreverdb, trainer visto su Forever
@@ -240,10 +240,10 @@ spellId	recipeItemId	profession	sourceKind	npcName	zone	x	y	faction	notes
 10001		blacksmithing	trainer	Brikk Keencraft	Stranglethorn Vale	29.0	75.5		foreverdb, trainer visto su Forever
 10097		mining	trainer	Brek Stonehoof | Brock Stoneseeker | Brom Killian	Thunder Bluff | Loch Modan | Undercity	34.7 | 37.1 | 56.1	57.7 | 47.9 | 37.0	horde | alliance | horde	foreverdb, trainer visto su Forever
 10098		mining	trainer	Brek Stonehoof | Brock Stoneseeker | Brom Killian	Thunder Bluff | Loch Modan | Undercity	34.7 | 37.1 | 56.1	57.7 | 47.9 | 37.0	horde | alliance | horde	foreverdb, trainer visto su Forever
-10482		leatherworking	trainer	Drakk Stonehand | Telonis	The Hinterlands | Darnassus	13.4 | 64.2	43.4 | 21.6	alliance | alliance	foreverdb, trainer visto su Forever
+10482		leatherworking	trainer	Drakk Stonehand | Jarael | Telonis	The Hinterlands | Shen'dralas | Darnassus	13.4 | 42.6 | 64.2	43.4 | 77.6 | 21.6	alliance |  | alliance	foreverdb, trainer visto su Forever
 10487		leatherworking	trainer	Drakk Stonehand | Telonis | Una	The Hinterlands | Darnassus | Thunder Bluff	13.4 | 64.2 | 41.8	43.4 | 21.6 | 42.8	alliance | alliance | horde	foreverdb, trainer visto su Forever
-10499		leatherworking	trainer	Drakk Stonehand | Hahrana Ironhide	The Hinterlands | Feralas	13.4 | 74.4	43.4 | 43.1	alliance | horde	foreverdb, trainer visto su Forever
-10507		leatherworking	trainer	Drakk Stonehand | Telonis	The Hinterlands | Darnassus	13.4 | 64.2	43.4 | 21.6	alliance | alliance	foreverdb, trainer visto su Forever
+10499		leatherworking	trainer	Drakk Stonehand | Hahrana Ironhide | Jarael	The Hinterlands | Feralas | Shen'dralas	13.4 | 74.4 | 42.6	43.4 | 43.1 | 77.6	alliance | horde | 	foreverdb, trainer visto su Forever
+10507		leatherworking	trainer	Drakk Stonehand | Jarael | Telonis	The Hinterlands | Shen'dralas | Darnassus	13.4 | 42.6 | 64.2	43.4 | 77.6 | 21.6	alliance |  | alliance	foreverdb, trainer visto su Forever
 10511		leatherworking	trainer	Drakk Stonehand | Hahrana Ironhide | Telonis	The Hinterlands | Feralas | Darnassus	13.4 | 74.4 | 64.2	43.4 | 43.1 | 21.6	alliance | horde | alliance	foreverdb, trainer visto su Forever
 10518		leatherworking	trainer	Drakk Stonehand | Hahrana Ironhide | Telonis	The Hinterlands | Feralas | Darnassus	13.4 | 74.4 | 64.2	43.4 | 43.1 | 21.6	alliance | horde | alliance	foreverdb, trainer visto su Forever
 10548		leatherworking	trainer	Drakk Stonehand | Hahrana Ironhide	The Hinterlands | Feralas	13.4 | 74.4	43.4 | 43.1	alliance | horde	foreverdb, trainer visto su Forever
@@ -352,8 +352,8 @@ spellId	recipeItemId	profession	sourceKind	npcName	zone	x	y	faction	notes
 14807		enchanting	trainer	Alanna Raveneye | Betty Quin | Eaysaa Brightgust	Teldrassil | Stormwind City | Zephras Isle	36.7 | 53.0 | 59.2	34.2 | 73.8 | 76.4	alliance | alliance | 	foreverdb, trainer visto su Forever
 14809		enchanting	trainer	Hgarth | Kitta Firewind | Melanie Sable	Stonetalon Mountains | Elwynn Forest | Riverglades	49.2 | 65.0 | 66.2	57.1 | 70.7 | 83.3	horde | alliance | alliance	foreverdb, trainer visto su Forever
 14810		enchanting	trainer	Hgarth | Kitta Firewind | Melanie Sable	Stonetalon Mountains | Elwynn Forest | Riverglades	49.2 | 65.0 | 66.2	57.1 | 70.7 | 83.3	horde | alliance | alliance	foreverdb, trainer visto su Forever
-14930		leatherworking	trainer	Drakk Stonehand | Telonis	The Hinterlands | Darnassus	13.4 | 64.2	43.4 | 21.6	alliance | alliance	foreverdb, trainer visto su Forever
-14932		leatherworking	trainer	Drakk Stonehand | Telonis	The Hinterlands | Darnassus	13.4 | 64.2	43.4 | 21.6	alliance | alliance	foreverdb, trainer visto su Forever
+14930		leatherworking	trainer	Drakk Stonehand | Hahrana Ironhide | Jarael	The Hinterlands | Feralas | Shen'dralas	13.4 | 74.4 | 42.6	43.4 | 43.1 | 77.6	alliance | horde | 	foreverdb, trainer visto su Forever
+14932		leatherworking	trainer	Drakk Stonehand | Hahrana Ironhide | Jarael	The Hinterlands | Feralas | Shen'dralas	13.4 | 74.4 | 42.6	43.4 | 43.1 | 77.6	alliance | horde | 	foreverdb, trainer visto su Forever
 15255		engineering	trainer	Buzzek Bracketswing | Kaylaena Springwhisper | Roxxik	Tanaris | Mount Hyjal | Orgrimmar	52.3 | 60.2 | 76.1	27.8 | 61.4 | 25.1	 |  | horde	foreverdb, trainer visto su Forever
 15833		alchemy	trainer	Kylanna Windwhisper | Master Mycologist Shurome | Rogvar	Feralas | Felwood | Swamp of Sorrows	32.6 | 51.4 | 48.5	43.8 | 82.0 | 55.8	alliance |  | horde	foreverdb, trainer visto su Forever
 15972		blacksmithing	trainer	Alard Schmied | Brikk Keencraft	Alterac Mountains | Stranglethorn Vale	19.8 | 29.0	63.4 | 75.5	alliance | 	foreverdb, trainer visto su Forever
@@ -388,19 +388,19 @@ spellId	recipeItemId	profession	sourceKind	npcName	zone	x	y	faction	notes
 1219580	274394	enchanting	vendor	Beneris | Alynsia	The Barrens | Redridge Mountains	49.7 | 11.2	29.7 | 71.7	horde | alliance	foreverdb, venditore visto su Forever
 1219587	274399	enchanting	vendor	Beneris | Alynsia	The Barrens | Redridge Mountains	49.7 | 11.2	29.7 | 71.7	horde | alliance	foreverdb, venditore visto su Forever
 1220624	274401	enchanting	vendor	Beneris | Alynsia	The Barrens | Redridge Mountains	49.7 | 11.2	29.7 | 71.7	horde | alliance	foreverdb, venditore visto su Forever
-1229432		leatherworking	trainer	Aayndia Floralwind | Adele Fielder | Chaw Stronghide	Ashenvale | Elwynn Forest | Mulgore	35.9 | 46.3 | 45.0	52.1 | 62.1 | 61.5	alliance | alliance | horde	foreverdb, trainer visto su Forever
+1229432		leatherworking	trainer	Aayndia Floralwind | Adele Fielder | Arthur Moore	Ashenvale | Elwynn Forest | Undercity	35.9 | 46.3 | 70.3	52.1 | 62.1 | 57.8	alliance | alliance | horde	foreverdb, trainer visto su Forever
 1229517		skinning	trainer	Balthus Stoneflayer | Dranh | Eladriel	Ironforge | The Barrens | Darnassus	39.5 | 45.0 | 64.0	32.6 | 59.0 | 21.9	alliance | horde | alliance	foreverdb, trainer visto su Forever
 1229705		herbalism	trainer	Alma Jainrose | Angrun | Aranae Venomblood	Redridge Mountains | Stranglethorn Vale | Hillsbrad Foothills	16.3 | 32.2 | 61.6	45.6 | 27.5 | 19.7	alliance | horde | horde	foreverdb, trainer visto su Forever
 1229737		cooking	trainer	Cook Torka | Gremlock Pilsnor	Durotar | Dun Morogh	51.2 | 47.6	42.6 | 52.4	horde | alliance	foreverdb, trainer visto su Forever
 1229745		fishing	trainer	Androl Oakhand | Armand Cromwell | Arnold Leland	Teldrassil | Undercity | Stormwind City	55.9 | 80.6 | 55.1	93.5 | 31.0 | 69.5	alliance | horde | alliance	foreverdb, trainer visto su Forever
-1230117		first-aid	trainer	Arnok | Byancie | Dannelor	Orgrimmar | Teldrassil | Darnassus	34.3 | 55.3 | 51.6	84.5 | 56.8 | 12.3	horde | alliance | alliance	foreverdb, trainer visto su Forever
+1230117		first-aid	trainer	Angelique Butler | Arnok | Byancie	Alterac Mountains | Orgrimmar | Teldrassil	17.1 | 34.3 | 55.3	61.1 | 84.5 | 56.8	alliance | horde | alliance	foreverdb, trainer visto su Forever
 1230161		mining	trainer	Brek Stonehoof | Brock Stoneseeker | Brom Killian	Thunder Bluff | Loch Modan | Undercity	34.7 | 37.1 | 56.1	57.7 | 47.9 | 37.0	horde | alliance | horde	foreverdb, trainer visto su Forever
 1230171		blacksmithing	trainer	Aedi Thriceforged | Alard Schmied | Alphonse Dumas	Zephras Isle | Alterac Mountains | Riverglades	44.9 | 19.8 | 64.4	44.4 | 63.4 | 82.0	 | alliance | alliance	foreverdb, trainer visto su Forever
 1230564		alchemy	trainer	Ainethil | Alchemist Mallory | Bena Winterhoof	Darnassus | Elwynn Forest | Thunder Bluff	55.1 | 39.9 | 46.7	23.9 | 48.4 | 33.6	alliance | alliance | horde	foreverdb, trainer visto su Forever
 1230643		enchanting	trainer	Alanna Raveneye | Betty Quin | Eaysaa Brightgust	Teldrassil | Stormwind City | Zephras Isle	36.7 | 53.0 | 59.2	34.2 | 73.8 | 76.4	alliance | alliance | 	foreverdb, trainer visto su Forever
 1230656		engineering	trainer	Bronk Guzzlegear | Buzzek Bracketswing | Deek Fizzlebizz	Dun Morogh | Tanaris | Loch Modan	50.1 | 52.3 | 45.8	50.4 | 27.8 | 13.6	alliance |  | alliance	foreverdb, trainer visto su Forever
 1231583	241651	alchemy	trainer	Apothecary Renferrel | Odd Child	Silverpine Forest | 	42.9 | 	40.9 | 	horde | 	foreverdb, trainer visto su Forever
-1244431		first-aid	trainer	Arnok | Byancie | Dannelor	Orgrimmar | Teldrassil | Darnassus	34.3 | 55.3 | 51.6	84.5 | 56.8 | 12.3	horde | alliance | alliance	foreverdb, trainer visto su Forever
+1244431		first-aid	trainer	Angelique Butler | Arnok | Byancie	Alterac Mountains | Orgrimmar | Teldrassil	17.1 | 34.3 | 55.3	61.1 | 84.5 | 56.8	alliance | horde | alliance	foreverdb, trainer visto su Forever
 1244432		first-aid	trainer	Angelique Butler | Arnok | Byancie	Alterac Mountains | Orgrimmar | Teldrassil	17.1 | 34.3 | 55.3	61.1 | 84.5 | 56.8	alliance | horde | alliance	foreverdb, trainer visto su Forever
 1244433		first-aid	trainer	Angelique Butler | Arnok | Byancie	Alterac Mountains | Orgrimmar | Teldrassil	17.1 | 34.3 | 55.3	61.1 | 84.5 | 56.8	alliance | horde | alliance	foreverdb, trainer visto su Forever
 1244645		alchemy	trainer	Apothecary Renferrel | Odd Child	Silverpine Forest | 	42.9 | 	40.9 | 	horde | 	foreverdb, trainer visto su Forever
@@ -648,8 +648,8 @@ spellId	recipeItemId	profession	sourceKind	npcName	zone	x	y	faction	notes
 1255144	252763	leatherworking	trainer	Aayndia Floralwind | Adele Fielder | Arthur Moore	Ashenvale | Elwynn Forest | Undercity	35.9 | 46.3 | 70.3	52.1 | 62.1 | 57.8	alliance | alliance | horde	foreverdb, trainer visto su Forever
 1255145	252762	leatherworking	trainer	Aayndia Floralwind | Adele Fielder | Arthur Moore	Ashenvale | Elwynn Forest | Undercity	35.9 | 46.3 | 70.3	52.1 | 62.1 | 57.8	alliance | alliance | horde	foreverdb, trainer visto su Forever
 1255146	252761	leatherworking	trainer	Aayndia Floralwind | Adele Fielder | Arthur Moore	Ashenvale | Elwynn Forest | Undercity	35.9 | 46.3 | 70.3	52.1 | 62.1 | 57.8	alliance | alliance | horde	foreverdb, trainer visto su Forever
-1257368	253886	tailoring	trainer	Bowen Brisboise | Daryl Stack | Eldrin	Tirisfal Glades | Hillsbrad Foothills | Elwynn Forest	52.6 | 63.6 | 79.3	55.6 | 20.9 | 69.0	horde | horde | alliance	foreverdb, trainer visto su Forever
-1257369	253888	tailoring	trainer	Bowen Brisboise | Daryl Stack | Eldrin	Tirisfal Glades | Hillsbrad Foothills | Elwynn Forest	52.6 | 63.6 | 79.3	55.6 | 20.9 | 69.0	horde | horde | alliance	foreverdb, trainer visto su Forever
+1257368	253886	tailoring	trainer	Bowen Brisboise | Charles Worth | Daryl Stack	Tirisfal Glades | Alterac Mountains | Hillsbrad Foothills	52.6 | 17.7 | 63.6	55.6 | 60.3 | 20.9	horde | alliance | horde	foreverdb, trainer visto su Forever
+1257369	253888	tailoring	trainer	Bowen Brisboise | Charles Worth | Daryl Stack	Tirisfal Glades | Alterac Mountains | Hillsbrad Foothills	52.6 | 17.7 | 63.6	55.6 | 60.3 | 20.9	horde | alliance | horde	foreverdb, trainer visto su Forever
 1257370	253890	tailoring	vendor	Jim'bek | Mivin Shadowweave	The Barrens | Redridge Mountains	49.6 | 10.1	29.5 | 73.1	horde | alliance	foreverdb, venditore visto su Forever
 1257371	253892	tailoring	vendor	Jim'bek | Mivin Shadowweave	The Barrens | Redridge Mountains	49.6 | 10.1	29.5 | 73.1	horde | alliance	foreverdb, venditore visto su Forever
 1257372	253894	tailoring	vendor	Jim'bek | Mivin Shadowweave	The Barrens | Redridge Mountains	49.6 | 10.1	29.5 | 73.1	horde | alliance	foreverdb, venditore visto su Forever
@@ -744,81 +744,81 @@ spellId	recipeItemId	profession	sourceKind	npcName	zone	x	y	faction	notes
 1266940	264237	engineering	vendor	Fizzlefuse | Fritz Fizzle	The Barrens | Redridge Mountains	49.8 | 10.5	29.7 | 74.0	horde | alliance	foreverdb, venditore visto su Forever
 1286792	269901	engineering	vendor	Gorhak | Molkar	Desolace | Desolace	66.4 | 35.6	79.3 | 92.2		foreverdb, venditore visto su Forever
 1286796	269903	engineering	vendor	Gorhak | Molkar	Desolace | Desolace	66.4 | 35.6	79.3 | 92.2		foreverdb, venditore visto su Forever
-1292920	273952	leatherworking	vendor	Aisarra Nightmeadow	Mount Hyjal	70.9	51.2		foreverdb, venditore visto su Forever
-1292921	273953	leatherworking	vendor	Aisarra Nightmeadow	Mount Hyjal	70.9	51.2		foreverdb, venditore visto su Forever
-1292923	273954	leatherworking	vendor	Aisarra Nightmeadow	Mount Hyjal	70.9	51.2		foreverdb, venditore visto su Forever
-1292924	273955	leatherworking	vendor	Aisarra Nightmeadow	Mount Hyjal	70.9	51.2		foreverdb, venditore visto su Forever
-1292925	273956	leatherworking	vendor	Aisarra Nightmeadow	Mount Hyjal	70.9	51.2		foreverdb, venditore visto su Forever
-1292926	273957	leatherworking	vendor	Aisarra Nightmeadow	Mount Hyjal	70.9	51.2		foreverdb, venditore visto su Forever
-1292927	273958	leatherworking	vendor	Aisarra Nightmeadow	Mount Hyjal	70.9	51.2		foreverdb, venditore visto su Forever
-1292928	273959	leatherworking	vendor	Aisarra Nightmeadow	Mount Hyjal	70.9	51.2		foreverdb, venditore visto su Forever
-1292929	273960	leatherworking	vendor	Aisarra Nightmeadow	Mount Hyjal	70.9	51.2		foreverdb, venditore visto su Forever
-1292930	273961	leatherworking	vendor	Aisarra Nightmeadow	Mount Hyjal	70.9	51.2		foreverdb, venditore visto su Forever
-1292931	273962	leatherworking	vendor	Aisarra Nightmeadow	Mount Hyjal	70.9	51.2		foreverdb, venditore visto su Forever
-1292932	273963	leatherworking	vendor	Aisarra Nightmeadow	Mount Hyjal	70.9	51.2		foreverdb, venditore visto su Forever
-1292933	273964	leatherworking	vendor	Aisarra Nightmeadow	Mount Hyjal	70.9	51.2		foreverdb, venditore visto su Forever
-1292934	273965	leatherworking	vendor	Aisarra Nightmeadow	Mount Hyjal	70.9	51.2		foreverdb, venditore visto su Forever
-1292935	273966	leatherworking	vendor	Aisarra Nightmeadow	Mount Hyjal	70.9	51.2		foreverdb, venditore visto su Forever
-1292936	273967	leatherworking	vendor	Aisarra Nightmeadow	Mount Hyjal	70.9	51.2		foreverdb, venditore visto su Forever
-1292937	273968	leatherworking	vendor	Aisarra Nightmeadow	Mount Hyjal	70.9	51.2		foreverdb, venditore visto su Forever
-1292938	273969	leatherworking	vendor	Aisarra Nightmeadow	Mount Hyjal	70.9	51.2		foreverdb, venditore visto su Forever
-1292939	273970	leatherworking	vendor	Aisarra Nightmeadow	Mount Hyjal	70.9	51.2		foreverdb, venditore visto su Forever
-1292940	273971	leatherworking	vendor	Aisarra Nightmeadow	Mount Hyjal	70.9	51.2		foreverdb, venditore visto su Forever
-1292941	273972	tailoring	vendor	Aisarra Nightmeadow	Mount Hyjal	70.9	51.2		foreverdb, venditore visto su Forever
-1292942	273973	tailoring	vendor	Aisarra Nightmeadow	Mount Hyjal	70.9	51.2		foreverdb, venditore visto su Forever
-1292943	273974	tailoring	vendor	Aisarra Nightmeadow	Mount Hyjal	70.9	51.2		foreverdb, venditore visto su Forever
-1292944	273975	tailoring	vendor	Aisarra Nightmeadow	Mount Hyjal	70.9	51.2		foreverdb, venditore visto su Forever
-1292945	273976	blacksmithing	vendor	Aisarra Nightmeadow	Mount Hyjal	70.9	51.2		foreverdb, venditore visto su Forever
-1292946	273977	blacksmithing	vendor	Aisarra Nightmeadow	Mount Hyjal	70.9	51.2		foreverdb, venditore visto su Forever
-1292947	273978	blacksmithing	vendor	Aisarra Nightmeadow	Mount Hyjal	70.9	51.2		foreverdb, venditore visto su Forever
-1292948	273979	blacksmithing	vendor	Aisarra Nightmeadow	Mount Hyjal	70.9	51.2		foreverdb, venditore visto su Forever
-1292949	273980	blacksmithing	vendor	Aisarra Nightmeadow	Mount Hyjal	70.9	51.2		foreverdb, venditore visto su Forever
-1292950	273981	blacksmithing	vendor	Aisarra Nightmeadow	Mount Hyjal	70.9	51.2		foreverdb, venditore visto su Forever
-1292951	273982	blacksmithing	vendor	Aisarra Nightmeadow	Mount Hyjal	70.9	51.2		foreverdb, venditore visto su Forever
-1292952	273983	blacksmithing	vendor	Aisarra Nightmeadow	Mount Hyjal	70.9	51.2		foreverdb, venditore visto su Forever
-1292953	273984	blacksmithing	vendor	Aisarra Nightmeadow	Mount Hyjal	70.9	51.2		foreverdb, venditore visto su Forever
-1292954	273985	blacksmithing	vendor	Aisarra Nightmeadow	Mount Hyjal	70.9	51.2		foreverdb, venditore visto su Forever
-1292955	273986	blacksmithing	vendor	Aisarra Nightmeadow	Mount Hyjal	70.9	51.2		foreverdb, venditore visto su Forever
-1292956	273987	blacksmithing	vendor	Aisarra Nightmeadow	Mount Hyjal	70.9	51.2		foreverdb, venditore visto su Forever
-1292957	273988	tailoring	vendor	Aisarra Nightmeadow	Mount Hyjal	70.9	51.2		foreverdb, venditore visto su Forever
-1292958	273989	tailoring	vendor	Aisarra Nightmeadow	Mount Hyjal	70.9	51.2		foreverdb, venditore visto su Forever
-1292959	273990	tailoring	vendor	Aisarra Nightmeadow	Mount Hyjal	70.9	51.2		foreverdb, venditore visto su Forever
-1292960	273991	tailoring	vendor	Aisarra Nightmeadow	Mount Hyjal	70.9	51.2		foreverdb, venditore visto su Forever
-1292961	273992	tailoring	vendor	Aisarra Nightmeadow	Mount Hyjal	70.9	51.2		foreverdb, venditore visto su Forever
-1292962	273993	tailoring	vendor	Aisarra Nightmeadow	Mount Hyjal	70.9	51.2		foreverdb, venditore visto su Forever
-1292963	273994	tailoring	vendor	Aisarra Nightmeadow	Mount Hyjal	70.9	51.2		foreverdb, venditore visto su Forever
-1292964	273995	tailoring	vendor	Aisarra Nightmeadow	Mount Hyjal	70.9	51.2		foreverdb, venditore visto su Forever
-1292965	273996	leatherworking	vendor	Aisarra Nightmeadow	Mount Hyjal	70.9	51.2		foreverdb, venditore visto su Forever
-1292966	273997	leatherworking	vendor	Aisarra Nightmeadow	Mount Hyjal	70.9	51.2		foreverdb, venditore visto su Forever
-1292967	273998	leatherworking	vendor	Aisarra Nightmeadow	Mount Hyjal	70.9	51.2		foreverdb, venditore visto su Forever
-1292968	273999	leatherworking	vendor	Aisarra Nightmeadow	Mount Hyjal	70.9	51.2		foreverdb, venditore visto su Forever
-1292969	274000	leatherworking	vendor	Aisarra Nightmeadow	Mount Hyjal	70.9	51.2		foreverdb, venditore visto su Forever
-1292970	274001	leatherworking	vendor	Aisarra Nightmeadow	Mount Hyjal	70.9	51.2		foreverdb, venditore visto su Forever
-1292971	274002	leatherworking	vendor	Aisarra Nightmeadow	Mount Hyjal	70.9	51.2		foreverdb, venditore visto su Forever
-1292972	274003	leatherworking	vendor	Aisarra Nightmeadow	Mount Hyjal	70.9	51.2		foreverdb, venditore visto su Forever
-1292973	274004	leatherworking	vendor	Aisarra Nightmeadow	Mount Hyjal	70.9	51.2		foreverdb, venditore visto su Forever
-1292974	274005	leatherworking	vendor	Aisarra Nightmeadow	Mount Hyjal	70.9	51.2		foreverdb, venditore visto su Forever
-1292975	274006	leatherworking	vendor	Aisarra Nightmeadow	Mount Hyjal	70.9	51.2		foreverdb, venditore visto su Forever
-1292976	274007	leatherworking	vendor	Aisarra Nightmeadow	Mount Hyjal	70.9	51.2		foreverdb, venditore visto su Forever
-1292977	274008	tailoring	vendor	Aisarra Nightmeadow	Mount Hyjal	70.9	51.2		foreverdb, venditore visto su Forever
-1292978	274009	tailoring	vendor	Aisarra Nightmeadow	Mount Hyjal	70.9	51.2		foreverdb, venditore visto su Forever
-1292979	274010	tailoring	vendor	Aisarra Nightmeadow	Mount Hyjal	70.9	51.2		foreverdb, venditore visto su Forever
-1292980	274011	tailoring	vendor	Aisarra Nightmeadow	Mount Hyjal	70.9	51.2		foreverdb, venditore visto su Forever
-1292981	274012	blacksmithing	vendor	Aisarra Nightmeadow	Mount Hyjal	70.9	51.2		foreverdb, venditore visto su Forever
-1292982	274013	blacksmithing	vendor	Aisarra Nightmeadow	Mount Hyjal	70.9	51.2		foreverdb, venditore visto su Forever
-1292983	274014	blacksmithing	vendor	Aisarra Nightmeadow	Mount Hyjal	70.9	51.2		foreverdb, venditore visto su Forever
-1292984	274015	blacksmithing	vendor	Aisarra Nightmeadow	Mount Hyjal	70.9	51.2		foreverdb, venditore visto su Forever
-1292985	274016	blacksmithing	vendor	Aisarra Nightmeadow	Mount Hyjal	70.9	51.2		foreverdb, venditore visto su Forever
-1292986	274017	blacksmithing	vendor	Aisarra Nightmeadow	Mount Hyjal	70.9	51.2		foreverdb, venditore visto su Forever
-1292987	274018	blacksmithing	vendor	Aisarra Nightmeadow	Mount Hyjal	70.9	51.2		foreverdb, venditore visto su Forever
-1292988	274019	blacksmithing	vendor	Aisarra Nightmeadow	Mount Hyjal	70.9	51.2		foreverdb, venditore visto su Forever
+1292920	273952	leatherworking	vendor	Aisarra Nightmeadow	Mount Hyjal	71.0	51.1		foreverdb, venditore visto su Forever
+1292921	273953	leatherworking	vendor	Aisarra Nightmeadow	Mount Hyjal	71.0	51.1		foreverdb, venditore visto su Forever
+1292923	273954	leatherworking	vendor	Aisarra Nightmeadow	Mount Hyjal	71.0	51.1		foreverdb, venditore visto su Forever
+1292924	273955	leatherworking	vendor	Aisarra Nightmeadow	Mount Hyjal	71.0	51.1		foreverdb, venditore visto su Forever
+1292925	273956	leatherworking	vendor	Aisarra Nightmeadow	Mount Hyjal	71.0	51.1		foreverdb, venditore visto su Forever
+1292926	273957	leatherworking	vendor	Aisarra Nightmeadow	Mount Hyjal	71.0	51.1		foreverdb, venditore visto su Forever
+1292927	273958	leatherworking	vendor	Aisarra Nightmeadow	Mount Hyjal	71.0	51.1		foreverdb, venditore visto su Forever
+1292928	273959	leatherworking	vendor	Aisarra Nightmeadow	Mount Hyjal	71.0	51.1		foreverdb, venditore visto su Forever
+1292929	273960	leatherworking	vendor	Aisarra Nightmeadow	Mount Hyjal	71.0	51.1		foreverdb, venditore visto su Forever
+1292930	273961	leatherworking	vendor	Aisarra Nightmeadow	Mount Hyjal	71.0	51.1		foreverdb, venditore visto su Forever
+1292931	273962	leatherworking	vendor	Aisarra Nightmeadow	Mount Hyjal	71.0	51.1		foreverdb, venditore visto su Forever
+1292932	273963	leatherworking	vendor	Aisarra Nightmeadow	Mount Hyjal	71.0	51.1		foreverdb, venditore visto su Forever
+1292933	273964	leatherworking	vendor	Aisarra Nightmeadow	Mount Hyjal	71.0	51.1		foreverdb, venditore visto su Forever
+1292934	273965	leatherworking	vendor	Aisarra Nightmeadow	Mount Hyjal	71.0	51.1		foreverdb, venditore visto su Forever
+1292935	273966	leatherworking	vendor	Aisarra Nightmeadow	Mount Hyjal	71.0	51.1		foreverdb, venditore visto su Forever
+1292936	273967	leatherworking	vendor	Aisarra Nightmeadow	Mount Hyjal	71.0	51.1		foreverdb, venditore visto su Forever
+1292937	273968	leatherworking	vendor	Aisarra Nightmeadow	Mount Hyjal	71.0	51.1		foreverdb, venditore visto su Forever
+1292938	273969	leatherworking	vendor	Aisarra Nightmeadow	Mount Hyjal	71.0	51.1		foreverdb, venditore visto su Forever
+1292939	273970	leatherworking	vendor	Aisarra Nightmeadow	Mount Hyjal	71.0	51.1		foreverdb, venditore visto su Forever
+1292940	273971	leatherworking	vendor	Aisarra Nightmeadow	Mount Hyjal	71.0	51.1		foreverdb, venditore visto su Forever
+1292941	273972	tailoring	vendor	Aisarra Nightmeadow	Mount Hyjal	71.0	51.1		foreverdb, venditore visto su Forever
+1292942	273973	tailoring	vendor	Aisarra Nightmeadow	Mount Hyjal	71.0	51.1		foreverdb, venditore visto su Forever
+1292943	273974	tailoring	vendor	Aisarra Nightmeadow	Mount Hyjal	71.0	51.1		foreverdb, venditore visto su Forever
+1292944	273975	tailoring	vendor	Aisarra Nightmeadow	Mount Hyjal	71.0	51.1		foreverdb, venditore visto su Forever
+1292945	273976	blacksmithing	vendor	Aisarra Nightmeadow	Mount Hyjal	71.0	51.1		foreverdb, venditore visto su Forever
+1292946	273977	blacksmithing	vendor	Aisarra Nightmeadow	Mount Hyjal	71.0	51.1		foreverdb, venditore visto su Forever
+1292947	273978	blacksmithing	vendor	Aisarra Nightmeadow	Mount Hyjal	71.0	51.1		foreverdb, venditore visto su Forever
+1292948	273979	blacksmithing	vendor	Aisarra Nightmeadow	Mount Hyjal	71.0	51.1		foreverdb, venditore visto su Forever
+1292949	273980	blacksmithing	vendor	Aisarra Nightmeadow	Mount Hyjal	71.0	51.1		foreverdb, venditore visto su Forever
+1292950	273981	blacksmithing	vendor	Aisarra Nightmeadow	Mount Hyjal	71.0	51.1		foreverdb, venditore visto su Forever
+1292951	273982	blacksmithing	vendor	Aisarra Nightmeadow	Mount Hyjal	71.0	51.1		foreverdb, venditore visto su Forever
+1292952	273983	blacksmithing	vendor	Aisarra Nightmeadow	Mount Hyjal	71.0	51.1		foreverdb, venditore visto su Forever
+1292953	273984	blacksmithing	vendor	Aisarra Nightmeadow	Mount Hyjal	71.0	51.1		foreverdb, venditore visto su Forever
+1292954	273985	blacksmithing	vendor	Aisarra Nightmeadow	Mount Hyjal	71.0	51.1		foreverdb, venditore visto su Forever
+1292955	273986	blacksmithing	vendor	Aisarra Nightmeadow	Mount Hyjal	71.0	51.1		foreverdb, venditore visto su Forever
+1292956	273987	blacksmithing	vendor	Aisarra Nightmeadow	Mount Hyjal	71.0	51.1		foreverdb, venditore visto su Forever
+1292957	273988	tailoring	vendor	Aisarra Nightmeadow	Mount Hyjal	71.0	51.1		foreverdb, venditore visto su Forever
+1292958	273989	tailoring	vendor	Aisarra Nightmeadow	Mount Hyjal	71.0	51.1		foreverdb, venditore visto su Forever
+1292959	273990	tailoring	vendor	Aisarra Nightmeadow	Mount Hyjal	71.0	51.1		foreverdb, venditore visto su Forever
+1292960	273991	tailoring	vendor	Aisarra Nightmeadow	Mount Hyjal	71.0	51.1		foreverdb, venditore visto su Forever
+1292961	273992	tailoring	vendor	Aisarra Nightmeadow	Mount Hyjal	71.0	51.1		foreverdb, venditore visto su Forever
+1292962	273993	tailoring	vendor	Aisarra Nightmeadow	Mount Hyjal	71.0	51.1		foreverdb, venditore visto su Forever
+1292963	273994	tailoring	vendor	Aisarra Nightmeadow	Mount Hyjal	71.0	51.1		foreverdb, venditore visto su Forever
+1292964	273995	tailoring	vendor	Aisarra Nightmeadow	Mount Hyjal	71.0	51.1		foreverdb, venditore visto su Forever
+1292965	273996	leatherworking	vendor	Aisarra Nightmeadow	Mount Hyjal	71.0	51.1		foreverdb, venditore visto su Forever
+1292966	273997	leatherworking	vendor	Aisarra Nightmeadow	Mount Hyjal	71.0	51.1		foreverdb, venditore visto su Forever
+1292967	273998	leatherworking	vendor	Aisarra Nightmeadow	Mount Hyjal	71.0	51.1		foreverdb, venditore visto su Forever
+1292968	273999	leatherworking	vendor	Aisarra Nightmeadow	Mount Hyjal	71.0	51.1		foreverdb, venditore visto su Forever
+1292969	274000	leatherworking	vendor	Aisarra Nightmeadow	Mount Hyjal	71.0	51.1		foreverdb, venditore visto su Forever
+1292970	274001	leatherworking	vendor	Aisarra Nightmeadow	Mount Hyjal	71.0	51.1		foreverdb, venditore visto su Forever
+1292971	274002	leatherworking	vendor	Aisarra Nightmeadow	Mount Hyjal	71.0	51.1		foreverdb, venditore visto su Forever
+1292972	274003	leatherworking	vendor	Aisarra Nightmeadow	Mount Hyjal	71.0	51.1		foreverdb, venditore visto su Forever
+1292973	274004	leatherworking	vendor	Aisarra Nightmeadow	Mount Hyjal	71.0	51.1		foreverdb, venditore visto su Forever
+1292974	274005	leatherworking	vendor	Aisarra Nightmeadow	Mount Hyjal	71.0	51.1		foreverdb, venditore visto su Forever
+1292975	274006	leatherworking	vendor	Aisarra Nightmeadow	Mount Hyjal	71.0	51.1		foreverdb, venditore visto su Forever
+1292976	274007	leatherworking	vendor	Aisarra Nightmeadow	Mount Hyjal	71.0	51.1		foreverdb, venditore visto su Forever
+1292977	274008	tailoring	vendor	Aisarra Nightmeadow	Mount Hyjal	71.0	51.1		foreverdb, venditore visto su Forever
+1292978	274009	tailoring	vendor	Aisarra Nightmeadow	Mount Hyjal	71.0	51.1		foreverdb, venditore visto su Forever
+1292979	274010	tailoring	vendor	Aisarra Nightmeadow	Mount Hyjal	71.0	51.1		foreverdb, venditore visto su Forever
+1292980	274011	tailoring	vendor	Aisarra Nightmeadow	Mount Hyjal	71.0	51.1		foreverdb, venditore visto su Forever
+1292981	274012	blacksmithing	vendor	Aisarra Nightmeadow	Mount Hyjal	71.0	51.1		foreverdb, venditore visto su Forever
+1292982	274013	blacksmithing	vendor	Aisarra Nightmeadow	Mount Hyjal	71.0	51.1		foreverdb, venditore visto su Forever
+1292983	274014	blacksmithing	vendor	Aisarra Nightmeadow	Mount Hyjal	71.0	51.1		foreverdb, venditore visto su Forever
+1292984	274015	blacksmithing	vendor	Aisarra Nightmeadow	Mount Hyjal	71.0	51.1		foreverdb, venditore visto su Forever
+1292985	274016	blacksmithing	vendor	Aisarra Nightmeadow	Mount Hyjal	71.0	51.1		foreverdb, venditore visto su Forever
+1292986	274017	blacksmithing	vendor	Aisarra Nightmeadow	Mount Hyjal	71.0	51.1		foreverdb, venditore visto su Forever
+1292987	274018	blacksmithing	vendor	Aisarra Nightmeadow	Mount Hyjal	71.0	51.1		foreverdb, venditore visto su Forever
+1292988	274019	blacksmithing	vendor	Aisarra Nightmeadow	Mount Hyjal	71.0	51.1		foreverdb, venditore visto su Forever
 1294014	274415	cooking	vendor	Dala Fairmaw	Mount Hyjal	21.0	78.4		foreverdb, venditore visto su Forever
 1294054	274424	enchanting	vendor	Dala Fairmaw	Mount Hyjal	21.0	78.4		foreverdb, venditore visto su Forever
 1294289	274491	leatherworking	vendor	Gorhak | Molkar	Desolace | Desolace	66.4 | 35.6	79.3 | 92.2		foreverdb, venditore visto su Forever
-1299914	276542	leatherworking	vendor	Aisarra Nightmeadow	Mount Hyjal	70.9	51.2		foreverdb, venditore visto su Forever
-1299915	276543	leatherworking	vendor	Aisarra Nightmeadow	Mount Hyjal	70.9	51.2		foreverdb, venditore visto su Forever
-1299916	276544	leatherworking	vendor	Aisarra Nightmeadow	Mount Hyjal	70.9	51.2		foreverdb, venditore visto su Forever
-1299917	276545	leatherworking	vendor	Aisarra Nightmeadow	Mount Hyjal	70.9	51.2		foreverdb, venditore visto su Forever
+1299914	276542	leatherworking	vendor	Aisarra Nightmeadow	Mount Hyjal	71.0	51.1		foreverdb, venditore visto su Forever
+1299915	276543	leatherworking	vendor	Aisarra Nightmeadow	Mount Hyjal	71.0	51.1		foreverdb, venditore visto su Forever
+1299916	276544	leatherworking	vendor	Aisarra Nightmeadow	Mount Hyjal	71.0	51.1		foreverdb, venditore visto su Forever
+1299917	276545	leatherworking	vendor	Aisarra Nightmeadow	Mount Hyjal	71.0	51.1		foreverdb, venditore visto su Forever
 1306126		mining	trainer	Brek Stonehoof | Brock Stoneseeker | Brom Killian	Thunder Bluff | Loch Modan | Undercity	34.7 | 37.1 | 56.1	57.7 | 47.9 | 37.0	horde | alliance | horde	foreverdb, trainer visto su Forever
 1308178	280321	engineering	vendor	Fizzlefuse | Fritz Fizzle	The Barrens | Redridge Mountains	49.8 | 10.5	29.7 | 74.0	horde | alliance	foreverdb, venditore visto su Forever
 1308179	280322	engineering	vendor	Fizzlefuse | Fritz Fizzle	The Barrens | Redridge Mountains	49.8 | 10.5	29.7 | 74.0	horde | alliance	foreverdb, venditore visto su Forever

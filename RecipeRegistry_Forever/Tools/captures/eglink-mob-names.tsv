@@ -38,6 +38,7 @@ npcId	npcName
 255267	Slavering Hound
 255271	Defias Truthfinder
 255276	Defias Mercenary
+255309	Defias Bounty Hunter
 255364	Renegade Conjurer
 255373	Strashaz Enchantress
 255377	Alcaz Jailer
@@ -45,9 +46,11 @@ npcId	npcName
 255995	Strashaz Soldier
 256040	Deep Widow
 256434	Turner's Mill Lumberjack
+256478	Druid of the Claw
 257885	Krol'dok Centurion
 257888	Krol'dok Shaman
 258038	Shadowhide Bully
+258040	Shadowhide Curseweaver
 258042	Twilight Grunt
 258100	Twilight Warlock
 258102	Twilight Outrider
@@ -75,6 +78,8 @@ npcId	npcName
 260801	Thicket Hunter
 260802	Thicket Matriarch
 260810	Highland Snapper
+261786	Ironhide Ravasaur
+261809	Nanaya
 263196	Profane Necromancer
 263389	Enraged Apparition
 263390	Tormented Soul
@@ -84,6 +89,7 @@ npcId	npcName
 263466	Lesser Stone Golem
 263470	Bloodhound Runt
 267531	Blackmaw Defender
+267533	Blackmaw Warrior
 267834	Crystal Revenant
 268321	Bound Elemental
 268423	Zalfan Moonshadow

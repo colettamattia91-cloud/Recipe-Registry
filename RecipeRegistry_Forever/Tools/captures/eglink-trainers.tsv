@@ -369,7 +369,7 @@ spellId	npcId	npcName	zone	x	y	faction	notes
 2539	3191	Cook Torka	Durotar	51.1	42.6	horde	eglink, trainer visto
 2539	3399	Zamja	Orgrimmar	57.5	53.7	horde	eglink, trainer visto
 2539	4210	Alegorn	Darnassus	48.8	21.2	alliance	eglink, trainer visto
-2539	4552	Eunice Burch	Undercity	62.4	44.6	horde	eglink, trainer visto
+2539	4552	Eunice Burch	Undercity	62.2	44.6	horde	eglink, trainer visto
 2539	5482	Stephen Ryback	Stormwind City	78.3	53.0	alliance	eglink, trainer visto
 2539	6286	Zarrin	Teldrassil	57.1	61.4	alliance	eglink, trainer visto
 2539	8306	Duhng	The Barrens	55.3	31.8	horde	eglink, trainer visto
@@ -386,7 +386,7 @@ spellId	npcId	npcName	zone	x	y	faction	notes
 2541	3191	Cook Torka	Durotar	51.1	42.6	horde	eglink, trainer visto
 2541	3399	Zamja	Orgrimmar	57.5	53.7	horde	eglink, trainer visto
 2541	4210	Alegorn	Darnassus	48.8	21.2	alliance	eglink, trainer visto
-2541	4552	Eunice Burch	Undercity	62.4	44.6	horde	eglink, trainer visto
+2541	4552	Eunice Burch	Undercity	62.2	44.6	horde	eglink, trainer visto
 2541	5482	Stephen Ryback	Stormwind City	78.3	53.0	alliance	eglink, trainer visto
 2541	6286	Zarrin	Teldrassil	57.1	61.4	alliance	eglink, trainer visto
 2541	8306	Duhng	The Barrens	55.3	31.8	horde	eglink, trainer visto
@@ -403,7 +403,7 @@ spellId	npcId	npcName	zone	x	y	faction	notes
 2544	3191	Cook Torka	Durotar	51.1	42.6	horde	eglink, trainer visto
 2544	3399	Zamja	Orgrimmar	57.5	53.7	horde	eglink, trainer visto
 2544	4210	Alegorn	Darnassus	48.8	21.2	alliance	eglink, trainer visto
-2544	4552	Eunice Burch	Undercity	62.4	44.6	horde	eglink, trainer visto
+2544	4552	Eunice Burch	Undercity	62.2	44.6	horde	eglink, trainer visto
 2544	5482	Stephen Ryback	Stormwind City	78.3	53.0	alliance	eglink, trainer visto
 2544	6286	Zarrin	Teldrassil	57.1	61.4	alliance	eglink, trainer visto
 2544	8306	Duhng	The Barrens	55.3	31.8	horde	eglink, trainer visto
@@ -420,7 +420,7 @@ spellId	npcId	npcName	zone	x	y	faction	notes
 2546	3191	Cook Torka	Durotar	51.1	42.6	horde	eglink, trainer visto
 2546	3399	Zamja	Orgrimmar	57.5	53.7	horde	eglink, trainer visto
 2546	4210	Alegorn	Darnassus	48.8	21.2	alliance	eglink, trainer visto
-2546	4552	Eunice Burch	Undercity	62.4	44.6	horde	eglink, trainer visto
+2546	4552	Eunice Burch	Undercity	62.2	44.6	horde	eglink, trainer visto
 2546	5482	Stephen Ryback	Stormwind City	78.3	53.0	alliance	eglink, trainer visto
 2546	6286	Zarrin	Teldrassil	57.1	61.4	alliance	eglink, trainer visto
 2546	8306	Duhng	The Barrens	55.3	31.8	horde	eglink, trainer visto
@@ -1477,7 +1477,7 @@ spellId	npcId	npcName	zone	x	y	faction	notes
 6499	3191	Cook Torka	Durotar	51.1	42.6	horde	eglink, trainer visto
 6499	3399	Zamja	Orgrimmar	57.5	53.7	horde	eglink, trainer visto
 6499	4210	Alegorn	Darnassus	48.8	21.2	alliance	eglink, trainer visto
-6499	4552	Eunice Burch	Undercity	62.4	44.6	horde	eglink, trainer visto
+6499	4552	Eunice Burch	Undercity	62.2	44.6	horde	eglink, trainer visto
 6499	5482	Stephen Ryback	Stormwind City	78.3	53.0	alliance	eglink, trainer visto
 6499	6286	Zarrin	Teldrassil	57.1	61.4	alliance	eglink, trainer visto
 6499	8306	Duhng	The Barrens	55.3	31.8	horde	eglink, trainer visto
@@ -1494,7 +1494,7 @@ spellId	npcId	npcName	zone	x	y	faction	notes
 6500	3191	Cook Torka	Durotar	51.1	42.6	horde	eglink, trainer visto
 6500	3399	Zamja	Orgrimmar	57.5	53.7	horde	eglink, trainer visto
 6500	4210	Alegorn	Darnassus	48.8	21.2	alliance	eglink, trainer visto
-6500	4552	Eunice Burch	Undercity	62.4	44.6	horde	eglink, trainer visto
+6500	4552	Eunice Burch	Undercity	62.2	44.6	horde	eglink, trainer visto
 6500	5482	Stephen Ryback	Stormwind City	78.3	53.0	alliance	eglink, trainer visto
 6500	6286	Zarrin	Teldrassil	57.1	61.4	alliance	eglink, trainer visto
 6500	8306	Duhng	The Barrens	55.3	31.8	horde	eglink, trainer visto
@@ -2564,7 +2564,7 @@ spellId	npcId	npcName	zone	x	y	faction	notes
 21175	3191	Cook Torka	Durotar	51.1	42.6	horde	eglink, trainer visto
 21175	3399	Zamja	Orgrimmar	57.5	53.7	horde	eglink, trainer visto
 21175	4210	Alegorn	Darnassus	48.8	21.2	alliance	eglink, trainer visto
-21175	4552	Eunice Burch	Undercity	62.4	44.6	horde	eglink, trainer visto
+21175	4552	Eunice Burch	Undercity	62.2	44.6	horde	eglink, trainer visto
 21175	5482	Stephen Ryback	Stormwind City	78.3	53.0	alliance	eglink, trainer visto
 21175	6286	Zarrin	Teldrassil	57.1	61.4	alliance	eglink, trainer visto
 21175	8306	Duhng	The Barrens	55.3	31.8	horde	eglink, trainer visto
@@ -2640,7 +2640,7 @@ spellId	npcId	npcName	zone	x	y	faction	notes
 1229737	3191	Cook Torka	Durotar	51.1	42.6	horde	eglink, trainer visto
 1229737	3399	Zamja	Orgrimmar	57.5	53.7	horde	eglink, trainer visto
 1229737	4210	Alegorn	Darnassus	48.8	21.2	alliance	eglink, trainer visto
-1229737	4552	Eunice Burch	Undercity	62.4	44.6	horde	eglink, trainer visto
+1229737	4552	Eunice Burch	Undercity	62.2	44.6	horde	eglink, trainer visto
 1229737	5482	Stephen Ryback	Stormwind City	78.3	53.0	alliance	eglink, trainer visto
 1229737	6286	Zarrin	Teldrassil	57.1	61.4	alliance	eglink, trainer visto
 1229737	8306	Duhng	The Barrens	55.3	31.8	horde	eglink, trainer visto
@@ -2651,7 +2651,7 @@ spellId	npcId	npcName	zone	x	y	faction	notes
 1229745	1651	Lee Brown	Elwynn Forest	47.5	62.3	alliance	eglink, trainer visto
 1229745	1680	Matthew Hooper	Redridge Mountains	21.2	50.8	alliance	eglink, trainer visto
 1229745	1683	Warg Deepwater	Loch Modan	40.6	39.6	alliance	eglink, trainer visto
-1229745	2834	Myizz Luckycatch	Stranglethorn Vale	27.5	77.1		eglink, trainer visto
+1229745	2834	Myizz Luckycatch	Stranglethorn Vale	27.4	77.1		eglink, trainer visto
 1229745	3028	Kah Mistrunner	Thunder Bluff	56.1	46.9	horde	eglink, trainer visto
 1229745	3179	Harold Riggs	Wetlands	8.1	58.6	alliance	eglink, trainer visto
 1229745	3332	Lumak	Orgrimmar	69.6	28.9	horde	eglink, trainer visto

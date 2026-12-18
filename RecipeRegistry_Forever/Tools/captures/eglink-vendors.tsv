@@ -26,23 +26,24 @@ recipeItemId	npcId	npcName	zone	x	y	faction	limited	notes
 5528	4307	Heldan Galesong	Darkshore	37.0	56.4	alliance		eglink, venditore visto
 5640	1669	Defias Profiteer	Westfall	43.4	66.9		true	eglink, venditore visto
 5640	3335	Hagrus	Orgrimmar	45.9	46.2	horde	true	eglink, venditore visto
-5642	3348	Kor'geld	Orgrimmar	56.1	34.5	horde		eglink, venditore visto
+5642	3348	Kor'geld	Orgrimmar	56.0	34.4	horde		eglink, venditore visto
 5642	4226	Ulthir	Darnassus	55.8	24.7	alliance		eglink, venditore visto
+5642	5178	Soolie Berryfizz	Ironforge	66.6	54.0	alliance		eglink, venditore visto
 5642	12245	Vendor-Tron 1000	Desolace	60.3	38.1			eglink, venditore visto
 5643	3335	Hagrus	Orgrimmar	45.9	46.2	horde	true	eglink, venditore visto
 5643	4226	Ulthir	Darnassus	55.8	24.7	alliance	true	eglink, venditore visto
 5643	12245	Vendor-Tron 1000	Desolace	60.3	38.1			eglink, venditore visto
 5771	843	Gina MacGregor	Westfall	57.6	53.9	alliance		eglink, venditore visto
-5771	3005	Mahu	Thunder Bluff	43.6	44.8	horde		eglink, venditore visto
+5771	3005	Mahu	Thunder Bluff	43.8	44.6	horde		eglink, venditore visto
 5771	3556	Andrew Hilbert	Silverpine Forest	43.2	40.7	horde		eglink, venditore visto
 5772	777	Amy Davenport	Redridge Mountains	24.1	47.3	alliance		eglink, venditore visto
 5772	1454	Jennabink Powerseam	Wetlands	8.1	56.0	alliance		eglink, venditore visto
-5772	3005	Mahu	Thunder Bluff	43.6	44.8	horde		eglink, venditore visto
+5772	3005	Mahu	Thunder Bluff	43.8	44.6	horde		eglink, venditore visto
 5772	3364	Borya	Orgrimmar	63.1	51.0	horde		eglink, venditore visto
 5772	3485	Wrahk	The Barrens	52.2	31.7	horde		eglink, venditore visto
 5772	3537	Zixil	Hillsbrad Foothills	55.7	24.6			eglink, venditore visto
 5772	3683	Kiknikle	The Barrens	41.8	38.6			eglink, venditore visto
-5772	4577	Millie Gregorian	Undercity	70.5	30.0	horde		eglink, venditore visto
+5772	4577	Millie Gregorian	Undercity	70.5	30.4	horde		eglink, venditore visto
 5772	5944	Yonada	The Barrens	45.0	59.3	horde		eglink, venditore visto
 5786	843	Gina MacGregor	Westfall	57.6	53.9	alliance		eglink, venditore visto
 5786	3556	Andrew Hilbert	Silverpine Forest	43.2	40.7	horde		eglink, venditore visto
@@ -82,7 +83,7 @@ recipeItemId	npcId	npcName	zone	x	y	faction	limited	notes
 6274	5944	Yonada	The Barrens	45.0	59.3	horde		eglink, venditore visto
 6275	1454	Jennabink Powerseam	Wetlands	8.1	56.0	alliance		eglink, venditore visto
 6275	4168	Elynna	Darnassus	64.6	22.1	alliance		eglink, venditore visto
-6275	4577	Millie Gregorian	Undercity	70.5	30.0	horde		eglink, venditore visto
+6275	4577	Millie Gregorian	Undercity	70.5	30.4	horde		eglink, venditore visto
 6325	66	Tharynn Bouden	Elwynn Forest	41.9	67.1	alliance		eglink, venditore visto
 6325	1684	Khara Deepwater	Loch Modan	40.3	39.4	alliance		eglink, venditore visto
 6325	3029	Sewa Mistrunner	Thunder Bluff	56.0	47.1	horde		eglink, venditore visto
@@ -98,7 +99,7 @@ recipeItemId	npcId	npcName	zone	x	y	faction	limited	notes
 6326	257006	Nyalah Brightfire	Zephras Isle	60.7	72.8			eglink, venditore visto
 6328	66	Tharynn Bouden	Elwynn Forest	41.9	67.1	alliance		eglink, venditore visto
 6328	1684	Khara Deepwater	Loch Modan	40.3	39.4	alliance		eglink, venditore visto
-6328	3027	Naal Mistrunner	Thunder Bluff	51.0	52.9	horde		eglink, venditore visto
+6328	3027	Naal Mistrunner	Thunder Bluff	51.1	52.0	horde		eglink, venditore visto
 6328	4265	Nyoma	Teldrassil	57.2	61.2	alliance		eglink, venditore visto
 6328	4574	Lizbeth Cromwell	Undercity	81.0	31.1	horde		eglink, venditore visto
 6328	5748	Killian Sanatha	Silverpine Forest	32.9	17.9	horde		eglink, venditore visto
@@ -106,28 +107,28 @@ recipeItemId	npcId	npcName	zone	x	y	faction	limited	notes
 6328	257006	Nyalah Brightfire	Zephras Isle	60.7	72.8			eglink, venditore visto
 6329	1684	Khara Deepwater	Loch Modan	40.3	39.4	alliance		eglink, venditore visto
 6330	2397	Derak Nightfall	Hillsbrad Foothills	63.1	19.4	horde		eglink, venditore visto
-6330	3027	Naal Mistrunner	Thunder Bluff	51.0	52.9	horde		eglink, venditore visto
+6330	3027	Naal Mistrunner	Thunder Bluff	51.1	52.0	horde		eglink, venditore visto
 6330	3029	Sewa Mistrunner	Thunder Bluff	56.0	47.1	horde		eglink, venditore visto
 6330	3497	Kilxx	The Barrens	62.8	38.2			eglink, venditore visto
-6330	4553	Ronald Burch	Undercity	62.4	43.8	horde		eglink, venditore visto
+6330	4553	Ronald Burch	Undercity	62.3	43.4	horde		eglink, venditore visto
 6330	5494	Catherine Leland	Stormwind City	55.1	69.7	alliance		eglink, venditore visto
 6330	260487	Gritta Chumwater	Riverglades	78.4	55.0			eglink, venditore visto
 6342	1318	Jessara Cordell	Stormwind City	53.0	74.1	alliance		eglink, venditore visto
-6342	3012	Nata Dawnstrider	Thunder Bluff	45.2	39.0	horde		eglink, venditore visto
+6342	3012	Nata Dawnstrider	Thunder Bluff	45.2	39.1	horde		eglink, venditore visto
 6342	3346	Kithas	Orgrimmar	53.6	37.8	horde		eglink, venditore visto
 6342	4617	Thaddeus Webb	Undercity	62.0	60.7	horde		eglink, venditore visto
 6342	5158	Tilli Thistlefuzz	Ironforge	61.5	44.1	alliance		eglink, venditore visto
 6342	5695	Vance Undergloom	Tirisfal Glades	61.7	51.7	horde		eglink, venditore visto
 6342	5757	Lilly	Silverpine Forest	43.1	50.9	horde		eglink, venditore visto
 6342	257004	Eaysaa Brightgust	Zephras Isle	59.1	76.4			eglink, venditore visto
-6349	3012	Nata Dawnstrider	Thunder Bluff	45.2	39.0	horde		eglink, venditore visto
+6349	3012	Nata Dawnstrider	Thunder Bluff	45.2	39.1	horde		eglink, venditore visto
 6349	3346	Kithas	Orgrimmar	53.6	37.8	horde		eglink, venditore visto
 6349	5158	Tilli Thistlefuzz	Ironforge	61.5	44.1	alliance		eglink, venditore visto
 6368	3178	Stuart Fleming	Wetlands	8.1	58.4	alliance		eglink, venditore visto
 6368	3333	Shankys	Orgrimmar	70.0	30.1	horde		eglink, venditore visto
 6368	3497	Kilxx	The Barrens	62.8	38.2			eglink, venditore visto
 6368	4307	Heldan Galesong	Darkshore	37.0	56.4	alliance		eglink, venditore visto
-6368	4553	Ronald Burch	Undercity	62.4	43.8	horde		eglink, venditore visto
+6368	4553	Ronald Burch	Undercity	62.3	43.4	horde		eglink, venditore visto
 6368	5494	Catherine Leland	Stormwind City	55.1	69.7	alliance		eglink, venditore visto
 6368	5748	Killian Sanatha	Silverpine Forest	32.9	17.9	horde		eglink, venditore visto
 6368	5942	Zansoa	Durotar	56.1	73.3	horde		eglink, venditore visto
@@ -140,7 +141,7 @@ recipeItemId	npcId	npcName	zone	x	y	faction	limited	notes
 6369	4574	Lizbeth Cromwell	Undercity	81.0	31.1	horde		eglink, venditore visto
 6369	12033	Wulan	Desolace	26.2	69.8	horde		eglink, venditore visto
 6369	12962	Wik'Tar	Ashenvale	11.8	34.1	horde		eglink, venditore visto
-6377	3012	Nata Dawnstrider	Thunder Bluff	45.2	39.0	horde		eglink, venditore visto
+6377	3012	Nata Dawnstrider	Thunder Bluff	45.2	39.1	horde		eglink, venditore visto
 6377	3537	Zixil	Hillsbrad Foothills	55.7	24.6			eglink, venditore visto
 6401	2394	Mallen Swain	Hillsbrad Foothills	62.0	21.0	horde		eglink, venditore visto
 6474	5783	Kalldan Felmoon					true	eglink, venditore visto
@@ -171,24 +172,24 @@ recipeItemId	npcId	npcName	zone	x	y	faction	limited	notes
 9305	5594	Alchemist Pestlezugg	Tanaris	50.9	27.0			eglink, venditore visto
 10304	253139	Gorhak	Desolace	66.2	79.5			eglink, venditore visto
 10304	253140	Molkar	Desolace	35.7	92.1			eglink, venditore visto
-10311	3005	Mahu	Thunder Bluff	43.6	44.8	horde		eglink, venditore visto
+10311	3005	Mahu	Thunder Bluff	43.8	44.6	horde		eglink, venditore visto
 10311	4168	Elynna	Darnassus	64.6	22.1	alliance		eglink, venditore visto
 10314	3364	Borya	Orgrimmar	63.1	51.0	horde		eglink, venditore visto
 10317	3364	Borya	Orgrimmar	63.1	51.0	horde		eglink, venditore visto
-10321	4577	Millie Gregorian	Undercity	70.5	30.0	horde		eglink, venditore visto
-10323	4577	Millie Gregorian	Undercity	70.5	30.0	horde		eglink, venditore visto
+10321	4577	Millie Gregorian	Undercity	70.5	30.4	horde		eglink, venditore visto
+10323	4577	Millie Gregorian	Undercity	70.5	30.4	horde		eglink, venditore visto
 10325	1347	Alexandra Bolero	Stormwind City	53.4	81.7	alliance		eglink, venditore visto
-10325	3005	Mahu	Thunder Bluff	43.6	44.8	horde		eglink, venditore visto
-10326	4577	Millie Gregorian	Undercity	70.5	30.0	horde		eglink, venditore visto
-10602	9544	Yuka Screwspigot	Burning Steppes	66.0	22.0			eglink, venditore visto
+10325	3005	Mahu	Thunder Bluff	43.8	44.6	horde		eglink, venditore visto
+10326	4577	Millie Gregorian	Undercity	70.5	30.4	horde		eglink, venditore visto
+10602	9544	Yuka Screwspigot	Burning Steppes	66.0	22.1			eglink, venditore visto
 10728	2663	Narkk	Stranglethorn Vale	28.2	74.5			eglink, venditore visto
 10858	1471	Jannos Ironwill	Arathi Highlands	46.0	47.6	alliance		eglink, venditore visto
 10858	8878	Muuran	Desolace	55.7	56.6	horde		eglink, venditore visto
 10858	9179	Jazzrik	Badlands	42.5	52.7			eglink, venditore visto
 11039	3954	Dalria	Ashenvale	35.1	52.0	alliance		eglink, venditore visto
-11039	12043	Kulwia	Stonetalon Mountains	45.4	59.5	horde		eglink, venditore visto
+11039	12043	Kulwia	Stonetalon Mountains	45.4	59.4	horde		eglink, venditore visto
 11101	3954	Dalria	Ashenvale	35.1	52.0	alliance		eglink, venditore visto
-11101	12043	Kulwia	Stonetalon Mountains	45.4	59.5	horde		eglink, venditore visto
+11101	12043	Kulwia	Stonetalon Mountains	45.4	59.4	horde		eglink, venditore visto
 11163	2381	Micha Yance	Hillsbrad Foothills	49.0	55.1	alliance		eglink, venditore visto
 11163	2821	Keena	Arathi Highlands	74.0	32.7	horde		eglink, venditore visto
 12162	2843	Jutak	Stranglethorn Vale	27.5	77.5			eglink, venditore visto
@@ -220,7 +221,8 @@ recipeItemId	npcId	npcName	zone	x	y	faction	limited	notes
 13310	2685	Mazk Snipeshot	Stranglethorn Vale	28.4	75.1			eglink, venditore visto
 13477	4226	Ulthir	Darnassus	55.8	24.7	alliance		eglink, venditore visto
 13477	4610	Algernon	Undercity	51.8	75.1	horde		eglink, venditore visto
-13478	3348	Kor'geld	Orgrimmar	56.1	34.5	horde		eglink, venditore visto
+13478	3348	Kor'geld	Orgrimmar	56.0	34.4	horde		eglink, venditore visto
+13478	5178	Soolie Berryfizz	Ironforge	66.6	54.0	alliance		eglink, venditore visto
 13482	10856	Argent Quartermaster Hasana	Tirisfal Glades	83.2	68.2			eglink, venditore visto
 13482	11536	Quartermaster Miranda Breechlock	Eastern Plaguelands	71.7	50.2			eglink, venditore visto
 13485	11278	Magnus Frostwake	Western Plaguelands	68.1	77.6			eglink, venditore visto
@@ -242,7 +244,7 @@ recipeItemId	npcId	npcName	zone	x	y	faction	limited	notes
 14488	7940	Darnall	Moonglade	51.6	33.2			eglink, venditore visto
 14526	11189	Qia	Winterspring	61.2	37.2			eglink, venditore visto
 15740	11189	Qia	Winterspring	61.2	37.2			eglink, venditore visto
-15756	12941	Jase Farlane	Eastern Plaguelands	70.8	48.2			eglink, venditore visto
+15756	12941	Jase Farlane	Eastern Plaguelands	70.8	48.1			eglink, venditore visto
 16041	3413	Sovik	Orgrimmar	75.6	25.2	horde		eglink, venditore visto
 16041	5175	Gearcutter Cogspinner	Ironforge	67.9	43.3	alliance		eglink, venditore visto
 16042	3413	Sovik	Orgrimmar	75.6	25.2	horde		eglink, venditore visto
@@ -252,6 +254,7 @@ recipeItemId	npcId	npcName	zone	x	y	faction	limited	notes
 16047	11185	Xizzer Fizzbolt	Winterspring	60.8	38.6			eglink, venditore visto
 16047	260565	Kor'gar	Riverglades	77.6	50.9			eglink, venditore visto
 16050	11185	Xizzer Fizzbolt	Winterspring	60.8	38.6			eglink, venditore visto
+16110	11187	Himmik	Winterspring	61.3	39.1			eglink, venditore visto
 16111	1149	Uthok	Stranglethorn Vale	31.6	28.0	horde		eglink, venditore visto
 16112	13476	Balai Lok'Wein	Dustwallow Marsh	36.5	30.4	horde		eglink, venditore visto
 16113	13476	Balai Lok'Wein	Dustwallow Marsh	36.5	30.4	horde		eglink, venditore visto
@@ -265,6 +268,12 @@ recipeItemId	npcId	npcName	zone	x	y	faction	limited	notes
 17062	4574	Lizbeth Cromwell	Undercity	81.0	31.1	horde		eglink, venditore visto
 17062	12033	Wulan	Desolace	26.2	69.8	horde		eglink, venditore visto
 17062	12962	Wik'Tar	Ashenvale	11.8	34.1	horde		eglink, venditore visto
+17200	13420	Penney Copperpinch	Orgrimmar	53.1	65.9			eglink, venditore visto
+17200	13433	Wulmort Jinglepocket	Ironforge	33.4	67.8			eglink, venditore visto
+17200	13435	Khole Jinglepocket	Stormwind City	62.3	70.4			eglink, venditore visto
+17201	13420	Penney Copperpinch	Orgrimmar	53.1	65.9			eglink, venditore visto
+17201	13433	Wulmort Jinglepocket	Ironforge	33.4	67.8			eglink, venditore visto
+17201	13435	Khole Jinglepocket	Stormwind City	62.3	70.4			eglink, venditore visto
 18046	7733	Innkeeper Fizzgrimble	Tanaris	52.5	28.0			eglink, venditore visto
 18046	8125	Dirge Quikcleave	Tanaris	52.6	28.1			eglink, venditore visto
 18046	255894	Innkeeper Zizplink	Riverglades	78.8	54.0			eglink, venditore visto
@@ -296,19 +305,19 @@ recipeItemId	npcId	npcName	zone	x	y	faction	limited	notes
 19447	11536	Quartermaster Miranda Breechlock	Eastern Plaguelands	71.7	50.2			eglink, venditore visto
 20075	4879	Ogg'marr	Dustwallow Marsh	36.6	31.1	horde		eglink, venditore visto
 20751	1318	Jessara Cordell	Stormwind City	53.0	74.1	alliance		eglink, venditore visto
-20751	3012	Nata Dawnstrider	Thunder Bluff	45.2	39.0	horde		eglink, venditore visto
+20751	3012	Nata Dawnstrider	Thunder Bluff	45.2	39.1	horde		eglink, venditore visto
 20751	3346	Kithas	Orgrimmar	53.6	37.8	horde		eglink, venditore visto
 20751	4617	Thaddeus Webb	Undercity	62.0	60.7	horde		eglink, venditore visto
 20751	5158	Tilli Thistlefuzz	Ironforge	61.5	44.1	alliance		eglink, venditore visto
 20751	5757	Lilly	Silverpine Forest	43.1	50.9	horde		eglink, venditore visto
 20752	1318	Jessara Cordell	Stormwind City	53.0	74.1	alliance		eglink, venditore visto
-20752	3012	Nata Dawnstrider	Thunder Bluff	45.2	39.0	horde		eglink, venditore visto
+20752	3012	Nata Dawnstrider	Thunder Bluff	45.2	39.1	horde		eglink, venditore visto
 20752	3346	Kithas	Orgrimmar	53.6	37.8	horde		eglink, venditore visto
 20752	4617	Thaddeus Webb	Undercity	62.0	60.7	horde		eglink, venditore visto
 20752	5158	Tilli Thistlefuzz	Ironforge	61.5	44.1	alliance		eglink, venditore visto
 20752	5757	Lilly	Silverpine Forest	43.1	50.9	horde		eglink, venditore visto
 20753	1318	Jessara Cordell	Stormwind City	53.0	74.1	alliance		eglink, venditore visto
-20753	3012	Nata Dawnstrider	Thunder Bluff	45.2	39.0	horde		eglink, venditore visto
+20753	3012	Nata Dawnstrider	Thunder Bluff	45.2	39.1	horde		eglink, venditore visto
 20753	3346	Kithas	Orgrimmar	53.6	37.8	horde		eglink, venditore visto
 20753	4617	Thaddeus Webb	Undercity	62.0	60.7	horde		eglink, venditore visto
 20753	5158	Tilli Thistlefuzz	Ironforge	61.5	44.1	alliance		eglink, venditore visto
@@ -316,12 +325,12 @@ recipeItemId	npcId	npcName	zone	x	y	faction	limited	notes
 21099	2381	Micha Yance	Hillsbrad Foothills	49.0	55.1	alliance		eglink, venditore visto
 21099	2397	Derak Nightfall	Hillsbrad Foothills	63.1	19.4	horde		eglink, venditore visto
 21099	2664	Kelsey Yance	Stranglethorn Vale	28.2	74.4			eglink, venditore visto
-21099	3027	Naal Mistrunner	Thunder Bluff	51.0	52.9	horde		eglink, venditore visto
+21099	3027	Naal Mistrunner	Thunder Bluff	51.1	52.0	horde		eglink, venditore visto
 21099	3085	Gloria Femmel	Redridge Mountains	21.6	43.6	alliance		eglink, venditore visto
 21099	3400	Xen'to	Orgrimmar	57.6	53.2	horde		eglink, venditore visto
 21099	4223	Fyldan	Darnassus	48.7	21.5	alliance		eglink, venditore visto
 21099	4265	Nyoma	Teldrassil	57.2	61.2	alliance		eglink, venditore visto
-21099	4553	Ronald Burch	Undercity	62.4	43.8	horde		eglink, venditore visto
+21099	4553	Ronald Burch	Undercity	62.3	43.4	horde		eglink, venditore visto
 21099	5483	Erika Tate	Stormwind City	78.4	53.0	alliance		eglink, venditore visto
 21099	8307	Tarban Hearthgrain	The Barrens	55.2	32.0	horde		eglink, venditore visto
 21099	12033	Wulan	Desolace	26.2	69.8	horde		eglink, venditore visto
@@ -337,12 +346,12 @@ recipeItemId	npcId	npcName	zone	x	y	faction	limited	notes
 21219	2381	Micha Yance	Hillsbrad Foothills	49.0	55.1	alliance		eglink, venditore visto
 21219	2397	Derak Nightfall	Hillsbrad Foothills	63.1	19.4	horde		eglink, venditore visto
 21219	2664	Kelsey Yance	Stranglethorn Vale	28.2	74.4			eglink, venditore visto
-21219	3027	Naal Mistrunner	Thunder Bluff	51.0	52.9	horde		eglink, venditore visto
+21219	3027	Naal Mistrunner	Thunder Bluff	51.1	52.0	horde		eglink, venditore visto
 21219	3085	Gloria Femmel	Redridge Mountains	21.6	43.6	alliance		eglink, venditore visto
 21219	3400	Xen'to	Orgrimmar	57.6	53.2	horde		eglink, venditore visto
 21219	4223	Fyldan	Darnassus	48.7	21.5	alliance		eglink, venditore visto
 21219	4265	Nyoma	Teldrassil	57.2	61.2	alliance		eglink, venditore visto
-21219	4553	Ronald Burch	Undercity	62.4	43.8	horde		eglink, venditore visto
+21219	4553	Ronald Burch	Undercity	62.3	43.4	horde		eglink, venditore visto
 21219	5483	Erika Tate	Stormwind City	78.4	53.0	alliance		eglink, venditore visto
 21219	8307	Tarban Hearthgrain	The Barrens	55.2	32.0	horde		eglink, venditore visto
 21219	12033	Wulan	Desolace	26.2	69.8	horde		eglink, venditore visto
@@ -357,12 +366,18 @@ recipeItemId	npcId	npcName	zone	x	y	faction	limited	notes
 21219	270780	Qujo	The Hinterlands	77.9	77.9	horde		eglink, venditore visto
 21358	6568	Vizzklick	Tanaris	51.0	27.3			eglink, venditore visto
 22307	1318	Jessara Cordell	Stormwind City	53.0	74.1	alliance		eglink, venditore visto
-22307	3012	Nata Dawnstrider	Thunder Bluff	45.2	39.0	horde		eglink, venditore visto
+22307	3012	Nata Dawnstrider	Thunder Bluff	45.2	39.1	horde		eglink, venditore visto
 22307	3346	Kithas	Orgrimmar	53.6	37.8	horde		eglink, venditore visto
 22307	4617	Thaddeus Webb	Undercity	62.0	60.7	horde		eglink, venditore visto
 22307	5158	Tilli Thistlefuzz	Ironforge	61.5	44.1	alliance		eglink, venditore visto
 22307	5757	Lilly	Silverpine Forest	43.1	50.9	horde		eglink, venditore visto
 22729	14828	Gelvas Grimegate	Elwynn Forest	41.6	68.9			eglink, venditore visto
+34261	13420	Penney Copperpinch	Orgrimmar	53.1	65.9			eglink, venditore visto
+34262	13420	Penney Copperpinch	Orgrimmar	53.1	65.9			eglink, venditore visto
+34262	13433	Wulmort Jinglepocket	Ironforge	33.4	67.8			eglink, venditore visto
+34262	13435	Khole Jinglepocket	Stormwind City	62.3	70.4			eglink, venditore visto
+34319	13433	Wulmort Jinglepocket	Ironforge	33.4	67.8			eglink, venditore visto
+34319	13435	Khole Jinglepocket	Stormwind City	62.3	70.4			eglink, venditore visto
 249476	248199	Beneris	The Barrens	49.7	29.8	horde		eglink, venditore visto
 249476	256732	Alynsia	Redridge Mountains	11.2	71.6	alliance		eglink, venditore visto
 249477	248199	Beneris	The Barrens	49.7	29.8	horde		eglink, venditore visto
@@ -450,38 +465,38 @@ recipeItemId	npcId	npcName	zone	x	y	faction	limited	notes
 249890	248198	Aza'bek	The Barrens	49.7	29.4	horde		eglink, venditore visto
 249890	256731	Kalsey Sanden	Redridge Mountains	10.8	72.9	alliance		eglink, venditore visto
 250173	11189	Qia	Winterspring	61.2	37.2			eglink, venditore visto
-250364	256729	Nina Surefire	Redridge Mountains	10.8	72.6	alliance		eglink, venditore visto
-250365	256729	Nina Surefire	Redridge Mountains	10.8	72.6	alliance		eglink, venditore visto
-250367	256729	Nina Surefire	Redridge Mountains	10.8	72.6	alliance		eglink, venditore visto
-250369	256729	Nina Surefire	Redridge Mountains	10.8	72.6	alliance		eglink, venditore visto
-250371	256729	Nina Surefire	Redridge Mountains	10.8	72.6	alliance		eglink, venditore visto
-250372	256729	Nina Surefire	Redridge Mountains	10.8	72.6	alliance		eglink, venditore visto
-250373	256729	Nina Surefire	Redridge Mountains	10.8	72.6	alliance		eglink, venditore visto
-250374	256729	Nina Surefire	Redridge Mountains	10.8	72.6	alliance		eglink, venditore visto
-250376	256729	Nina Surefire	Redridge Mountains	10.8	72.6	alliance		eglink, venditore visto
-250377	256729	Nina Surefire	Redridge Mountains	10.8	72.6	alliance		eglink, venditore visto
-250378	256729	Nina Surefire	Redridge Mountains	10.8	72.6	alliance		eglink, venditore visto
-250379	256729	Nina Surefire	Redridge Mountains	10.8	72.6	alliance		eglink, venditore visto
-250381	256729	Nina Surefire	Redridge Mountains	10.8	72.6	alliance		eglink, venditore visto
-250383	256729	Nina Surefire	Redridge Mountains	10.8	72.6	alliance		eglink, venditore visto
-250384	256729	Nina Surefire	Redridge Mountains	10.8	72.6	alliance		eglink, venditore visto
-250386	256729	Nina Surefire	Redridge Mountains	10.8	72.6	alliance		eglink, venditore visto
-250387	256729	Nina Surefire	Redridge Mountains	10.8	72.6	alliance		eglink, venditore visto
-250388	256729	Nina Surefire	Redridge Mountains	10.8	72.6	alliance		eglink, venditore visto
-250978	256729	Nina Surefire	Redridge Mountains	10.8	72.6	alliance		eglink, venditore visto
+250364	256729	Nina Surefire	Redridge Mountains	10.8	72.5	alliance		eglink, venditore visto
+250365	256729	Nina Surefire	Redridge Mountains	10.8	72.5	alliance		eglink, venditore visto
+250367	256729	Nina Surefire	Redridge Mountains	10.8	72.5	alliance		eglink, venditore visto
+250369	256729	Nina Surefire	Redridge Mountains	10.8	72.5	alliance		eglink, venditore visto
+250371	256729	Nina Surefire	Redridge Mountains	10.8	72.5	alliance		eglink, venditore visto
+250372	256729	Nina Surefire	Redridge Mountains	10.8	72.5	alliance		eglink, venditore visto
+250373	256729	Nina Surefire	Redridge Mountains	10.8	72.5	alliance		eglink, venditore visto
+250374	256729	Nina Surefire	Redridge Mountains	10.8	72.5	alliance		eglink, venditore visto
+250376	256729	Nina Surefire	Redridge Mountains	10.8	72.5	alliance		eglink, venditore visto
+250377	256729	Nina Surefire	Redridge Mountains	10.8	72.5	alliance		eglink, venditore visto
+250378	256729	Nina Surefire	Redridge Mountains	10.8	72.5	alliance		eglink, venditore visto
+250379	256729	Nina Surefire	Redridge Mountains	10.8	72.5	alliance		eglink, venditore visto
+250381	256729	Nina Surefire	Redridge Mountains	10.8	72.5	alliance		eglink, venditore visto
+250383	256729	Nina Surefire	Redridge Mountains	10.8	72.5	alliance		eglink, venditore visto
+250384	256729	Nina Surefire	Redridge Mountains	10.8	72.5	alliance		eglink, venditore visto
+250386	256729	Nina Surefire	Redridge Mountains	10.8	72.5	alliance		eglink, venditore visto
+250387	256729	Nina Surefire	Redridge Mountains	10.8	72.5	alliance		eglink, venditore visto
+250388	256729	Nina Surefire	Redridge Mountains	10.8	72.5	alliance		eglink, venditore visto
+250978	256729	Nina Surefire	Redridge Mountains	10.8	72.5	alliance		eglink, venditore visto
 250979	253139	Gorhak	Desolace	66.2	79.5			eglink, venditore visto
 250979	253140	Molkar	Desolace	35.7	92.1			eglink, venditore visto
-250981	256729	Nina Surefire	Redridge Mountains	10.8	72.6	alliance		eglink, venditore visto
-250984	256729	Nina Surefire	Redridge Mountains	10.8	72.6	alliance		eglink, venditore visto
+250981	256729	Nina Surefire	Redridge Mountains	10.8	72.5	alliance		eglink, venditore visto
+250984	256729	Nina Surefire	Redridge Mountains	10.8	72.5	alliance		eglink, venditore visto
 250985	253139	Gorhak	Desolace	66.2	79.5			eglink, venditore visto
 250985	253140	Molkar	Desolace	35.7	92.1			eglink, venditore visto
-250987	256729	Nina Surefire	Redridge Mountains	10.8	72.6	alliance		eglink, venditore visto
-250990	256729	Nina Surefire	Redridge Mountains	10.8	72.6	alliance		eglink, venditore visto
-250993	256729	Nina Surefire	Redridge Mountains	10.8	72.6	alliance		eglink, venditore visto
-250994	256729	Nina Surefire	Redridge Mountains	10.8	72.6	alliance		eglink, venditore visto
-250995	256729	Nina Surefire	Redridge Mountains	10.8	72.6	alliance		eglink, venditore visto
-250997	256729	Nina Surefire	Redridge Mountains	10.8	72.6	alliance		eglink, venditore visto
-250998	256729	Nina Surefire	Redridge Mountains	10.8	72.6	alliance		eglink, venditore visto
+250987	256729	Nina Surefire	Redridge Mountains	10.8	72.5	alliance		eglink, venditore visto
+250990	256729	Nina Surefire	Redridge Mountains	10.8	72.5	alliance		eglink, venditore visto
+250993	256729	Nina Surefire	Redridge Mountains	10.8	72.5	alliance		eglink, venditore visto
+250994	256729	Nina Surefire	Redridge Mountains	10.8	72.5	alliance		eglink, venditore visto
+250995	256729	Nina Surefire	Redridge Mountains	10.8	72.5	alliance		eglink, venditore visto
+250997	256729	Nina Surefire	Redridge Mountains	10.8	72.5	alliance		eglink, venditore visto
+250998	256729	Nina Surefire	Redridge Mountains	10.8	72.5	alliance		eglink, venditore visto
 251355	248197	Gor'mak	The Barrens	49.8	29.6	horde		eglink, venditore visto
 251356	248197	Gor'mak	The Barrens	49.8	29.6	horde		eglink, venditore visto
 251357	248197	Gor'mak	The Barrens	49.8	29.6	horde		eglink, venditore visto
@@ -544,7 +559,7 @@ recipeItemId	npcId	npcName	zone	x	y	faction	limited	notes
 251449	248197	Gor'mak	The Barrens	49.8	29.6	horde		eglink, venditore visto
 251458	253139	Gorhak	Desolace	66.2	79.5			eglink, venditore visto
 251458	253140	Molkar	Desolace	35.7	92.1			eglink, venditore visto
-251460	259860	Martha Wellsworth	Riverglades	64.2	84.1	alliance		eglink, venditore visto
+251460	259860	Martha Wellsworth	Riverglades	64.2	84.2	alliance		eglink, venditore visto
 251465	248197	Gor'mak	The Barrens	49.8	29.6	horde		eglink, venditore visto
 251466	248197	Gor'mak	The Barrens	49.8	29.6	horde		eglink, venditore visto
 251471	248197	Gor'mak	The Barrens	49.8	29.6	horde		eglink, venditore visto
@@ -576,14 +591,14 @@ recipeItemId	npcId	npcName	zone	x	y	faction	limited	notes
 252781	256734	Daniel Stitchsong	Redridge Mountains	10.1	72.7	alliance		eglink, venditore visto
 252782	248201	Pawani	The Barrens	49.6	29.7	horde		eglink, venditore visto
 252782	256734	Daniel Stitchsong	Redridge Mountains	10.1	72.7	alliance		eglink, venditore visto
-252783	3005	Mahu	Thunder Bluff	43.6	44.8	horde		eglink, venditore visto
+252783	3005	Mahu	Thunder Bluff	43.8	44.6	horde		eglink, venditore visto
 252783	3366	Tamar	Orgrimmar	63.0	45.4	horde		eglink, venditore visto
 252783	4225	Saenorion	Darnassus	63.6	22.6	alliance		eglink, venditore visto
 252783	4589	Joseph Moore	Undercity	70.4	59.0	horde		eglink, venditore visto
 252783	5128	Bombus Finespindle	Ironforge	39.6	34.6	alliance		eglink, venditore visto
 252783	5565	Jillian Tanner	Stormwind City	71.8	62.8	alliance		eglink, venditore visto
 252783	7854	Jangdor Swiftstrider	Feralas	74.5	42.9	horde		eglink, venditore visto
-252784	3005	Mahu	Thunder Bluff	43.6	44.8	horde		eglink, venditore visto
+252784	3005	Mahu	Thunder Bluff	43.8	44.6	horde		eglink, venditore visto
 252784	3366	Tamar	Orgrimmar	63.0	45.4	horde		eglink, venditore visto
 252784	4225	Saenorion	Darnassus	63.6	22.6	alliance		eglink, venditore visto
 252784	4589	Joseph Moore	Undercity	70.4	59.0	horde		eglink, venditore visto
@@ -626,10 +641,10 @@ recipeItemId	npcId	npcName	zone	x	y	faction	limited	notes
 252809	256734	Daniel Stitchsong	Redridge Mountains	10.1	72.7	alliance		eglink, venditore visto
 252810	248201	Pawani	The Barrens	49.6	29.7	horde		eglink, venditore visto
 252810	256734	Daniel Stitchsong	Redridge Mountains	10.1	72.7	alliance		eglink, venditore visto
-252811	3005	Mahu	Thunder Bluff	43.6	44.8	horde		eglink, venditore visto
+252811	3005	Mahu	Thunder Bluff	43.8	44.6	horde		eglink, venditore visto
 252811	4225	Saenorion	Darnassus	63.6	22.6	alliance		eglink, venditore visto
 252811	7854	Jangdor Swiftstrider	Feralas	74.5	42.9	horde		eglink, venditore visto
-252812	3005	Mahu	Thunder Bluff	43.6	44.8	horde		eglink, venditore visto
+252812	3005	Mahu	Thunder Bluff	43.8	44.6	horde		eglink, venditore visto
 252812	4225	Saenorion	Darnassus	63.6	22.6	alliance		eglink, venditore visto
 252812	7854	Jangdor Swiftstrider	Feralas	74.5	42.9	horde		eglink, venditore visto
 252820	248201	Pawani	The Barrens	49.6	29.7	horde		eglink, venditore visto
@@ -748,12 +763,12 @@ recipeItemId	npcId	npcName	zone	x	y	faction	limited	notes
 253665	1454	Jennabink Powerseam	Wetlands	8.1	56.0	alliance		eglink, venditore visto
 253665	2394	Mallen Swain	Hillsbrad Foothills	62.0	21.0	horde		eglink, venditore visto
 253665	2672	Cowardly Crosby	Stranglethorn Vale	27.0	82.6			eglink, venditore visto
-253665	3005	Mahu	Thunder Bluff	43.6	44.8	horde		eglink, venditore visto
+253665	3005	Mahu	Thunder Bluff	43.8	44.6	horde		eglink, venditore visto
 253665	3096	Captured Servant of Azora	Redridge Mountains	69.4	79.4			eglink, venditore visto
 253665	3364	Borya	Orgrimmar	63.1	51.0	horde		eglink, venditore visto
 253665	3485	Wrahk	The Barrens	52.2	31.7	horde		eglink, venditore visto
 253665	4168	Elynna	Darnassus	64.6	22.1	alliance		eglink, venditore visto
-253665	4577	Millie Gregorian	Undercity	70.5	30.0	horde		eglink, venditore visto
+253665	4577	Millie Gregorian	Undercity	70.5	30.4	horde		eglink, venditore visto
 253665	5154	Poranna Snowbraid	Ironforge	43.5	28.7	alliance		eglink, venditore visto
 253665	5944	Yonada	The Barrens	45.0	59.3	horde		eglink, venditore visto
 253665	6567	Ghok'kah	Dustwallow Marsh	35.2	30.9	horde		eglink, venditore visto
@@ -773,12 +788,12 @@ recipeItemId	npcId	npcName	zone	x	y	faction	limited	notes
 253668	1454	Jennabink Powerseam	Wetlands	8.1	56.0	alliance		eglink, venditore visto
 253668	2394	Mallen Swain	Hillsbrad Foothills	62.0	21.0	horde		eglink, venditore visto
 253668	2672	Cowardly Crosby	Stranglethorn Vale	27.0	82.6			eglink, venditore visto
-253668	3005	Mahu	Thunder Bluff	43.6	44.8	horde		eglink, venditore visto
+253668	3005	Mahu	Thunder Bluff	43.8	44.6	horde		eglink, venditore visto
 253668	3096	Captured Servant of Azora	Redridge Mountains	69.4	79.4			eglink, venditore visto
 253668	3364	Borya	Orgrimmar	63.1	51.0	horde		eglink, venditore visto
 253668	3485	Wrahk	The Barrens	52.2	31.7	horde		eglink, venditore visto
 253668	4168	Elynna	Darnassus	64.6	22.1	alliance		eglink, venditore visto
-253668	4577	Millie Gregorian	Undercity	70.5	30.0	horde		eglink, venditore visto
+253668	4577	Millie Gregorian	Undercity	70.5	30.4	horde		eglink, venditore visto
 253668	5154	Poranna Snowbraid	Ironforge	43.5	28.7	alliance		eglink, venditore visto
 253668	5944	Yonada	The Barrens	45.0	59.3	horde		eglink, venditore visto
 253668	6567	Ghok'kah	Dustwallow Marsh	35.2	30.9	horde		eglink, venditore visto
@@ -880,7 +895,7 @@ recipeItemId	npcId	npcName	zone	x	y	faction	limited	notes
 274424	256629	Dala Fairmaw	Mount Hyjal	21.0	78.7			eglink, venditore visto
 274491	253139	Gorhak	Desolace	66.2	79.5			eglink, venditore visto
 274491	253140	Molkar	Desolace	35.7	92.1			eglink, venditore visto
-274977	259860	Martha Wellsworth	Riverglades	64.2	84.1	alliance		eglink, venditore visto
+274977	259860	Martha Wellsworth	Riverglades	64.2	84.2	alliance		eglink, venditore visto
 275598	15176	Vargus	Silithus	51.1	38.7			eglink, venditore visto
 275599	15176	Vargus	Silithus	51.1	38.7			eglink, venditore visto
 275600	15176	Vargus	Silithus	51.1	38.7			eglink, venditore visto

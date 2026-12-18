@@ -48,6 +48,7 @@ recipeItemId	npcId	npcName	count	zone	instance	bossDrop	notes
 5972	263470	Bloodhound Runt	1				eglink, drop visto
 5972	3989	Venture Co. Logger	1	Stonetalon Mountains			eglink, drop visto
 5972	2053	Haggard Refugee	1	Silverpine Forest			eglink, drop visto
+5972	11520	Taragaman the Hungerer	1	Ragefire Chasm	true	true	eglink, drop visto
 6044	2408	Snapjaw	1	Alterac Mountains			eglink, drop visto
 6046	250187	Bladetooth Frenzy	1				eglink, drop visto
 6211	1708	Defias Inmate	1				eglink, drop visto
@@ -90,6 +91,7 @@ recipeItemId	npcId	npcName	count	zone	instance	bossDrop	notes
 9295	260968	Twilight Mauler	1	Riverglades			eglink, drop visto
 9295	5228	Saturated Ooze	1				eglink, drop visto
 10300	687	Jungle Stalker	2	Stranglethorn Vale			eglink, drop visto
+10301	7329	Withered Quilguard	1	Razorfen Downs	true		eglink, drop visto
 10302	14123	Steeljaw Snapper	1	Tanaris			eglink, drop visto
 10312	4295	Scarlet Myrmidon	1	Scarlet Monastery	true		eglink, drop visto
 10606	871	Saltscale Warrior	1	Stranglethorn Vale			eglink, drop visto
@@ -111,6 +113,8 @@ recipeItemId	npcId	npcName	count	zone	instance	bossDrop	notes
 12693	9216	Spirestone Warlord	2	Blackrock Spire	true		eglink, drop visto
 12713	9268	Smolderthorn Berserker	2	Blackrock Spire	true		eglink, drop visto
 12713	10317	Blackhand Elite	1	Blackrock Spire	true		eglink, drop visto
+12713	7448	Chillwind Chimaera	1	Winterspring			eglink, drop visto
+12833	10438	Maleki the Pallid	1	Stratholme	true	true	eglink, drop visto
 12835	9736	Quartermaster Zigris	1	Blackrock Spire	true	true	eglink, drop visto
 13490	6519	Tar Lord	1	Un'Goro Crater			eglink, drop visto
 13490	6551	Gorishi Wasp	1	Un'Goro Crater			eglink, drop visto
@@ -122,25 +126,34 @@ recipeItemId	npcId	npcName	count	zone	instance	bossDrop	notes
 14494	8893	Anvilrage Soldier	2	Blackrock Depths	true		eglink, drop visto
 14494	9264	Firebrand Pyromancer	1	Blackrock Spire	true		eglink, drop visto
 14494	255394	Blackmaw Champion	1				eglink, drop visto
+14499	11452	Wildspawn Rogue	1	Dire Maul	true		eglink, drop visto
 14504	9198	Spirestone Mystic	2	Blackrock Spire	true		eglink, drop visto
 14504	10472	Scholomance Occultist	1	Scholomance	true		eglink, drop visto
 14504	8905	Warbringer Construct	1	Blackrock Depths	true		eglink, drop visto
 14504	9818	Blackhand Summoner	1	Blackrock Spire	true		eglink, drop visto
 14504	10220	Halycon	1	Blackrock Spire	true	true	eglink, drop visto
+14504	9097	Scarshield Legionnaire	1	Blackrock Spire	true		eglink, drop visto
+14504	9261	Firebrand Darkweaver	1	Blackrock Spire	true		eglink, drop visto
 14508	10390	Skeletal Guardian	2	Stratholme	true		eglink, drop visto
 14508	12129	Onyxian Warder	1	Onyxia's Lair	true		eglink, drop visto
+14508	10317	Blackhand Elite	1	Blackrock Spire	true		eglink, drop visto
 14513	9264	Firebrand Pyromancer	2	Blackrock Spire	true		eglink, drop visto
 15726	5259	Atal'ai Witch Doctor	2	Sunken Temple	true		eglink, drop visto
 15745	2643	Vilebranch Berserker	1	The Hinterlands			eglink, drop visto
 15747	7440	Winterfall Den Watcher	2	Winterspring			eglink, drop visto
 15760	2644	Vilebranch Hideskinner	2	The Hinterlands			eglink, drop visto
 15761	7441	Winterfall Totemic	1	Winterspring			eglink, drop visto
+15765	10382	Mangled Cadaver	2	Stratholme	true		eglink, drop visto
+15765	7443	Shardtooth Mauler	1	Winterspring			eglink, drop visto
+15765	260152	Frost Elemental	1				eglink, drop visto
+15765	271381	Rime Elemental	1				eglink, drop visto
 16043	258687	Krol'dok Brute	1				eglink, drop visto
 16049	8920	Weapon Technician	1	Blackrock Depths	true		eglink, drop visto
 16216	5259	Atal'ai Witch Doctor	2	Sunken Temple	true		eglink, drop visto
 16251	10421	Crimson Defender	1	Stratholme	true		eglink, drop visto
-18267	14354	Pusillin	2	Dire Maul	true	true	eglink, drop visto
+18267	14354	Pusillin	3	Dire Maul	true	true	eglink, drop visto
 18653	9499	Plugger Spazzring	1	Blackrock Depths	true	true	eglink, drop visto
+18658	10426	Crimson Inquisitor	1				eglink, drop visto
 18661	8920	Weapon Technician	4	Blackrock Depths	true		eglink, drop visto
 20576	441	Black Dragon Whelp	1	Redridge Mountains			eglink, drop visto
 249520	9816	Pyroguard Emberseer	1	Blackrock Spire	true	true	eglink, drop visto
@@ -159,6 +172,7 @@ recipeItemId	npcId	npcName	count	zone	instance	bossDrop	notes
 251336	48	Skeletal Warrior	1	Duskwood			eglink, drop visto
 251338	433	Shadowhide Gnoll	2	Redridge Mountains			eglink, drop visto
 251340	644	Rhahk'Zor	1	Deadmines	true	true	eglink, drop visto
+251343	11517	Oggleflint	1	Ragefire Chasm	true	true	eglink, drop visto
 251344	3653	Kresh	1	Wailing Caverns	true	true	eglink, drop visto
 251345	3886	Razorclaw the Butcher	1	Shadowfang Keep	true	true	eglink, drop visto
 251345	5775	Verdan the Everliving	1	Wailing Caverns	true	true	eglink, drop visto
@@ -219,6 +233,7 @@ recipeItemId	npcId	npcName	count	zone	instance	bossDrop	notes
 254100	9024	Pyromancer Loregrain	2	Blackrock Depths	true	true	eglink, drop visto
 254102	9056	Fineous Darkvire	2	Blackrock Depths	true	true	eglink, drop visto
 254104	7796	Nekrum Gutchewer	1	Zul'Farrak	true	true	eglink, drop visto
+254140	10417	Venom Belcher	1	Stratholme	true		eglink, drop visto
 255723	2589	Syndicate Mercenary	5	Arathi Highlands			eglink, drop visto
 255728	760	Lost One Muckdweller	1	Swamp of Sorrows			eglink, drop visto
 264229	10498	Spectral Tutor	1	Scholomance	true		eglink, drop visto

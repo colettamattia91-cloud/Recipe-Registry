@@ -30,16 +30,16 @@ npcId	npcName	visits	builds	lastSeen	notes
 1148	Nerrist	19	5	2026-12-05	eglink, inventario visto
 1149	Uthok	4	3	2026-12-12	eglink, inventario visto
 1198	Rallic Finn	1	1	2026-11-13	eglink, inventario visto
-1213	Godric Rothgar	8	2	2026-12-11	eglink, inventario visto
+1213	Godric Rothgar	10	3	2026-12-18	eglink, inventario visto
 1214	Aldren Cordon	5	2	2026-12-10	eglink, inventario visto
 1247	Innkeeper Belm	1	1	2026-12-02	eglink, inventario visto
 1257	Keldric Boucher	3	3	2026-12-15	eglink, inventario visto
 1263	Yarlyn Amberstill	1	1	2026-12-02	eglink, inventario visto
 1275	Kyra Boucher	1	1	2026-12-15	eglink, inventario visto
-1285	Thurman Mullby	2	2	2026-12-15	eglink, inventario visto
-1286	Edna Mullby	89	10	2026-12-15	eglink, inventario visto
+1285	Thurman Mullby	4	2	2026-12-16	eglink, inventario visto
+1286	Edna Mullby	91	10	2026-12-16	eglink, inventario visto
 1287	Marda Weller	11	6	2026-12-15	eglink, inventario visto
-1289	Gunther Weller	62	11	2026-12-15	eglink, inventario visto
+1289	Gunther Weller	66	11	2026-12-17	eglink, inventario visto
 1291	Carla Granger	441	7	2026-12-15	eglink, inventario visto
 1294	Aldric Moore	1	1	2026-12-12	eglink, inventario visto
 1295	Lara Moore	3	2	2026-12-04	eglink, inventario visto
@@ -64,7 +64,7 @@ npcId	npcName	visits	builds	lastSeen	notes
 1326	Sloan McCoy	1	1	2026-12-10	eglink, inventario visto
 1347	Alexandra Bolero	15	6	2026-12-12	eglink, inventario visto
 1351	Brother Cassius	2	2	2026-12-01	eglink, inventario visto
-1407	Sranda	18	7	2026-12-13	eglink, inventario visto
+1407	Sranda	20	8	2026-12-17	eglink, inventario visto
 1441	Brak Durnad	1	1	2026-11-21	eglink, inventario visto
 1448	Neal Allen	2	2	2026-12-10	eglink, inventario visto
 1452	Gruham Rumdnul	3	3	2026-12-11	eglink, inventario visto
@@ -79,7 +79,7 @@ npcId	npcName	visits	builds	lastSeen	notes
 1465	Drac Roughcut	1	1	2026-11-19	eglink, inventario visto
 1471	Jannos Ironwill	1	1	2026-12-13	eglink, inventario visto
 1650	Terry Palin	2	1	2026-11-16	eglink, inventario visto
-1668	William MacGregor	35	8	2026-12-12	eglink, inventario visto
+1668	William MacGregor	38	9	2026-12-16	eglink, inventario visto
 1669	Defias Profiteer	4	3	2026-11-29	eglink, inventario visto
 1670	Mike Miller	1	1	2026-11-07	eglink, inventario visto
 1673	Alyssa Eva	1	1	2026-11-28	eglink, inventario visto
@@ -111,7 +111,7 @@ npcId	npcName	visits	builds	lastSeen	notes
 2397	Derak Nightfall	6	5	2026-12-09	eglink, inventario visto
 2401	Kayren Soothallow	14	5	2026-12-14	eglink, inventario visto
 2482	Zarena Cromwind	1	1	2026-11-17	eglink, inventario visto
-2483	Jaquilina Dramet	27	5	2026-11-29	eglink, inventario visto
+2483	Jaquilina Dramet	32	6	2026-12-17	eglink, inventario visto
 2519	Kin'weelay	2	1	2026-11-13	eglink, inventario visto
 2622	Sly Garrett	1	1	2026-11-25	eglink, inventario visto
 2626	Old Man Heming	8	5	2026-12-08	eglink, inventario visto
@@ -139,23 +139,23 @@ npcId	npcName	visits	builds	lastSeen	notes
 2847	Jansen Underwood	6	3	2026-12-01	eglink, inventario visto
 2848	Glyx Brewright	1	1	2026-11-12	eglink, inventario visto
 2849	Qixdi Goodstitch	1	1	2026-12-12	eglink, inventario visto
-2908	Grawl	11	4	2026-12-13	eglink, inventario visto
-2997	Jyn Stonehoof	7	4	2026-12-14	eglink, inventario visto
+2908	Grawl	12	5	2026-12-17	eglink, inventario visto
+2997	Jyn Stonehoof	8	5	2026-12-15	eglink, inventario visto
 2999	Taur Stonehoof	15	5	2026-12-12	eglink, inventario visto
 3000	Gibbert	8	3	2026-11-30	eglink, inventario visto
 3003	Fyr Mistrunner	71	10	2026-12-12	eglink, inventario visto
-3005	Mahu	44	4	2026-12-01	eglink, inventario visto
+3005	Mahu	45	5	2026-12-15	eglink, inventario visto
 3010	Mani Winterhoof	3	3	2026-12-04	eglink, inventario visto
-3012	Nata Dawnstrider	9	3	2026-12-04	eglink, inventario visto
-3014	Nida Winterhoof	3	1	2026-11-05	eglink, inventario visto
+3012	Nata Dawnstrider	10	4	2026-12-15	eglink, inventario visto
+3014	Nida Winterhoof	4	2	2026-12-15	eglink, inventario visto
 3015	Kuna Thunderhorn	6	4	2026-12-14	eglink, inventario visto
 3016	Tand	1	1	2026-11-07	eglink, inventario visto
-3017	Nan Mistrunner	2	2	2026-12-14	eglink, inventario visto
+3017	Nan Mistrunner	3	3	2026-12-15	eglink, inventario visto
 3018	Hogor Thunderhoof	1	1	2026-11-07	eglink, inventario visto
 3020	Etu Ragetotem	1	1	2026-11-21	eglink, inventario visto
 3022	Sunn Ragetotem	2	2	2026-12-02	eglink, inventario visto
 3025	Kaga Mistrunner	1	1	2026-11-20	eglink, inventario visto
-3027	Naal Mistrunner	12	2	2026-11-11	eglink, inventario visto
+3027	Naal Mistrunner	13	3	2026-12-15	eglink, inventario visto
 3029	Sewa Mistrunner	8	4	2026-12-05	eglink, inventario visto
 3053	Synge	3	3	2026-11-25	eglink, inventario visto
 3072	Kawnie Softbreeze	2	2	2026-12-03	eglink, inventario visto
@@ -189,15 +189,15 @@ npcId	npcName	visits	builds	lastSeen	notes
 3313	Trak'gen	4	3	2026-12-06	eglink, inventario visto
 3314	Urtharo	1	1	2026-12-10	eglink, inventario visto
 3316	Handor	8	3	2026-12-10	eglink, inventario visto
-3319	Sana	10	4	2026-12-14	eglink, inventario visto
-3322	Kaja	495	12	2026-12-14	eglink, inventario visto
+3319	Sana	11	5	2026-12-15	eglink, inventario visto
+3322	Kaja	522	14	2026-12-18	eglink, inventario visto
 3323	Horthus	10	6	2026-12-04	eglink, inventario visto
 3329	Kor'jus	2	1	2026-11-05	eglink, inventario visto
 3331	Kareth	2	2	2026-12-10	eglink, inventario visto
 3333	Shankys	4	2	2026-11-25	eglink, inventario visto
 3335	Hagrus	2	2	2026-12-14	eglink, inventario visto
 3346	Kithas	6	3	2026-12-04	eglink, inventario visto
-3348	Kor'geld	28	6	2026-12-12	eglink, inventario visto
+3348	Kor'geld	29	7	2026-12-15	eglink, inventario visto
 3350	Asoran	1	1	2026-12-04	eglink, inventario visto
 3351	Magenius	2	2	2026-12-04	eglink, inventario visto
 3356	Sumi	4	3	2026-12-02	eglink, inventario visto
@@ -297,20 +297,20 @@ npcId	npcName	visits	builds	lastSeen	notes
 4265	Nyoma	4	2	2026-11-21	eglink, inventario visto
 4266	Danlyia	1	1	2026-11-05	eglink, inventario visto
 4307	Heldan Galesong	1	1	2026-11-23	eglink, inventario visto
-4553	Ronald Burch	40	11	2026-12-14	eglink, inventario visto
-4554	Tawny Grisette	5	2	2026-11-19	eglink, inventario visto
-4555	Eleanor Rusk	7	5	2026-12-14	eglink, inventario visto
-4556	Gordon Wendham	7	4	2026-11-26	eglink, inventario visto
-4557	Louis Warren	1	1	2026-11-16	eglink, inventario visto
+4553	Ronald Burch	42	13	2026-12-18	eglink, inventario visto
+4554	Tawny Grisette	6	3	2026-12-15	eglink, inventario visto
+4555	Eleanor Rusk	10	6	2026-12-15	eglink, inventario visto
+4556	Gordon Wendham	9	5	2026-12-16	eglink, inventario visto
+4557	Louis Warren	2	2	2026-12-16	eglink, inventario visto
 4558	Lauren Newcomb	5	4	2026-12-05	eglink, inventario visto
 4559	Timothy Weldon	1	1	2026-10-19	eglink, inventario visto
 4560	Walter Ellingson	1	1	2026-12-13	eglink, inventario visto
-4561	Daniel Bartlett	6	4	2026-12-14	eglink, inventario visto
-4562	Thomas Mordan	6	6	2026-12-11	eglink, inventario visto
+4561	Daniel Bartlett	7	5	2026-12-15	eglink, inventario visto
+4562	Thomas Mordan	7	7	2026-12-15	eglink, inventario visto
 4571	Morley Bates	3	3	2026-11-25	eglink, inventario visto
 4574	Lizbeth Cromwell	1	1	2026-11-05	eglink, inventario visto
-4575	Hannah Akeley	17	6	2026-12-13	eglink, inventario visto
-4577	Millie Gregorian	75	9	2026-12-14	eglink, inventario visto
+4575	Hannah Akeley	19	7	2026-12-18	eglink, inventario visto
+4577	Millie Gregorian	78	10	2026-12-15	eglink, inventario visto
 4581	Salazar Bloch	18	8	2026-11-29	eglink, inventario visto
 4585	Ezekiel Graves	5	2	2026-11-19	eglink, inventario visto
 4587	Elizabeth Van Talen	4	2	2026-11-21	eglink, inventario visto
@@ -336,12 +336,13 @@ npcId	npcName	visits	builds	lastSeen	notes
 4896	Charity Mipsy	1	1	2026-12-14	eglink, inventario visto
 4954	Uttnar	5	3	2026-12-11	eglink, inventario visto
 4963	Mikhail	1	1	2026-11-27	eglink, inventario visto
-5101	Bryllia Ironbrand	1	1	2026-12-05	eglink, inventario visto
+5101	Bryllia Ironbrand	3	2	2026-12-17	eglink, inventario visto
 5102	Dolman Steelfury	1	1	2026-12-05	eglink, inventario visto
 5103	Grenil Steelfury	4	1	2026-12-02	eglink, inventario visto
-5107	Mangorn Flinthammer	1	1	2026-12-05	eglink, inventario visto
+5107	Mangorn Flinthammer	6	2	2026-12-18	eglink, inventario visto
 5108	Raena Flinthammer	2	1	2026-11-18	eglink, inventario visto
-5111	Innkeeper Firebrew	1	1	2026-12-10	eglink, inventario visto
+5111	Innkeeper Firebrew	2	2	2026-12-16	eglink, inventario visto
+5112	Gwenna Firebrew	1	1	2026-12-17	eglink, inventario visto
 5121	Kelomir Ironhand	1	1	2026-11-21	eglink, inventario visto
 5128	Bombus Finespindle	13	2	2026-12-02	eglink, inventario visto
 5132	Pithwick	1	1	2026-12-05	eglink, inventario visto
@@ -350,6 +351,7 @@ npcId	npcName	visits	builds	lastSeen	notes
 5163	Burbik Gearspanner	2	2	2026-12-12	eglink, inventario visto
 5170	Hjoldir Stoneblade	2	1	2026-11-28	eglink, inventario visto
 5175	Gearcutter Cogspinner	1	1	2026-11-13	eglink, inventario visto
+5178	Soolie Berryfizz	1	1	2026-12-16	eglink, inventario visto
 5188	Garyl	2	2	2026-11-24	eglink, inventario visto
 5190	Merill Pleasance	30	3	2026-12-14	eglink, inventario visto
 5411	Krinkle Goodsteel	7	4	2026-11-25	eglink, inventario visto
@@ -399,7 +401,7 @@ npcId	npcName	visits	builds	lastSeen	notes
 6734	Innkeeper Hearthstove	3	2	2026-12-10	eglink, inventario visto
 6737	Innkeeper Shaussiy	9	5	2026-12-05	eglink, inventario visto
 6739	Innkeeper Bates	11	5	2026-12-07	eglink, inventario visto
-6740	Innkeeper Allison	87	10	2026-12-15	eglink, inventario visto
+6740	Innkeeper Allison	93	10	2026-12-17	eglink, inventario visto
 6741	Innkeeper Norman	3	2	2026-11-11	eglink, inventario visto
 6746	Innkeeper Pala	19	5	2026-12-14	eglink, inventario visto
 6747	Innkeeper Kauth	3	2	2026-12-10	eglink, inventario visto
@@ -407,7 +409,7 @@ npcId	npcName	visits	builds	lastSeen	notes
 6791	Innkeeper Wiley	5	3	2026-11-22	eglink, inventario visto
 6807	Innkeeper Skindle	2	2	2026-11-29	eglink, inventario visto
 6928	Innkeeper Grosk	16	8	2026-12-10	eglink, inventario visto
-6929	Innkeeper Gryshka	48	8	2026-12-14	eglink, inventario visto
+6929	Innkeeper Gryshka	49	9	2026-12-16	eglink, inventario visto
 6930	Innkeeper Karakul	3	2	2026-11-30	eglink, inventario visto
 7485	Nargatt	6	3	2026-12-14	eglink, inventario visto
 7564	Marin Noggenfogger	3	3	2026-12-07	eglink, inventario visto
@@ -428,12 +430,12 @@ npcId	npcName	visits	builds	lastSeen	notes
 8143	Loorana	8	4	2026-12-04	eglink, inventario visto
 8145	Sheendra Tallgrass	14	4	2026-11-24	eglink, inventario visto
 8158	Bronk	4	2	2026-11-15	eglink, inventario visto
-8159	Worb Strongstitch	3	2	2026-11-25	eglink, inventario visto
+8159	Worb Strongstitch	5	3	2026-12-17	eglink, inventario visto
 8176	Gharash	2	1	2026-11-30	eglink, inventario visto
 8305	Kixxle	4	2	2026-12-10	eglink, inventario visto
 8307	Tarban Hearthgrain	1	1	2026-11-08	eglink, inventario visto
 8358	Hewa	4	2	2026-11-11	eglink, inventario visto
-8359	Ahanu	9	3	2026-12-14	eglink, inventario visto
+8359	Ahanu	10	4	2026-12-15	eglink, inventario visto
 8360	Elki	5	4	2026-12-08	eglink, inventario visto
 8361	Chepi	2	2	2026-12-11	eglink, inventario visto
 8362	Kuruk	3	3	2026-12-05	eglink, inventario visto
@@ -449,9 +451,9 @@ npcId	npcName	visits	builds	lastSeen	notes
 9087	Bashana Runetotem	1	1	2026-11-23	eglink, inventario visto
 9099	Sraaz	1	1	2026-11-29	eglink, inventario visto
 9179	Jazzrik	13	2	2026-11-23	eglink, inventario visto
-9356	Innkeeper Shul'kar	11	5	2026-12-13	eglink, inventario visto
+9356	Innkeeper Shul'kar	12	6	2026-12-17	eglink, inventario visto
 9501	Innkeeper Adegwa	7	4	2026-12-13	eglink, inventario visto
-9544	Yuka Screwspigot	9	3	2026-12-09	eglink, inventario visto
+9544	Yuka Screwspigot	10	4	2026-12-16	eglink, inventario visto
 9551	Starn	1	1	2026-12-09	eglink, inventario visto
 9553	Nadia Vernon	2	2	2026-11-22	eglink, inventario visto
 9555	Mu'uta	2	2	2026-12-11	eglink, inventario visto
@@ -466,8 +468,9 @@ npcId	npcName	visits	builds	lastSeen	notes
 11106	Innkeeper Sikewa	2	2	2026-11-21	eglink, inventario visto
 11116	Innkeeper Abeqwa	3	3	2026-11-25	eglink, inventario visto
 11118	Innkeeper Vizzie	1	1	2026-11-23	eglink, inventario visto
-11182	Nixxrak	3	1	2026-12-10	eglink, inventario visto
+11182	Nixxrak	4	2	2026-12-16	eglink, inventario visto
 11185	Xizzer Fizzbolt	3	2	2026-11-24	eglink, inventario visto
+11187	Himmik	1	1	2026-12-17	eglink, inventario visto
 11188	Evie Whirlbrew	2	2	2026-12-03	eglink, inventario visto
 11189	Qia	3	2	2026-12-13	eglink, inventario visto
 11278	Magnus Frostwake	2	1	2026-12-12	eglink, inventario visto
@@ -483,7 +486,7 @@ npcId	npcName	visits	builds	lastSeen	notes
 12029	Narianna	1	1	2026-11-29	eglink, inventario visto
 12031	Mai'Lahii	3	3	2026-11-21	eglink, inventario visto
 12033	Wulan	2	2	2026-11-19	eglink, inventario visto
-12043	Kulwia	3	2	2026-11-10	eglink, inventario visto
+12043	Kulwia	4	3	2026-12-15	eglink, inventario visto
 12045	Hae'Wilani	4	1	2026-11-12	eglink, inventario visto
 12196	Innkeeper Kaylisk	1	1	2026-11-07	eglink, inventario visto
 12245	Vendor-Tron 1000	3	2	2026-11-21	eglink, inventario visto
@@ -494,14 +497,19 @@ npcId	npcName	visits	builds	lastSeen	notes
 12794	Stone Guard Zarg	1	1	2026-12-04	eglink, inventario visto
 12795	First Sergeant Hola'mahi	1	1	2026-12-13	eglink, inventario visto
 12796	Raider Bork	3	2	2026-12-13	eglink, inventario visto
-12941	Jase Farlane	11	2	2026-12-08	eglink, inventario visto
+12941	Jase Farlane	14	3	2026-12-17	eglink, inventario visto
 12960	Christi Galvanis	1	1	2026-12-15	eglink, inventario visto
 12962	Wik'Tar	8	2	2026-11-08	eglink, inventario visto
 13217	Thanthaldis Snowgleam	1	1	2026-11-22	eglink, inventario visto
 13219	Jekyll Flandring	2	2	2026-12-03	eglink, inventario visto
+13418	Kaymard Copperpinch	2	1	2026-12-15	eglink, inventario visto
+13420	Penney Copperpinch	1	1	2026-12-15	eglink, inventario visto
+13433	Wulmort Jinglepocket	1	1	2026-12-17	eglink, inventario visto
+13434	Macey Jinglepocket	2	1	2026-12-17	eglink, inventario visto
+13435	Khole Jinglepocket	3	1	2026-12-16	eglink, inventario visto
 13476	Balai Lok'Wein	3	3	2026-12-01	eglink, inventario visto
 14581	Sergeant Thunderhorn	2	1	2026-12-04	eglink, inventario visto
-14624	Master Smith Burninate	9	3	2026-12-13	eglink, inventario visto
+14624	Master Smith Burninate	10	4	2026-12-16	eglink, inventario visto
 14731	Lard	7	4	2026-11-27	eglink, inventario visto
 14737	Smith Slagtree	6	3	2026-12-06	eglink, inventario visto
 14738	Otho Moji'ko	6	3	2026-11-30	eglink, inventario visto
@@ -517,12 +525,13 @@ npcId	npcName	visits	builds	lastSeen	notes
 16015	Vi'el	1	1	2026-12-06	eglink, inventario visto
 29547	Applebough	1	1	2026-12-12	eglink, inventario visto
 217412	Amaryllis Webb	1	1	2026-11-16	eglink, inventario visto
-227853	Pix Xizzix	19	9	2026-12-14	eglink, inventario visto
+227853	Pix Xizzix	20	9	2026-12-15	eglink, inventario visto
 230317	Mokvar	13	1	2026-12-07	eglink, inventario visto
+230319	Deliana	1	1	2026-12-17	eglink, inventario visto
 242498	Reagent Bot	4	1	2026-11-08	eglink, inventario visto
 243815	Sebelia	2	1	2026-11-25	eglink, inventario visto
-243855	Toron Rockhoof	4	1	2026-11-24	eglink, inventario visto
-244512	Ortak Lomgok	3	1	2026-11-25	eglink, inventario visto
+243855	Toron Rockhoof	5	2	2026-12-16	eglink, inventario visto
+244512	Ortak Lomgok	5	2	2026-12-16	eglink, inventario visto
 247226	Kelsey Fargo	2	1	2026-11-15	eglink, inventario visto
 247227	Riley Peltskinner	5	2	2026-11-28	eglink, inventario visto
 248197	Gor'mak	3	3	2026-11-21	eglink, inventario visto
@@ -555,7 +564,7 @@ npcId	npcName	visits	builds	lastSeen	notes
 254695	Repair Bot	1	1	2026-12-15	eglink, inventario visto
 255894	Innkeeper Zizplink	9	3	2026-11-27	eglink, inventario visto
 255895	Grizzek	4	2	2026-11-26	eglink, inventario visto
-255897	Friz Frazzlespark	12	4	2026-11-26	eglink, inventario visto
+255897	Friz Frazzlespark	13	5	2026-12-17	eglink, inventario visto
 255940	Donaal Downbreeze	13	4	2026-12-13	eglink, inventario visto
 256400	Okamache	3	2	2026-11-10	eglink, inventario visto
 256507	Belann Windwood	4	2	2026-12-13	eglink, inventario visto
@@ -563,7 +572,7 @@ npcId	npcName	visits	builds	lastSeen	notes
 256629	Dala Fairmaw	1	1	2026-11-24	eglink, inventario visto
 256657	Kreza Darkthorn	29	5	2026-12-05	eglink, inventario visto
 256675	Innkeeper Toka	10	2	2026-11-18	eglink, inventario visto
-256729	Nina Surefire	1	1	2026-12-13	eglink, inventario visto
+256729	Nina Surefire	2	2	2026-12-17	eglink, inventario visto
 256731	Kalsey Sanden	7	2	2026-11-26	eglink, inventario visto
 256732	Alynsia	2	2	2026-11-14	eglink, inventario visto
 256734	Daniel Stitchsong	13	6	2026-12-13	eglink, inventario visto
@@ -577,7 +586,7 @@ npcId	npcName	visits	builds	lastSeen	notes
 257057	Glop	3	1	2026-11-24	eglink, inventario visto
 257421	Tephri Thriceforged	8	4	2026-12-10	eglink, inventario visto
 257422	Railee Thriceforged	6	3	2026-12-13	eglink, inventario visto
-257595	Barracks Master Harlan	6	3	2026-12-06	eglink, inventario visto
+257595	Barracks Master Harlan	7	4	2026-12-18	eglink, inventario visto
 258306	Granny Finespindle	10	2	2026-11-28	eglink, inventario visto
 258415	Angela Ward	13	5	2026-12-08	eglink, inventario visto
 258463	Darah	5	5	2026-12-06	eglink, inventario visto
@@ -585,9 +594,9 @@ npcId	npcName	visits	builds	lastSeen	notes
 258568	Antonio Bolero	6	4	2026-12-05	eglink, inventario visto
 258572	Dani'ill	1	1	2026-11-24	eglink, inventario visto
 259766	Mika Darby	1	1	2026-11-26	eglink, inventario visto
-259860	Martha Wellsworth	5	2	2026-11-29	eglink, inventario visto
-259861	Paige Armstrong	6	1	2026-11-29	eglink, inventario visto
-259863	Cassandra Wheeler	2	1	2026-11-26	eglink, inventario visto
+259860	Martha Wellsworth	7	3	2026-12-18	eglink, inventario visto
+259861	Paige Armstrong	7	2	2026-12-17	eglink, inventario visto
+259863	Cassandra Wheeler	3	2	2026-12-17	eglink, inventario visto
 259962	Fimbo Greasemitz	2	2	2026-12-05	eglink, inventario visto
 260343	Maka	6	3	2026-11-24	eglink, inventario visto
 260487	Gritta Chumwater	4	2	2026-11-26	eglink, inventario visto
@@ -596,8 +605,8 @@ npcId	npcName	visits	builds	lastSeen	notes
 260565	Kor'gar	1	1	2026-11-26	eglink, inventario visto
 260566	Fizzix Boomshot	13	6	2026-11-29	eglink, inventario visto
 261313	Naluk	7	2	2026-11-22	eglink, inventario visto
-262469	Tuu'li	2	2	2026-11-05	eglink, inventario visto
-262471	Xaphod Bizznox	4	2	2026-11-05	eglink, inventario visto
+262469	Tuu'li	4	3	2026-12-15	eglink, inventario visto
+262471	Xaphod Bizznox	7	3	2026-12-15	eglink, inventario visto
 263230	Dorb	1	1	2026-11-24	eglink, inventario visto
 263440	Hamur	1	1	2026-11-23	eglink, inventario visto
 263570	Creeg Bothunk	2	2	2026-11-28	eglink, inventario visto
@@ -606,7 +615,7 @@ npcId	npcName	visits	builds	lastSeen	notes
 265574	Winklespark	30	10	2026-12-14	eglink, inventario visto
 265575	Gezzy Gunkgear	6	3	2026-11-25	eglink, inventario visto
 265576	Rettrick	14	4	2026-12-06	eglink, inventario visto
-265577	Zippie Fizzbolt	2	2	2026-12-02	eglink, inventario visto
+265577	Zippie Fizzbolt	3	3	2026-12-16	eglink, inventario visto
 265756	Genn Fairweather	6	2	2026-12-04	eglink, inventario visto
 266861	Nelanna Keeneye	2	1	2026-12-11	eglink, inventario visto
 267325	Walter Mason	2	2	2026-10-15	eglink, inventario visto
@@ -615,7 +624,7 @@ npcId	npcName	visits	builds	lastSeen	notes
 267331	Vartha Rockmane	2	2	2026-12-03	eglink, inventario visto
 267333	Terunne Bearshaper	1	1	2026-11-05	eglink, inventario visto
 268238	Nordun Steadysight	3	1	2026-11-13	eglink, inventario visto
-268663	Penny Pinderton	5	2	2026-12-05	eglink, inventario visto
+268663	Penny Pinderton	7	3	2026-12-17	eglink, inventario visto
 268745	Mayhoa Skyhoof	3	1	2026-11-05	eglink, inventario visto
 270780	Qujo	5	2	2026-11-28	eglink, inventario visto
 271005	Burt Lazlo	1	1	2026-11-26	eglink, inventario visto
@@ -624,6 +633,6 @@ npcId	npcName	visits	builds	lastSeen	notes
 271480	Taliaa Brightsky	5	3	2026-12-13	eglink, inventario visto
 271483	Ergaan Eastwind	10	3	2026-12-13	eglink, inventario visto
 272435	Goren Grayfellow	2	1	2026-11-26	eglink, inventario visto
-272437	Marla Bell	1	1	2026-11-25	eglink, inventario visto
+272437	Marla Bell	2	2	2026-12-17	eglink, inventario visto
 276067	Angus Hammerhand	4	2	2026-12-11	eglink, inventario visto
 278680	Gabbi Goodwhistle	2	1	2026-10-23	eglink, inventario visto
