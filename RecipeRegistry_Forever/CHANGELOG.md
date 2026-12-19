@@ -2,6 +2,12 @@
 
 All notable changes to this addon are documented in this file.
 
+## [0.2.8] - 2026-12-19
+
+### Added
+
+- **34 more recipes show where to get them.**
+
 ## [0.2.7] - 2026-12-18
 
 ### Added
