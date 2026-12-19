@@ -624,7 +624,7 @@ def write_tsv(cache, items):
     out = []
     for item_id in sorted(set(cache["items"]) | set(cache["lists"]), key=int):
         entry = cache["items"].get(item_id)
-        if entry and not entry.get("refused"):
+        if entry and not entry.get("refused") and not entry.get("notFound"):
             found = summarize_all(entry)
             notes = "wowhead"
         elif item_id in cache["lists"]:
@@ -641,8 +641,12 @@ def write_tsv(cache, items):
         def join(values):
             return " | ".join(values) if any(values) else ""
         def zone_of(place):
+            # Il primo nome che si conosce. Un ID senza nome non si scrive: e'
+            # una zona nuova che l'elenco in cache non ha (16871, 19/12), o la
+            # categoria di una quest, negativa (-121 e' Blacksmithing), e nel
+            # database diventava una zona chiamata "16871".
             ids = place.get("zones") or ([place["zone"]] if place.get("zone") else [])
-            return cache["zones"].get(str(ids[0]), str(ids[0])) if ids else ""
+            return next((cache["zones"][str(i)] for i in ids if str(i) in cache["zones"]), "")
         for kind, places, factions, boss, world in found:
             if not kind:
                 continue
@@ -674,7 +678,7 @@ def read_pages(args, requests):
     """Stesso percorso di validazione per rete e file, con uno stop per tutti
     i tipi di pagina. Una verifica non finisce mai in cache come dato vuoto.
     """
-    from wowhead_browser import Browser, Refused, challenge_reason, page_has_data
+    from wowhead_browser import Browser, Refused, challenge_reason, page_has_data, page_not_found
 
     requests = list(requests)
     if not requests:
@@ -697,7 +701,7 @@ def read_pages(args, requests):
                 else:
                     html = browser.read(url)
                 reason = challenge_reason(html)
-                if reason or not page_has_data(html, url):
+                if reason or not (page_has_data(html, url) or page_not_found(html, url)):
                     raise Refused(reason or "dati attesi non trovati nella pagina", html)
             except Refused as error:
                 if args.save_html and error.html:
@@ -741,7 +745,10 @@ def main():
     parser.add_argument("--interactive", action="store_true",
                         help="attende la verifica manuale in Chrome e riprende automaticamente")
     parser.add_argument("--verification-timeout", type=float, default=300.0,
-                        help="secondi per completare la verifica con --interactive (default: 300)")
+                        help="secondi per completare la verifica con --interactive (default: 300; "
+                        "0 = nessun limite, la scheda resta aperta finche' la verifica passa o la chiudi)")
+    parser.add_argument("--zones", action="store_true",
+                        help="rilegge i nomi delle zone (3 pagine), anche se la cache li ha gia'")
     parser.add_argument("--retry-refused", action="store_true", help="richiede anche gli oggetti rifiutati")
     parser.add_argument("--save-html", help="salva qui l'HTML di ogni pagina letta")
     parser.add_argument("--delay", type=float, default=3.0, help="secondi fra una pagina e l'altra")
@@ -749,13 +756,14 @@ def main():
     args = parser.parse_args()
     if args.limit is not None and args.limit < 1:
         parser.error("--limit deve essere almeno 1")
-    if args.delay < 0 or args.max_refusals < 1 or args.verification_timeout <= 0:
+    if args.delay < 0 or args.max_refusals < 1 or args.verification_timeout < 0:
         parser.error("--delay deve essere >= 0, --max-refusals almeno 1 "
-                     "e --verification-timeout > 0")
+                     "e --verification-timeout >= 0")
     if args.from_html and not os.path.isdir(args.from_html):
         parser.error("cartella --from-html non trovata: " + args.from_html)
-    if not (args.limit or args.all or args.items or args.report or args.lists or args.triage or args.spells):
-        parser.error("indica --limit N, --all, --items, --lists, --spells, --triage o --report")
+    if not (args.limit or args.all or args.items or args.report or args.lists or args.triage
+            or args.spells or args.zones):
+        parser.error("indica --limit N, --all, --items, --lists, --spells, --triage, --zones o --report")
 
     items = worksheet_items()
     cache = load_cache()
@@ -813,10 +821,11 @@ def main():
         print("da leggere: %d pagine (in cache: %d)" % (len(pending), len(cache["items"])))
 
         requests = []
-        if not cache["zones"]:
+        if not cache["zones"] or args.zones:
             requests += [("zones" + slug.replace("/", "-"), BASE + "/zones" + slug)
                          for slug in ("", "/eastern-kingdoms", "/kalimdor")]
         requests += [("item-" + item_id, "%s/item=%s" % (BASE, item_id)) for item_id in pending]
+        from wowhead_browser import page_not_found
         fetched, refused, index = 0, 0, 0
         for label, html, error in read_pages(args, requests):
             if label.startswith("zones"):
@@ -834,6 +843,11 @@ def main():
             if error:
                 entry = {"refused": error}
                 refused += 1
+            elif page_not_found(html, "%s/item=%s" % (BASE, item_id)):
+                # Una risposta vera: l'oggetto Wowhead non lo ha. Si tiene in
+                # cache, cosi' --all non lo richiede a ogni giro.
+                entry = dict(parse_item("", item_id), notFound=True)
+                fetched += 1
             else:
                 entry = parse_item(html, item_id)
                 fetched += 1
@@ -842,7 +856,8 @@ def main():
                 cache["items"][item_id] = entry
             save_cache(cache)
             print("  %4d/%d  item %-7s %s" % (index, len(pending), item_id,
-                  entry.get("refused") or ", ".join(entry["listviews"]) or "nessun listview"))
+                  entry.get("refused") or (entry.get("notFound") and "non esiste su Wowhead")
+                  or ", ".join(entry["listviews"]) or "nessun listview"))
             if error and old and not old.get("refused"):
                 print("     dati validi precedenti conservati")
         print("\nlette %d, rifiutate %d" % (fetched, refused))
@@ -850,8 +865,9 @@ def main():
     out = write_tsv(cache, items)
     from collections import Counter
     done = [e for e in cache["items"].values() if not e.get("refused")]
-    print("in cache %d oggetti, %d rifiutati | con provenienza %d -> %s"
-          % (len(done), len(cache["items"]) - len(done), len(out), OUT))
+    print("in cache %d oggetti (%d non esistono su Wowhead), %d rifiutati | con provenienza %d -> %s"
+          % (len(done), sum(1 for e in done if e.get("notFound")),
+             len(cache["items"]) - len(done), len(out), OUT))
     for kind, n in Counter(r["sourceKind"] for r in out).most_common():
         print("   %-10s %d" % (kind, n))
 

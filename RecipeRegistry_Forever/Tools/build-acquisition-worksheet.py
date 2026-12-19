@@ -357,12 +357,24 @@ def main():
     # 0,2, la cattura in gioco 0); quelli che da' solo lui, 60, mai confermati
     # e 11 smentiti. Pix Xizzix a Booty Bay, per Wowhead, vende le cinque fiale:
     # aperto 13 volte in 7 build, non ha mai avuto una ricetta.
+    #
+    # Nemmeno i contenitori di una ricetta che Wowhead stesso da' come world
+    # drop, dal 19/12: sono bauli e lockbox sparsi per il mondo (Kolkar's
+    # Booty, Large Battered Chest, Message in a Bottle), lo stesso bottino a
+    # caso del world drop detto con altre parole. Riletto Wowhead per intero,
+    # erano 210 ricette su 249 con un contenitore; le altre hanno contenitori
+    # veri (Knot Thimblejack's Cache, i regali di Winter Veil, i Blacksmithing
+    # Plans di Blackrock Depths) e restano.
     wowhead = {}
     wowhead_path = os.path.join(HERE, "captures", "wowhead-recipes.tsv")
     if os.path.exists(wowhead_path):
-        for w in csv.DictReader(open(wowhead_path, encoding="utf-8"), delimiter="\t"):
-            if w["sourceKind"] != "vendor":
-                wowhead.setdefault(int(w["recipeItemId"]), []).append(w)
+        wowhead_rows = [w for w in csv.DictReader(open(wowhead_path, encoding="utf-8"), delimiter="\t")
+                        if w["sourceKind"] != "vendor"]
+        wowhead_world = {w["recipeItemId"] for w in wowhead_rows if w["sourceKind"] == "worldDrop"}
+        for w in wowhead_rows:
+            if w["sourceKind"] == "container" and w["recipeItemId"] in wowhead_world:
+                continue
+            wowhead.setdefault(int(w["recipeItemId"]), []).append(w)
 
     # Un'eccezione, e resta una sostituzione anche con piu' provenienze,
     # misurata il 25/10: il "trainer" che il dataset TBC da' a ricette vanilla
@@ -682,7 +694,7 @@ def main():
             src["zone"] = " | ".join(sorted({m["zone"] for m in mobs if m["zone"]}))
         return src
 
-    from_seen_drops, seen_world, seen_other_mob = 0, 0, []
+    from_seen_drops, seen_world, seen_other_mob, seen_replaced_world = 0, 0, [], 0
     for row in rows:
         mobs = seen_mobs.get(int(row["recipeItemId"])) if row["recipeItemId"] else None
         if not mobs:
@@ -693,6 +705,19 @@ def main():
             if add_source(row, src):
                 from_seen_drops += 1
                 seen_world += src["sourceKind"] == "worldDrop"
+        elif (src["sourceKind"] == "drop" and have["sourceKind"] == "worldDrop"
+              and have["notes"].startswith("wowhead")
+              and 4 * sum(m["boss"] for m in mobs.values()) >= 3 * len(mobs)):
+            # Il world drop di Wowhead e' una soglia sul numero di mob: per
+            # Mender's Mail Gauntlets e altri 14, che su Forever si sono visti
+            # cadere dai boss di dieci istanze, diceva "world drop" e
+            # cancellava i loro nomi (19/12). Il drop visto prende il suo posto
+            # se almeno tre mob su quattro sono boss: quei 15 ne hanno dall'82
+            # al 95%. Un world drop vero cade dai mob comuni delle istanze
+            # (Anvilrage Footman, Plague Ghoul): i 15 di Thorium e Runecloth
+            # stanno fra lo 0 e l'11%, e li' Wowhead ha ragione.
+            row["sources"][row["sources"].index(have)] = src
+            seen_replaced_world += 1
         elif (src["sourceKind"] == "drop" and have["npcName"] and src["npcName"]
               and not {p[0] for p in unpack(have)} & {m["name"] for m in mobs.values()}):
             # Un drop che le fonti danno da un mob e i giocatori hanno visto
@@ -940,8 +965,10 @@ def main():
         print("  %-28s %-38s aperto %3d volte in %2d build, l'ultima il %s | %s"
               % (npc[:28], recipe[:38], visits, builds, last or "?", src))
     print("eglink: venditori su %d ricette, trainer su %d | drop visti su Forever: %d ricette"
-          " (%d come world drop); visti da altri mob che il drop che diamo: %d"
-          % (from_eg_vendor, from_eg_trainer, from_seen_drops, seen_world, len(seen_other_mob)))
+          " (%d come world drop), %d al posto del world drop di Wowhead;"
+          " visti da altri mob che il drop che diamo: %d"
+          % (from_eg_vendor, from_eg_trainer, from_seen_drops, seen_world, seen_replaced_world,
+             len(seen_other_mob)))
     for recipe, ours, theirs in seen_other_mob[:12]:
         print("  %-30s noi %-28s visti %s" % (recipe[:30], ours[:28], theirs[:60]))
     print("coordinate da foreverdb: %d NPC, da eglink: %d (%d con la fazione); zona diversa, lasciati: %d"

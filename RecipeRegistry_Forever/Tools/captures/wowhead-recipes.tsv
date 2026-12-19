@@ -703,11 +703,14 @@ spellId	recipeItemId	name	sourceKind	npcName	zone	faction	bossDrop	worldDrop	not
 1248459	249475	Enchant Bracer - Minor Healing Power	drop	Dark Strand Cultist	Ashenvale				wowhead, elenco
 1248460	249486	Enchant Bracer - Lesser Agility	quest		Desolace				wowhead, elenco, quest: Mysterious Mysticism
 1248498	249489	Enchant Bracer - Lesser Healing Power	quest		Desolace				wowhead, elenco, quest: Mysterious Mysticism
+1248509	249512	Dreambough Wand	drop	Dustbelcher Ogre Mage	Badlands				wowhead
 1248511	249513	Enchant 2H Weapon - Lesser Strength	drop	Hatecrest Sorceress	Feralas				wowhead, elenco
+1248515	249522	Greater Eternal Wand	drop	Flamekin Torcher	Burning Steppes				wowhead
 1248668	249523	Enchant 2H Weapon - Strength	drop	Spectral Tutor	Scholomance				wowhead
 1249957	249879	Peace Tea	drop	Frostmane Seer	Dun Morogh				wowhead, elenco
 1249958	249880	Royal Tea	drop	Windshear Geomancer	Stonetalon Mountains				wowhead, elenco
 1249959	249881	Root Tea	drop	Torn Fin Oracle	Hillsbrad Foothills				wowhead, elenco
+1250148	250179	Steaming Stag Steak	quest		Mount Hyjal	alliance			wowhead, quest: Now We're Cooking
 1250151	250182	Bear Brisket	drop	Ashenvale Bear					wowhead, elenco
 1250153	250184	Raptor Rouladen	drop	Bloodfen Lashtail	Dustwallow Marsh				wowhead, elenco
 1250154	250185	Twice-Spiced Raptor Slice	drop	Young Stranglethorn Raptor	Stranglethorn Vale				wowhead
@@ -825,8 +828,14 @@ spellId	recipeItemId	name	sourceKind	npcName	zone	faction	bossDrop	worldDrop	not
 1255062	252845	Warden's Leather Shoes	drop	Arcanist Doan	Scarlet Monastery				wowhead, elenco
 1255061	252846	Skycaller's Leather Shoes	drop	Arcanist Doan	Scarlet Monastery				wowhead, elenco
 1255060	252847	Mender's Leather Shoes	drop	Arcanist Doan	Scarlet Monastery				wowhead, elenco
+1255027	252880	Tooled Leather Gauntlets	drop	Carrion Vulture	Western Plaguelands				wowhead
 1255024	252883	Blue Suede Armor	quest		Desolace				wowhead, elenco, quest: Leather Technique
+1255019	252888	Blue Suede Bracers	drop	Blackrock Soldier	Burning Steppes				wowhead
+1255018	252889	Tooled Leather Pants	drop	Sky Shadow	Deadwind Pass				wowhead
+1255012	252895	Ironfeather Leggings	drop	Firebrand Invoker	Blackrock Spire				wowhead
 1255008	252899	Mender's Mail Boots	drop	Arcanist Doan | Mordresh Fire Eye	Scarlet Monastery | Razorfen Downs				wowhead
+1254990	252917	Charged Scorpid Shoulders	drop	Swamp Talker	Swamp of Sorrows				wowhead
+1254969	252938	Blue Dragonscale Helm	drop		The Shaper's Terrace				wowhead
 1254965	252942	Forceful Rugged Armor Kit	vendor	Jangdor Swiftstrider | Nioma	Feralas | The Hinterlands	horde | alliance			wowhead
 1257376	253902	Filigreed Pristine Gown	drop						wowhead, elenco
 1257377	253904	Filigreed Silky Gown	drop						wowhead, elenco
@@ -853,14 +862,17 @@ spellId	recipeItemId	name	sourceKind	npcName	zone	faction	bossDrop	worldDrop	not
 1257442	254034	Earthen Silk Shoulders	drop	Dustbelcher Mystic	Badlands				wowhead, elenco
 1257448	254046	Golden Cord	drop	Amnennar the Coldbringer	Razorfen Downs				wowhead, elenco
 1257492	254134	Mooncloth Reagent Bag	vendor	Dala Fairmaw	Mount Hyjal				wowhead, elenco
+1257493	254136	Ghostweave Hood	drop	Withered Protector	Felwood				wowhead
 	254682		quest		Desolace				wowhead, elenco, quest: I Need a Tailor
 1244434	255723	Greater Healing Potion	drop	Syndicate Mercenary	Arathi Highlands				wowhead, elenco
 1259343	255724	Clever Poultice	drop	Defias Enchanter	Duskwood				wowhead, elenco
 1259344	255727	Superior Poultice	drop	Syndicate Sentry	Alterac Mountains				wowhead, elenco
 1259341	255728	Potent Anti-Venom	drop	Lost One Muckdweller	Swamp of Sorrows				wowhead, elenco
+1259345	255731	Powerful Poultice	quest		Azshara				wowhead, quest: Transmuted Tincture
 1270633	263511	Skywall Souffle	quest		Zephras Isle				wowhead, elenco, quest: Restocking the Larders
 1270635	263513	Pincer Bites	quest		Zephras Isle				wowhead, elenco, quest: Crab Season
 1266910	264207	SAF-T Bronze Bomb	drop	Scarlet Scout	Tirisfal Glades				wowhead, elenco
+1266916	264213	EZ-Thro Grenade	drop	Shadowforge Geologist	Uldaman				wowhead
 1286792	269901	Centaur Banner Deployment Device	quest		Desolace				wowhead, elenco, quest: Gizmo for Warug
 1286796	269903	Hoof-Shaped Foot Pedal	quest		Desolace				wowhead, elenco, quest: Gizmo for Warug
 1263005	273085	Fermenter	drop	Rath'mael	Ruins of Lordaeron				wowhead, elenco
@@ -877,6 +889,12 @@ spellId	recipeItemId	name	sourceKind	npcName	zone	faction	bossDrop	worldDrop	not
 1262982	273109	Trapper's Workbench	drop	Houndmaster Loksey	Scarlet Monastery				wowhead
 1262990	273141	Fishing Rack	drop	Gelihast	Blackfathom Deeps				wowhead
 1293088	274049	9-60 Battery Pack	drop	Crowd Pummeler 9-60	Gnomeregan				wowhead, elenco
+1293849	274389	Swiftfeather Arrow	quest		Mount Hyjal				wowhead, quest: Choice Ammunition
+1293850	274390	Swiftstrike Shot	quest		Mount Hyjal				wowhead, quest: Choice Ammunition
+1219577	274391	Enchant Off-Hand - Superior Intellect	quest		Mount Hyjal				wowhead, quest: Dust to Dust
+1219578	274392	Enchant Off-Hand - Excellent Spirit	quest		Mount Hyjal				wowhead, quest: Dust to Dust
+1219581	274395	Enchant Shield - Excellent Stamina	quest		Mount Hyjal				wowhead, quest: Dust to Dust
+1220623	274400	Enchant Shield - Critical Strike	quest		Mount Hyjal				wowhead, quest: Dust to Dust
 1294014	274415	Sweetpaw Jam	vendor	Dala Fairmaw	Mount Hyjal				wowhead
 1294054	274424	Enchant Gloves - Lotus Claw	vendor	Dala Fairmaw	Mount Hyjal				wowhead, elenco
 1295805	274972	Briny Seafood Stew	vendor	Fimbo Greasemitz	Riverglades				wowhead
@@ -948,6 +966,22 @@ spellId	recipeItemId	name	sourceKind	npcName	zone	faction	bossDrop	worldDrop	not
 1302598	277673	Rough Copper Chain Boots	quest						wowhead, elenco, quest: 
 1302604	277716	Light Leather Reagent Bag	vendor	Flakk | Saenorion	Durotar | Darnassus	horde | alliance			wowhead
 1302604	277716	Light Leather Reagent Bag	quest		Durotar	horde			wowhead, quest: Beasts of Thunder Ridge
+1306521	279296	Steadfast Libram	drop		Hyjal Summit | The Barrow Deeps				wowhead
+1306522	279297	Libram of Infusion	drop		Hyjal Summit | The Barrow Deeps				wowhead
+1306523	279298	Totem of Urgency	drop		Hyjal Summit | The Barrow Deeps				wowhead
+1306526	279301	Elderwild Waistcord	drop		Hyjal Summit | The Barrow Deeps				wowhead
+1306527	279302	Outlaw's Collar	drop		Hyjal Summit | The Barrow Deeps				wowhead
+1306528	279303	Elderwild Pants	drop		The Barrow Deeps | Hyjal Summit				wowhead
+1306529	279304	Eternity Pauldrons	drop		The Barrow Deeps | Hyjal Summit				wowhead
+1306530	279305	Tranquil Wristguards	drop		Hyjal Summit | The Barrow Deeps				wowhead
+1306531	279306	Mourning Handguards	drop		Hyjal Summit | The Barrow Deeps				wowhead
+1306532	279307	Wild Leather Armor Kit	drop	Druid of the Talon | Frost Elemental | Ice Elemental | Blackmaw Avenger | Blackmaw Defender | Blackmaw Hunter | Nightsaber | Legashi Warlock	Hyjal Summit | The Barrow Deeps | The Barrow Deeps | The Barrow Deeps | The Barrow Deeps | The Barrow Deeps | The Barrow Deeps | The Barrow Deeps				wowhead
+1306541	279316	Mana-infused Cord	drop		Hyjal Summit | The Barrow Deeps				wowhead
+1306542	279317	Rime-encrusted Boots	drop		Hyjal Summit | The Barrow Deeps				wowhead
+1306543	279318	Fel Cape	drop		Hyjal Summit | The Barrow Deeps				wowhead
+1306544	279319	Cloak of Earth and Sky	drop		Hyjal Summit | The Barrow Deeps				wowhead
+1306546	279321	SAF-T Ultra Precision Scope	drop		The Barrow Deeps | Hyjal Summit				wowhead
+1306547	279322	Hyper Deluxe Sniper Rifle Mk XVII	drop		Hyjal Summit | The Barrow Deeps				wowhead
 1317962	285289	Cracked Blacksmith Hammer	vendor	Gor'mak | Stondry Darkhammer	The Barrens | Redridge Mountains				wowhead
 1317963	285290	Mithril Blacksmith Hammer	vendor	Gor'mak | Stondry Darkhammer	The Barrens | Redridge Mountains				wowhead
 1317964	285291	Arcanite Blacksmith Hammer	vendor	Gor'mak | Stondry Darkhammer	The Barrens | Redridge Mountains				wowhead

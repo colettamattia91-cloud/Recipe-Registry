@@ -83,6 +83,18 @@ def page_has_data(html, url):
     return False
 
 
+def page_not_found(html, url):
+    """Wowhead dice che l'oggetto non c'e': e' una risposta, non un rifiuto.
+
+    Al posto della pagina mostra l'elenco degli oggetti, con sopra "Item #ID
+    doesn't exist". Visto il 19/12 sulla serie 2213xx: scambiata per una
+    verifica, faceva aspettare un captcha che non sarebbe mai arrivato.
+    """
+    item = re.search(r"/item=(\d+)(?:/|$)", urlsplit(url).path)
+    return bool(item and re.search(
+        r'class="database-detail-page-not-found-message"[^>]*>\s*Item #%s\b' % item.group(1), html))
+
+
 def find_browser():
     for candidate in CHROME_CANDIDATES:
         if os.path.exists(candidate):
@@ -246,20 +258,32 @@ class Browser(object):
                 try:
                     state = self._evaluate(page, "document.readyState")
                     html = self._evaluate(page, "document.documentElement.outerHTML") or ""
-                except RuntimeError:
+                except (RuntimeError, OSError):
+                    if not self._target_open(target):
+                        raise Refused("scheda chiusa prima che arrivassero i dati", html)
                     # Una ricarica invalida il contesto JS, ma non il timeout.
                     state, html = "loading", ""
                 reason = challenge_reason(html)
-                if state == "complete" and not reason and page_has_data(html, url):
+                if state == "complete" and not reason and (page_has_data(html, url)
+                                                           or page_not_found(html, url)):
                     return html
-                expired = time.monotonic() >= deadline
+                expired = deadline is not None and time.monotonic() >= deadline
                 if self.interactive and not manual_used and (reason or expired):
                     print("\nWowhead: %s\n%s" % (reason or "dati della pagina non disponibili", url), flush=True)
+                    # Senza limite la scheda resta aperta finche' la verifica
+                    # passa o la chiude l'utente: un captcha a meta' non si
+                    # perde perche' scade un orologio.
+                    if self.verification_timeout > 0:
+                        wait = "attendo al massimo %ds" % self.verification_timeout
+                        deadline = time.monotonic() + self.verification_timeout
+                    else:
+                        wait = "la scheda resta aperta finche' la verifica non passa o non la chiudi tu"
+                        deadline = None
                     print("Completa la verifica nel Chrome aperto (se serve, ricarica la scheda). "
-                          "Riprendo automaticamente quando compaiono i dati; attendo al massimo %ds. "
-                          "Ctrl+C interrompe." % self.verification_timeout, flush=True)
+                          "Riprendo automaticamente quando compaiono i dati; %s. "
+                          "Ctrl+C interrompe." % wait, flush=True)
+                    self._show(target)
                     manual_used = True
-                    deadline = time.monotonic() + self.verification_timeout
                     continue
                 if not manual_used and reason in ("verifica fallita", "accesso rifiutato da Wowhead"):
                     raise Refused(reason + "; prova --interactive o --from-html", html)
@@ -274,6 +298,25 @@ class Browser(object):
                 self._command(self._root, "Target.closeTarget", {"targetId": target})
             except Exception:
                 pass
+
+    def _target_open(self, target):
+        try:
+            return any(entry.get("id") == target for entry in self._get("/json/list"))
+        except Exception:
+            return False
+
+    def _show(self, target):
+        """Porta davanti la scheda della verifica, anche da Chrome ridotto a icona."""
+        try:
+            window = self._command(self._root, "Browser.getWindowForTarget",
+                                   {"targetId": target})["windowId"]
+            if self._command(self._root, "Browser.getWindowBounds",
+                             {"windowId": window})["bounds"].get("windowState") == "minimized":
+                self._command(self._root, "Browser.setWindowBounds",
+                              {"windowId": window, "bounds": {"windowState": "normal"}})
+            self._command(self._root, "Target.activateTarget", {"targetId": target})
+        except (OSError, RuntimeError, KeyError, TypeError):
+            pass
 
     def _evaluate(self, page, expression):
         result = self._command(page, "Runtime.evaluate",

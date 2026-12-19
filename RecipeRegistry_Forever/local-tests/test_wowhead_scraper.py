@@ -28,6 +28,10 @@ LIST_HTML = 'var listviewitems = [{"id":2555,"classs":9,"name":"Recipe","source"
 SPELL_HTML = ('var listviewspells = [{"id":2335,"name":"Swiftness Potion",'
               '"learnedat":60,"colors":[60,90,110,130],"source":[6]}];')
 BLOCK_HTML = '<html><div id="challenge-container">Max challenge attempts exceeded</div></html>'
+NOT_FOUND_HTML = ('<html><h1 class="heading-size-1">Forever Items</h1>'
+                  '<div class="database-detail-page-not-found-message">Item #2555 doesn\'t exist. '
+                  'It may have been removed from the game.</div>'
+                  '<script>var listviewitems = [{"id":9999,"name":"Other"}];</script></html>')
 
 
 class PageValidationTests(unittest.TestCase):
@@ -39,6 +43,13 @@ class PageValidationTests(unittest.TestCase):
     def test_item_requires_its_own_id_and_accepts_small_valid_page(self):
         self.assertTrue(bridge.page_has_data(ITEM_HTML, ITEM_URL))
         self.assertFalse(bridge.page_has_data(ITEM_HTML, scraper.BASE + "/item=2697"))
+
+    def test_not_found_page_is_an_answer_for_its_own_id_only(self):
+        self.assertFalse(bridge.page_has_data(NOT_FOUND_HTML, ITEM_URL))
+        self.assertTrue(bridge.page_not_found(NOT_FOUND_HTML, ITEM_URL))
+        self.assertFalse(bridge.page_not_found(NOT_FOUND_HTML, scraper.BASE + "/item=25550"))
+        self.assertFalse(bridge.page_not_found(ITEM_HTML, ITEM_URL))
+        self.assertFalse(bridge.page_not_found(BLOCK_HTML, ITEM_URL))
 
 
 class BrowserRecoveryTests(unittest.TestCase):
@@ -60,7 +71,44 @@ class BrowserRecoveryTests(unittest.TestCase):
             self.assertEqual(browser.read(ITEM_URL), ITEM_HTML)
         prompt.assert_not_called()
         methods = [call.args[1] for call in browser._command.call_args_list]
+        self.assertEqual(methods.count("Target.createTarget"), 1)
+        self.assertEqual(methods[-1], "Target.closeTarget")
+        self.assertIn("Browser.getWindowForTarget", methods)
+
+    def test_unlimited_verification_keeps_tab_open_until_data(self):
+        browser = self.browser(True)
+        browser.verification_timeout = 0
+        browser._evaluate = mock.Mock(side_effect=["complete", BLOCK_HTML] * 5 + ["complete", ITEM_HTML])
+        # Due letture dell'orologio: la scadenza iniziale e il primo controllo.
+        # Dopo, senza limite, non se ne fanno altre.
+        with mock.patch.object(bridge, "WebSocket"), mock.patch.object(bridge.time, "sleep"), \
+                mock.patch.object(bridge.time, "monotonic", side_effect=[0, 1]), \
+                contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(browser.read(ITEM_URL), ITEM_HTML)
+
+    def test_not_found_page_returns_without_waiting_for_verification(self):
+        browser = self.browser(True)
+        browser.verification_timeout = 0
+        browser._evaluate = mock.Mock(side_effect=["complete", NOT_FOUND_HTML])
+        with mock.patch.object(bridge, "WebSocket"), mock.patch.object(bridge.time, "sleep"), \
+                mock.patch.object(bridge.time, "monotonic", side_effect=[0]), \
+                contextlib.redirect_stdout(io.StringIO()) as out:
+            self.assertEqual(browser.read(ITEM_URL), NOT_FOUND_HTML)
+        self.assertEqual(out.getvalue(), "")
+        methods = [call.args[1] for call in browser._command.call_args_list]
         self.assertEqual(methods, ["Target.createTarget", "Target.closeTarget"])
+
+    def test_tab_closed_by_user_is_refusal(self):
+        browser = self.browser(True)
+        browser.verification_timeout = 0
+        browser._get = mock.Mock(side_effect=[[{"id": "target", "webSocketDebuggerUrl": "ws://local"}], []])
+        browser._evaluate = mock.Mock(side_effect=["complete", BLOCK_HTML,
+                                                   RuntimeError("il browser ha chiuso la connessione")])
+        with mock.patch.object(bridge, "WebSocket"), mock.patch.object(bridge.time, "sleep"), \
+                mock.patch.object(bridge.time, "monotonic", side_effect=[0, 1]), \
+                contextlib.redirect_stdout(io.StringIO()), self.assertRaises(bridge.Refused) as error:
+            browser.read(ITEM_URL)
+        self.assertIn("scheda chiusa", str(error.exception))
 
     def test_unsolved_verification_times_out_and_closes_tab(self):
         browser = self.browser(True)
@@ -145,6 +193,20 @@ class ImportTests(unittest.TestCase):
         item = json.loads(self.cache.read_text(encoding="utf-8"))["items"]["2555"]
         self.assertNotIn("refused", item)
         self.assertTrue(item["vendors"])
+
+    def test_not_found_item_is_cached_as_answer_not_refusal(self):
+        self.seed({"2555": {"refused": "dati attesi non trovati dopo 240s"}})
+        (self.folder / "item-2555.html").write_text(NOT_FOUND_HTML, encoding="utf-8")
+        self.run_main("--all", "--retry-refused", "--from-html", self.temp.name)
+        item = json.loads(self.cache.read_text(encoding="utf-8"))["items"]["2555"]
+        self.assertNotIn("refused", item)
+        self.assertTrue(item["notFound"])
+        self.assertEqual(item["vendors"], [])
+        self.assertEqual(self.out.read_text(encoding="utf-8").count("\n"), 1)
+        # In cache come risposta: --all non lo richiede piu'.
+        os.remove(self.folder / "item-2555.html")
+        self.run_main("--all", "--from-html", self.temp.name)
+        self.assertTrue(json.loads(self.cache.read_text(encoding="utf-8"))["items"]["2555"]["notFound"])
 
     def test_missing_saved_page_does_not_poison_cache(self):
         self.run_main("--items", "2555", "--from-html", self.temp.name)

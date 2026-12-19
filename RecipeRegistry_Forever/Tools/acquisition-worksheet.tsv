@@ -321,7 +321,7 @@ cooking	275	Flank au Poivre	1250146	250177	forever	drop	Ghostfang Alpha	Mount Hy
 cooking	275	Prehistoric Pulled Raptor	1250152	250183	forever	drop	Ravasaur Matriarch								50-50	foreverdb, drop visti su Forever, nome del mob da eglink
 cooking	275	Savory Turtle Stew	1250145	250176	forever	drop	Child of Tortolla	Mount Hyjal								foreverchanges, letto da addon + foreverdb, drop visto su Forever
 cooking	275	Soaring Pamplona	1250143	250174	forever											
-cooking	275	Steaming Stag Steak	1250148	250179	forever											
+cooking	275	Steaming Stag Steak	1250148	250179	forever	quest	Now We're Cooking	Mount Hyjal			alliance					wowhead, quest: Now We're Cooking
 cooking	275	Sweetpaw Jam	1294014	274415	forever	vendor	Dala Fairmaw	Mount Hyjal	21.0	78.7						eglink, venditore visto
 cooking	275	Swiftstrike Steak	1250149	250180	forever	drop	Frostsaber Pride Watcher	Winterspring							59-60	foreverchanges, letto da addon + foreverdb, drop visto su Forever
 cooking	300	Iron Oven	1263067	273115	forever	blueprint	Quartermaster Zigris	Blackrock Spire				true			59-59	eglink e foreverdb, drop visto su Forever + Blueprint dal client
@@ -354,7 +354,7 @@ enchanting	210	Enchant Necklace - Strength	1249019	249496	forever	vendor	Alynsia
 enchanting	210	Libram of Invocation	1249006	249494	forever	vendor	Alynsia | Beneris	Three Corners, Redridge Mountains | The Barrens	11.2 | 49.7	71.5 | 29.8	alliance | horde					catturato in gioco
 enchanting	210	Talons of Wrath	1248974	249493	forever	vendor	Alynsia | Beneris	Three Corners, Redridge Mountains | The Barrens	11.2 | 49.7	71.5 | 29.8	alliance | horde					catturato in gioco
 enchanting	210	Totem of Ancestral Protection	1249015	249495	forever	vendor	Alynsia | Beneris	Three Corners, Redridge Mountains | The Barrens	11.2 | 49.7	71.5 | 29.8	alliance | horde					catturato in gioco
-enchanting	215	Dreambough Wand	1248509	249512	forever											
+enchanting	215	Dreambough Wand	1248509	249512	forever	drop	Dustbelcher Ogre Mage	Badlands							43-44	wowhead
 enchanting	220	Dreamstaff	1249064	249507	forever	vendor	Alynsia | Beneris	Three Corners, Redridge Mountains | The Barrens	11.2 | 49.7	71.5 | 29.8	alliance | horde					catturato in gioco
 enchanting	220	Enchant 2H Weapon - Lesser Strength	1248511	249513	forever	drop	Hatecrest Sorceress	Feralas							43-44	wowhead, elenco + foreverdb, drop visto su Forever
 enchanting	220	Enchant Chest - Absorption	1249071	249510	forever	vendor	Alynsia | Beneris	Three Corners, Redridge Mountains | The Barrens	11.2 | 49.7	71.5 | 29.8	alliance | horde					foreverchanges, letto da db + catturato in gioco
@@ -368,7 +368,7 @@ enchanting	265	Dormant Heart of the Mountain	1249114	249521	forever	drop	Mother 
 enchanting	265	Frozen Heart of the Mountain	1249107	249519	forever	drop	Mor Grayhoof	Blackrock Spire				true			60-60	foreverdb, drop visto su Forever
 enchanting	265	Molten Heart of the Mountain	1249112	249520	forever	drop	Pyroguard Emberseer	Blackrock Spire				true			60-60	eglink e foreverdb, drop visto su Forever
 enchanting	275	Brilliant Wand	1248650	249537	forever	vendor	Alynsia | Beneris	Three Corners, Redridge Mountains | The Barrens	11.2 | 49.7	71.5 | 29.8	alliance | horde					catturato in gioco
-enchanting	275	Greater Eternal Wand	1248515	249522	forever											
+enchanting	275	Greater Eternal Wand	1248515	249522	forever	drop	Flamekin Torcher	Burning Steppes							54-56	wowhead
 enchanting	280	Enchant Boots - Speed	1328948	289560	forever	vendor	Alynsia | Beneris	Redridge Mountains | The Barrens	11.2 | 49.7	71.6 | 29.7	alliance | horde					eglink, venditore visto + venditori da foreverdb
 enchanting	290	Enchant 2H Weapon - Strength	1248668	249523	forever	drop	Spectral Tutor	Scholomance							58-60	wowhead + foreverdb, drop visto su Forever
 enchanting	295	Enchant Bracer - Superior Agility	1248599	249524	forever	drop	Thuzadin Acolyte	Stratholme							59-60	foreverdb, drop visto su Forever
@@ -383,11 +383,11 @@ enchanting	300	Idol of Swiftness	1306524	279299	forever	drop	Doomed Naturalist		
 enchanting	300	Idol of the Dream	1249128	249529	forever	vendor	Alynsia | Beneris	Three Corners, Redridge Mountains | The Barrens	11.2 | 49.7	71.5 | 29.8	alliance | horde					catturato in gioco
 enchanting	300	Idol of the Ursine Twins	1306525	279300	forever	drop	Frost Elemental									foreverdb, drop visto su Forever, nome del mob da eglink
 enchanting	300	Libram of Holy Alacrity	1249152	249530	forever	vendor	Alynsia | Beneris	Three Corners, Redridge Mountains | The Barrens	11.2 | 49.7	71.5 | 29.8	alliance | horde					catturato in gioco
-enchanting	300	Libram of Infusion	1306522	279297	forever											
-enchanting	300	Steadfast Libram	1306521	279296	forever											
+enchanting	300	Libram of Infusion	1306522	279297	forever	drop		Hyjal Summit | The Barrow Deeps								wowhead
+enchanting	300	Steadfast Libram	1306521	279296	forever	drop		Hyjal Summit | The Barrow Deeps								wowhead
 enchanting	300	Torch of Light	1306520	279295	forever	drop	Frost Elemental									foreverdb, drop visto su Forever, nome del mob da eglink
 enchanting	300	Totem of Thunder	1249154	249532	forever	vendor	Alynsia | Beneris	Three Corners, Redridge Mountains | The Barrens	11.2 | 49.7	71.5 | 29.8	alliance | horde					catturato in gioco
-enchanting	300	Totem of Urgency	1306523	279298	forever											
+enchanting	300	Totem of Urgency	1306523	279298	forever	drop		Hyjal Summit | The Barrow Deeps								wowhead
 enchanting		Dust to Motes	1245320		forever											
 enchanting		Enchant Gloves - Superior Strength	1248640	249533	forever	vendor	Beneris | Alynsia	The Barrens | Redridge Mountains	49.7 | 11.2	29.8 | 71.6	horde | alliance					eglink, venditore visto
 enchanting		Novice's Practice Wand	1245321		forever											
@@ -424,7 +424,7 @@ engineering	190	EZ-Thro Bronze Mortar	1266915	264212	forever	drop	Boulderfist Sh
 engineering	190	EZ-Thro Fireproof Fuse	1266914	264211	forever	vendor	Fritz Fizzle | Fizzlefuse	Three Corners, Redridge Mountains | The Barrens	10.5 | 49.8	74.3 | 29.7	alliance | horde					foreverchanges, letto da db + catturato in gioco
 engineering	200	Bent Goggles	1308184	280326	forever	vendor	Fritz Fizzle | Fizzlefuse	Three Corners, Redridge Mountains | The Barrens	10.5 | 49.8	74.3 | 29.7	alliance | horde					foreverchanges, letto da db + catturato in gioco
 engineering	200	Dented Goggles	1308186	280328	forever	vendor	Fritz Fizzle | Fizzlefuse	Three Corners, Redridge Mountains | The Barrens	10.5 | 49.8	74.3 | 29.7	alliance | horde					foreverchanges, letto da db + catturato in gioco
-engineering	200	EZ-Thro Grenade	1266916	264213	forever											ignota anche alla community [foreverchanges 2026-09-24]
+engineering	200	EZ-Thro Grenade	1266916	264213	forever	drop	Shadowforge Geologist	Uldaman							38-39	wowhead
 engineering	200	Floppy Goggles	1308183	280325	forever	vendor	Fritz Fizzle | Fizzlefuse	Three Corners, Redridge Mountains | The Barrens	10.5 | 49.8	74.3 | 29.7	alliance | horde					foreverchanges, letto da db + catturato in gioco
 engineering	200	Stuckbutton Goggles	1308185	280327	forever	vendor	Fritz Fizzle | Fizzlefuse	Three Corners, Redridge Mountains | The Barrens	10.5 | 49.8	74.3 | 29.7	alliance | horde					foreverchanges, letto da db + catturato in gioco
 engineering	215	SAF-T Bomb	1266918	264215	forever	drop	Wastewander Thief	Tanaris							40-41	foreverchanges, letto da addon + foreverdb, drop visto su Forever
@@ -458,14 +458,14 @@ engineering	300	EZ-Thro Magnetic Displacer	1266942	264239	forever
 engineering	300	EZ-Thro Mana Bomb	1266931	264228	forever	drop	Jaedenar Legionnaire	Felwood							55-55	foreverchanges, letto da addon + foreverdb, drop visto su Forever
 engineering	300	Gnomish Poultryizer	1266937	264234	forever	vendor	Fritz Fizzle | Fizzlefuse	Three Corners, Redridge Mountains | The Barrens	10.5 | 49.8	74.3 | 29.7	alliance | horde					foreverchanges, letto da db + catturato in gioco
 engineering	300	Gnomish Weather Machine	1266939	264236	forever											
-engineering	300	Hyper Deluxe Sniper Rifle Mk XVII	1306547	279322	forever											
+engineering	300	Hyper Deluxe Sniper Rifle Mk XVII	1306547	279322	forever	drop		Hyjal Summit | The Barrow Deeps								wowhead
 engineering	300	SAF-T Emergency Ripper: Everlook	1266933	264230	forever	drop	Crimson Inquisitor								59-60	foreverdb, drop visto su Forever
 engineering	300	SAF-T Nitro Boosts	1266941	264238	forever											
 engineering	300	SAF-T Teleport	1266943	264240	forever											
-engineering	300	SAF-T Ultra Precision Scope	1306546	279321	forever											
+engineering	300	SAF-T Ultra Precision Scope	1306546	279321	forever	drop		The Barrow Deeps | Hyjal Summit								wowhead
 engineering	300	Stealthman 52	1266940	264237	forever	vendor	Fritz Fizzle | Fizzlefuse	Three Corners, Redridge Mountains | The Barrens	10.5 | 49.8	74.3 | 29.7	alliance | horde					foreverchanges, letto da db + catturato in gioco
-engineering	300	Swiftfeather Arrow	1293849	274389	forever											
-engineering	300	Swiftstrike Shot	1293850	274390	forever											
+engineering	300	Swiftfeather Arrow	1293849	274389	forever	quest	Choice Ammunition	Mount Hyjal								wowhead, quest: Choice Ammunition
+engineering	300	Swiftstrike Shot	1293850	274390	forever	quest	Choice Ammunition	Mount Hyjal								wowhead, quest: Choice Ammunition
 engineering	300	Ultralight Goblin Glider	1266938	264235	forever	vendor	Fritz Fizzle | Fizzlefuse	Three Corners, Redridge Mountains | The Barrens	10.5 | 49.8	74.3 | 29.7	alliance | horde					foreverchanges, letto da db + catturato in gioco
 engineering	300	Ultrasafe Rechargeable Battery	1266935	264232	forever	vendor	Fritz Fizzle | Fizzlefuse	Three Corners, Redridge Mountains | The Barrens	10.5 | 49.8	74.3 | 29.7	alliance | horde					foreverchanges, letto da db + catturato in gioco
 engineering		Sandpaper	1249634		forever	trainer	Buzzek Bracketswing | Kaylaena Springwhisper | Roxxik	Tanaris | Mount Hyjal | Orgrimmar	52.3 | 60.2 | 76.1	27.8 | 61.4 | 25.1	 |  | horde					foreverdb, trainer visto su Forever
@@ -478,7 +478,7 @@ first_aid	215	Potent Anti-Venom	1259341	255728	forever	drop	Lost One Muckdweller
 first_aid	215	Superior Healing Potion	1244435	255725	forever	drop	Gordunni Shaman	Feralas							44-45	foreverchanges, letto da addon + foreverdb, drop visto su Forever
 first_aid	265	Surgical Tourniquet	1259349	255730	forever	drop	Scarlet Trainee								30-30	foreverdb, drop visto su Forever
 first_aid	275	Major Healing Potion	1244436	255729	forever	vendor	Pexmit	Mount Hyjal	58.6	34.0						foreverchanges, letto da addon + coordinate da foreverdb
-first_aid	280	Powerful Poultice	1259345	255731	forever											
+first_aid	280	Powerful Poultice	1259345	255731	forever	quest	Transmuted Tincture	Azshara								wowhead, quest: Transmuted Tincture
 first_aid	300	Plague Doctor's Laboratory	1263001	273118	forever	blueprint	Doctor Theolen Krastinov	Scholomance				true			60-60	eglink e foreverdb, drop visto su Forever + Blueprint dal client
 first_aid		Healing Potion	1244433		forever	trainer	Angelique Butler | Arnok | Byancie	Alterac Mountains | Orgrimmar | Teldrassil	17.1 | 34.3 | 55.3	61.1 | 84.5 | 56.8	alliance | horde | alliance					foreverdb, trainer visto su Forever
 first_aid		Lesser Healing Potion	1244432		forever	trainer	Angelique Butler | Arnok | Byancie	Alterac Mountains | Orgrimmar | Teldrassil	17.1 | 34.3 | 55.3	61.1 | 84.5 | 56.8	alliance | horde | alliance					foreverdb, trainer visto su Forever
@@ -680,7 +680,7 @@ leatherworking	240	Blue Suede Gloves	1255041	252866	forever	drop	Deadwood Warrio
 leatherworking	240	Charged Scorpid Helm	1254992	252915	forever	drop	Incendosaur	Searing Gorge							47-49	foreverchanges, letto da addon + foreverdb, drop visto su Forever
 leatherworking	240	Supple Scorpid Leggings	1254993	252914	forever	drop	Ravasaur	Un'Goro Crater							48-49	foreverchanges, letto da addon + foreverdb, drop visto su Forever
 leatherworking	240	Tooled Leather Boots	1255042	252865	forever	drop	Deadwood Shaman	Felwood							53-54	foreverchanges, letto da addon + foreverdb, drop visto su Forever
-leatherworking	250	Charged Scorpid Shoulders	1254990	252917	forever											
+leatherworking	250	Charged Scorpid Shoulders	1254990	252917	forever	drop	Swamp Talker	Swamp of Sorrows							50-50	wowhead
 leatherworking	250	Mender's Leather Gauntlets	1255036	252871	forever	drop	Theka the Martyr | Dreamscythe | Rotgrip | Witch Doctor Zum'rah | Chief Ukorz Sandscalp | Hukku | Landslide | Antu'sul | Houndmaster Grebmar | Morphaz | Phalanx | Princess Theradras | Razorlash | Ruuzlu | Shade of Eranikus	Zul'Farrak | Sunken Temple | Maraudon | Zul'Farrak | Zul'Farrak |  | Maraudon | Zul'Farrak | Blackrock Depths | Sunken Temple | Blackrock Depths | Maraudon | Maraudon | Zul'Farrak | Sunken Temple								foreverdb, drop visti su Forever
 leatherworking	250	Mender's Leather Waistguard	1255031	252876	forever	vendor	Daniel Stitchsong | Pawani	Three Corners, Redridge Mountains | The Barrens	10.0 | 49.6	72.8 | 29.7	alliance | horde					foreverchanges, letto da db + catturato in gioco
 leatherworking	250	Mender's Mail Belt	1254982	252925	forever	vendor	Daniel Stitchsong | Pawani	Three Corners, Redridge Mountains | The Barrens	10.0 | 49.6	72.8 | 29.7	alliance | horde					foreverchanges, letto da db + catturato in gioco
@@ -710,7 +710,7 @@ leatherworking	255	Tooled Leather Armor	1255030	252877	forever	vendor	Pexmit	Mou
 leatherworking	260	Blue Suede Shoulders	1255026	252881	forever	drop	Scarlet Hunter	Western Plaguelands							52-53	foreverchanges, letto da addon + foreverdb, drop visto su Forever
 leatherworking	260	Charged Scorpid Vest	1254975	252932	forever	drop	Spitelash Siren	Azshara							51-52	foreverchanges, letto da addon + foreverdb, drop visto su Forever
 leatherworking	260	Supple Scorpid Helm	1254976	252931	forever	drop	Shadowsworn Adept	Blasted Lands							52-53	foreverchanges, letto da addon + foreverdb, drop visto su Forever
-leatherworking	260	Tooled Leather Gauntlets	1255027	252880	forever											
+leatherworking	260	Tooled Leather Gauntlets	1255027	252880	forever	drop	Carrion Vulture	Western Plaguelands							50-52	wowhead
 leatherworking	260	Wicked Leather Boots	1255028	252879	forever	drop	Entropic Beast	Felwood							51-52	foreverchanges, letto da addon + foreverdb, drop visto su Forever
 leatherworking	265	Blue Suede Armor	1255024	252883	forever	drop	Shadowsworn Thug	Blasted Lands							52-53	foreverchanges, letto da addon + eglink e foreverdb, drop visto su Forever
 leatherworking	265	Blue Suede Armor	1255024	252883	forever	quest	Leather Technique	Desolace								wowhead, elenco, quest: Leather Technique
@@ -720,12 +720,12 @@ leatherworking	270	Charged Scorpid Leggings	1254973	252934	forever	drop	Unliving
 leatherworking	270	Supple Scorpid Vest	1254974	252933	forever	vendor	Pexmit	Mount Hyjal	58.6	34.0						foreverchanges, letto da addon + coordinate da foreverdb
 leatherworking	270	Tooled Leather Bracers	1255022	252885	forever	drop	Putrid Gargoyle	Eastern Plaguelands							54-56	foreverchanges, letto da addon + foreverdb, drop visto su Forever
 leatherworking	270	Wicked Leather Shoulders	1255023	252884	forever	drop	Scourge Soldier								53-54	foreverdb, drop visto su Forever
-leatherworking	275	Blue Suede Bracers	1255019	252888	forever											
+leatherworking	275	Blue Suede Bracers	1255019	252888	forever	drop	Blackrock Soldier	Burning Steppes							55-56	wowhead
 leatherworking	275	Tooled Leather Epaulets	1255020	252887	forever	drop	Flamekin Sprite	Burning Steppes							51-53	foreverchanges, letto da addon + foreverdb, drop visto su Forever
 leatherworking	280	Blue Suede Hat	1255017	252890	forever	drop	Winterfall Den Watcher	Winterspring							55-56	foreverchanges, letto da addon + eglink e foreverdb, drop visto su Forever
 leatherworking	280	Charged Scorpid Boots	1254971	252936	forever	drop	Deadwind Ogre Mage	Deadwind Pass							55-57	foreverchanges, letto da addon
 leatherworking	280	Supple Scorpid Sabatons	1254972	252935	forever	drop	Plaguehound	Eastern Plaguelands							55-56	foreverchanges, letto da addon + foreverdb, drop visto su Forever
-leatherworking	280	Tooled Leather Pants	1255018	252889	forever											
+leatherworking	280	Tooled Leather Pants	1255018	252889	forever	drop	Sky Shadow	Deadwind Pass							55-56	wowhead
 leatherworking	285	Bileblister Claws	1297126	275586	forever	vendor	Aendel Windspear	Silithus								foreverchanges, letto da addon
 leatherworking	285	Broodwatcher's Clenchers	1297135	275595	forever	vendor	Aendel Windspear	Silithus								foreverchanges, letto da addon
 leatherworking	285	Hivethrasher's Claws	1297129	275589	forever	vendor	Aendel Windspear	Silithus								foreverchanges, letto da addon
@@ -739,11 +739,11 @@ leatherworking	295	Broodwatcher's Treaders	1297137	275597	forever	vendor	Aendel 
 leatherworking	295	Hivethrasher's Boots	1297131	275591	forever	vendor	Aendel Windspear	Silithus								foreverchanges, letto da addon
 leatherworking	295	Scalegut Treaders	1297134	275594	forever	vendor	Aendel Windspear	Silithus								foreverchanges, letto da addon
 leatherworking	300	Black Dragonscale Helm	1254968	252939	forever	drop	Blackhand Assassin	Blackrock Spire							60-61	foreverdb, drop visto su Forever
-leatherworking	300	Blue Dragonscale Helm	1254969	252938	forever											ignota anche alla community [foreverchanges 2026-09-24]
+leatherworking	300	Blue Dragonscale Helm	1254969	252938	forever	drop		The Shaper's Terrace								wowhead
 leatherworking	300	Dawn Armor	1255015	252892	forever	drop	Gordok Ogre-Mage	Feralas							52-53	foreverchanges, letto da addon + foreverdb, drop visto su Forever
-leatherworking	300	Elderwild Pants	1306528	279303	forever											
-leatherworking	300	Elderwild Waistcord	1306526	279301	forever											
-leatherworking	300	Eternity Pauldrons	1306529	279304	forever											
+leatherworking	300	Elderwild Pants	1306528	279303	forever	drop		The Barrow Deeps | Hyjal Summit								wowhead
+leatherworking	300	Elderwild Waistcord	1306526	279301	forever	drop		Hyjal Summit | The Barrow Deeps								wowhead
+leatherworking	300	Eternity Pauldrons	1306529	279304	forever	drop		The Barrow Deeps | Hyjal Summit								wowhead
 leatherworking	300	Grimstitch Boots	1292968	273999	forever	vendor	Aisarra Nightmeadow	Mount Hyjal	71.0	51.1						foreverchanges, letto da db + coordinate da foreverdb
 leatherworking	300	Grimstitch Gloves	1292966	273997	forever	vendor	Aisarra Nightmeadow	Mount Hyjal	71.0	51.1						foreverchanges, letto da db + coordinate da foreverdb
 leatherworking	300	Grimstitch Pants	1292965	273996	forever	vendor	Aisarra Nightmeadow	Mount Hyjal	71.0	51.1						foreverchanges, letto da db + coordinate da foreverdb
@@ -764,10 +764,10 @@ leatherworking	300	Grovekeeper Spaulders	1292935	273966	forever	vendor	Aisarra N
 leatherworking	300	Grovekeeper Stompers	1292924	273955	forever	vendor	Aisarra Nightmeadow	Mount Hyjal	71.0	51.1						foreverchanges, letto da db + coordinate da foreverdb
 leatherworking	300	Grovekeeper Treads	1292936	273967	forever	vendor	Aisarra Nightmeadow	Mount Hyjal	71.0	51.1						foreverchanges, letto da db + coordinate da foreverdb
 leatherworking	300	Grovekeeper Trousers	1292920	273952	forever	vendor	Aisarra Nightmeadow	Mount Hyjal	71.0	51.1						foreverchanges, letto da db + coordinate da foreverdb
-leatherworking	300	Ironfeather Leggings	1255012	252895	forever											
+leatherworking	300	Ironfeather Leggings	1255012	252895	forever	drop	Firebrand Invoker	Blackrock Spire							56-57	wowhead
 leatherworking	300	Living Crown	1255016	252891	forever	drop	Warpwood Treant	Dire Maul							54-55	foreverdb, drop visto su Forever
-leatherworking	300	Mourning Handguards	1306531	279306	forever											
-leatherworking	300	Outlaw's Collar	1306527	279302	forever											ignota anche alla community [foreverchanges 2026-09-24]
+leatherworking	300	Mourning Handguards	1306531	279306	forever	drop		Hyjal Summit | The Barrow Deeps								wowhead
+leatherworking	300	Outlaw's Collar	1306527	279302	forever	drop		Hyjal Summit | The Barrow Deeps								wowhead
 leatherworking	300	Pristine Scorpid Leggings	1254967	252940	forever	drop	Spectral Researcher	Scholomance							58-60	foreverdb, drop visto su Forever
 leatherworking	300	Red Dragonscale Leggings	1254970	252937	forever	drop	Crimson Battle Mage								59-60	foreverdb, drop visto su Forever
 leatherworking	300	Sewing Machine	1263079	273121	forever	blueprint	Vectus	Scholomance				true			60-60	foreverdb, drop visto su Forever + Blueprint dal client
@@ -784,9 +784,9 @@ leatherworking	300	Spiritcaller Pants	1292973	274004	forever	vendor	Aisarra Nigh
 leatherworking	300	Spiritcaller Spaulders	1292971	274002	forever	vendor	Aisarra Nightmeadow	Mount Hyjal	71.0	51.1						foreverchanges, letto da db + coordinate da foreverdb
 leatherworking	300	Spiritcaller Treads	1292972	274003	forever	vendor	Aisarra Nightmeadow	Mount Hyjal	71.0	51.1						foreverchanges, letto da db + coordinate da foreverdb
 leatherworking	300	Timbermaw Tunic	1255014	252893	forever	drop	Blackmaw Druid									foreverdb, drop visto su Forever, nome del mob da eglink
-leatherworking	300	Tranquil Wristguards	1306530	279305	forever											
+leatherworking	300	Tranquil Wristguards	1306530	279305	forever	drop		Hyjal Summit | The Barrow Deeps								wowhead
 leatherworking	300	Warbear Helm	1255013	252894	forever	drop	Eldreth Seether	Dire Maul							58-59	foreverdb, drop visto su Forever
-leatherworking	300	Wild Leather Armor Kit	1306532	279307	forever											
+leatherworking	300	Wild Leather Armor Kit	1306532	279307	forever	drop	Druid of the Talon | Frost Elemental | Ice Elemental | Blackmaw Avenger | Blackmaw Defender | Blackmaw Hunter | Nightsaber | Legashi Warlock	Hyjal Summit | The Barrow Deeps | The Barrow Deeps | The Barrow Deeps | The Barrow Deeps | The Barrow Deeps | The Barrow Deeps | The Barrow Deeps								wowhead
 leatherworking	300	Wildstalker's Gauntlets	1292938	273969	forever	vendor	Aisarra Nightmeadow	Mount Hyjal	71.0	51.1						foreverchanges, letto da db + coordinate da foreverdb
 leatherworking	300	Wildstalker's Greaves	1292940	273971	forever	vendor	Aisarra Nightmeadow	Mount Hyjal	71.0	51.1						foreverchanges, letto da db + coordinate da foreverdb
 leatherworking	300	Wildstalker's Legguards	1292937	273968	forever	vendor	Aisarra Nightmeadow	Mount Hyjal	71.0	51.1						foreverchanges, letto da db + coordinate da foreverdb
@@ -945,7 +945,7 @@ tailoring	255	Earthenweave Cuffs	1257491	254132	forever	drop	Tortured Druid	Sili
 tailoring	255	Ghostweave Boots	1257490	254130	forever	drop	Plague Ravager	Eastern Plaguelands							55-56	foreverchanges, letto da addon + foreverdb, drop visto su Forever
 tailoring	255	Mooncloth Reagent Bag	1257492	254134	forever	vendor	Dala Fairmaw	Mount Hyjal	21.0	78.7						eglink, venditore visto
 tailoring	260	Earthenweave Crown	1257494	254138	forever	drop	Searing Ghoul	Western Plaguelands							55-56	foreverchanges, letto da addon + foreverdb, drop visto su Forever
-tailoring	260	Ghostweave Hood	1257493	254136	forever											ignota anche alla community [foreverchanges 2026-09-24]
+tailoring	260	Ghostweave Hood	1257493	254136	forever	drop	Withered Protector	Felwood							55-56	wowhead
 tailoring	285	Swarmtender's Gloves	1297123	275583	forever	vendor	Mishta	Silithus	50.0	36.4						foreverchanges, letto da addon + coordinate da foreverdb
 tailoring	285	Venomspew Gloves	1297120	275580	forever	vendor	Mishta	Silithus	50.0	36.4						foreverchanges, letto da addon + coordinate da foreverdb
 tailoring	290	Swarmtender's Cord	1297124	275584	forever	vendor	Mishta	Silithus	50.0	36.4						foreverchanges, letto da addon + coordinate da foreverdb
@@ -954,18 +954,18 @@ tailoring	295	Swarmtender's Footpads	1297125	275585	forever	vendor	Mishta	Silith
 tailoring	295	Venomspew Footpads	1297122	275582	forever	vendor	Mishta	Silithus	50.0	36.4						foreverchanges, letto da addon + coordinate da foreverdb
 tailoring	300	Boots of Conviction	1292964	273995	forever	vendor	Aisarra Nightmeadow	Mount Hyjal	71.0	51.1						foreverchanges, letto da db + coordinate da foreverdb
 tailoring	300	Bottomless Reagent Bag	1257495	254140	forever	drop	Venom Belcher	Stratholme							60-61	utente, 07/12: droppata a Stratholme, come danno Wowhead e foreverdb; un compagno di gilda l'ha droppata altrove, non si sa dove
-tailoring	300	Cloak of Earth and Sky	1306544	279319	forever											
+tailoring	300	Cloak of Earth and Sky	1306544	279319	forever	drop		Hyjal Summit | The Barrow Deeps								wowhead
 tailoring	300	Demonheart Boots	1292980	274011	forever	vendor	Aisarra Nightmeadow	Mount Hyjal	71.0	51.1						foreverchanges, letto da db + coordinate da foreverdb
 tailoring	300	Demonheart Gloves	1292978	274009	forever	vendor	Aisarra Nightmeadow	Mount Hyjal	71.0	51.1						foreverchanges, letto da db + coordinate da foreverdb
 tailoring	300	Demonheart Leggings	1292977	274008	forever	vendor	Aisarra Nightmeadow	Mount Hyjal	71.0	51.1						foreverchanges, letto da db + coordinate da foreverdb
 tailoring	300	Demonheart Spaulders	1292979	274010	forever	vendor	Aisarra Nightmeadow	Mount Hyjal	71.0	51.1						foreverchanges, letto da db + coordinate da foreverdb
-tailoring	300	Fel Cape	1306543	279318	forever											
+tailoring	300	Fel Cape	1306543	279318	forever	drop		Hyjal Summit | The Barrow Deeps								wowhead
 tailoring	300	Felblood Soul Bag	1306545	279320	forever	drop	Blackmaw Defender									foreverdb, drop visto su Forever, nome del mob da eglink
 tailoring	300	Gloves of Conviction	1292958	273989	forever	vendor	Aisarra Nightmeadow	Mount Hyjal	71.0	51.1						foreverchanges, letto da db + coordinate da foreverdb
 tailoring	300	Handguards of Conviction	1292962	273993	forever	vendor	Aisarra Nightmeadow	Mount Hyjal	71.0	51.1						foreverchanges, letto da db + coordinate da foreverdb
 tailoring	300	Leggings of Conviction	1292961	273992	forever	vendor	Aisarra Nightmeadow	Mount Hyjal	71.0	51.1						foreverchanges, letto da db + coordinate da foreverdb
 tailoring	300	Loom	1263080	273124	forever	blueprint	Baroness Anastari	Stratholme				true			59-59	eglink e foreverdb, drop visto su Forever + Blueprint dal client
-tailoring	300	Mana-infused Cord	1306541	279316	forever											
+tailoring	300	Mana-infused Cord	1306541	279316	forever	drop		Hyjal Summit | The Barrow Deeps								wowhead
 tailoring	300	Manaflare Boots	1292944	273975	forever	vendor	Aisarra Nightmeadow	Mount Hyjal	71.0	51.1						foreverchanges, letto da db + coordinate da foreverdb
 tailoring	300	Manaflare Gloves	1292942	273973	forever	vendor	Aisarra Nightmeadow	Mount Hyjal	71.0	51.1						foreverchanges, letto da db + coordinate da foreverdb
 tailoring	300	Manaflare Mantle	1292943	273974	forever	vendor	Aisarra Nightmeadow	Mount Hyjal	71.0	51.1						foreverchanges, letto da db + coordinate da foreverdb
@@ -973,7 +973,7 @@ tailoring	300	Manaflare Pants	1292941	273972	forever	vendor	Aisarra Nightmeadow	
 tailoring	300	Mantle of Conviction	1292959	273990	forever	vendor	Aisarra Nightmeadow	Mount Hyjal	71.0	51.1						foreverchanges, letto da db + coordinate da foreverdb
 tailoring	300	Pants of Conviction	1292957	273988	forever	vendor	Aisarra Nightmeadow	Mount Hyjal	71.0	51.1						foreverchanges, letto da db + coordinate da foreverdb
 tailoring	300	Pauldrons of Conviction	1292963	273994	forever	vendor	Aisarra Nightmeadow	Mount Hyjal	71.0	51.1						foreverchanges, letto da db + coordinate da foreverdb
-tailoring	300	Rime-encrusted Boots	1306542	279317	forever											
+tailoring	300	Rime-encrusted Boots	1306542	279317	forever	drop		Hyjal Summit | The Barrow Deeps								wowhead
 tailoring	300	Robes of Fiery Devastation	1306540	279315	forever	drop	Druid of the Claw								70-70	foreverdb, drop visto su Forever, nome del mob da eglink
 tailoring	300	Treads of Conviction	1292960	273991	forever	vendor	Aisarra Nightmeadow	Mount Hyjal	71.0	51.1						foreverchanges, letto da db + coordinate da foreverdb
 tailoring		Faction Banner	1263425		forever	blueprint	Bowen Brisboise | Eldrin | Georgio Bolero	Tirisfal Glades | Elwynn Forest | Stormwind City	52.6 | 79.3 | 53.2	55.6 | 69.0 | 81.5	horde | alliance | alliance					Blueprint di tier 1, dal trainer a 20; trainer di foreverdb del 03/12, che il 07/12 non la pubblica piu' (07/12) + Blueprint dal client
@@ -1555,11 +1555,11 @@ enchanting	300	Enchant Gloves - Holy Power	1213622	249536	sod	vendor	Alynsia | B
 enchanting	300	Enchant Gloves - Shadow Power	25073	20727	vanilla	drop		Temple of Ahn'Qiraj								da vanilla, dataset TBC
 enchanting	300	Enchant Gloves - Superior Agility	25080	20731	vanilla	drop		Ruins of Ahn'Qiraj | Temple of Ahn'Qiraj				true				utente, 11/12: drop di Ahn'Qiraj; Alurmi e' il quartermaster di TBC nelle Caverns of Time; foreverdb: 12 boss di Ruins e Temple (Classic)
 enchanting	300	Enchant Gloves - Threat	25072	20726	vanilla	drop	Emperor Vek'nilash	Temple of Ahn'Qiraj				true			63-63	verificato dall'utente, 26/11; cMaNGOS concorda
-enchanting	300	Enchant Off-Hand - Excellent Spirit	1219578	274392	sod											
-enchanting	300	Enchant Off-Hand - Superior Intellect	1219577	274391	sod											
+enchanting	300	Enchant Off-Hand - Excellent Spirit	1219578	274392	sod	quest	Dust to Dust	Mount Hyjal								wowhead, quest: Dust to Dust
+enchanting	300	Enchant Off-Hand - Superior Intellect	1219577	274391	sod	quest	Dust to Dust	Mount Hyjal								wowhead, quest: Dust to Dust
 enchanting	300	Enchant Off-Hand - Wisdom	1219579	274393	sod	vendor	Alynsia | Beneris	Three Corners, Redridge Mountains | The Barrens	11.2 | 49.7	71.5 | 29.8	alliance | horde					foreverchanges, letto da wowhead + catturato in gioco
-enchanting	300	Enchant Shield - Critical Strike	1220623	274400	sod											
-enchanting	300	Enchant Shield - Excellent Stamina	1219581	274395	sod											
+enchanting	300	Enchant Shield - Critical Strike	1220623	274400	sod	quest	Dust to Dust	Mount Hyjal								wowhead, quest: Dust to Dust
+enchanting	300	Enchant Shield - Excellent Stamina	1219581	274395	sod	quest	Dust to Dust	Mount Hyjal								wowhead, quest: Dust to Dust
 enchanting	300	Enchant Shield - Law of Nature	463871	228982	sod											
 enchanting	300	Enchant Weapon - Crusader	20034	16252	vanilla	drop		Western Plaguelands | Eastern Plaguelands								da vanilla, dataset TBC
 enchanting	300	Enchant Weapon - Healing Power	22750	18260	vanilla	drop		Molten Core								da vanilla, dataset TBC
