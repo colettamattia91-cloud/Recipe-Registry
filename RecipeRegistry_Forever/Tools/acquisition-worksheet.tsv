@@ -2349,7 +2349,7 @@ tailoring		Dreamweave Gloves	12067		vanilla	trainer										da vanilla, dataset
 tailoring		Dreamweave Vest	12070		vanilla	trainer										da vanilla, dataset TBC
 tailoring		Earthen Vest	8764		vanilla	trainer										da vanilla, dataset TBC
 tailoring		Faction Banner	1229504		sod	blueprint	Bowen Brisboise | Eldrin | Georgio Bolero	Tirisfal Glades | Elwynn Forest | Stormwind City	52.5 | 79.3 | 53.3	55.6 | 69.0 | 81.4	horde | alliance | alliance					Blueprint di tier 1, dal trainer a 20; trainer di foreverdb del 03/12, che il 07/12 non la pubblica piu' (07/12) + Blueprint dal client
-tailoring		Felcloth Bag	26086	21369	vanilla	drop	Jandice Barov	Scholomance							61-61	da vanilla, dataset TBC
+tailoring		Felcloth Bag	26086	21369	vanilla	container	Journal of Jandice Barov	Scholomance								verificato in gioco dall'utente, 21/12: il pattern e' nel libro vicino a Jandice Barov, non nel suo drop come dice il dataset TBC
 tailoring		Formal White Shirt	3871		vanilla	trainer										da vanilla, dataset TBC
 tailoring		Glacial Cloak	28208	22685	vanilla	vendor	Master Craftsman Omarion	Naxxramas								da vanilla, dataset TBC
 tailoring		Glacial Gloves	28205	22684	vanilla	vendor	Master Craftsman Omarion	Naxxramas								da vanilla, dataset TBC

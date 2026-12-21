@@ -31,3 +31,4 @@ spellId	name	action	sourceKind	npcName	zone	faction	bossDrop	notes
 17637	Flask of Supreme Power	remove		Alurmi				quartermaster di TBC nelle Caverns of Time, dal dataset TBC come per 25080 (11/12)
 23077	Gyrofreeze Ice Reflector	set	vendor	Xizzer Fizzbolt	Winterspring			utente, 12/12: Xizzer Fizzbolt la vende di nuovo (commento Wowhead del 08/12, il giorno della patch che ha rimesso in vendita ricette mancanti); l'inventario senza e' del 24/11
 15906	Dragonbreath Chili	remove		Helenia Olden | Super-Seller 680				utente, 12/12: nessuno dei due la vende (commenti Wowhead dal 17/11 al 03/12, votati fino a +30); cade dai Searing Hatchling, visto su Forever
+26086	Felcloth Bag	set	container	Journal of Jandice Barov	Scholomance			verificato in gioco dall'utente, 21/12: il pattern e' nel libro vicino a Jandice Barov, non nel suo drop come dice il dataset TBC
