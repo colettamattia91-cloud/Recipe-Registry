@@ -14,8 +14,9 @@ All notable changes to this addon are documented in this file.
 - **Craft orders by mail.** Click "Order" next to a crafter in the recipe
   details, or on a recipe in the shopping list: choose how many crafts and who
   provides each material. The request and your materials leave from the next
-  mailbox you open, split over as many mails as they need. /rr orders shows
-  where each order stands.
+  mailbox you open, split over as many mails as they need. Orders sent to you
+  are read from your mailbox: accept them, or refuse them and the materials go
+  back. /rr orders shows where each order stands.
 
 ### Changed
 

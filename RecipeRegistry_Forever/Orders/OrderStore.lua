@@ -63,6 +63,10 @@ local function sanitizeOrder(key, order)
     order.history = type(order.history) == "table" and order.history or {}
     order.materials = copyCounts(order.materials)
     order.crafterSupplies = copySet(order.crafterSupplies)
+    order.arrived = copyCounts(order.arrived)
+    order.promised = copyCounts(order.promised)
+    order.batches = type(order.batches) == "table" and order.batches or {}
+    order.deliveries = type(order.deliveries) == "table" and order.deliveries or {}
     return order
 end
 
@@ -224,7 +228,7 @@ function OrderStore:CreateOutgoing(spec, random)
         requestOnly = spec.requestOnly and next(materials) ~= nil or false,
         status = States.INITIAL.out,
         createdAt = now(), updatedAt = now(),
-        history = {},
+        history = {}, deliveries = {},
     }
     db.orders[key] = order
 
@@ -290,7 +294,15 @@ function OrderStore:MarkSent(job, index)
 end
 
 function OrderStore:AdvanceAfterSending(order)
-    if order.side ~= States.OUT then return end
+    if order.side == States.IN then
+        for _, job in ipairs(self:JobsFor(order.key)) do
+            if not job.sent then return end
+        end
+        if order.status == "refused" then
+            self:SetStatus(order, "returned", "Materials returned to " .. tostring(order.requester))
+        end
+        return
+    end
     local pending, held = false, false
     for _, job in ipairs(self:JobsFor(order.key)) do
         if not job.sent then
@@ -376,3 +388,158 @@ function OrderStore:PruneOutbox()
     end
     self.db.outbox = kept
 end
+
+-- ---------------------------------------------------------------- la posta in arrivo
+
+-- Due nomi per lo stesso personaggio? Le chiavi sono "Nome Cognome"; il mittente
+-- di una busta potrebbe arrivare con il solo nome (da verificare in gioco), e
+-- allora basta che coincida la prima parola.
+function OrderStore.SameName(a, b)
+    if type(a) ~= "string" or type(b) ~= "string" or a == "" or b == "" then return false end
+    if a == b then return true end
+    if a:find(" ", 1, true) and b:find(" ", 1, true) then return false end
+    return a:match("^(%S+)") == b:match("^(%S+)")
+end
+
+local function addCounts(into, items)
+    for itemID, count in pairs(items or {}) do
+        into[itemID] = (into[itemID] or 0) + count
+    end
+end
+
+-- Tutte le buste di materiali promesse sono arrivate, e tutte come promesso?
+local function allMaterialsIn(order)
+    local of = tonumber(order.of) or 0
+    if of == 0 then return false end
+    for n = 1, of do
+        local batch = order.batches[n]
+        if not batch then return false end
+    end
+    return order.warning == nil
+end
+
+-- Una busta d'ordine trovata in cassetta. mail: { sender (chiave del registro se
+-- si e' potuta risolvere), marker (MailCodec.Decode), attachments (id -> n) }.
+--
+-- Ogni busta conta una volta sola: resta in cassetta finche' non la si svuota, e
+-- ogni apertura la rilegge. Restituisce cosa e' cambiato, o nil se niente:
+--   { what = "new-order" | "materials" | "request" | "delivered" | "returned"
+--            | "mismatch", order, batch }
+function OrderStore:RecordMail(mail)
+    local marker = mail and mail.marker
+    if type(marker) ~= "table" or type(mail.sender) ~= "string" or mail.sender == "" then return nil end
+    local db = self.db or self:Load()
+    local kind = marker.kind
+    local attachments = copyCounts(mail.attachments)
+
+    if kind == Codec.KIND_REQUEST or kind == Codec.KIND_MATERIALS then
+        local key = "in:" .. mail.sender .. ":" .. marker.orderId
+        local order = db.orders[key]
+        local isNew = order == nil
+        if isNew then
+            local lines = {}
+            for i, line in ipairs(marker.lines or {}) do lines[i] = { recipeKey = line.recipeKey, qty = line.qty } end
+            order = {
+                key = key, id = marker.orderId, side = States.IN,
+                requester = mail.sender, crafter = playerKey(),
+                lines = lines, crafterSupplies = copySet(marker.crafterSupplies),
+                materials = {}, arrived = {}, promised = {}, batches = {}, deliveries = {},
+                materialsMode = marker.materials, of = 0,
+                status = States.INITIAL["in"],
+                createdAt = now(), updatedAt = now(), history = {},
+            }
+            db.orders[key] = order
+            self:Note(order, "Order received from " .. mail.sender)
+        end
+
+        if kind == Codec.KIND_REQUEST then
+            if order.requestSeen then return nil end
+            order.requestSeen = true
+            order.materialsMode = marker.materials or order.materialsMode
+            if not isNew then self:Note(order, "Request received") end
+            self:Changed("mail")
+            return { what = isNew and "new-order" or "request", order = order }
+        end
+
+        local n = marker.batch
+        if order.batches[n] then return nil end
+        order.of = math.max(tonumber(order.of) or 0, marker.of or 0)
+        local same, diff = Codec.CompareItems(marker.items, attachments)
+        order.batches[n] = { promised = copyCounts(marker.items), arrived = attachments, ok = same, seenAt = now() }
+        addCounts(order.arrived, attachments)
+        addCounts(order.promised, marker.items)
+        self:Note(order, string.format("Mail %d of %d with materials", n, order.of))
+        local result = { what = isNew and "new-order" or "materials", order = order, batch = n }
+        if not same then
+            order.warning = { batch = n, diff = diff }
+            self:Note(order, string.format("Mail %d of %d did not hold what it promised", n, order.of))
+            result.what = "mismatch"
+        elseif allMaterialsIn(order) and order.status == "received" then
+            self:SetStatus(order, "materials", "All materials arrived")
+        end
+        self:Changed("mail")
+        return result
+    end
+
+    if kind == Codec.KIND_DELIVERY or kind == Codec.KIND_RETURN then
+        local order = db.orders["out:" .. marker.orderId]
+        if not order or not OrderStore.SameName(order.crafter, mail.sender) then return nil end
+        order.deliveries = order.deliveries or {}
+        local n = marker.batch or 0
+        if order.deliveries[n] then return nil end
+        order.deliveries[n] = { kind = kind, items = attachments, seenAt = now() }
+        if kind == Codec.KIND_RETURN then
+            -- Rifiutato: quello che non e' ancora partito non parte piu'.
+            local kept = {}
+            for _, job in ipairs(db.outbox) do
+                if job.orderKey ~= order.key or job.sent then kept[#kept + 1] = job end
+            end
+            db.outbox = kept
+        end
+        local target = kind == Codec.KIND_DELIVERY and "delivered" or "returned"
+        local complete = true
+        for i = 1, marker.of or 0 do
+            if not order.deliveries[i] then complete = false end
+        end
+        if complete and States.CanMove(order.side, order.status, target) then
+            self:SetStatus(order, target, kind == Codec.KIND_DELIVERY and "Delivered" or "Returned by the crafter")
+        else
+            self:Note(order, kind == Codec.KIND_DELIVERY and "Delivery mail arrived" or "Return mail arrived")
+        end
+        self:Changed("mail")
+        return { what = target, order = order, batch = n }
+    end
+    return nil
+end
+
+-- L'artigiano lo vede lo stesso: i materiali arrivati diversi da come promessi
+-- non fermano niente per sempre, si va avanti a mano.
+function OrderStore:AcceptMaterials(orderKey)
+    local order = self:GetOrder(orderKey)
+    if not order or order.side ~= States.IN then return false, "no-order" end
+    order.warning = nil
+    if order.status == "received" then
+        self:SetStatus(order, "materials", "Materials accepted as they are")
+    else
+        self:Note(order, "Materials accepted as they are")
+    end
+    self:Changed("accept")
+    return true
+end
+
+-- Rifiuta e rimanda quello che e' arrivato. Con niente arrivato parte lo stesso
+-- una busta di solo testo: chi ha ordinato deve saperlo.
+function OrderStore:Refuse(orderKey)
+    local order = self:GetOrder(orderKey)
+    if not order or order.side ~= States.IN then return false, "no-order" end
+    local ok, reason = States.CanMove(order.side, order.status, "refused")
+    if not ok then return false, reason end
+    self:SetStatus(order, "refused", "Refused")
+    local db = self.db
+    db.outbox[#db.outbox + 1] = {
+        orderKey = order.key, kind = Codec.KIND_RETURN, to = order.requester, items = copyCounts(order.arrived),
+    }
+    self:Changed("refuse")
+    return true
+end
+

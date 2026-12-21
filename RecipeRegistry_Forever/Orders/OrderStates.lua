@@ -18,12 +18,16 @@ local Addon = _G.RecipeRegistry
 --   onhold
 --     │
 --   queued/onhold ─► cancelled        (solo finche' niente con oggetti e' partito)
+--   queued/onhold ─► returned         (l'artigiano rifiuta prima che parta tutto)
 --
 -- Artigiano (side "in"):
 --
 --   received ─► materials ─► crafting ─► shipped ─► closed
 --       │           │            │
 --       └───────────┴────────────┴─► refused ─► returned ─► closed
+--
+-- Da received, materials e crafting si chiude anche a mano: un ordine fatto e
+-- consegnato con uno scambio non passa dalla posta.
 local States = {}
 Addon.OrderStates = States
 
@@ -32,8 +36,8 @@ States.OUT, States.IN = OUT, IN
 
 local DEFINITIONS = {
     out = {
-        queued    = { label = "Waiting to be sent", next = { "sent", "onhold", "cancelled" } },
-        onhold    = { label = "Request sent, materials on hold", next = { "queued", "sent", "cancelled" } },
+        queued    = { label = "Waiting to be sent", next = { "sent", "onhold", "cancelled", "returned" } },
+        onhold    = { label = "Request sent, materials on hold", next = { "queued", "sent", "cancelled", "returned" } },
         sent      = { label = "Sent, waiting for the crafter", next = { "delivered", "returned", "closed" } },
         delivered = { label = "Delivered", next = { "closed" } },
         returned  = { label = "Returned", next = { "closed" } },
@@ -41,9 +45,9 @@ local DEFINITIONS = {
         cancelled = { label = "Cancelled", final = true },
     },
     ["in"] = {
-        received  = { label = "Request received", next = { "materials", "crafting", "refused" } },
-        materials = { label = "Materials arrived", next = { "crafting", "shipped", "refused" } },
-        crafting  = { label = "In progress", next = { "shipped", "refused" } },
+        received  = { label = "Request received", next = { "materials", "crafting", "refused", "closed" } },
+        materials = { label = "Materials arrived", next = { "crafting", "shipped", "refused", "closed" } },
+        crafting  = { label = "In progress", next = { "shipped", "refused", "closed" } },
         shipped   = { label = "Shipped", next = { "closed" } },
         refused   = { label = "Refused", next = { "returned", "closed" } },
         returned  = { label = "Returned", next = { "closed" } },

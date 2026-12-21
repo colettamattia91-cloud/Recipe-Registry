@@ -61,6 +61,7 @@ Orders\MailPlan.lua
 Orders\OrderStore.lua
 Orders\MailCompose.lua
 Orders\MailSend.lua
+Orders\MailScan.lua
 Sync\Sync.lua
 Sync\SyncRuntime.lua
 Sync\SyncProtocol.lua

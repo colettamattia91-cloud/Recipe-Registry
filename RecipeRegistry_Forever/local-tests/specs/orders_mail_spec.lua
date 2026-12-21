@@ -36,7 +36,14 @@ local function freshAddon()
       return {
         RegisterEvent = function() end,
         SendMessage = function() messages = messages + 1 end,
-        ScheduleTimer = function(_, fn) local timer = { fn = fn }; timers[#timers + 1] = timer; return timer end,
+        -- AceTimer accetta una funzione o il nome di un metodo del modulo
+        ScheduleTimer = function(self, fn)
+          if type(fn) == "string" then
+            local method = fn
+            fn = function() self[method](self) end
+          end
+          local timer = { fn = fn }; timers[#timers + 1] = timer; return timer
+        end,
         CancelTimer = function(_, timer) if timer then timer.cancelled = true end end,
       }
     end,
@@ -50,6 +57,7 @@ local function freshAddon()
   dofile("Orders/OrderStore.lua")
   dofile("Orders/MailCompose.lua")
   dofile("Orders/MailSend.lua")
+  dofile("Orders/MailScan.lua")
   local Addon = _G.RecipeRegistry
   Addon.OrderStore:OnInitialize()
   return Addon
@@ -181,14 +189,19 @@ local function fakeGame(bags)
     game.sent[#game.sent + 1] = { to = to, subject = subj, body = text, items = (api.Attachments()), count = #game.attachments }
     if game.staleThenFail and #game.sent == 2 then
       -- un MAIL_SUCCESS in ritardo della prima busta, poi il server rifiuta questa
-      timers[#timers + 1] = { fn = function() Addon.MailSend:OnWaitEvent("MAIL_SUCCESS") end }
+      timers[#timers + 1] = { fn = function() game.addon.MailSend:OnWaitEvent("MAIL_SUCCESS") end }
       timers[#timers + 1] = { fn = function()
-        timers[#timers + 1] = { fn = function() Addon.MailSend:OnWaitEvent("MAIL_FAILED") end }
+        timers[#timers + 1] = { fn = function() game.addon.MailSend:OnWaitEvent("MAIL_FAILED") end }
       end }
       return
     end
     local result = game.mailResult
     if result == "MAIL_SEND_SUCCESS" then
+      if game.post then
+        local box = game.post[to] or {}
+        game.post[to] = box
+        box[#box + 1] = { sender = game.name, subject = subj, body = text, items = (api.Attachments()) }
+      end
       for _, a in ipairs(game.attachments) do
         if a.bag then game.bags[a.bag][a.slot] = nil end
       end
@@ -196,11 +209,11 @@ local function fakeGame(bags)
       game.money = game.money - game.price
     end
     if result then
-      timers[#timers + 1] = { fn = function() Addon.MailSend:OnWaitEvent(result) end }
+      timers[#timers + 1] = { fn = function() game.addon.MailSend:OnWaitEvent(result) end }
       if result == "MAIL_SEND_SUCCESS" and game.bothEvents then
         -- il secondo evento, in ritardo di un giro
         timers[#timers + 1] = { fn = function()
-          timers[#timers + 1] = { fn = function() Addon.MailSend:OnWaitEvent("MAIL_SUCCESS") end }
+          timers[#timers + 1] = { fn = function() game.addon.MailSend:OnWaitEvent("MAIL_SUCCESS") end }
         end }
       end
     elseif game.silentSuccess then
@@ -222,6 +235,7 @@ local function stack(itemID, count) return { itemID = itemID, count = count } en
 local function setup(bags)
   Addon = freshAddon()
   local game, api = fakeGame(bags)
+  game.addon = Addon
   Addon.MailSend:OnInitialize()
   Addon.MailSend:SetApi(api)
   return Addon.OrderStore, Addon.MailSend, game
@@ -413,6 +427,189 @@ t("senza l'opzione non parte da sola", #game.sent, 1)
 progress = run(Send)
 t("con il clic partono i materiali", #game.sent, 2)
 t("e l'ordine e' spedito", o.status, "sent")
+
+-- ------------------------------------------------------------ due giocatori
+
+-- Ognuno con il suo addon, il suo archivio, le sue borse; in mezzo un ufficio
+-- postale finto, che consegna nella cassetta del destinatario quello che parte.
+local post = {}
+
+local function inboxApi(name, game)
+  game.textReads = 0
+  local function box() return post[name] or {} end
+  return {
+    NumItems = function() return #box() end,
+    Header = function(i)
+      local m = box()[i]
+      local n = 0
+      for _ in pairs(m.items or {}) do n = n + 1 end
+      return { sender = m.sender, subject = m.subject, itemCount = n, wasReturned = m.wasReturned == true }
+    end,
+    Text = function(i) game.textReads = game.textReads + 1; return box()[i].body end,
+    Items = function(i)
+      local out = {}
+      for id, count in pairs(box()[i].items or {}) do out[id] = count end
+      return out
+    end,
+    ResolveMember = function(n) return n end,
+    RecipeName = NAMES.recipe,
+  }
+end
+
+local function player(name, bags)
+  local Store, Send, game = setup(bags)
+  local A = Addon
+  A.Data.GetPlayerKey = function() return name end
+  A.Print = function(_, text) game.printed = game.printed or {}; game.printed[#game.printed + 1] = text end
+  game.name, game.post = name, post
+  game.known = { ["Caio Bianchi"] = true, ["Tizio Rossi"] = true }
+  A.MailScan:OnInitialize()
+  A.MailScan:SetApi(inboxApi(name, game))
+  return { addon = A, store = Store, send = Send, scan = A.MailScan, game = game }
+end
+
+-- Prende gli allegati della posta e li mette in borsa, come il giocatore.
+local function takeAll(p)
+  local bag = p.game.bags[1] or {}
+  p.game.bags[1] = bag
+  for _, mail in ipairs(post[p.game.name] or {}) do
+    for id, count in pairs(mail.items or {}) do
+      bag[#bag + 1] = stack(id, count)
+    end
+    mail.items = {}
+  end
+end
+
+local function mailbox(p)
+  p.send:OnMailShow()
+  p.scan:OnMailShow()
+  fireTimers()
+  return p.scan.lastEvents or {}
+end
+
+print("\n== andata e ritorno: Caio ordina, Tizio rifiuta e rimanda ==")
+local caio = player("Caio Bianchi", { [0] = { stack(8846, 60), stack(13423, 20), stack(8925, 5) } })
+local caioOrder = caio.store:CreateOutgoing({ crafter = "Tizio Rossi", lines = { { recipeKey = 13510, qty = 2 } },
+  materials = { [8846] = 60, [13423] = 20 }, crafterSupplies = { [8925] = true } })
+local tizio = player("Tizio Rossi", { [0] = {} })
+
+mailbox(caio)
+caio.send:Start(); fireTimers()
+t("Caio: spedito", caioOrder.status, "sent")
+t("nella cassetta di Tizio c'e' una busta", #(post["Tizio Rossi"] or {}), 1)
+
+local events = mailbox(tizio)
+t("Tizio: una novita'", #events, 1)
+t("e' un ordine nuovo", events[1] and events[1].what, "new-order")
+local incoming = tizio.store:List("in")[1]
+t("Tizio: l'ordine c'e'", incoming and incoming.key, "in:Caio Bianchi:" .. caioOrder.id)
+t("da Caio", incoming and incoming.requester, "Caio Bianchi")
+t("i materiali sono arrivati tutti", incoming and incoming.status, "materials")
+t("60 Gromsblood arrivati", incoming and incoming.arrived[8846], 60)
+t("e sa che il vial lo mette lui", incoming and incoming.crafterSupplies[8925], true)
+t("e in chat lo dice", tizio.game.printed and tizio.game.printed[1], "New craft order from Caio Bianchi: 2x Flask of the Titans.")
+
+events = mailbox(tizio)
+t("riaprire la cassetta: niente di nuovo", #events, 0)
+
+takeAll(tizio)
+t("rifiuta", tizio.store:Refuse(incoming.key), true)
+t("stato: rifiutato", incoming.status, "refused")
+tizio.send:Start(); fireTimers()
+t("Tizio: rimandato", incoming.status, "returned")
+local back = post["Caio Bianchi"] and post["Caio Bianchi"][1]
+t("a Caio torna una busta", back ~= nil, true)
+t("con i 60 Gromsblood", back and back.items[8846], 60)
+t("che dice il perche'", back and back.body:find("I can't craft 2x Flask of the Titans, sorry.", 1, true) ~= nil, true)
+
+events = mailbox(caio)
+t("Caio: la restituzione", events[1] and events[1].what, "returned")
+t("Caio: stato restituito", caioOrder.status, "returned")
+t("e in chat", caio.game.printed and caio.game.printed[1], "Tizio Rossi can't craft your order (2x Flask of the Titans) and sent it back.")
+
+print("\n== una busta che non contiene quello che promette ==")
+post = {}
+caio = player("Caio Bianchi", { [0] = { stack(8846, 30) } })
+caioOrder = caio.store:CreateOutgoing({ crafter = "Tizio Rossi", lines = { { recipeKey = 13510, qty = 1 } },
+  materials = { [8846] = 30 } })
+mailbox(caio); caio.send:Start(); fireTimers()
+post["Tizio Rossi"][1].items[8846] = 25    -- qualcuno ha tolto 5 Gromsblood
+tizio = player("Tizio Rossi", { [0] = {} })
+events = mailbox(tizio)
+incoming = tizio.store:List("in")[1]
+t("si vede", events[1] and events[1].what, "mismatch")
+t("l'ordine non avanza da solo", incoming.status, "received")
+t("e sa quanti mancano", incoming.warning and incoming.warning.diff[8846], -5)
+t("accettato com'e'", tizio.store:AcceptMaterials(incoming.key), true)
+t("va avanti", incoming.status, "materials")
+
+print("\n== rifiutato quando i materiali aspettano ancora ==")
+post = {}
+caio = player("Caio Bianchi", { [0] = { stack(8846, 30) } })
+caioOrder = caio.store:CreateOutgoing({ crafter = "Tizio Rossi", lines = { { recipeKey = 13510, qty = 1 } },
+  materials = { [8846] = 30 }, requestOnly = true })
+mailbox(caio); caio.send:Start(); fireTimers()
+t("Caio: richiesta partita, materiali fermi", caioOrder.status, "onhold")
+tizio = player("Tizio Rossi", { [0] = {} })
+events = mailbox(tizio)
+incoming = tizio.store:List("in")[1]
+t("Tizio: la richiesta", events[1] and events[1].what, "new-order")
+t("senza materiali resta ricevuto", incoming.status, "received")
+t("rifiuta", tizio.store:Refuse(incoming.key), true)
+tizio.send:Start(); fireTimers()
+t("parte una busta di solo testo", post["Caio Bianchi"] and #post["Caio Bianchi"], 1)
+t("senza oggetti", next(post["Caio Bianchi"][1].items or {}), nil)
+events = mailbox(caio)
+t("Caio: restituito", caioOrder.status, "returned")
+t("i materiali fermi non partono piu'", #caio.store:JobsFor(caioOrder.key) > 0 and caio.store:PendingJobs()[1] ~= nil, false)
+t("e non resta niente di trattenuto", (function()
+  for _, job in ipairs(caio.store:JobsFor(caioOrder.key)) do if job.held then return true end end
+  return false end)(), false)
+
+print("\n== una busta che fa saltare qualcosa non ferma le altre ==")
+post = {}
+tizio = player("Tizio Rossi", { [0] = {} })
+local good = Codec.Encode({ orderId = "good", kind = "req", lines = { { recipeKey = 13510, qty = 1 } } })
+post["Tizio Rossi"] = {
+  { sender = "Caio Bianchi", subject = "Craft order bad2: 1x Flask", body = Codec.Encode({ orderId = "bad2", kind = "req", lines = { { recipeKey = 13510, qty = 1 } } }) },
+  { sender = "Caio Bianchi", subject = "Craft order good: 1x Flask", body = good },
+}
+local record = tizio.store.RecordMail
+tizio.store.RecordMail = function(self, mail)
+  if mail.marker.orderId == "bad2" then error("boom") end
+  return record(self, mail)
+end
+events = mailbox(tizio)
+tizio.store.RecordMail = record
+t("la seconda si legge lo stesso", events[1] and events[1].order.id, "good")
+
+print("\n== la posta che non e' un ordine ==")
+post = {}
+tizio = player("Tizio Rossi", { [0] = {} })
+post["Tizio Rossi"] = {
+  { sender = "Sempronio", subject = "Hello", body = "RR1;o=abcd;k=req;r=1x1;b=0/0;i=;h=0000" },
+  { sender = "Caio Bianchi", subject = "Craft order abcd: 1x Something", body = "no marker here" },
+  { sender = "Postmaster", subject = "Craft order zzzz: returned", wasReturned = true,
+    body = Codec.Encode({ orderId = "zzzz", kind = "req", lines = { { recipeKey = 1, qty = 1 } } }) },
+}
+events = mailbox(tizio)
+t("nessuna novita'", #events, 0)
+t("il testo di una lettera normale non si legge", tizio.game.textReads, 1)
+t("nessun ordine creato", #tizio.store:List("in"), 0)
+
+print("\n== il mittente senza cognome ==")
+Addon = freshAddon()
+Addon.Data.GetMember = function(_, key) return key == "Tizio Rossi" and {} or nil end
+Addon.Data.GetSortedMemberKeys = function() return { "Caio Bianchi", "Tizio Rossi", "Tizia Verdi" } end
+Addon.MailScan:OnInitialize()
+local resolve = Addon.MailScan.api.ResolveMember
+t("il nome intero resta", resolve("Tizio Rossi"), "Tizio Rossi")
+t("il solo nome diventa la chiave", resolve("Tizio"), "Tizio Rossi")
+t("un nome sconosciuto resta com'e'", resolve("Nessuno"), "Nessuno")
+Addon.Data.GetSortedMemberKeys = function() return { "Tizio Rossi", "Tizio Bianchi" } end
+t("due con lo stesso nome: non si indovina", resolve("Tizio"), "Tizio")
+t("SameName: nome e chiave", Addon.OrderStore.SameName("Tizio", "Tizio Rossi"), true)
+t("SameName: due chiavi diverse", Addon.OrderStore.SameName("Tizio Rossi", "Tizio Bianchi"), false)
 
 print(fails == 0 and "\nTUTTO OK" or ("\nFALLITI: " .. fails))
 os.exit(fails == 0 and 0 or 1)

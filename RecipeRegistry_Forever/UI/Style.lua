@@ -66,6 +66,18 @@ function Style.CreateButton(parent, text, width, height)
     return button
 end
 
+-- Un bottone che fa da scheda: quello scelto ha la scritta oro e resta acceso.
+function Style.SetSelected(button, selected)
+    button.selected = selected and true or false
+    local color = selected and Style.GOLD or TEXT
+    button.label:SetTextColor(color[1], color[2], color[3])
+    if selected and button.LockHighlight then
+        button:LockHighlight()
+    elseif not selected and button.UnlockHighlight then
+        button:UnlockHighlight()
+    end
+end
+
 -- ---------------------------------------------------------------- finestre
 
 -- Le finestre libere dell'addon (lista della spesa, ordini, cassetta) hanno la

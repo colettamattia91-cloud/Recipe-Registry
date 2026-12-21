@@ -1,6 +1,7 @@
 local Addon = _G.RecipeRegistry
 
--- La finestrella che si apre con la cassetta, quando ci sono ordini da spedire.
+-- La finestrella che si apre con la cassetta, quando ci sono ordini da spedire
+-- o quando nella cassetta ne e' arrivato uno.
 --
 -- Libera, come la lista della spesa: TSM sposta la finestra della posta di
 -- Blizzard fuori dallo schermo e mostra la sua, e una finestrella agganciata a
@@ -55,7 +56,7 @@ function OrdersMailWindow:CreateFrame()
     if self.frame then return self.frame end
     local f = Style.CreateWindow({
         name = "RecipeRegistryOrdersMailWindow", width = WIDTH, height = HEIGHT,
-        title = "Craft orders to send",
+        title = "Craft orders at the mailbox",
         settings = windowSettings,
         onShow = function() OrdersMailWindow:Refresh() end,
     })
@@ -70,6 +71,11 @@ function OrdersMailWindow:CreateFrame()
         if line.SetWordWrap then line:SetWordWrap(false) end
         f.lines[i] = line
     end
+
+    f.received = f:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+    f.received:SetPoint("BOTTOMLEFT", 14, 86)
+    f.received:SetPoint("RIGHT", f, "RIGHT", -14, 0)
+    f.received:SetJustifyH("LEFT")
 
     f.status = f:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
     f.status:SetPoint("BOTTOMLEFT", 14, 66)
@@ -94,7 +100,7 @@ function OrdersMailWindow:CreateFrame()
     f.orders = Style.CreateButton(f, "Orders", 70, 22)
     f.orders:SetPoint("RIGHT", f.send, "LEFT", -6, 0)
     f.orders:SetScript("OnClick", function()
-        if Addon.OrdersFrame then Addon.OrdersFrame:Show() end
+        if Addon.OrdersFrame then Addon.OrdersFrame:Show((OrdersMailWindow.received or 0) > 0 and "in" or nil) end
     end)
     Style.Tooltip(f.orders, "Open the craft orders window")
     return f
@@ -124,6 +130,13 @@ function OrdersMailWindow:Refresh()
     end
     if #jobs == 0 then
         f.lines[1]:SetText(Style.ColorText("Nothing to send.", Style.MUTED))
+    end
+    local received = self.received or 0
+    if received > 0 then
+        f.received:SetText(Style.ColorText(received == 1 and "1 mail for an order you craft arrived: see Orders."
+            or string.format("%d mails for orders you craft arrived: see Orders.", received), Style.GOLD))
+    else
+        f.received:SetText("")
     end
 
     local progress = sender():GetProgress()
@@ -172,9 +185,27 @@ function OrdersMailWindow:OnEnable()
     pcall(self.RegisterEvent, self, "MAIL_CLOSED", "OnMailClosed")
     self:RegisterMessage(Addon.MailSend.CHANGED_MESSAGE, "OnChanged")
     self:RegisterMessage(Addon.OrderStore.CHANGED_MESSAGE, "OnChanged")
+    self:RegisterMessage(Addon.MailScan.SCANNED_MESSAGE, "OnScanned")
+end
+
+function OrdersMailWindow:OnScanned(_, events)
+    local incoming = 0
+    for _, event in ipairs(events or {}) do
+        if Addon.MailScan.IsIncoming(event) then incoming = incoming + 1 end
+    end
+    if incoming == 0 then return end
+    self.received = (self.received or 0) + incoming
+    local orders = settings() or {}
+    if orders.openAtMailbox ~= false and sender():IsMailboxOpen() and not (self.frame and self.frame:IsShown()) then
+        self.openedByMailbox = true
+        self:Show()
+    else
+        self:Refresh()
+    end
 end
 
 function OrdersMailWindow:OnMailShow()
+    self.received = 0
     local orders = settings() or {}
     if orders.openAtMailbox ~= false and #store():PendingJobs() > 0 then
         self.openedByMailbox = true

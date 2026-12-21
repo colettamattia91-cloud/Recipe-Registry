@@ -868,15 +868,15 @@ function Options:EnsurePanel()
 
     local ordersHeader = createHeader(pageEconomy, "Craft Orders", openShoppingButton, -24)
     local ordersHelp = createText(pageEconomy,
-        "Orders to guild crafters, sent by mail. Click \"Order\" next to a crafter in the recipe details; the request and your materials leave from the next mailbox you open.")
+        "Orders to guild crafters, sent by mail. Click \"Order\" next to a crafter in the recipe details; the request and your materials leave from the next mailbox you open. Orders sent to you are read from your mailbox.")
     ordersHelp:SetPoint("TOPLEFT", ordersHeader, "BOTTOMLEFT", 0, -6)
 
-    local ordersMailboxCheck = createCheck(pageEconomy, "Show the orders to send when I open a mailbox", function(self)
+    local ordersMailboxCheck = createCheck(pageEconomy, "Show the orders window when I open a mailbox", function(self)
         setOrdersSetting("openAtMailbox", self:GetChecked() and true or false)
     end)
     ordersMailboxCheck:SetPoint("TOPLEFT", ordersHelp, "BOTTOMLEFT", -2, -10)
     setHoverTooltip(ordersMailboxCheck, "Orders at the mailbox",
-        "A small window opens with the mailbox when orders are waiting to be sent, with the Send button.")
+        "A small window opens with the mailbox when orders are waiting to be sent, with the Send button, or when an order for you has arrived.")
     self.ordersMailboxCheck = ordersMailboxCheck
 
     local ordersSendOnOpenCheck = createCheck(pageEconomy, "Send them as soon as I open a mailbox", function(self)

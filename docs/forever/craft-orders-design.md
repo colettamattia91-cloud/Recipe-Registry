@@ -18,7 +18,36 @@ per TSM funzionano.
    ordine (`UI/OrderDialog.lua`), finestrella alla cassetta
    (`UI/OrdersMailWindow.lua`), finestra degli ordini (`UI/OrdersFrame.lua`),
    con lo spec `orders_mail_spec.lua`. **Fatta**, da provare in gioco;
-3. la lettura della cassetta, i Ricevuti, il rifiuto e la restituzione.
+3. la lettura della cassetta, i Ricevuti, il rifiuto e la restituzione:
+   `Orders/MailScan.lua` legge le buste il cui oggetto comincia con "Craft
+   order", e `OrderStore:RecordMail` le registra sui due lati (ordine nuovo,
+   materiali arrivati o diversi da come promessi, consegnato, restituito);
+   scheda Received in `UI/OrdersFrame.lua`, con Accept, Refuse (con conferma) e
+   Done. Spec in `orders_mail_spec.lua`, con due giocatori e un ufficio postale
+   finto che consegna davvero le buste dall'uno all'altro. **Fatta**, da
+   provare in gioco.
+
+**Deciso scrivendo la parte 3:**
+- Ogni busta conta una volta: resta in cassetta finché non la si svuota, e ogni
+  apertura la rilegge. L'ordine ricevuto ha la chiave `in:<mittente>:<id>`, le
+  buste di materiali si segnano per numero, le consegne e le restituzioni pure.
+- Leggere il testo segna la busta come letta: lo si fa solo per le buste
+  d'ordine, la posta normale resta com'è. Le buste tornate indietro (le mie,
+  scadute o respinte) si saltano.
+- Una busta di materiali diversa da come promessa non blocca niente per sempre:
+  l'ordine resta "Request received" con l'avviso in rosso, l'artigiano lo
+  accetta così com'è (Accept) o lo rifiuta.
+- Rifiutare rimanda quello che è arrivato, dalle borse: i materiali vanno prima
+  presi dalla cassetta. Con niente arrivato parte una busta di solo testo.
+- Per il committente un rifiuto chiude anche quello che non è ancora partito:
+  un ordine "solo richiesta" con i materiali fermi va a "Returned" e i
+  materiali non partono più (per questo `queued` e `onhold` possono passare a
+  `returned`).
+- Lato artigiano si chiude anche a mano (Done) da Request received, Materials
+  arrived e In progress: un ordine consegnato con uno scambio non passa dalla
+  posta.
+- Una busta che fa saltare la lettura si salta e finisce nel log; le altre si
+  leggono lo stesso.
 
 **Cambiato scrivendo la parte 2:** gli ordini non sono una scheda della finestra
 principale ma una finestra loro, "Craft orders" (bottone "Orders" nella barra
@@ -202,12 +231,12 @@ Il modulo vive in `RecipeRegistry_Forever/Orders/` (logica) e
 | `Orders/MailPlan.lua` (fatto) | quali pile allegare e in quante buste, dalle borse vere | puro Lua |
 | `Orders/MailCompose.lua` (fatto) | oggetto e testo delle buste, per le persone, con il marcatore in fondo | `MailCodec` |
 | `Orders/MailSend.lua` (fatto) | spedizione automatica: divide le pile, allega, spedisce, aspetta l'esito, passa alla busta dopo | API della posta, `MailPlan` |
-| `Orders/MailScan.lua` | cassetta: riconosce le buste d'ordine e aggiorna gli stati | API della posta, `MailCodec` |
+| `Orders/MailScan.lua` (fatto) | cassetta: riconosce le buste d'ordine e le passa all'archivio, risolve il mittente in un membro | API della posta, `MailCodec`, `OrderStore` |
 | `Orders/OrderStates.lua` (fatto) | stati, transizioni, etichette | puro Lua |
 | `Orders/CraftLog.lua` | conta i craft degli ordini in lavorazione | `TRADE_SKILL_ITEM_CRAFTED_RESULT` |
 | `Orders/Notify.lua` | (fase 4) avvisi diretti fra due giocatori online | AceComm, prefisso proprio |
 | `UI/ShoppingListFrame.lua` (fatto) | la lista della spesa: finestra libera, che si apre anche con l'asta | |
-| `UI/OrdersFrame.lua` (fatto, Inviati) | finestra "Craft orders" (Inviati, poi Ricevuti); era una scheda della finestra principale nel disegno | |
+| `UI/OrdersFrame.lua` (fatto) | finestra "Craft orders", schede Sent e Received; era una scheda della finestra principale nel disegno | |
 | `UI/OrderDialog.lua` (fatto) | dialogo del nuovo ordine: artigiano, craft, chi mette quali materiali, "solo richiesta" | `ShoppingPlanner` |
 | `UI/OrdersMailWindow.lua` (fatto) | finestrella libera che si apre con la cassetta | |
 
@@ -610,7 +639,13 @@ Ogni fase si rilascia da sola, a tre giorni dalla precedente.
 - **Il nome del destinatario e del mittente.** Le chiavi dei membri sono "Nome
   Cognome", e TSM su Forever spedisce a quella forma. Il mittente che
   `GetInboxHeaderInfo` riporta potrebbe invece essere il solo nome: la lettura
-  della cassetta accetta le due forme, ma va visto in gioco quale arriva.
+  della cassetta accetta le due forme (il solo nome diventa il membro con quel
+  nome, se ce n'è uno solo), ma va visto in gioco quale arriva.
+- **Leggere il testo di una busta:** `GetInboxText` la segna come letta, e il
+  testo potrebbe non essere pronto al primo `MAIL_INBOX_UPDATE`. La lettura
+  aspetta mezzo secondo dopo l'ultimo aggiornamento; se in gioco una busta
+  d'ordine non venisse riconosciuta al primo colpo, la si rivede alla prossima
+  apertura.
 - **Allegati e invio da codice:** TSM li fa su Forever da un thread, quindi dovrebbe
   funzionare anche il nostro. Va comunque provato con una busta vera, prima su
   un alt dello stesso account.
