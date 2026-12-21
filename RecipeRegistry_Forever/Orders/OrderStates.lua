@@ -25,7 +25,9 @@ local Addon = _G.RecipeRegistry
 --       └───────────┴────────────┴─► refused ─► returned ─► closed
 --
 -- Da received, materials e crafting si chiude anche a mano: un ordine fatto e
--- consegnato con uno scambio non passa dalla posta.
+-- consegnato con uno scambio non passa dalla posta. Da received si spedisce
+-- anche senza passare da crafting: quello che si consegna puo' essere stato
+-- fatto prima, o con un craft che l'addon non ha visto.
 local States = {}
 Addon.OrderStates = States
 
@@ -42,7 +44,7 @@ local DEFINITIONS = {
         cancelled = { label = "Cancelled", final = true },
     },
     ["in"] = {
-        received  = { label = "Request received", next = { "materials", "crafting", "refused", "closed" } },
+        received  = { label = "Request received", next = { "materials", "crafting", "shipped", "refused", "closed" } },
         materials = { label = "Materials arrived", next = { "crafting", "shipped", "refused", "closed" } },
         crafting  = { label = "In progress", next = { "shipped", "refused", "closed" } },
         shipped   = { label = "Shipped", next = { "closed" } },

@@ -62,6 +62,7 @@ Orders\OrderStore.lua
 Orders\MailCompose.lua
 Orders\MailSend.lua
 Orders\MailScan.lua
+Orders\Crafting.lua
 Sync\Sync.lua
 Sync\SyncRuntime.lua
 Sync\SyncProtocol.lua
@@ -74,6 +75,7 @@ UI\Tooltip.lua
 UI\MinimapButton.lua
 UI\Options.lua
 UI\MainFrame.lua
+UI\CraftButton.lua
 UI\ShoppingListFrame.lua
 UI\OrderDialog.lua
 UI\OrdersMailWindow.lua

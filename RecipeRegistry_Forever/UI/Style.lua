@@ -32,8 +32,9 @@ end
 
 -- Un bottone con il testo al centro. SetText, Enable e Disable funzionano come
 -- su un bottone di Blizzard; disabilitato si spegne invece di cambiare colore.
-function Style.CreateButton(parent, text, width, height)
-    local button = CreateFrame("Button", nil, parent, "BackdropTemplate")
+-- template: un secondo template, per un bottone protetto (UI/CraftButton.lua).
+function Style.CreateButton(parent, text, width, height, template)
+    local button = CreateFrame("Button", nil, parent, template and ("BackdropTemplate, " .. template) or "BackdropTemplate")
     button:SetSize(width or 80, height or 22)
     if button.SetBackdrop then
         button:SetBackdrop({ bgFile = WHITE, edgeFile = WHITE, edgeSize = 1 })

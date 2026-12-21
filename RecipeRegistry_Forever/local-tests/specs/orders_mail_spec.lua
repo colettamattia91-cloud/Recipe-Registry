@@ -790,6 +790,84 @@ t("nessuna novita'", #events, 0)
 t("il testo di una lettera normale non si legge", tizio.game.textReads, 1)
 t("nessun ordine creato", #tizio.store:List("in"), 0)
 
+print("\n== consegna a un alt fuori dal registro ==")
+post = {}
+caio = player("Caio Bianchi", { [0] = { stack(8846, 30) } })
+caioOrder = caio.store:CreateOutgoing({ crafter = "Tizio Rossi", lines = { { recipeKey = 13510, qty = 2 } },
+  materials = { [8846] = 30 }, recipient = "Caio Alt" })
+mailbox(caio); caio.send:Start(); fireTimers()
+t("Caio: spedito", caioOrder.status, "sent")
+t("la busta dice a chi va il risultato", post["Tizio Rossi"][1].body:find("send the result to Caio Alt", 1, true) ~= nil, true)
+tizio = player("Tizio Rossi", { [0] = {} })
+mailbox(tizio)
+incoming = tizio.store:List("in")[1]
+t("Tizio sa a chi va", incoming.recipient, "Caio Alt")
+t("per posta", incoming.mode, "mail")
+t("due craft fatti", tizio.store:RecordCraft(incoming.key, 13510, 2), true)
+t("in lavorazione", incoming.status, "crafting")
+tizio.game.bags[0][1] = stack(13510, 2)
+t("consegna in coda", tizio.store:Deliver(incoming.key, { [13510] = 2 }), true)
+t("Caio Alt non e' nel registro", tizio.game.known["Caio Alt"], nil)
+tizio.send:Start(); fireTimers()
+t("partita lo stesso: l'alt l'ha scelto Caio", incoming.status, "shipped")
+local dlv = post["Caio Alt"] and post["Caio Alt"][1]
+t("nella cassetta dell'alt", dlv and dlv.items[13510], 2)
+t("e non in quella di Caio", #(post["Caio Bianchi"] or {}), 0)
+-- l'alt e' sullo stesso account: l'archivio degli ordini e' lo stesso
+caio.scan:SetApi(inboxApi("Caio Alt", caio.game))
+events = mailbox(caio)
+t("l'alt la legge: consegnato", caioOrder.status, "delivered")
+
+print("\n== un altro nome sconosciuto resta fuori ==")
+post = {}
+caio = player("Caio Bianchi", { [0] = { stack(8846, 30) } })
+caioOrder = caio.store:CreateOutgoing({ crafter = "Tizio Rossi", lines = { { recipeKey = 13510, qty = 1 } },
+  materials = { [8846] = 30 } })
+mailbox(caio); caio.send:Start(); fireTimers()
+tizio = player("Tizio Rossi", { [0] = { stack(13510, 1) } })
+mailbox(tizio)
+incoming = tizio.store:List("in")[1]
+incoming.requester = "Qualcuno Altro"      -- non nel registro, e nessun alt scelto
+t("consegna in coda", tizio.store:Deliver(incoming.key, { [13510] = 1 }), true)
+tizio.send:Start(); fireTimers()
+t("non parte", incoming.status, "materials")
+t("per il destinatario", tizio.send:GetProgress().reason, "recipient")
+
+print("\n== di persona ==")
+post = {}
+caio = player("Caio Bianchi", { [0] = {} })
+caioOrder = caio.store:CreateOutgoing({ crafter = "Tizio Rossi", lines = { { recipeKey = 13510, qty = 1 } },
+  mode = "trade" })
+mailbox(caio); caio.send:Start(); fireTimers()
+t("la busta lo dice", post["Tizio Rossi"][1].body:find("trade the result in person", 1, true) ~= nil, true)
+tizio = player("Tizio Rossi", { [0] = { stack(13510, 1) } })
+mailbox(tizio)
+incoming = tizio.store:List("in")[1]
+t("Tizio lo sa", incoming.mode, "trade")
+local ok, why = tizio.store:Deliver(incoming.key, { [13510] = 1 })
+t("niente posta", why, "trade")
+t("consegnato a mano", tizio.store:HandOver(incoming.key), true)
+t("stato", incoming.status, "shipped")
+
+print("\n== rifiutato con la consegna in coda ==")
+post = {}
+caio = player("Caio Bianchi", { [0] = { stack(8846, 30) } })
+caioOrder = caio.store:CreateOutgoing({ crafter = "Tizio Rossi", lines = { { recipeKey = 13510, qty = 1 } },
+  materials = { [8846] = 30 } })
+mailbox(caio); caio.send:Start(); fireTimers()
+tizio = player("Tizio Rossi", { [0] = { stack(13510, 1) } })
+mailbox(tizio)
+takeAll(tizio)
+incoming = tizio.store:List("in")[1]
+tizio.store:Deliver(incoming.key, { [13510] = 1 })
+tizio.store:Refuse(incoming.key)
+local kinds = {}
+for _, job in ipairs(tizio.store:JobsFor(incoming.key)) do kinds[#kinds + 1] = job.kind end
+t("resta solo la restituzione", table.concat(kinds, ","), "ret")
+tizio.send:Start(); fireTimers()
+t("rimandato", incoming.status, "returned")
+t("a Caio torna il Gromsblood, non il flask", post["Caio Bianchi"][1].items[8846], 30)
+
 print("\n== il mittente senza cognome ==")
 Addon = freshAddon()
 Addon.Data.GetMember = function(_, key) return key == "Tizio Rossi" and {} or nil end

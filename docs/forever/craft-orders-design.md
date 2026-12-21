@@ -81,6 +81,54 @@ tutti l'artigiano. Il campo `m` del marcatore è uscito con lei.
   chiede al server, si rifà quando arriva, e fino ad allora "Queue order" resta
   spento, perché "presumo di no" lo farebbe spedire a chi non può.
 
+**Fase 3 (F10-F12), scritta il 21/12, da provare in gioco.** Con lei è
+entrato un bottone che il disegno non aveva, chiesto in corsa: **"Craft next"**.
+- **Craft next** (`Orders/Crafting.lua`, `UI/CraftButton.lua`), nella lista
+  della spesa e in fondo alla scheda Received: il prossimo craft che si può fare
+  adesso, lanciato con `C_TradeSkillUI.CraftRecipe(spell, volte)`, senza
+  cercare la ricetta nella finestra di Blizzard. Prima gli ordini ricevuti, dal
+  più vecchio, poi la lista. Volte = il minimo fra quelle che mancano e
+  `GetCraftableCount`. Un clic per ricetta, come "Craft Next" di TSM.
+- **Il mestiere chiuso si apre dal bottone.** Su Forever nemmeno TSM apre un
+  mestiere da codice (`TradeSkill.OpenUI` asserisce `not IsForever()`): usa un
+  bottone protetto che lancia lo spell del mestiere per nome. Facciamo lo
+  stesso, con Mining che si apre come Smelting (2656). Il gemello protetto non
+  è figlio della finestra e non è ancorato a lei, perché renderebbe protetta la
+  finestra e non si chiuderebbe più in combattimento: sta su `UIParent`, alle
+  coordinate del bottone, si nasconde a `PLAYER_REGEN_DISABLED` e quando la
+  finestra si chiude o si sposta.
+- **Conteggio** da `UNIT_SPELLCAST_SUCCEEDED`, non da
+  `TRADE_SKILL_ITEM_CRAFTED_RESULT`, che non dice la ricetta. Un craft lanciato
+  dal bottone va a chi l'ha chiesto (la voce della lista scende, a zero esce;
+  l'ordine conta un pezzo). Uno lanciato dalla finestra di Blizzard va
+  all'ordine ricevuto più vecchio che ne ha bisogno, **la lista non la tocca**:
+  chi la tiene per farsi fare le cose da un altro non deve vedersela svuotare
+  dai propri craft. Un'interruzione o la chiusura del mestiere chiudono il
+  giro del bottone.
+- **Incantamenti:** il bottone non li lancia, li sceglie nella finestra del
+  mestiere (`OpenRecipe`): vanno su un oggetto, che si sceglie lì.
+- **Consegna (F10):** "Deliver" mette in coda una busta `dlv` con l'oggetto di
+  ogni ricetta × craft ordinati × la resa minima; se in borsa ce n'è meno dice
+  quanti mancano, il di più resta all'artigiano. Si consegna anche da Request
+  received, senza craft visti dall'addon (fatti prima, o altrove). Partita
+  l'ultima busta, l'ordine è `shipped`. Un rifiuto toglie dalla coda una
+  consegna non ancora partita.
+- **Di persona (F11):** casella nel dialogo, campo `d=t` nel marcatore;
+  obbligatoria quando una ricetta non produce un oggetto (incantamenti).
+  L'artigiano chiude con "Handed over", il committente con "Received".
+- **A un alt (F12):** "Deliver to" nel dialogo, campo `t` nel marcatore. Gli
+  alt sono i personaggi dell'account che hanno aperto il gioco con l'addon
+  (l'archivio degli ordini è dell'account, ognuno ci lascia nome, reame e
+  fazione), filtrati per reame e fazione: niente Syndicator né TSM. La coda
+  dell'artigiano spedisce a quell'alt anche se non è nel registro, perché l'ha
+  scelto un committente che lo è. Se l'alt è sullo stesso account, alla sua
+  cassetta l'ordine diventa `delivered` da solo; altrimenti il committente usa
+  "Received".
+- Sostituisce "Done" fra le azioni di un ordine in lavorazione: [Craft]
+  [Deliver] [Refuse], [Deliver] [Handed over] [Refuse] a craft finiti, [Craft]
+  [Handed over] [Refuse] di persona; con un avviso sui materiali solo [Accept]
+  [Refuse], si decide prima.
+
 **Cambiato scrivendo la parte 2:** gli ordini non sono una scheda della finestra
 principale ma una finestra loro, "Craft orders" (bottone "Orders" nella barra
 del titolo, `/rr orders`), per gli stessi motivi della lista della spesa (§4.2).
@@ -265,7 +313,8 @@ Il modulo vive in `RecipeRegistry_Forever/Orders/` (logica) e
 | `Orders/MailSend.lua` (fatto) | spedizione automatica: divide le pile, allega, spedisce, aspetta l'esito, passa alla busta dopo | API della posta, `MailPlan` |
 | `Orders/MailScan.lua` (fatto) | cassetta: riconosce le buste d'ordine e le passa all'archivio, risolve il mittente in un membro | API della posta, `MailCodec`, `OrderStore` |
 | `Orders/OrderStates.lua` (fatto) | stati, transizioni, etichette | puro Lua |
-| `Orders/CraftLog.lua` | conta i craft degli ordini in lavorazione | `TRADE_SKILL_ITEM_CRAFTED_RESULT` |
+| `Orders/Crafting.lua` (fatto) | "Craft next": il prossimo craft da lista e ordini, il conto dei craft, cosa consegnare | `C_TradeSkillUI`, `UNIT_SPELLCAST_SUCCEEDED` |
+| `UI/CraftButton.lua` (fatto) | il bottone "Craft next" e il suo gemello protetto che apre il mestiere | `SecureActionButtonTemplate` |
 | `Orders/Notify.lua` | (fase 4) avvisi diretti fra due giocatori online | AceComm, prefisso proprio |
 | `UI/ShoppingListFrame.lua` (fatto) | la lista della spesa: finestra libera, che si apre anche con l'asta | |
 | `UI/OrdersFrame.lua` (fatto) | finestra "Craft orders", schede Sent e Received; era una scheda della finestra principale nel disegno | |
@@ -339,6 +388,8 @@ ramo la evitava già, con recinzioni e graffe.
 | `b` | busta n di N fra quelle con oggetti; `0/0` su una richiesta |
 | `i` | oggetti promessi in questa busta |
 | `c` | reagenti che mette l'artigiano (F18), se ce ne sono |
+| `t` | a chi va il risultato, se non a chi ordina (F12); senza `;`, `=`, `|`, `,` |
+| `d` | `t` = consegna di persona, con uno scambio (F11); senza, per posta |
 | `h` | controllo contro un testo rovinato (Adler a 16 bit); non è una firma |
 
 Ogni busta porta `r`, quindi l'artigiano può aprire l'ordine da qualunque busta
@@ -562,9 +613,10 @@ Durante l'invio la riga mostra "3 di 4" e, se la coda si ferma, il motivo.
 └────────────────────────────────────────────────────────────────────────────┘
 ```
 
-- **"Apri ricetta":** `C_TradeSkillUI.OpenRecipe`.
-- **Conteggio:** sale con `TRADE_SKILL_ITEM_CRAFTED_RESULT` mentre l'ordine è in
-  lavorazione e la ricetta coincide.
+- **"Craft"** (era "Apri ricetta"): lancia il prossimo craft dell'ordine, come
+  "Craft next" (§0, fase 3).
+- **Conteggio:** sale con `UNIT_SPELLCAST_SUCCEEDED` dello spell della ricetta
+  (l'evento del pezzo fatto non dice la ricetta).
 - **"Consegna":** mette in coda una busta con la quantità ordinata, cioè le
   copie per la resa della ricetta, e nient'altro. Senza procs non c'è niente da
   decidere: se in borsa c'è di più, il resto è dell'artigiano e resta lì. Se ce
@@ -711,6 +763,21 @@ Ogni fase si rilascia da sola, a tre giorni dalla precedente.
   conferma non arriva si ferma con "confirm-declined", che dice di controllare
   prima di rispedire (se il giocatore conferma dopo, la busta parte lo stesso).
   Da vedere in gioco se un compagno di gilda la fa scattare: di norma no.
+- **Craft next** (fase 3):
+  - che `CraftRecipe(spell, n)` con n > 1 faccia davvero n craft. TSM, se la
+    ricetta non è stata "preparata" in un frame precedente, ne fa uno solo, "per
+    un bug di Blizzard"; noi chiamiamo dal clic, senza preparazione. Se in
+    gioco ne parte uno solo, è quel bug, e il rimedio va cercato lì;
+  - che `UNIT_SPELLCAST_SUCCEEDED` porti lo spell della ricetta, e che lo spell
+    del registro sia quello che `GetRecipeInfo` dice imparato;
+  - che il nome di `GetBaseProfessionInfo` si riconosca come mestiere (anche in
+    altre lingue) e che il bottone protetto apra il mestiere giusto, Smelting
+    per Mining;
+  - che il gemello protetto stia sopra al bottone, segua la finestra spostata e
+    sparisca in combattimento senza errori "azione bloccata";
+  - un incantamento scelto con `OpenRecipe` e lanciato dalla finestra si conta.
+- **Consegna a un alt:** la busta parte verso un alt fuori gilda (scatta la
+  conferma "sconosciuto"?), e l'alt sullo stesso account la riconosce.
 - **Quantità in Auctionator:** come usa `quantity` su Forever, se la mostra
   soltanto o se la usa per l'acquisto.
 - **Nomi per la ricerca:** Auctionator cerca per nome, quindi i nomi vanno

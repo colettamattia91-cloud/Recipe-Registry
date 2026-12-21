@@ -338,7 +338,11 @@ end
 function MailSend:RunJob(job)
     local order = store():GetOrder(job.orderKey)
     if not order then fail("error", "order missing") end
-    if not self.api.IsKnownRecipient(job.to) then fail("recipient", job.to) end
+    -- L'alt a cui va una consegna puo' non essere nel registro (fuori gilda, o
+    -- senza professioni): lo ha scelto chi ha ordinato, e quello si' che e' noto.
+    local namedAlt = order.recipient ~= nil and job.to == order.recipient
+        and self.api.IsKnownRecipient(order.requester)
+    if not (namedAlt or self.api.IsKnownRecipient(job.to)) then fail("recipient", job.to) end
     self.progress.to = job.to
     self.progress.orderId = order.id
 

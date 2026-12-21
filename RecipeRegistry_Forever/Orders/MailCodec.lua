@@ -22,6 +22,8 @@ local Addon = _G.RecipeRegistry
 --   b     busta n di N fra quelle con oggetti dell'ordine; 0/0 su una richiesta
 --   i     oggetti allegati a questa busta (id x quantita')
 --   c     reagenti che mette l'artigiano (id), se ce ne sono
+--   t     a chi va il risultato, se non a chi ordina (un suo alt)
+--   d     t = il risultato si consegna di persona, con lo scambio
 --   h     controllo contro un testo rovinato; non e' una firma
 --
 -- Tutto qui e' puro: niente chiamate al gioco, si prova da solo.
@@ -107,7 +109,8 @@ local function encodeIds(set)
 end
 
 -- spec: { orderId, kind, lines = { { recipeKey, qty } }, batch, of,
---         items = { [id] = n }, crafterSupplies = { [id] = true } }
+--         items = { [id] = n }, crafterSupplies = { [id] = true },
+--         recipient = "Nome Cognome" o nil, mode = "mail" | "trade" }
 -- Restituisce la riga, o nil e il motivo.
 function Codec.Encode(spec)
     if type(spec) ~= "table" then return nil, "invalid-spec" end
@@ -135,6 +138,11 @@ function Codec.Encode(spec)
     }
     local supplies = encodeIds(spec.crafterSupplies)
     if supplies ~= "" then fields[#fields + 1] = "c=" .. supplies end
+    if spec.recipient ~= nil then
+        if not Codec.IsValidName(spec.recipient) then return nil, "invalid-recipient" end
+        fields[#fields + 1] = "t=" .. spec.recipient
+    end
+    if spec.mode == "trade" then fields[#fields + 1] = "d=t" end
     local text = concat(fields, ";")
     return text .. ";h=" .. checksum(text)
 end
@@ -160,6 +168,14 @@ local function findMarkerLine(body)
         if line:find("^RR%d+;") then found = line end
     end
     return found
+end
+
+-- Un nome di personaggio dentro il marcatore: niente separatori, niente barre
+-- (l'escape di WoW), niente a capo. Gli spazi si', per "Nome Cognome".
+Codec.NAME_MAX = 48
+function Codec.IsValidName(name)
+    return type(name) == "string" and name ~= "" and #name <= Codec.NAME_MAX
+        and not name:find("[;=|,\r\n]")
 end
 
 -- Restituisce il marcatore letto, o nil e il motivo: no-marker (una lettera
@@ -210,6 +226,8 @@ function Codec.Decode(body)
     for id in (fields.c or ""):gmatch("(%d+)") do
         marker.crafterSupplies[tonumber(id)] = true
     end
+    if fields.t and Codec.IsValidName(fields.t) then marker.recipient = fields.t end
+    marker.mode = fields.d == "t" and "trade" or "mail"
     return marker
 end
 

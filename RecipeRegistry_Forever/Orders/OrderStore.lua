@@ -67,6 +67,9 @@ local function sanitizeOrder(key, order)
     order.promised = copyCounts(order.promised)
     order.batches = type(order.batches) == "table" and order.batches or {}
     order.deliveries = type(order.deliveries) == "table" and order.deliveries or {}
+    order.crafted = copyCounts(order.crafted)
+    if not Codec.IsValidName(order.recipient) then order.recipient = nil end
+    order.mode = order.mode == "trade" and "trade" or "mail"
     return order
 end
 
@@ -97,12 +100,51 @@ function OrderStore:Load()
         if sane then outbox[#outbox + 1] = sane end
     end
     db.outbox = outbox
+    local characters = {}
+    for key, info in pairs(type(db.characters) == "table" and db.characters or {}) do
+        if Codec.IsValidName(key) and type(info) == "table" then
+            characters[key] = { realm = tostring(info.realm or ""), faction = tostring(info.faction or ""),
+                seenAt = tonumber(info.seenAt) or 0 }
+        end
+    end
+    db.characters = characters
     self.db = db
     return db
 end
 
+-- I personaggi di questo account che hanno aperto il gioco con l'addon: il
+-- salvataggio degli ordini e' dell'account, quindi ognuno lascia qui il suo
+-- nome. Servono a scegliere a quale alt va il risultato di un ordine, senza
+-- chiederlo a Syndicator o a TSM.
+function OrderStore:NoteCharacter(key, realm, faction)
+    if not Codec.IsValidName(key) then return end
+    local db = self.db or self:Load()
+    db.characters[key] = { realm = tostring(realm or ""), faction = tostring(faction or ""), seenAt = now() }
+end
+
+-- Gli altri personaggi dell'account sullo stesso reame e con la stessa fazione:
+-- solo a loro arriva una busta.
+function OrderStore:Alts(me, realm, faction)
+    local out = {}
+    for key, info in pairs((self.db or self:Load()).characters) do
+        if key ~= me and info.realm == tostring(realm or "") and info.faction == tostring(faction or "") then
+            out[#out + 1] = key
+        end
+    end
+    table.sort(out)
+    return out
+end
+
 function OrderStore:OnInitialize()
     self:Load()
+end
+
+function OrderStore:OnEnable()
+    local realm = _G.GetRealmName and _G.GetRealmName() or ""
+    local faction = _G.UnitFactionGroup and _G.UnitFactionGroup("player") or ""
+    local data = Addon.Data
+    local me = data and data.GetPlayerKey and data:GetPlayerKey() or nil
+    if me and me ~= "Unknown" then self:NoteCharacter(me, realm, faction) end
 end
 
 function OrderStore:Changed(reason)
@@ -210,6 +252,13 @@ function OrderStore:CreateOutgoing(spec, random)
     local supplies = copySet(spec.crafterSupplies)
     for itemID in pairs(supplies) do materials[itemID] = nil end
 
+    -- A chi va il risultato: un alt, o nessuno di diverso da chi ordina.
+    local recipient = spec.recipient
+    if recipient == "" or recipient == playerKey() then recipient = nil end
+    if recipient ~= nil and not Codec.IsValidName(recipient) then return nil, "invalid-recipient" end
+    if recipient == crafter then return nil, "invalid-recipient" end
+    local mode = spec.mode == "trade" and "trade" or "mail"
+
     -- Il marcatore piu' lungo che questo ordine scrivera' deve stare in una busta,
     -- con dodici allegati e il testo per le persone sopra.
     local probe = Codec.Encode({
@@ -217,7 +266,7 @@ function OrderStore:CreateOutgoing(spec, random)
         items = { [999999] = 9999, [999998] = 9999, [999997] = 9999, [999996] = 9999,
                   [999995] = 9999, [999994] = 9999, [999993] = 9999, [999992] = 9999,
                   [999991] = 9999, [999990] = 9999, [999989] = 9999, [999988] = 9999 },
-        crafterSupplies = supplies,
+        crafterSupplies = supplies, recipient = recipient, mode = mode,
     })
     if not probe or #probe > Codec.BODY_MAX - 120 then return nil, "too-long" end
 
@@ -226,6 +275,7 @@ function OrderStore:CreateOutgoing(spec, random)
         key = key, id = id, side = States.OUT,
         requester = playerKey(), crafter = crafter,
         lines = lines, materials = materials, crafterSupplies = supplies,
+        recipient = recipient, mode = mode, crafted = {},
         status = States.INITIAL.out,
         createdAt = now(), updatedAt = now(),
         history = {}, deliveries = {},
@@ -291,6 +341,9 @@ function OrderStore:AdvanceAfterSending(order)
         end
         if order.status == "refused" then
             self:SetStatus(order, "returned", "Materials returned to " .. tostring(order.requester))
+        elseif order.delivering and States.CanMove(order.side, order.status, "shipped") then
+            order.delivering = nil
+            self:SetStatus(order, "shipped", "Sent by mail to " .. tostring(order.recipient or order.requester))
         end
         return
     end
@@ -405,6 +458,8 @@ function OrderStore:RecordMail(mail)
                 requester = mail.sender, crafter = playerKey(),
                 lines = lines, crafterSupplies = copySet(marker.crafterSupplies),
                 materials = {}, arrived = {}, promised = {}, batches = {}, deliveries = {},
+                crafted = {}, recipient = marker.recipient,
+                mode = marker.mode == "trade" and "trade" or "mail",
                 of = 0,
                 status = States.INITIAL["in"],
                 createdAt = now(), updatedAt = now(), history = {},
@@ -514,6 +569,13 @@ function OrderStore:Refuse(orderKey)
     if not ok then return false, reason end
     self:SetStatus(order, "refused", "Refused")
     local db = self.db
+    -- Una consegna ancora in coda non parte piu': si rimanda indietro e basta.
+    local kept = {}
+    for _, job in ipairs(db.outbox) do
+        if job.orderKey ~= order.key or job.sent or job.kind ~= Codec.KIND_DELIVERY then kept[#kept + 1] = job end
+    end
+    db.outbox = kept
+    order.delivering = nil
     db.outbox[#db.outbox + 1] = {
         orderKey = order.key, kind = Codec.KIND_RETURN, to = order.requester, items = copyCounts(order.arrived),
     }
@@ -521,3 +583,82 @@ function OrderStore:Refuse(orderKey)
     return true
 end
 
+
+-- ---------------------------------------------------------------- il lavoro
+
+-- Gli stati in cui l'artigiano ci sta ancora lavorando: si conta, si consegna.
+local WORKING = { received = true, materials = true, crafting = true }
+OrderStore.WORKING = WORKING
+
+-- Quanti craft di una ricetta mancano ancora a un ordine ricevuto.
+function OrderStore:Remaining(order, recipeKey)
+    recipeKey = tonumber(recipeKey)
+    local wanted = 0
+    for _, line in ipairs(order and order.lines or {}) do
+        if line.recipeKey == recipeKey then wanted = wanted + line.qty end
+    end
+    return math.max(0, wanted - ((order and order.crafted or {})[recipeKey] or 0))
+end
+
+-- Tutto quello che l'ordine chiede e' stato fatto.
+function OrderStore:AllCrafted(order)
+    for _, line in ipairs(order and order.lines or {}) do
+        if self:Remaining(order, line.recipeKey) > 0 then return false end
+    end
+    return true
+end
+
+-- Un craft fatto per un ordine ricevuto. La storia segna solo quando una
+-- ricetta e' finita, non ogni pezzo: ne tiene trenta righe.
+function OrderStore:RecordCraft(orderKey, recipeKey, count)
+    local order = self:GetOrder(orderKey)
+    recipeKey, count = tonumber(recipeKey), positiveInteger(count == nil and 1 or count)
+    if not order or order.side ~= States.IN or not recipeKey or count == 0 then return false end
+    if not WORKING[order.status] then return false end
+    local before = self:Remaining(order, recipeKey)
+    order.crafted = order.crafted or {}
+    order.crafted[recipeKey] = (order.crafted[recipeKey] or 0) + count
+    if order.status == "received" or order.status == "materials" then
+        self:SetStatus(order, "crafting", "Crafting started")
+    else
+        order.updatedAt = now()
+    end
+    if before > 0 and self:Remaining(order, recipeKey) == 0 then
+        self:Note(order, self:AllCrafted(order) and "Everything crafted" or "One recipe crafted")
+    end
+    self:Changed("craft")
+    return true
+end
+
+-- Consegna per posta: items sono i pezzi da spedire (id -> n), li conta chi
+-- chiama, che sa cosa produce ogni ricetta. La busta va all'alt scelto da chi
+-- ha ordinato, se ce n'e' uno.
+function OrderStore:Deliver(orderKey, items)
+    local order = self:GetOrder(orderKey)
+    if not order or order.side ~= States.IN then return false, "no-order" end
+    if order.mode == "trade" then return false, "trade" end
+    if not WORKING[order.status] then return false, "not-allowed" end
+    items = copyCounts(items)
+    if not next(items) then return false, "nothing" end
+    for _, job in ipairs(self:JobsFor(order.key)) do
+        if job.kind == Codec.KIND_DELIVERY and not job.sent then return false, "queued" end
+    end
+    local db = self.db
+    db.outbox[#db.outbox + 1] = {
+        orderKey = order.key, kind = Codec.KIND_DELIVERY, to = order.recipient or order.requester, items = items,
+    }
+    order.delivering = true
+    self:Note(order, "Delivery queued")
+    self:Changed("deliver")
+    return true
+end
+
+-- Consegnato a mano, con uno scambio: niente posta, lo dice l'artigiano.
+function OrderStore:HandOver(orderKey)
+    local order = self:GetOrder(orderKey)
+    if not order or order.side ~= States.IN then return false, "no-order" end
+    if not WORKING[order.status] then return false, "not-allowed" end
+    self:SetStatus(order, "shipped", "Handed over in a trade")
+    self:Changed("handover")
+    return true
+end

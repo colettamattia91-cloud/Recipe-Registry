@@ -436,6 +436,14 @@ function ShoppingListFrame:CreateFrame()
         "A search with every missing material and its quantity, to paste into TSM's Shopping tab.")
     f.copyTSMButton = copyTSM
 
+    -- Il craft della lista stessa: quando i materiali ci sono, un clic per
+    -- ricetta, senza cercarla nella finestra del mestiere.
+    local craft = Addon.CraftButton.Create(f, "list", 200, function(text, color)
+        ShoppingListFrame:SetStatus(color and Addon.Style.ColorText(text, color) or text)
+    end)
+    craft:SetPoint("BOTTOMLEFT", 12, 10)
+    f.craftButton = craft
+
     f.copyPopup = createCopyPopup(f)
     return f
 end

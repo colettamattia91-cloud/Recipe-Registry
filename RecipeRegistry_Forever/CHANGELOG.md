@@ -17,6 +17,13 @@ All notable changes to this addon are documented in this file.
   mailbox you open, split over as many mails as they need. Orders sent to you
   are read from your mailbox: accept them, or refuse them and the materials go
   back. /rr orders shows where each order stands.
+- **Delivery of orders.** The crafter mails the result with one click, or marks
+  it handed over in a trade. The result can go to one of your other characters,
+  or be traded in person; enchantments are always traded.
+- **Craft next.** In the shopping list and among the orders you received, one
+  click starts the next craft you have the materials for, without looking for
+  the recipe in the profession window. The button opens the profession when it
+  is closed, and counts the crafts as they finish.
 
 ### Changed
 

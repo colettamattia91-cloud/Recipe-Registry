@@ -1,0 +1,400 @@
+local Addon = _G.RecipeRegistry
+
+-- Il bottone "Craft next": dalla lista della spesa o dagli ordini ricevuti, il
+-- prossimo craft che si puo' fare adesso, lanciato senza cercare la ricetta
+-- nella finestra di Blizzard. Un clic, una ricetta: C_TradeSkillUI.CraftRecipe
+-- con quante volte servono e i materiali bastano, come fa TSM.
+--
+-- Il mestiere deve essere aperto. Su Forever nemmeno TSM lo apre da codice: si
+-- apre con un bottone protetto che lancia lo spell del mestiere, e quello sta
+-- in UI/CraftButton.lua. Qui si dice solo quale mestiere aprire.
+--
+-- Conta anche i craft fatti, da UNIT_SPELLCAST_SUCCEEDED: l'evento del pezzo
+-- fatto (TRADE_SKILL_ITEM_CRAFTED_RESULT) non dice la ricetta. Un craft lanciato
+-- da qui va a chi lo ha chiesto, la voce della lista o l'ordine; uno lanciato
+-- dalla finestra di Blizzard va all'ordine ricevuto piu' vecchio che ne ha
+-- bisogno, e la lista non la tocca: chi tiene la lista per farsi fare le cose
+-- da un altro non deve vedersela svuotare dai propri craft.
+local Crafting = Addon:NewModule("Crafting", "AceEvent-3.0")
+Addon.Crafting = Crafting
+
+local CHANGED_MESSAGE = "RR_CRAFTING_CHANGED"
+Crafting.CHANGED_MESSAGE = CHANGED_MESSAGE
+
+-- Mining si apre con Smelting: e' quella la finestra dei craft.
+local OPEN_SPELL_ALIAS = { ["Mining"] = 2656 }
+
+-- Gli stati di Plan: cosa puo' fare il bottone.
+Crafting.READY = "ready"            -- c'e' un craft da lanciare
+Crafting.OPEN = "open"              -- prima va aperto un mestiere
+Crafting.MATERIALS = "materials"    -- il mestiere e' aperto, mancano i materiali
+Crafting.NOTHING = "nothing"        -- niente che questo personaggio sappia fare
+Crafting.EMPTY = "empty"            -- niente da fare
+
+local function store() return Addon.OrderStore end
+local function shopping() return Addon.ShoppingList end
+
+local function pcallValue(fn, ...)
+    if type(fn) ~= "function" then return nil end
+    local ok, value = pcall(fn, ...)
+    if ok then return value end
+    return nil
+end
+
+local function defaultApi()
+    local api = {}
+    local function CT() return _G.C_TradeSkillUI end
+
+    -- Il mestiere aperto in cui si puo' craftare: non quello di un altro (un
+    -- link, la gilda) e non un artigiano NPC.
+    function api.OpenProfession()
+        local ct = CT()
+        if not ct then return nil end
+        if pcallValue(ct.IsTradeSkillLinked) or pcallValue(ct.IsTradeSkillGuild)
+            or pcallValue(ct.IsNPCCrafting) then
+            return nil
+        end
+        local info = pcallValue(ct.GetBaseProfessionInfo)
+        local name = type(info) == "table" and info.professionName or nil
+        if type(name) ~= "string" or name == "" then return nil end
+        local data = Addon.Data
+        return data and data.GetCanonicalProfession and data:GetCanonicalProfession(name) or name
+    end
+    function api.Learned(spellID)
+        local ct = CT()
+        local info = ct and pcallValue(ct.GetRecipeInfo, spellID)
+        return type(info) == "table" and info.learned == true
+    end
+    function api.CraftableCount(spellID)
+        local ct = CT()
+        return tonumber(ct and pcallValue(ct.GetCraftableCount, spellID)) or 0
+    end
+    function api.Craft(spellID, count)
+        _G.C_TradeSkillUI.CraftRecipe(spellID, count)
+    end
+    function api.SelectRecipe(spellID)
+        local ct = CT()
+        if ct and ct.OpenRecipe then pcall(ct.OpenRecipe, spellID) end
+    end
+    function api.IsCasting()
+        return _G.UnitCastingInfo and _G.UnitCastingInfo("player") ~= nil or false
+    end
+    function api.InCombat()
+        return _G.InCombatLockdown and _G.InCombatLockdown() or false
+    end
+    function api.PlayerKey()
+        local data = Addon.Data
+        return data and data.GetPlayerKey and data:GetPlayerKey() or nil
+    end
+    -- I mestieri di questo personaggio che sanno la ricetta, dal registro: serve
+    -- a sapere quale aprire quando non ce n'e' uno aperto.
+    function api.KnownBy(recipeKey, me)
+        local data = Addon.Data
+        local out = {}
+        if not (data and data.GetRecipeCrafters) then return out end
+        for _, row in ipairs(pcallValue(data.GetRecipeCrafters, data, recipeKey) or {}) do
+            if row.memberKey == me and row.profession then out[#out + 1] = row.profession end
+        end
+        return out
+    end
+    function api.RecipeInfo(recipeKey, profession)
+        local data = Addon.Data
+        if not (data and data.GetRecipeDisplayInfo) then return nil end
+        local info = pcallValue(data.GetRecipeDisplayInfo, data, recipeKey, profession)
+        return type(info) == "table" and info or nil
+    end
+    -- Il nome dello spell che apre il mestiere, per il bottone protetto. Il nome,
+    -- non l'ID: lancia il grado piu' alto che il personaggio conosce.
+    function api.OpenSpellName(profession)
+        local data = Addon.Data
+        local spellID = OPEN_SPELL_ALIAS[profession]
+            or (data and data.GetProfessionSpellID and data:GetProfessionSpellID(profession))
+        if not spellID then return nil end
+        local spell = _G.C_Spell
+        local name = spell and pcallValue(spell.GetSpellName, spellID)
+        if not name and _G.GetSpellInfo then name = (_G.GetSpellInfo(spellID)) end
+        return type(name) == "string" and name or nil
+    end
+    function api.BagCount(itemID)
+        local item = _G.C_Item
+        if item and item.GetItemCount then return tonumber(pcallValue(item.GetItemCount, itemID, false)) or 0 end
+        return tonumber(_G.GetItemCount and _G.GetItemCount(itemID, false)) or 0
+    end
+    return api
+end
+
+function Crafting:OnInitialize()
+    self:GetApi()
+end
+
+function Crafting:GetApi()
+    self.api = self.api or defaultApi()
+    return self.api
+end
+
+function Crafting:SetApi(api)
+    self.api = api
+end
+
+function Crafting:Changed(reason)
+    if self.SendMessage then self:SendMessage(CHANGED_MESSAGE, reason) end
+end
+
+-- ---------------------------------------------------------------- cosa fare
+
+-- Le cose da craftare, in ordine: gli ordini ricevuti per primi, dal piu'
+-- vecchio (qualcuno aspetta), poi la lista. scope: "list", "orders", o la
+-- chiave di un ordine. Ogni voce: { kind = "order" | "list", recipeKey,
+-- remaining (craft), profession, orderKey | entry }.
+function Crafting:Targets(scope)
+    local out = {}
+    if scope ~= "list" then
+        local orders = {}
+        for _, order in ipairs(store():List("in", true)) do
+            if store().WORKING[order.status] and (scope == "orders" or scope == nil or scope == order.key) then
+                orders[#orders + 1] = order
+            end
+        end
+        table.sort(orders, function(a, b)
+            if (a.createdAt or 0) ~= (b.createdAt or 0) then return (a.createdAt or 0) < (b.createdAt or 0) end
+            return a.key < b.key
+        end)
+        for _, order in ipairs(orders) do
+            local seen = {}
+            for _, line in ipairs(order.lines) do
+                local remaining = store():Remaining(order, line.recipeKey)
+                if remaining > 0 and not seen[line.recipeKey] then
+                    seen[line.recipeKey] = true
+                    out[#out + 1] = { kind = "order", orderKey = order.key, recipeKey = line.recipeKey,
+                        remaining = remaining }
+                end
+            end
+        end
+    end
+    if scope == "list" or scope == nil then
+        for _, entry in ipairs(shopping():GetEntries()) do
+            out[#out + 1] = { kind = "list", entry = entry, recipeKey = entry.recipeKey,
+                profession = entry.profession, remaining = entry.qty }
+        end
+    end
+    return out
+end
+
+-- Cosa puo' fare il bottone adesso: { state, target, count, profession, label }.
+-- Il primo craft pronto vince; senza, il primo mestiere da aprire; senza
+-- nemmeno quello, cosa manca.
+function Crafting:Plan(scope)
+    local api = self:GetApi()
+    local targets = self:Targets(scope)
+    if #targets == 0 then return { state = Crafting.EMPTY } end
+    local open = api.OpenProfession()
+    local me = api.PlayerKey()
+    local toOpen, short, unknownSpell
+    for _, target in ipairs(targets) do
+        local info = api.RecipeInfo(target.recipeKey, target.profession)
+        local spellID = info and tonumber(info.spellID)
+        target.info, target.spellID = info, spellID
+        target.label = info and info.label or ("recipe " .. tostring(target.recipeKey))
+        if not spellID or spellID <= 0 then
+            unknownSpell = unknownSpell or target
+        else
+            local profession = target.profession or (info and info.professionName)
+            local known = api.KnownBy(target.recipeKey, me)
+            local mine = false
+            for _, name in ipairs(known) do
+                if not profession or name == profession then mine = true; profession = name end
+            end
+            target.profession = profession
+            if open and profession == open and api.Learned(spellID) then
+                local craftable = api.CraftableCount(spellID)
+                if craftable > 0 then
+                    return { state = Crafting.READY, target = target, count = math.min(target.remaining, craftable),
+                        profession = profession, label = target.label }
+                end
+                short = short or target
+            elseif mine and profession ~= open then
+                toOpen = toOpen or target
+            end
+        end
+    end
+    if toOpen then
+        return { state = Crafting.OPEN, target = toOpen, profession = toOpen.profession,
+            openSpell = api.OpenSpellName(toOpen.profession), label = toOpen.label }
+    end
+    if short then
+        return { state = Crafting.MATERIALS, target = short, profession = short.profession, label = short.label }
+    end
+    return { state = Crafting.NOTHING, target = unknownSpell or targets[1] }
+end
+
+-- Lancia il prossimo craft. Restituisce true e il piano, o false e il motivo:
+-- "combat", "casting", o lo stato del piano che non e' READY.
+function Crafting:CraftNext(scope)
+    local api = self:GetApi()
+    if api.InCombat() then return false, "combat" end
+    if api.IsCasting() then return false, "casting" end
+    local plan = self:Plan(scope)
+    if plan.state ~= Crafting.READY then return false, plan.state, plan end
+    local target = plan.target
+    self.session = { spellID = target.spellID, target = target, left = plan.count }
+    if target.info and target.info.directEnchant then
+        -- Un incantamento va su un oggetto: lo si sceglie nella finestra del
+        -- mestiere, e da li' lo si lancia. Il conto parte lo stesso.
+        self.session.left = 1
+        api.SelectRecipe(target.spellID)
+        self:Changed("select")
+        return true, "enchant", plan
+    end
+    local ok = pcall(api.Craft, target.spellID, plan.count)
+    if not ok then
+        self.session = nil
+        return false, "failed", plan
+    end
+    self:Changed("start")
+    return true, Crafting.READY, plan
+end
+
+-- ---------------------------------------------------------------- il conto
+
+local function stillListed(entry)
+    for _, candidate in ipairs(shopping():GetEntries()) do
+        if candidate == entry then return true end
+    end
+    return false
+end
+
+-- Un craft finito: a chi va.
+function Crafting:OnCrafted(spellID)
+    spellID = tonumber(spellID)
+    if not spellID then return end
+    local session = self.session
+    if session and session.spellID == spellID then
+        session.left = session.left - 1
+        if session.left <= 0 then self.session = nil end
+        local target = session.target
+        if target.kind == "order" then
+            if store():Remaining(store():GetOrder(target.orderKey), target.recipeKey) > 0 then
+                store():RecordCraft(target.orderKey, target.recipeKey, 1)
+                self:Changed("crafted")
+                return
+            end
+        elseif target.kind == "list" and stillListed(target.entry) then
+            shopping():SetQuantity(target.entry, target.entry.qty - 1)
+            self:Changed("crafted")
+            return
+        end
+    end
+    -- Lanciato da altrove, o oltre quanto chiesto: all'ordine che aspetta da
+    -- piu' tempo. Questo evento scatta per ogni spell del giocatore, anche in
+    -- combattimento: prima si guarda se e' la ricetta di un ordine, da una
+    -- tabella che si rifa' solo quando gli ordini cambiano.
+    if not self:OrderSpells()[spellID] then return end
+    for _, target in ipairs(self:Targets("orders")) do
+        local info = self:GetApi().RecipeInfo(target.recipeKey, nil)
+        if info and tonumber(info.spellID) == spellID then
+            store():RecordCraft(target.orderKey, target.recipeKey, 1)
+            self:Changed("crafted")
+            return
+        end
+    end
+end
+
+-- Gli spell delle ricette che gli ordini ricevuti aspettano ancora.
+function Crafting:OrderSpells()
+    if not self.orderSpells then
+        local set = {}
+        for _, target in ipairs(self:Targets("orders")) do
+            local info = self:GetApi().RecipeInfo(target.recipeKey, nil)
+            local id = info and tonumber(info.spellID)
+            if id then set[id] = true end
+        end
+        self.orderSpells = set
+    end
+    return self.orderSpells
+end
+
+function Crafting:OnOrdersChanged()
+    self.orderSpells = nil
+    self:Changed("orders")
+end
+
+function Crafting:EndSession(spellID)
+    if self.session and (spellID == nil or self.session.spellID == tonumber(spellID)) then
+        self.session = nil
+        self:Changed("stopped")
+    end
+end
+
+-- ---------------------------------------------------------------- consegna
+
+-- Cosa spedire per un ordine ricevuto: l'oggetto di ogni ricetta, per i craft
+-- ordinati e quanti pezzi ne fa uno (il minimo, se varia). nil e la ricetta se
+-- una non produce un oggetto: quella si consegna con uno scambio.
+function Crafting:DeliveryItems(order)
+    local items = {}
+    for _, line in ipairs(order.lines) do
+        local info = self:GetApi().RecipeInfo(line.recipeKey, nil)
+        local itemID = info and tonumber(info.createdItemID)
+        if not itemID or itemID <= 0 then return nil, line.recipeKey end
+        local each = math.max(1, tonumber(info.numCreated) or 1)
+        items[itemID] = (items[itemID] or 0) + line.qty * each
+    end
+    return items
+end
+
+-- Mette in coda la consegna, se nelle borse c'e' tutto. Restituisce true, o
+-- false e il motivo ("missing" con { itemID = quanti mancano }, "no-item", e
+-- quelli di OrderStore:Deliver).
+function Crafting:Deliver(orderKey)
+    local order = store():GetOrder(orderKey)
+    if not order then return false, "no-order" end
+    local items, recipeKey = self:DeliveryItems(order)
+    if not items then return false, "no-item", recipeKey end
+    local missing = {}
+    for itemID, need in pairs(items) do
+        local have = self:GetApi().BagCount(itemID)
+        if have < need then missing[itemID] = need - have end
+    end
+    if next(missing) then return false, "missing", missing end
+    return store():Deliver(orderKey, items)
+end
+
+-- ---------------------------------------------------------------- eventi
+
+function Crafting:OnEnable()
+    self:RegisterEvent("UNIT_SPELLCAST_SUCCEEDED", "OnSpellSucceeded")
+    for _, event in ipairs({ "UNIT_SPELLCAST_INTERRUPTED", "UNIT_SPELLCAST_FAILED", "UNIT_SPELLCAST_FAILED_QUIET" }) do
+        pcall(self.RegisterEvent, self, event, "OnSpellStopped")
+    end
+    for _, event in ipairs({ "TRADE_SKILL_SHOW", "TRADE_SKILL_LIST_UPDATE", "BAG_UPDATE_DELAYED" }) do
+        pcall(self.RegisterEvent, self, event, "OnTradeSkillChanged")
+    end
+    pcall(self.RegisterEvent, self, "TRADE_SKILL_CLOSE", "OnTradeSkillClosed")
+    if self.RegisterMessage then
+        self:RegisterMessage(Addon.OrderStore.CHANGED_MESSAGE, "OnOrdersChanged")
+        self:RegisterMessage(Addon.ShoppingList.CHANGED_MESSAGE or "RR_SHOPPING_LIST_CHANGED", "OnTradeSkillChanged")
+    end
+end
+
+function Crafting:OnSpellSucceeded(_, unit, _, spellID)
+    if unit ~= "player" then return end
+    self:OnCrafted(spellID)
+end
+
+function Crafting:OnSpellStopped(_, unit, _, spellID)
+    if unit ~= "player" then return end
+    -- Un incantamento scelto e non ancora lanciato non si ferma qui: lo si
+    -- lancia dalla finestra del mestiere, magari dopo un primo tentativo fallito.
+    local session = self.session
+    if session and session.target and session.target.info and session.target.info.directEnchant then return end
+    self:EndSession(spellID)
+end
+
+function Crafting:OnTradeSkillChanged()
+    self:Changed("trade-skill")
+end
+
+function Crafting:OnTradeSkillClosed()
+    self:EndSession(nil)
+    self:Changed("trade-skill")
+end

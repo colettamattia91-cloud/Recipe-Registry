@@ -7,7 +7,8 @@ local OrderDialog = Addon:NewModule("OrderDialog", "AceEvent-3.0")
 Addon.OrderDialog = OrderDialog
 
 local Style = Addon.Style
-local WIDTH, HEIGHT = 540, 450
+local WIDTH, HEIGHT = 540, 476
+local SHIFT = 26          -- la riga "Deliver to" sotto quella dell'artigiano
 local ROW_HEIGHT = 20
 local LINE_ROWS = 4
 local MATERIAL_ROWS = 9
@@ -19,6 +20,7 @@ local REASONS = {
     ["too-many-lines"] = "Too many recipes for one order: split it in two.",
     ["too-long"] = "This order does not fit in a mail: split it in two.",
     ["no-id"] = "Could not create the order.",
+    ["invalid-recipient"] = "That character can't receive this order.",
 }
 
 local function shopping() return Addon.ShoppingList end
@@ -88,6 +90,26 @@ local function requestable(lines)
     return true
 end
 
+-- Una ricetta che non produce un oggetto (un incantamento) non viaggia per
+-- posta: si consegna di persona, con uno scambio.
+local function needsTrade(lines)
+    local d = data()
+    if not (d and d.GetRecipeDisplayInfo) then return false end
+    for _, line in ipairs(lines) do
+        local ok, info = pcall(d.GetRecipeDisplayInfo, d, line.recipeKey, line.profession)
+        if ok and info and (not info.createdItemID or info.directEnchant) then return true, line end
+    end
+    return false
+end
+
+-- Gli altri miei personaggi a cui puo' andare il risultato: quelli dello
+-- stesso reame e fazione che hanno aperto il gioco con l'addon.
+local function alts()
+    local realm = _G.GetRealmName and _G.GetRealmName() or ""
+    local faction = _G.UnitFactionGroup and _G.UnitFactionGroup("player") or ""
+    return Addon.OrderStore:Alts(playerKey(), realm, faction)
+end
+
 -- ---------------------------------------------------------------- il conto
 
 local function requestItemData(itemID)
@@ -147,7 +169,7 @@ function OrderDialog:Open(spec)
         Addon:Print("Nobody in the registry can craft that.")
         return false
     end
-    self.state = { lines = lines, crafter = crafter, supply = {} }
+    self.state = { lines = lines, crafter = crafter, supply = {}, recipient = nil, trade = false }
     local f = self:CreateFrame()
     f.status:SetText("")
     f:Show()
@@ -287,10 +309,27 @@ function OrderDialog:CreateFrame()
     f.crafterOnline = f:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
     f.crafterOnline:SetPoint("LEFT", f.crafterButton, "RIGHT", 8, 0)
 
+    local deliverLabel = f:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+    deliverLabel:SetPoint("TOPLEFT", 14, -56 - SHIFT)
+    deliverLabel:SetText("Deliver to")
+    f.recipientButton = Style.CreateButton(f, "", 160, 22)
+    f.recipientButton:SetPoint("LEFT", f.crafterButton, "LEFT", 0, -SHIFT)
+    f.recipientButton:SetScript("OnClick", function(self) OrderDialog:ShowRecipientMenu(self) end)
+    Style.Tooltip(f.recipientButton, "Who gets the result",
+        "You, or another of your characters on this realm. A character shows up here once it has logged in with the addon.")
+    f.tradeCheck = Style.CreateCheck(f, "In person, with a trade", function(check)
+        OrderDialog.state.trade = check:GetChecked() and true or false
+        OrderDialog:Refresh()
+    end)
+    f.tradeCheck:SetPoint("LEFT", f.recipientButton, "RIGHT", 12, 0)
+    Style.Tooltip(f.tradeCheck, "Delivery in person",
+        "The crafter hands the result over in a trade instead of mailing it. Enchantments always go this way: "
+        .. "they go on your item, in the trade window.")
+
     local recipesHeader = f:CreateFontString(nil, "OVERLAY", "GameFontNormal")
-    recipesHeader:SetPoint("TOPLEFT", 14, -88)
+    recipesHeader:SetPoint("TOPLEFT", 14, -88 - SHIFT)
     recipesHeader:SetText("Recipes")
-    local linesPanel = panel(f, -106, LINE_ROWS * ROW_HEIGHT + 8)
+    local linesPanel = panel(f, -106 - SHIFT, LINE_ROWS * ROW_HEIGHT + 8)
     f.lineRows = {}
     for i = 1, LINE_ROWS do
         local row = createLineRow(linesPanel, i)
@@ -300,7 +339,7 @@ function OrderDialog:CreateFrame()
         f.lineRows[i] = row
     end
 
-    local materialsTop = -106 - (LINE_ROWS * ROW_HEIGHT + 8) - 10
+    local materialsTop = -106 - SHIFT - (LINE_ROWS * ROW_HEIGHT + 8) - 10
     local materialsHeader = f:CreateFontString(nil, "OVERLAY", "GameFontNormal")
     materialsHeader:SetPoint("TOPLEFT", 14, materialsTop)
     materialsHeader:SetText("Materials")
@@ -353,6 +392,27 @@ function OrderDialog:ShowCrafterMenu(anchor)
     Style.ShowMenu(anchor, items, 240)
 end
 
+function OrderDialog:ShowRecipientMenu(anchor)
+    local items = {
+        { text = "Me (" .. tostring(playerKey()) .. ")", func = function()
+            self.state.recipient = nil
+            self:Refresh()
+        end },
+    }
+    for _, key in ipairs(alts()) do
+        if key ~= self.state.crafter then
+            items[#items + 1] = { text = key, func = function()
+                self.state.recipient = key
+                self:Refresh()
+            end }
+        end
+    end
+    if #items == 1 then
+        items[2] = { text = "Your other characters show up here", disabled = true }
+    end
+    Style.ShowMenu(anchor, items, 200)
+end
+
 -- ---------------------------------------------------------------- disegno
 
 function OrderDialog:Refresh()
@@ -364,6 +424,18 @@ function OrderDialog:Refresh()
         if crafter.memberKey == state.crafter then online = crafter.online end
     end
     f.crafterOnline:SetText(online and Style.ColorText("online", Style.GOOD) or "offline")
+
+    local forced = needsTrade(state.lines)
+    local trade = forced or state.trade
+    f.tradeCheck:SetChecked(trade)
+    if forced then f.tradeCheck:Disable() else f.tradeCheck:Enable() end
+    if trade then
+        f.recipientButton:SetText("You, in the trade")
+        f.recipientButton:Disable()
+    else
+        f.recipientButton:SetText(state.recipient or ("Me (" .. tostring(playerKey()) .. ")"))
+        f.recipientButton:Enable()
+    end
 
     for i, row in ipairs(f.lineRows) do
         local line = state.lines[i]
@@ -457,9 +529,12 @@ function OrderDialog:OnQueue()
     end
     local lines = {}
     for i, line in ipairs(state.lines) do lines[i] = { recipeKey = line.recipeKey, qty = line.qty } end
+    local trade = state.trade or needsTrade(state.lines)
     local order, reason = Addon.OrderStore:CreateOutgoing({
         crafter = state.crafter, lines = lines, materials = send,
         crafterSupplies = supplies,
+        mode = trade and "trade" or "mail",
+        recipient = not trade and state.recipient or nil,
     })
     if not order then
         self.frame.status:SetText(Style.ColorText(REASONS[reason] or tostring(reason), Style.BAD))

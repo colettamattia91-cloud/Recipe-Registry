@@ -78,6 +78,10 @@ function Compose.Build(order, job, batch, of, items, names)
         batch = batch or 0, of = of or 0, items = items or {},
         crafterSupplies = supplies,
     }
+    if kind == Codec.KIND_REQUEST or kind == Codec.KIND_MATERIALS then
+        spec.recipient = order.recipient
+        spec.mode = order.mode
+    end
     local text = {}
     local hi = format("Hi %s,", greetingName(job.to))
 
@@ -95,7 +99,11 @@ function Compose.Build(order, job, batch, of, items, names)
                 text[#text + 1] = "You provide all the materials."
             end
         end
-        text[#text + 1] = format("Please send the result to %s. Thanks!", tostring(order.requester))
+        if order.mode == "trade" then
+            text[#text + 1] = "Let's trade the result in person. Thanks!"
+        else
+            text[#text + 1] = format("Please send the result to %s. Thanks!", tostring(order.recipient or order.requester))
+        end
     elseif kind == Codec.KIND_DELIVERY then
         text[#text + 1] = hi
         text[#text + 1] = format("here is your order: %s.", linesText(lines, recipeName))

@@ -72,6 +72,9 @@ local function incomingStatusText(order)
     if order.warning and isWorking(order) then
         return label .. ": a mail held items it did not promise", Style.BAD
     end
+    if order.delivering and isWorking(order) and hasUnsentJob(order) then
+        return label .. ": the delivery leaves from the next mailbox you open"
+    end
     if order.status == "received" then
         local of, seen = tonumber(order.of) or 0, 0
         for n = 1, of do
@@ -83,7 +86,22 @@ local function incomingStatusText(order)
     if order.status == "refused" and hasUnsentJob(order) then
         return label .. ": it goes back from the next mailbox you open"
     end
+    if order.status == "crafting" then
+        local done, total = 0, 0
+        for _, line in ipairs(order.lines) do
+            total = total + line.qty
+            done = done + (line.qty - store():Remaining(order, line.recipeKey))
+        end
+        return string.format("%s: %d of %d crafted", label, math.max(0, done), total)
+    end
     return label
+end
+
+-- Come arriva il risultato, se non e' la busta a chi ha ordinato.
+local function deliveryText(order)
+    if order.mode == "trade" then return "in person, with a trade" end
+    if order.recipient then return "by mail to " .. order.recipient end
+    return nil
 end
 
 -- Lo stato, e quanto e' avanzata la spedizione: "Waiting to be sent: 1 of 2
@@ -137,18 +155,36 @@ function OrdersFrame:ActionsFor(order)
     end
 
     local working = isWorking(order)
+    local refuse = { text = "Refuse", width = 64, confirm = true,
+        tooltip = "Mails back what arrived, with a line saying you can't craft it. Take the materials from the mailbox first: they leave from your bags.",
+        func = function() S:Refuse(order.key) end }
+    local handOver = { text = "Handed over", width = 86,
+        tooltip = "You gave it in a trade: the order is done on your side.",
+        func = function() S:HandOver(order.key) end }
     if order.warning and working then
+        -- Prima si decide cosa fare di quello che e' arrivato in piu'.
         actions[#actions + 1] = { text = "Accept", width = 64,
             tooltip = "Go ahead with what arrived. The tooltip of the row says what was extra.",
             func = function() S:AcceptMaterials(order.key) end }
-    end
-    if working then
-        actions[#actions + 1] = { text = "Refuse", width = 64, confirm = true,
-            tooltip = "Mails back what arrived, with a line saying you can't craft it. Take the materials from the mailbox first: they leave from your bags.",
-            func = function() S:Refuse(order.key) end }
-        actions[#actions + 1] = { text = "Done", width = 56,
-            tooltip = "Mark it done yourself, for example after handing it over with a trade.",
-            func = function() S:Close(order.key, "Marked as done") end }
+        actions[#actions + 1] = refuse
+    elseif working then
+        local allCrafted = S:AllCrafted(order)
+        if not allCrafted then
+            actions[#actions + 1] = { text = "Craft", width = 56,
+                tooltip = "Starts the next craft of this order you have the materials for. The profession must be open: "
+                    .. "the Craft next button at the bottom opens it.",
+                func = function() OrdersFrame:CraftFor(order) end }
+        end
+        if order.mode == "trade" then
+            actions[#actions + 1] = handOver
+        else
+            actions[#actions + 1] = { text = "Deliver", width = 64,
+                tooltip = string.format("Queues a mail with what was ordered to %s. It leaves from the next mailbox you open, "
+                    .. "from your bags.", tostring(order.recipient or order.requester)),
+                func = function() OrdersFrame:Deliver(order) end }
+            if allCrafted then actions[#actions + 1] = handOver end
+        end
+        actions[#actions + 1] = refuse
     elseif order.status == "returned" or order.status == "shipped" then
         actions[#actions + 1] = { text = "Close", width = 64, func = function() S:Close(order.key) end }
     end
@@ -239,9 +275,58 @@ function OrdersFrame:CreateFrame()
 
     f.footer = f:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
     f.footer:SetPoint("BOTTOMLEFT", 14, 16)
-    f.footer:SetPoint("RIGHT", f, "RIGHT", -14, 0)
+    f.footer:SetPoint("RIGHT", f, "RIGHT", -224, 0)
     f.footer:SetJustifyH("LEFT")
+    if f.footer.SetWordWrap then f.footer:SetWordWrap(false) end
+
+    -- Il craft degli ordini ricevuti, dal piu' vecchio; solo nella loro scheda.
+    f.craftButton = Addon.CraftButton.Create(f, "orders", 200, function(text, color)
+        OrdersFrame:SetMessage(text, color)
+    end)
+    f.craftButton:SetPoint("BOTTOMRIGHT", -12, 10)
     return f
+end
+
+local MESSAGE_SECONDS = 8
+
+-- Un esito da leggere al posto della riga in fondo, per qualche secondo.
+function OrdersFrame:SetMessage(text, color)
+    self.message = text and { text = text, color = color, at = (_G.GetTime and _G.GetTime()) or os.time() } or nil
+    if self.messageTimer then self:CancelTimer(self.messageTimer, true) end
+    self.messageTimer = self.ScheduleTimer and self:ScheduleTimer(function()
+        self.messageTimer = nil
+        self.message = nil
+        self:Refresh()
+    end, MESSAGE_SECONDS) or nil
+    self:Refresh()
+end
+
+function OrdersFrame:CraftFor(order)
+    local ok, reason, plan = Addon.Crafting:CraftNext(order.key)
+    self:SetMessage(Addon.CraftButton.Describe(ok, reason, plan))
+end
+
+function OrdersFrame:Deliver(order)
+    local ok, reason, detail = Addon.Crafting:Deliver(order.key)
+    if ok then
+        self:SetMessage("Delivery queued: it leaves from your bags at the next mailbox you open.")
+        if Addon.MailSend and Addon.MailSend:IsMailboxOpen() and Addon.OrdersMailWindow then
+            Addon.OrdersMailWindow:Show()
+        end
+        return
+    end
+    if reason == "missing" then
+        local parts = {}
+        for itemID, count in pairs(detail) do parts[#parts + 1] = string.format("%dx %s", count, itemName(itemID)) end
+        table.sort(parts)
+        self:SetMessage("Not in your bags yet: " .. table.concat(parts, ", ") .. ".", Style.BAD)
+    elseif reason == "no-item" then
+        self:SetMessage(string.format("%s makes no item to mail: hand it over with a trade.", recipeLabel(detail)), Style.BAD)
+    elseif reason == "queued" then
+        self:SetMessage("The delivery is already waiting for a mailbox.")
+    else
+        self:SetMessage("This order can't be delivered now.", Style.BAD)
+    end
 end
 
 -- side: "out" o "in"; senza, resta la scheda di prima.
@@ -298,6 +383,7 @@ function OrdersFrame:Refresh()
         f.rows[i] = row
         row.order = order
         local who = side == States.OUT and order.crafter or order.requester
+        if order.recipient then who = string.format("%s (for %s)", tostring(who), order.recipient) end
         row.title:SetText(string.format("%s  %s  %s", tostring(who), Style.ColorText("·", Style.MUTED), linesText(order)))
         local text, override = statusText(order)
         local color = override or (STATUS_COLOR[order.side] or {})[order.status] or Style.MUTED
@@ -336,8 +422,14 @@ function OrdersFrame:Refresh()
         f.empty:Hide()
     end
 
+    if f.craftButton then
+        if side == States.IN then f.craftButton:Show() else f.craftButton:Hide() end
+        Addon.CraftButton.Update(f.craftButton)
+    end
     local pending = #store():PendingJobs()
-    if pending > 0 then
+    if self.message then
+        f.footer:SetText(self.message.color and Style.ColorText(self.message.text, self.message.color) or self.message.text)
+    elseif pending > 0 then
         f.footer:SetText(string.format("%d to send: open a mailbox and click Send.", pending))
     else
         f.footer:SetText(Style.ColorText("Nothing waiting to be sent.", Style.MUTED))
@@ -350,6 +442,16 @@ function OrdersFrame:ShowOrderTooltip(row)
     GameTooltip:SetOwner(row, "ANCHOR_CURSOR")
     GameTooltip:AddLine(string.format("Order %s", order.id))
     GameTooltip:AddLine(linesText(order), 1, 1, 1, true)
+    local delivery = deliveryText(order)
+    if delivery then GameTooltip:AddLine("Delivery: " .. delivery, 0.85, 0.85, 0.85, true) end
+    if order.side == States.IN and next(order.crafted or {}) then
+        local made = {}
+        for _, line in ipairs(order.lines) do
+            made[#made + 1] = string.format("%d of %d %s", line.qty - store():Remaining(order, line.recipeKey),
+                line.qty, recipeLabel(line.recipeKey))
+        end
+        GameTooltip:AddLine("Crafted: " .. table.concat(made, ", "), 0.85, 0.85, 0.85, true)
+    end
     local supplies = {}
     for itemID in pairs(order.crafterSupplies or {}) do
         supplies[#supplies + 1] = itemName(itemID)

@@ -1,0 +1,343 @@
+-- La fase 3 degli ordini, la parte senza gioco: il marcatore che dice a chi va
+-- il risultato e come, il conto dei craft, la consegna, e il bottone "Craft
+-- next" (Orders/Crafting.lua) contro un C_TradeSkillUI finto.
+--
+-- La forma del finto viene da TradeSkillUIDocumentation di Forever (build
+-- 71542) e da come TSM 4.15.14 lancia i craft su Forever (CraftRecipe con
+-- spell e numero di volte, conto da UNIT_SPELLCAST_SUCCEEDED).
+
+local fails = 0
+local function t(label, got, want)
+  local ok = (got == want)
+  if not ok then fails = fails + 1 end
+  print(string.format("%-4s %-62s %s", ok and "ok" or "FAIL", label, tostring(got)))
+end
+
+local RECIPES = {
+  -- Major Healing Potion: un pezzo a craft
+  [13446] = { label = "Major Healing Potion", spellID = 17556, createdItemID = 13446, numCreated = 1,
+    professionName = "Alchemy" },
+  -- un oggetto che ne fa cinque a craft
+  [15997] = { label = "Thorium Shells", spellID = 19800, createdItemID = 15997, numCreated = 5,
+    professionName = "Engineering" },
+  -- un incantamento: niente oggetto
+  [-20015] = { label = "Enchant Cloak - Superior Defense", spellID = 20015, professionName = "Enchanting",
+    directEnchant = true },
+  -- una ricetta di cui il registro non sa lo spell
+  [424242] = { label = "Mystery", createdItemID = 424242, numCreated = 1, professionName = "Alchemy" },
+}
+
+local function freshAddon()
+  _G.RecipeRegistry = {
+    NewModule = function()
+      return { RegisterEvent = function() end, RegisterMessage = function() end, SendMessage = function() end }
+    end,
+    Data = { GetPlayerKey = function() return "Tizio Rossi" end },
+  }
+  _G.RecipeRegistryOrdersDB = nil
+  dofile("Orders/MailCodec.lua")
+  dofile("Orders/OrderStates.lua")
+  dofile("Orders/MailPlan.lua")
+  dofile("Orders/OrderStore.lua")
+  local Addon = _G.RecipeRegistry
+  -- la lista della spesa, ridotta a quello che il bottone usa
+  local entries = {}
+  Addon.ShoppingList = {
+    CHANGED_MESSAGE = "RR_SHOPPING_LIST_CHANGED",
+    GetEntries = function() return entries end,
+    SetQuantity = function(self, entry, qty)
+      if qty <= 0 then
+        for i = #entries, 1, -1 do if entries[i] == entry then table.remove(entries, i) end end
+      else
+        entry.qty = qty
+      end
+      return true
+    end,
+  }
+  dofile("Orders/Crafting.lua")
+  Addon.OrderStore:OnInitialize()
+  return Addon, entries
+end
+
+-- Il gioco finto: cosa e' aperto, cosa si sa, quanto basta.
+local function fakeApi()
+  local game = { open = nil, learned = {}, craftable = {}, crafted = {}, selected = nil, combat = false,
+    casting = false, known = {}, bags = {} }
+  local api = {}
+  function api.OpenProfession() return game.open end
+  function api.Learned(spellID) return game.learned[spellID] == true end
+  function api.CraftableCount(spellID) return game.craftable[spellID] or 0 end
+  function api.Craft(spellID, count) game.crafted[#game.crafted + 1] = { spellID = spellID, count = count } end
+  function api.SelectRecipe(spellID) game.selected = spellID end
+  function api.IsCasting() return game.casting end
+  function api.InCombat() return game.combat end
+  function api.PlayerKey() return "Tizio Rossi" end
+  function api.KnownBy(recipeKey) return game.known[recipeKey] or {} end
+  function api.RecipeInfo(recipeKey) return RECIPES[recipeKey] end
+  function api.OpenSpellName(profession) return ({ Alchemy = "Alchemy", Engineering = "Engineering",
+    Mining = "Smelting", Enchanting = "Enchanting" })[profession] end
+  function api.BagCount(itemID) return game.bags[itemID] or 0 end
+  return game, api
+end
+
+local Addon, entries = freshAddon()
+local Codec, Store = Addon.OrdersMailCodec, Addon.OrderStore
+
+print("== il marcatore: a chi va, e come ==")
+local line = Codec.Encode({ orderId = "ab12", kind = "req", lines = { { recipeKey = 13446, qty = 2 } },
+  recipient = "Caio Alt", mode = "trade" })
+local m = Codec.Decode(line)
+t("il destinatario si rilegge, con lo spazio", m and m.recipient, "Caio Alt")
+t("di persona", m and m.mode, "trade")
+m = Codec.Decode(Codec.Encode({ orderId = "ab12", kind = "req", lines = { { recipeKey = 13446, qty = 2 } } }))
+t("senza campi: per posta", m and m.mode, "mail")
+t("senza campi: a chi ordina", m and m.recipient, nil)
+t("un nome col punto e virgola non si scrive", (Codec.Encode({ orderId = "ab12", kind = "req",
+  lines = { { recipeKey = 1, qty = 1 } }, recipient = "Caio;k=ret" })), nil)
+t("un nome con la barra non si scrive", (Codec.Encode({ orderId = "ab12", kind = "req",
+  lines = { { recipeKey = 1, qty = 1 } }, recipient = "Caio|r" })), nil)
+local old = "RR1;o=ab12;k=req;r=13446x2;b=0/0;i="
+old = old .. ";h=" .. (Codec.Encode({ orderId = "ab12", kind = "req", lines = { { recipeKey = 13446, qty = 2 } } })):match("h=(%x+)$")
+t("un marcatore della fase 2 si legge ancora", Codec.Decode(old) ~= nil, true)
+
+print("\n== l'ordine: destinatario e modo ==")
+local order, why = Store:CreateOutgoing({ crafter = "Caio Bianchi", lines = { { recipeKey = 13446, qty = 2 } },
+  recipient = "Tizio Alt" })
+t("all'alt", order and order.recipient, "Tizio Alt")
+t("per posta", order and order.mode, "mail")
+order = Store:CreateOutgoing({ crafter = "Caio Bianchi", lines = { { recipeKey = 13446, qty = 2 } },
+  recipient = "Tizio Rossi" })
+t("a me stesso: nessun destinatario", order and order.recipient, nil)
+order, why = Store:CreateOutgoing({ crafter = "Caio Bianchi", lines = { { recipeKey = 13446, qty = 2 } },
+  recipient = "Caio Bianchi" })
+t("all'artigiano: no", why, "invalid-recipient")
+order, why = Store:CreateOutgoing({ crafter = "Caio Bianchi", lines = { { recipeKey = 13446, qty = 2 } },
+  recipient = "A;b" })
+t("un nome rotto: no", why, "invalid-recipient")
+order = Store:CreateOutgoing({ crafter = "Caio Bianchi", lines = { { recipeKey = -20015, qty = 1 } }, mode = "trade" })
+t("di persona", order and order.mode, "trade")
+
+print("\n== i personaggi dell'account ==")
+Store:NoteCharacter("Tizio Rossi", "Forever", "Alliance")
+Store:NoteCharacter("Tizio Alt", "Forever", "Alliance")
+Store:NoteCharacter("Tizio Orco", "Forever", "Horde")
+Store:NoteCharacter("Tizio Lontano", "Altrove", "Alliance")
+Store:NoteCharacter("Rotto;nome", "Forever", "Alliance")
+local alts = Store:Alts("Tizio Rossi", "Forever", "Alliance")
+t("solo l'alt dello stesso reame e fazione", table.concat(alts, ","), "Tizio Alt")
+_G.RecipeRegistryOrdersDB.characters["Bad|name"] = { realm = "Forever", faction = "Alliance" }
+Store:Load()
+t("un nome rotto salvato si scarta", Store.db.characters["Bad|name"], nil)
+t("gli altri restano", Store.db.characters["Tizio Alt"] ~= nil, true)
+
+-- Un ordine ricevuto, come lo crea la cassetta.
+local function receive(id, lines, extra)
+  local spec = { orderId = id, kind = "req", lines = lines }
+  for k, v in pairs(extra or {}) do spec[k] = v end
+  local result = Store:RecordMail({ sender = "Caio Bianchi", marker = Codec.Decode(Codec.Encode(spec)), attachments = {} })
+  return result and result.order
+end
+
+print("\n== il conto dei craft ==")
+local inc = receive("cr01", { { recipeKey = 13446, qty = 3 }, { recipeKey = 15997, qty = 2 } }, { recipient = "Caio Alt" })
+t("ricevuto con il destinatario", inc.recipient, "Caio Alt")
+t("mancano 3", Store:Remaining(inc, 13446), 3)
+t("un craft", Store:RecordCraft(inc.key, 13446, 1), true)
+t("in lavorazione", inc.status, "crafting")
+t("ne mancano 2", Store:Remaining(inc, 13446), 2)
+local before = #inc.history
+Store:RecordCraft(inc.key, 13446, 1)
+t("un pezzo non scrive la storia", #inc.history, before)
+Store:RecordCraft(inc.key, 13446, 1)
+t("la ricetta finita si'", inc.history[#inc.history].what, "One recipe crafted")
+t("non tutto", Store:AllCrafted(inc), false)
+Store:RecordCraft(inc.key, 15997, 2)
+t("tutto", Store:AllCrafted(inc), true)
+t("e lo scrive", inc.history[#inc.history].what, "Everything crafted")
+t("oltre il chiesto: resta zero", Store:Remaining(inc, 15997), 0)
+t("un ordine mio non si conta", Store:RecordCraft("out:nope", 13446, 1), false)
+local refusedOrder = receive("cr09", { { recipeKey = 13446, qty = 1 } })
+Store:Refuse(refusedOrder.key)
+t("un ordine rifiutato non si conta", Store:RecordCraft(refusedOrder.key, 13446, 1), false)
+
+print("\n== la consegna ==")
+t("in coda all'alt", Store:Deliver(inc.key, { [13446] = 3, [15997] = 10 }), true)
+local job = Store:JobsFor(inc.key)[1]
+t("tipo", job and job.kind, "dlv")
+t("all'alt", job and job.to, "Caio Alt")
+local ok
+ok, why = Store:Deliver(inc.key, { [13446] = 3 })
+t("due volte no", why, "queued")
+Store:MarkSent(job, nil)
+t("partita: spedito", inc.status, "shipped")
+ok, why = Store:Deliver(inc.key, { [13446] = 3 })
+t("spedito non si rispedisce", why, "not-allowed")
+local direct = receive("cr02", { { recipeKey = 13446, qty = 1 } })
+t("da ricevuto si spedisce anche senza craft visti", Store:Deliver(direct.key, { [13446] = 1 }), true)
+t("a chi ha ordinato", Store:JobsFor(direct.key)[1].to, "Caio Bianchi")
+ok, why = Store:Deliver(direct.key, {})
+t("niente da spedire: no", why == "nothing" or why == "queued", true)
+local trade = receive("cr03", { { recipeKey = -20015, qty = 1 } }, { mode = "trade" })
+ok, why = Store:Deliver(trade.key, { [1] = 1 })
+t("di persona: niente posta", why, "trade")
+t("consegnato a mano", Store:HandOver(trade.key), true)
+t("spedito", trade.status, "shipped")
+
+-- ------------------------------------------------------------ il bottone
+
+local function freshCrafting()
+  Addon, entries = freshAddon()
+  Store = Addon.OrderStore
+  local game, api = fakeApi()
+  Addon.Crafting:SetApi(api)
+  return Addon.Crafting, game
+end
+
+print("\n== cosa fare: prima gli ordini, dal piu' vecchio ==")
+local C, game = freshCrafting()
+entries[1] = { recipeKey = 15997, qty = 4 }
+local first = receive("od01", { { recipeKey = 13446, qty = 2 } })
+first.createdAt = 100
+local second = receive("od02", { { recipeKey = 13446, qty = 5 } })
+second.createdAt = 200
+local targets = C:Targets(nil)
+t("tre cose da fare", #targets, 3)
+t("prima l'ordine vecchio", targets[1].orderKey, first.key)
+t("poi il nuovo", targets[2].orderKey, second.key)
+t("poi la lista", targets[3].kind, "list")
+t("solo la lista", #C:Targets("list"), 1)
+t("solo gli ordini", #C:Targets("orders"), 2)
+t("un ordine solo", C:Targets(second.key)[1].orderKey, second.key)
+
+print("\n== il piano ==")
+local plan = C:Plan("list")
+t("nessuno sa fare niente", plan.state, "nothing")
+game.known[15997] = { "Engineering" }
+plan = C:Plan("list")
+t("so farlo, mestiere chiuso: aprirlo", plan.state, "open")
+t("quale", plan.profession, "Engineering")
+t("con lo spell del mestiere", plan.openSpell, "Engineering")
+game.open = "Alchemy"
+t("aperto un altro: aprire il giusto", C:Plan("list").state, "open")
+game.open = "Engineering"
+game.learned[19800] = true
+t("aperto, niente materiali", C:Plan("list").state, "materials")
+game.craftable[19800] = 10
+plan = C:Plan("list")
+t("pronto", plan.state, "ready")
+t("quanti: quelli in lista", plan.count, 4)
+game.craftable[19800] = 3
+t("quanti: quelli che bastano", C:Plan("list").count, 3)
+t("lista vuota: niente", C:Plan("orders").state ~= "empty", true)
+entries[1] = nil
+t("lista vuota", C:Plan("list").state, "empty")
+entries[1] = { recipeKey = 424242, qty = 1 }
+game.known[424242] = { "Alchemy" }
+t("spell sconosciuto: niente", C:Plan("list").state, "nothing")
+entries[1] = nil
+
+print("\n== il primo pronto vince ==")
+game.known[13446] = { "Alchemy" }
+game.open = "Alchemy"
+game.learned[17556] = true
+game.craftable[17556] = 20
+entries[1] = { recipeKey = 15997, qty = 4 }
+plan = C:Plan(nil)
+t("l'ordine vecchio", plan.target.orderKey, first.key)
+t("i suoi due", plan.count, 2)
+
+print("\n== il clic ==")
+game.combat = true
+local started, reason = C:CraftNext(nil)
+t("in combattimento no", reason, "combat")
+game.combat = false
+game.casting = true
+started, reason = C:CraftNext(nil)
+t("mentre si lancia no", reason, "casting")
+game.casting = false
+started, reason, plan = C:CraftNext(nil)
+t("parte", started, true)
+t("CraftRecipe con lo spell", game.crafted[1] and game.crafted[1].spellID, 17556)
+t("e quante volte", game.crafted[1] and game.crafted[1].count, 2)
+
+print("\n== il conto dei craft lanciati da qui ==")
+C:OnSpellSucceeded("UNIT_SPELLCAST_SUCCEEDED", "player", "guid", 17556)
+t("al primo ordine", Store:Remaining(first, 13446), 1)
+t("non al secondo", Store:Remaining(second, 13446), 5)
+C:OnSpellSucceeded("UNIT_SPELLCAST_SUCCEEDED", "target", "guid", 17556)
+t("un altro unit non conta", Store:Remaining(first, 13446), 1)
+C:OnSpellSucceeded("UNIT_SPELLCAST_SUCCEEDED", "player", "guid", 17556)
+t("finito il primo", Store:Remaining(first, 13446), 0)
+t("sessione chiusa", C.session, nil)
+C:OnSpellSucceeded("UNIT_SPELLCAST_SUCCEEDED", "player", "guid", 17556)
+t("lanciato da Blizzard: all'ordine che aspetta", Store:Remaining(second, 13446), 4)
+
+print("\n== un ordine arrivato dopo il primo craft ==")
+C, game = freshCrafting()
+C:OnSpellSucceeded("UNIT_SPELLCAST_SUCCEEDED", "player", "guid", 17556)
+t("nessun ordine: niente", next(C:OrderSpells()), nil)
+local late = receive("lt01", { { recipeKey = 13446, qty = 2 } })
+C:OnOrdersChanged()                         -- il messaggio di OrderStore
+C:OnSpellSucceeded("UNIT_SPELLCAST_SUCCEEDED", "player", "guid", 17556)
+t("contato", Store:Remaining(late, 13446), 1)
+C:OnSpellSucceeded("UNIT_SPELLCAST_SUCCEEDED", "player", "guid", 999)
+t("uno spell qualunque non tocca niente", Store:Remaining(late, 13446), 1)
+
+print("\n== la lista si scala solo dal bottone ==")
+C, game = freshCrafting()
+game.known[15997] = { "Engineering" }
+game.open, game.learned[19800], game.craftable[19800] = "Engineering", true, 10
+entries[1] = { recipeKey = 15997, qty = 2 }
+C:OnSpellSucceeded("UNIT_SPELLCAST_SUCCEEDED", "player", "guid", 19800)
+t("craft da Blizzard: la lista resta", entries[1] and entries[1].qty, 2)
+C:CraftNext("list")
+C:OnSpellSucceeded("UNIT_SPELLCAST_SUCCEEDED", "player", "guid", 19800)
+t("dal bottone: scende", entries[1] and entries[1].qty, 1)
+C:OnSpellSucceeded("UNIT_SPELLCAST_SUCCEEDED", "player", "guid", 19800)
+t("a zero esce dalla lista", #entries, 0)
+
+print("\n== interrotto ==")
+entries[1] = { recipeKey = 15997, qty = 5 }
+C:CraftNext("list")
+C:OnSpellStopped("UNIT_SPELLCAST_INTERRUPTED", "player", "guid", 19800)
+t("la sessione si chiude", C.session, nil)
+C:OnSpellSucceeded("UNIT_SPELLCAST_SUCCEEDED", "player", "guid", 19800)
+t("e il craft dopo non scala la lista", entries[1].qty, 5)
+C:CraftNext("list")
+C:OnTradeSkillClosed()
+t("chiuso il mestiere: chiusa", C.session, nil)
+
+print("\n== un incantamento si sceglie, non si lancia ==")
+C, game = freshCrafting()
+local enchant = receive("en01", { { recipeKey = -20015, qty = 1 } }, { mode = "trade" })
+game.known[-20015] = { "Enchanting" }
+game.open, game.learned[20015], game.craftable[20015] = "Enchanting", true, 1
+started, reason = C:CraftNext(enchant.key)
+t("parte cosi'", reason, "enchant")
+t("scelto nella finestra", game.selected, 20015)
+t("niente CraftRecipe", #game.crafted, 0)
+C:OnSpellStopped("UNIT_SPELLCAST_FAILED", "player", "guid", 20015)
+t("un tentativo fallito non chiude", C.session ~= nil, true)
+C:OnSpellSucceeded("UNIT_SPELLCAST_SUCCEEDED", "player", "guid", 20015)
+t("lanciato sull'oggetto: contato", Store:Remaining(enchant, -20015), 0)
+
+print("\n== cosa si consegna ==")
+C, game = freshCrafting()
+local deliver = receive("dv01", { { recipeKey = 13446, qty = 3 }, { recipeKey = 15997, qty = 2 } })
+local items = C:DeliveryItems(deliver)
+t("le pozioni", items[13446], 3)
+t("i proiettili: cinque a craft", items[15997], 10)
+game.bags[13446], game.bags[15997] = 3, 4
+ok, why, items = C:Deliver(deliver.key)
+t("mancano pezzi", why, "missing")
+t("quanti", items[15997], 6)
+t("le pozioni ci sono", items[13446], nil)
+game.bags[15997] = 10
+t("ora si'", C:Deliver(deliver.key), true)
+t("in coda", Store:JobsFor(deliver.key)[1].items[15997], 10)
+local noItem = receive("dv02", { { recipeKey = -20015, qty = 1 } })
+ok, why = C:Deliver(noItem.key)
+t("un incantamento non ha oggetto", why, "no-item")
+
+print(fails == 0 and "\nTUTTO OK" or ("\nFALLITI: " .. fails))
+os.exit(fails == 0 and 0 or 1)
