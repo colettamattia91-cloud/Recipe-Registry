@@ -11,6 +11,11 @@ All notable changes to this addon are documented in this file.
   alts already have, and searches what is missing at the auction house with
   Auctionator, or as a search string for TSM. Open it with Shift-click on the
   minimap button, or with /rr list.
+- **Craft orders by mail.** Click "Order" next to a crafter in the recipe
+  details, or on a recipe in the shopping list: choose how many crafts and who
+  provides each material. The request and your materials leave from the next
+  mailbox you open, split over as many mails as they need. /rr orders shows
+  where each order stands.
 
 ### Changed
 

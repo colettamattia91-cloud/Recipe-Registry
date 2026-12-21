@@ -59,6 +59,8 @@ Orders\MailCodec.lua
 Orders\OrderStates.lua
 Orders\MailPlan.lua
 Orders\OrderStore.lua
+Orders\MailCompose.lua
+Orders\MailSend.lua
 Sync\Sync.lua
 Sync\SyncRuntime.lua
 Sync\SyncProtocol.lua
@@ -72,3 +74,6 @@ UI\MinimapButton.lua
 UI\Options.lua
 UI\MainFrame.lua
 UI\ShoppingListFrame.lua
+UI\OrderDialog.lua
+UI\OrdersMailWindow.lua
+UI\OrdersFrame.lua

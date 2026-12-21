@@ -307,6 +307,12 @@ local function isBound(itemID)
     return bindType == 1 or bindType == 4
 end
 
+-- Anche gli ordini ne hanno bisogno: un oggetto vincolato non si spedisce, lo
+-- mette l'artigiano.
+ShoppingList.ItemName = itemName
+ShoppingList.ItemIcon = itemIcon
+ShoppingList.IsBoundItem = isBound
+
 local function isVendorSource(source)
     return type(source) == "string" and (source == "Vendor" or source:find("^TSM:vendor") ~= nil)
 end

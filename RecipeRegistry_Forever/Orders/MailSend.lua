@@ -1,0 +1,491 @@
+local Addon = _G.RecipeRegistry
+local MailSend = Addon:NewModule("MailSend", "AceEvent-3.0", "AceTimer-3.0")
+Addon.MailSend = MailSend
+
+-- La coda che spedisce da sola, con la cassetta aperta.
+--
+-- Svuota i lavori di OrderStore uno alla volta, busta per busta: sceglie le pile
+-- (MailPlan), divide quella che serve in uno spazio libero, allega, spedisce e
+-- aspetta l'esito prima della busta dopo. E' quello che fa TSM su Forever
+-- (LibTSMService/Source/Mail/Internal/Send.lua): un thread che aspetta gli eventi.
+-- Qui il thread e' una coroutine, ripresa dagli eventi e dai timer.
+--
+-- I paletti, perche' la posta non si richiama indietro:
+--   * parte solo con la cassetta aperta, e si ferma se si chiude;
+--   * non parte se nella scheda di invio ci sono gia' allegati o testo scritto a
+--     mano: quel lavoro e' del giocatore, e l'invio riuscito lo cancellerebbe;
+--   * spedisce solo a chi e' nel registro della gilda;
+--   * allega solo gli oggetti della busta, e prima di spedire controlla che gli
+--     allegati siano esattamente quelli;
+--   * al primo errore si ferma e dice perche'.
+--
+-- Ogni chiamata al gioco passa da self.api, che la spec sostituisce.
+local Plan = Addon.OrdersMailPlan
+local Compose = Addon.OrdersMailCompose
+local Compat = Addon.Compat
+
+-- Un errore che ferma la coda con un motivo. Sale fuori dalla coroutine e lo
+-- raccoglie Resume: in Lua 5.1 (e in WoW) una coroutine non puo' fare yield
+-- dentro un pcall, quindi niente pcall qui dentro, e lo stop e' un errore.
+local Stop = {}
+local function fail(reason, detail)
+    error({ [Stop] = true, reason = reason, detail = detail }, 0)
+end
+
+local CHANGED_MESSAGE = "RR_MAIL_SEND_CHANGED"
+MailSend.CHANGED_MESSAGE = CHANGED_MESSAGE
+
+local ATTACHMENTS_MAX = 12
+local SEND_TIMEOUT = 20
+local SPLIT_TIMEOUT = 3
+
+-- Le ragioni di uno stop, come si leggono.
+local REASONS = {
+    ["closed"] = "The mailbox was closed.",
+    ["stopped"] = "Stopped.",
+    ["busy"] = "The mailbox is busy, try again in a moment.",
+    ["compose-in-use"] = "Finish or clear the mail you are writing first.",
+    ["cursor-busy"] = "Something is on the cursor.",
+    ["recipient"] = "The recipient is not in the guild registry.",
+    ["missing"] = "Some materials are not in your bags.",
+    ["too-many-stacks"] = "The materials are spread over too many stacks: stack them and try again.",
+    ["no-free-slot"] = "A stack has to be split and your bags are full.",
+    ["split-timeout"] = "A stack could not be split.",
+    ["attach-failed"] = "An item could not be attached.",
+    ["attach-mismatch"] = "The attachments did not match the order, nothing was sent.",
+    ["money"] = "Not enough money for the postage.",
+    ["mail-failed"] = "The mail could not be sent.",
+    ["timeout"] = "The mail server did not answer.",
+    ["compose"] = "The mail text could not be written.",
+    ["error"] = "Something went wrong.",
+}
+MailSend.REASONS = REASONS
+
+-- ---------------------------------------------------------------- il gioco
+
+local function containerApi()
+    return _G.C_Container
+end
+
+local function defaultApi()
+    local api = {}
+
+    function api.NumBags() return _G.NUM_BAG_SLOTS or 4 end
+
+    -- Le pile utilizzabili e gli spazi liberi nelle borse normali. Le borse
+    -- speciali (erbe, incantesimi) non prendono qualunque cosa: una pila divisa
+    -- ci andrebbe solo se e' del tipo giusto, quindi non si contano.
+    function api.ReadBags()
+        local C = containerApi()
+        local slots, free = {}, {}
+        if not C then return slots, free end
+        for bag = 0, api.NumBags() do
+            local numSlots = C.GetContainerNumSlots(bag) or 0
+            local _, family = C.GetContainerNumFreeSlots(bag)
+            for slot = 1, numSlots do
+                local info = C.GetContainerItemInfo(bag, slot)
+                if info then
+                    if not info.isLocked and not info.isBound then
+                        slots[#slots + 1] = { bag = bag, slot = slot, itemID = info.itemID, count = info.stackCount }
+                    end
+                elseif (family or 0) == 0 then
+                    free[#free + 1] = { bag = bag, slot = slot }
+                end
+            end
+        end
+        return slots, free
+    end
+
+    function api.SlotInfo(bag, slot)
+        local C = containerApi()
+        local info = C and C.GetContainerItemInfo(bag, slot)
+        if not info then return nil end
+        return { itemID = info.itemID, count = info.stackCount, locked = info.isLocked }
+    end
+
+    function api.Split(bag, slot, count) containerApi().SplitContainerItem(bag, slot, count) end
+    function api.Pickup(bag, slot) containerApi().PickupContainerItem(bag, slot) end
+    function api.CursorHasItem() return _G.CursorHasItem and _G.CursorHasItem() or false end
+    function api.ClearCursor() if _G.ClearCursor then _G.ClearCursor() end end
+    function api.Attach() _G.ClickSendMailItemButton() end
+
+    -- Gli allegati della scheda di invio, id -> quantita', e quanti sono.
+    function api.Attachments()
+        local items, n = {}, 0
+        for i = 1, ATTACHMENTS_MAX do
+            local _, itemID, _, count = _G.GetSendMailItem(i)
+            if itemID then
+                items[itemID] = (items[itemID] or 0) + (count or 0)
+                n = n + 1
+            end
+        end
+        return items, n
+    end
+
+    function api.ComposeText()
+        local function text(box) return box and box.GetText and box:GetText() or "" end
+        return text(_G.SendMailNameEditBox) .. text(_G.SendMailSubjectEditBox) .. text(_G.SendMailBodyEditBox)
+    end
+
+    function api.ClearSendMail() if _G.ClearSendMail then _G.ClearSendMail() end end
+    function api.SetSendMailShowing(shown) if _G.SetSendMailShowing then _G.SetSendMailShowing(shown) end end
+    function api.IsSendTabShown()
+        local frame = _G.MailFrame
+        return frame ~= nil and frame.activeSubFrame ~= nil and frame.activeSubFrame == _G.SendMailFrame
+    end
+    function api.IsCommandPending()
+        local mail = _G.C_Mail
+        return mail and mail.IsCommandPending and mail.IsCommandPending() or false
+    end
+    function api.Price() return _G.GetSendMailPrice and _G.GetSendMailPrice() or 0 end
+    function api.Money() return _G.GetMoney and _G.GetMoney() or 0 end
+    function api.SendMail(to, subject, body) _G.SendMail(to, subject, body) end
+
+    function api.RecipeName(recipeKey)
+        local data = Addon.Data
+        if not (data and data.GetRecipeDisplayInfo) then return nil end
+        local ok, info = pcall(data.GetRecipeDisplayInfo, data, recipeKey)
+        return ok and info and info.label or nil
+    end
+    function api.ItemName(itemID)
+        local name = Compat and Compat.GetItemInfo and Compat.GetItemInfo(itemID)
+        return name
+    end
+
+    -- A chi si puo' spedire da soli: a chi e' nel registro, cioe' a un membro
+    -- della gilda di cui l'addon conosce le professioni.
+    function api.IsKnownRecipient(name)
+        local data = Addon.Data
+        if not data then return false end
+        if data.GetMember and data:GetMember(name) then return true end
+        if data.GetGuildMemberMeta and data:GetGuildMemberMeta(name) then return true end
+        return false
+    end
+    return api
+end
+
+-- ---------------------------------------------------------------- stato
+
+function MailSend:OnInitialize()
+    self.api = self.api or defaultApi()
+    self.mailboxOpen = false
+end
+
+function MailSend:SetApi(api)
+    self.api = api
+end
+
+function MailSend:IsMailboxOpen() return self.mailboxOpen == true end
+function MailSend:IsRunning() return self.co ~= nil end
+
+-- Quello che la finestrella mostra: in corso, quale busta, perche' si e' fermata.
+function MailSend:GetProgress()
+    return self.progress or {}
+end
+
+function MailSend:Changed()
+    if self.SendMessage then self:SendMessage(CHANGED_MESSAGE) end
+end
+
+local function store() return Addon.OrderStore end
+
+-- ---------------------------------------------------------------- partenza
+
+-- Si puo' partire adesso? Restituisce true, o false e il motivo.
+function MailSend:CanStart()
+    if self.co then return false, "running" end
+    if not self.mailboxOpen then return false, "closed" end
+    if #store():PendingJobs() == 0 then return false, "nothing" end
+    local _, attached = self.api.Attachments()
+    if attached > 0 or (self.api.ComposeText() or "") ~= "" then return false, "compose-in-use" end
+    if self.api.CursorHasItem() then return false, "cursor-busy" end
+    return true
+end
+
+function MailSend:Start()
+    local ok, reason = self:CanStart()
+    if not ok then
+        self.progress = { done = true, reason = reason }
+        self:Changed()
+        return false, reason
+    end
+    self.stopRequested = false
+    self.progress = { running = true, sent = 0 }
+    self.sendTabWasShown = self.api.IsSendTabShown()
+    self.api.SetSendMailShowing(true)
+    self.co = coroutine.create(function() return self:RunQueue() end)
+    self:Changed()
+    self:Resume()
+    return true
+end
+
+function MailSend:Stop(reason)
+    if not self.co then return end
+    self.stopRequested = reason or "stopped"
+    if self.waiting then self:OnWaitEvent("stop") end
+end
+
+function MailSend:Resume(...)
+    if not self.co then return end
+    local ok, err = coroutine.resume(self.co, ...)
+    if not ok then
+        self.co = nil
+        if type(err) == "table" and err[Stop] then
+            self:Finish(err.reason, err.detail)
+        else
+            self:Finish("error", tostring(err))
+        end
+        return
+    end
+    if self.co and coroutine.status(self.co) == "dead" then
+        self.co = nil
+    end
+end
+
+function MailSend:Finish(reason, detail)
+    self.co = nil
+    self.waiting = nil
+    if self.waitTimer then self:CancelTimer(self.waitTimer); self.waitTimer = nil end
+    if reason and reason ~= "done" then
+        -- Quello che era gia' allegato torna nelle borse: una busta a meta' non
+        -- deve restare nella scheda pronta a partire con un clic del giocatore.
+        self.api.ClearSendMail()
+        if self.api.CursorHasItem() then self.api.ClearCursor() end
+    end
+    if self.mailboxOpen then self.api.SetSendMailShowing(self.sendTabWasShown == true) end
+    local progress = self.progress or {}
+    progress.running = false
+    progress.done = true
+    progress.reason = reason
+    progress.detail = detail
+    self.progress = progress
+    if reason and reason ~= "done" and Addon.Trace then
+        Addon:Trace("orders", "mail queue stopped", reason, tostring(detail))
+    end
+    self:Changed()
+end
+
+-- ---------------------------------------------------------------- attese
+
+-- Dentro la coroutine: aspetta uno degli eventi, o il tempo. Restituisce il nome
+-- dell'evento o "timeout". Se nel frattempo qualcuno ha chiesto di fermarsi (la
+-- cassetta chiusa, il bottone Stop) non torna: la coda finisce li'.
+function MailSend:Wait(events, timeout)
+    self.waiting = events or {}
+    self.waitTimer = self:ScheduleTimer(function()
+        self.waitTimer = nil
+        self:OnWaitEvent("timeout")
+    end, timeout or 1)
+    local result = coroutine.yield()
+    if result == "stop" or self.stopRequested then
+        fail(self.stopRequested or "stopped")
+    end
+    return result
+end
+
+function MailSend:OnWaitEvent(event, ...)
+    if not self.co or not self.waiting then return end
+    if event ~= "timeout" and event ~= "stop" and not self.waiting[event] then return end
+    self.waiting = nil
+    if self.waitTimer then self:CancelTimer(self.waitTimer); self.waitTimer = nil end
+    self:Resume(event, ...)
+end
+
+function MailSend:WaitUntil(test, timeout)
+    local waited = 0
+    while waited < timeout do
+        if test() then return true end
+        self:Wait({}, 0.1)
+        waited = waited + 0.1
+    end
+    return test()
+end
+
+-- ---------------------------------------------------------------- la coda
+
+function MailSend:CheckStop()
+    if self.stopRequested then fail(self.stopRequested) end
+end
+
+function MailSend:RunQueue()
+    while true do
+        self:CheckStop()
+        local job = store():PendingJobs()[1]
+        if not job then break end
+        self:RunJob(job)
+    end
+    self:Finish("done")
+end
+
+function MailSend:RunJob(job)
+    local order = store():GetOrder(job.orderKey)
+    if not order then fail("error", "order missing") end
+    if not self.api.IsKnownRecipient(job.to) then fail("recipient", job.to) end
+    self.progress.to = job.to
+    self.progress.orderId = order.id
+
+    if not next(job.items) then
+        self:SendEnvelope(order, job, nil, nil, {})
+        store():MarkSent(job, nil)
+        return
+    end
+
+    if not job.envelopes then
+        local slots, free = self.api.ReadBags()
+        local envelopes, reason, what = Plan.ForOrder(slots, job.items, #free)
+        if not envelopes then fail(reason, what) end
+        store():SetEnvelopes(job, envelopes)
+    end
+
+    while true do
+        self:CheckStop()
+        local index, envelope = store():NextEnvelope(job)
+        if not index then break end
+        self.progress.batch, self.progress.of = index, #job.envelopes
+        self:Changed()
+        local slots, free = self.api.ReadBags()
+        local attachments, reason, what = Plan.ForEnvelope(slots, envelope.items, #free)
+        if not attachments then fail(reason, what) end
+        self:AttachAll(attachments, free)
+        self:SendEnvelope(order, job, index, #job.envelopes, envelope.items)
+        store():MarkSent(job, index)
+        self:Wait({ BAG_UPDATE_DELAYED = true }, 2)
+    end
+end
+
+-- Mette gli allegati nella scheda di invio. free: gli spazi liberi, per le pile
+-- da dividere.
+function MailSend:AttachAll(attachments, free)
+    local api = self.api
+    local freeIndex = 0
+    for _, attachment in ipairs(attachments) do
+        self:CheckStop()
+        if api.CursorHasItem() then fail("cursor-busy") end
+        local _, before = api.Attachments()
+        local bag, slot = attachment.bag, attachment.slot
+        if attachment.split then
+            freeIndex = freeIndex + 1
+            local target = free[freeIndex]
+            if not target then fail("no-free-slot") end
+            api.Split(bag, slot, attachment.count)
+            api.Pickup(target.bag, target.slot)
+            local landed = self:WaitUntil(function()
+                local info = api.SlotInfo(target.bag, target.slot)
+                return info ~= nil and info.itemID == attachment.itemID
+                    and info.count == attachment.count and not info.locked
+            end, SPLIT_TIMEOUT)
+            if not landed then
+                if api.CursorHasItem() then api.ClearCursor() end
+                fail("split-timeout")
+            end
+            bag, slot = target.bag, target.slot
+        end
+        api.Pickup(bag, slot)
+        api.Attach()
+        local attached = self:WaitUntil(function()
+            local _, now = api.Attachments()
+            return now > before
+        end, 2)
+        if not attached then
+            if api.CursorHasItem() then api.ClearCursor() end
+            fail("attach-failed")
+        end
+    end
+end
+
+-- Aspetta l'esito della busta appena spedita.
+--
+-- Un esito vale per questa busta solo se la scheda di invio si e' svuotata: il
+-- client toglie gli allegati quando la busta parte (SendMailFrame_Reset di
+-- Blizzard pulisce solo i campi di testo). Un MAIL_SUCCESS arrivato con gli
+-- allegati ancora li' e' della busta prima, in ritardo, e scambiarlo per questo
+-- segnerebbe spedita una busta che il server potrebbe ancora rifiutare.
+--
+-- Se l'esito non arriva affatto vale lo stesso segno: allegati spariti, busta
+-- partita. Fermarsi li' la farebbe rispedire al prossimo clic.
+function MailSend:AwaitResult(items)
+    local api = self.api
+    local hasItems = next(items) ~= nil
+    local remaining = SEND_TIMEOUT
+    while true do
+        local result = self:Wait({ MAIL_SEND_SUCCESS = true, MAIL_SUCCESS = true, MAIL_FAILED = true }, remaining)
+        if result == "MAIL_FAILED" then fail("mail-failed") end
+        if result == "timeout" then
+            local _, still = api.Attachments()
+            if hasItems and still == 0 then return end
+            fail("timeout")
+        end
+        if not hasItems then return end
+        for _ = 1, 10 do
+            local _, still = api.Attachments()
+            if still == 0 then return end
+            if self:Wait({ MAIL_FAILED = true }, 0.1) == "MAIL_FAILED" then fail("mail-failed") end
+        end
+        remaining = math.max(1, remaining - 1)
+    end
+end
+
+function MailSend:SendEnvelope(order, job, batch, of, items)
+    local api = self.api
+    if next(items) then
+        local attached = api.Attachments()
+        for itemID, count in pairs(items) do
+            if attached[itemID] ~= count then fail("attach-mismatch") end
+        end
+        for itemID in pairs(attached) do
+            if not items[itemID] then fail("attach-mismatch") end
+        end
+    end
+    local subject, body = Compose.Build(order, job, batch, of, items, {
+        recipe = api.RecipeName, item = api.ItemName,
+    })
+    if not subject then fail("compose", body) end
+    if api.Price() > api.Money() then fail("money") end
+    if not self:WaitUntil(function() return not api.IsCommandPending() end, 5) then fail("busy") end
+    self:CheckStop()
+
+    api.SendMail(job.to, subject, body)
+    self:AwaitResult(items)
+    self.progress.sent = (self.progress.sent or 0) + 1
+end
+
+-- ---------------------------------------------------------------- eventi
+
+local function profile()
+    local db = Addon.db
+    return db and db.profile and db.profile.orders or {}
+end
+
+function MailSend:RegisterOptional(event, handler)
+    local ok = pcall(self.RegisterEvent, self, event, handler)
+    return ok
+end
+
+function MailSend:OnEnable()
+    self:RegisterOptional("MAIL_SHOW", "OnMailShow")
+    self:RegisterOptional("MAIL_CLOSED", "OnMailClosed")
+    for _, event in ipairs({ "MAIL_SEND_SUCCESS", "MAIL_SUCCESS", "MAIL_FAILED", "BAG_UPDATE_DELAYED" }) do
+        self:RegisterOptional(event, "OnWaitEvent")
+    end
+end
+
+function MailSend:OnMailShow()
+    self.mailboxOpen = true
+    self.progress = nil
+    self:Changed()
+    if profile().sendOnOpen and #store():PendingJobs() > 0 then
+        -- Un attimo: la cassetta si apre e la scheda di Blizzard (o quella di
+        -- TSM) si sistema; partire nello stesso fotogramma la troverebbe a meta'.
+        self:ScheduleTimer(function()
+            if self.mailboxOpen and not self.co then self:Start() end
+        end, 1)
+    end
+end
+
+function MailSend:OnMailClosed()
+    self.mailboxOpen = false
+    if self.co then
+        self:Stop("closed")
+    end
+    self:Changed()
+end

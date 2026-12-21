@@ -13,8 +13,18 @@ per TSM funzionano.
 1. la logica pura: marcatore (`Orders/MailCodec.lua`), stati
    (`Orders/OrderStates.lua`), pile e buste (`Orders/MailPlan.lua`), archivio e
    coda (`Orders/OrderStore.lua`), con lo spec `orders_spec.lua`. **Fatta.**
-2. la spedizione automatica e la finestrella alla cassetta;
+2. la spedizione automatica e la finestrella alla cassetta: testo delle buste
+   (`Orders/MailCompose.lua`), coda (`Orders/MailSend.lua`), dialogo del nuovo
+   ordine (`UI/OrderDialog.lua`), finestrella alla cassetta
+   (`UI/OrdersMailWindow.lua`), finestra degli ordini (`UI/OrdersFrame.lua`),
+   con lo spec `orders_mail_spec.lua`. **Fatta**, da provare in gioco;
 3. la lettura della cassetta, i Ricevuti, il rifiuto e la restituzione.
+
+**Cambiato scrivendo la parte 2:** gli ordini non sono una scheda della finestra
+principale ma una finestra loro, "Craft orders" (bottone "Orders" nella barra
+del titolo, `/rr orders`), per gli stessi motivi della lista della spesa (§4.2).
+Un ordine si crea con "Order" accanto a un artigiano nel dettaglio della
+ricetta, o accanto a una ricetta nella lista della spesa.
 
 **Cosa cambia nella revisione del 20/12:**
 - su Forever non ci sono procs, quindi la consegna si semplifica;
@@ -190,14 +200,16 @@ Il modulo vive in `RecipeRegistry_Forever/Orders/` (logica) e
 | `Orders/OrderStore.lua` (fatto) | ordini, coda dei lavori da spedire, schema, pulizia dei chiusi | `MailCodec`, `OrderStates` |
 | `Orders/MailCodec.lua` (fatto) | marcatore: scrittura, lettura, controllo; testo e oggetto entro i limiti | puro Lua |
 | `Orders/MailPlan.lua` (fatto) | quali pile allegare e in quante buste, dalle borse vere | puro Lua |
-| `Orders/MailSend.lua` | spedizione automatica: divide le pile, allega, spedisce, aspetta l'esito, passa alla busta dopo | API della posta, `MailPlan` |
+| `Orders/MailCompose.lua` (fatto) | oggetto e testo delle buste, per le persone, con il marcatore in fondo | `MailCodec` |
+| `Orders/MailSend.lua` (fatto) | spedizione automatica: divide le pile, allega, spedisce, aspetta l'esito, passa alla busta dopo | API della posta, `MailPlan` |
 | `Orders/MailScan.lua` | cassetta: riconosce le buste d'ordine e aggiorna gli stati | API della posta, `MailCodec` |
 | `Orders/OrderStates.lua` (fatto) | stati, transizioni, etichette | puro Lua |
 | `Orders/CraftLog.lua` | conta i craft degli ordini in lavorazione | `TRADE_SKILL_ITEM_CRAFTED_RESULT` |
 | `Orders/Notify.lua` | (fase 4) avvisi diretti fra due giocatori online | AceComm, prefisso proprio |
 | `UI/ShoppingListFrame.lua` (fatto) | la lista della spesa: finestra libera, che si apre anche con l'asta | |
-| `UI/OrdersTab.lua` | scheda "Ordini" (Inviati, Ricevuti) nella finestra principale | `MAIN_TAB_DEFINITIONS` |
-| `UI/OrdersMailWindow.lua` | finestrella libera che si apre con la cassetta | |
+| `UI/OrdersFrame.lua` (fatto, Inviati) | finestra "Craft orders" (Inviati, poi Ricevuti); era una scheda della finestra principale nel disegno | |
+| `UI/OrderDialog.lua` (fatto) | dialogo del nuovo ordine: artigiano, craft, chi mette quali materiali, "solo richiesta" | `ShoppingPlanner` |
+| `UI/OrdersMailWindow.lua` (fatto) | finestrella libera che si apre con la cassetta | |
 
 Le due finestrelle si aprono con gli eventi dell'asta e della posta, e non si
 agganciano ai frame di Blizzard. Così si vedono anche quando TSM ha sostituito
@@ -588,6 +600,13 @@ Ogni fase si rilascia da sola, a tre giorni dalla precedente.
 
 ## 8. Da verificare in gioco
 
+- **L'esito di una busta.** La coda considera spedita una busta con oggetti solo
+  se, dopo `MAIL_SEND_SUCCESS` o `MAIL_SUCCESS`, gli allegati sono spariti dalla
+  scheda di invio: un esito arrivato con gli allegati ancora lì è della busta
+  prima. Si regge sul fatto che il client svuota gli allegati quando la busta
+  parte (`SendMailFrame_Reset` di Blizzard pulisce solo i campi di testo). Da
+  vedere in gioco: se gli allegati sparissero un attimo dopo l'evento, la coda
+  aspetta fino a un secondo e regge lo stesso.
 - **Il nome del destinatario e del mittente.** Le chiavi dei membri sono "Nome
   Cognome", e TSM su Forever spedisce a quella forma. Il mittente che
   `GetInboxHeaderInfo` riporta potrebbe invece essere il solo nome: la lettura

@@ -223,7 +223,7 @@ end
 local OPTION_PAGES = {
     { key = "browsing",  label = "Browsing",  height = 300 },
     { key = "filters",   label = "Filters",   height = 540 },
-    { key = "economy",   label = "Economy",   height = 440 },
+    { key = "economy",   label = "Economy",   height = 600 },
     { key = "interface", label = "Interface", height = 360 },
     { key = "sync",      label = "Sync",      height = 320 },
     { key = "tools",     label = "Tools",     height = 240 },
@@ -479,6 +479,15 @@ local function setShoppingSetting(key, enabled)
     profile.shopping[key] = enabled == true
 end
 
+-- Le preferenze degli ordini per posta, lette dal vivo da MailSend e dalla
+-- finestrella della cassetta (UI/OrdersMailWindow.lua).
+local function setOrdersSetting(key, enabled)
+    local profile = getProfile()
+    if not profile then return end
+    profile.orders = type(profile.orders) == "table" and profile.orders or {}
+    profile.orders[key] = enabled == true
+end
+
 local function setAuctionCutSubtracted(enabled)
     local profile = getProfile()
     if not profile then return end
@@ -530,6 +539,12 @@ function Options:RefreshControls()
     end
     if self.shoppingTooltipCheck and profile.shopping then
         self.shoppingTooltipCheck:SetChecked(profile.shopping.tooltipCounts ~= false)
+    end
+    if self.ordersMailboxCheck then
+        self.ordersMailboxCheck:SetChecked(not (profile.orders and profile.orders.openAtMailbox == false))
+    end
+    if self.ordersSendOnOpenCheck then
+        self.ordersSendOnOpenCheck:SetChecked(profile.orders and profile.orders.sendOnOpen == true or false)
     end
     if self.mainTabChecks and Addon.UI and Addon.UI.IsMainTabEnabled then
         for tabKey, check in pairs(self.mainTabChecks) do
@@ -850,6 +865,34 @@ function Options:EnsurePanel()
         end
     end)
     openShoppingButton:SetPoint("TOPLEFT", shoppingTooltipCheck, "BOTTOMLEFT", -4, -14)
+
+    local ordersHeader = createHeader(pageEconomy, "Craft Orders", openShoppingButton, -24)
+    local ordersHelp = createText(pageEconomy,
+        "Orders to guild crafters, sent by mail. Click \"Order\" next to a crafter in the recipe details; the request and your materials leave from the next mailbox you open.")
+    ordersHelp:SetPoint("TOPLEFT", ordersHeader, "BOTTOMLEFT", 0, -6)
+
+    local ordersMailboxCheck = createCheck(pageEconomy, "Show the orders to send when I open a mailbox", function(self)
+        setOrdersSetting("openAtMailbox", self:GetChecked() and true or false)
+    end)
+    ordersMailboxCheck:SetPoint("TOPLEFT", ordersHelp, "BOTTOMLEFT", -2, -10)
+    setHoverTooltip(ordersMailboxCheck, "Orders at the mailbox",
+        "A small window opens with the mailbox when orders are waiting to be sent, with the Send button.")
+    self.ordersMailboxCheck = ordersMailboxCheck
+
+    local ordersSendOnOpenCheck = createCheck(pageEconomy, "Send them as soon as I open a mailbox", function(self)
+        setOrdersSetting("sendOnOpen", self:GetChecked() and true or false)
+    end)
+    ordersSendOnOpenCheck:SetPoint("TOPLEFT", ordersMailboxCheck, "BOTTOMLEFT", 0, -4)
+    setHoverTooltip(ordersSendOnOpenCheck, "Send on open",
+        "The queue leaves without clicking Send. Mail can't be recalled, so this is off unless you turn it on.")
+    self.ordersSendOnOpenCheck = ordersSendOnOpenCheck
+
+    local openOrdersButton = createButton(pageEconomy, "Open Craft Orders", 180, function()
+        if Addon.OrdersFrame then
+            Addon.OrdersFrame:Show()
+        end
+    end)
+    openOrdersButton:SetPoint("TOPLEFT", ordersSendOnOpenCheck, "BOTTOMLEFT", -4, -14)
 
     local tuningHeader = createPageHeader(pageSync, "Sync Tuning")
     local tuningHelp = createText(pageSync,

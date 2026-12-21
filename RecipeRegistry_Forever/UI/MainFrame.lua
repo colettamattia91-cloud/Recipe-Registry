@@ -2210,9 +2210,16 @@ function UI:CreateMainFrame()
     end)
     f.shoppingButton = shoppingButton
 
+    local ordersButton = createButton(titleBar, "Orders", 64, 22)
+    ordersButton:SetPoint("RIGHT", shoppingButton, "LEFT", -8, 0)
+    ordersButton:SetScript("OnClick", function()
+        if Addon.OrdersFrame then Addon.OrdersFrame:Toggle() end
+    end)
+    f.ordersButton = ordersButton
+
     local syncDot = titleBar:CreateTexture(nil, "OVERLAY")
     syncDot:SetSize(10, 10)
-    syncDot:SetPoint("RIGHT", shoppingButton, "LEFT", -10, 0)
+    syncDot:SetPoint("RIGHT", ordersButton, "LEFT", -10, 0)
     syncDot:SetTexture("Interface\\Buttons\\WHITE8x8")
     syncDot:SetVertexColor(0.2, 0.9, 0.2, 1)
     f.syncDot = syncDot
@@ -3339,6 +3346,31 @@ function UI:EnsureDetailLine(index)
         GameTooltip:Hide()
     end)
     line.actionButton:Hide()
+
+    -- "Order": lo stesso artigiano, ma per posta. Apre il dialogo dell'ordine con
+    -- questa ricetta, tanti craft quanti ne ha la lista della spesa (o uno).
+    line.orderButton = createButton(line, "Order", 44, 16)
+    line.orderButton:SetPoint("RIGHT", line.actionButton, "LEFT", -4, 0)
+    line.orderButton:SetScript("OnClick", function(self)
+        local memberKey = self:GetParent().memberKey
+        local detail = UI.currentDetail
+        if not (memberKey and detail and UI.selectedRecipeKey and Addon.OrderDialog) then return end
+        local shopping = Addon.ShoppingList
+        local inList = shopping and shopping:CountCrafts(UI.selectedRecipeKey) or 0
+        Addon.OrderDialog:Open({
+            lines = { { recipeKey = UI.selectedRecipeKey, qty = inList > 0 and inList or 1,
+                        profession = detail.professionName } },
+            crafter = memberKey,
+        })
+    end)
+    line.orderButton:SetScript("OnEnter", function(self)
+        GameTooltip:SetOwner(self, "ANCHOR_LEFT")
+        GameTooltip:AddLine("Order by mail")
+        GameTooltip:AddLine("Choose quantities and materials; the request and your materials leave from the next mailbox you open.", 0.8, 0.8, 0.8, true)
+        GameTooltip:Show()
+    end)
+    line.orderButton:SetScript("OnLeave", function() GameTooltip:Hide() end)
+    line.orderButton:Hide()
 
     line:SetScript("OnClick", function(self, button)
         if button ~= "LeftButton" then return end
@@ -6132,6 +6164,7 @@ function UI:RenderDetailLines(lines, lineLinks, lineMeta)
         line.link = lineLinks and lineLinks[i] or nil
         line.tooltipLink = nil
         line.requestTarget = nil
+        line.memberKey = nil
         local meta = lineMeta and lineMeta[i] or nil
         line:ClearAllPoints()
         line:SetPoint("TOPLEFT", 0, -yOffset)
@@ -6143,16 +6176,21 @@ function UI:RenderDetailLines(lines, lineLinks, lineMeta)
         -- crafter cannot deliver (BoP output, self-only outputless).
         if meta and meta.memberKey and (meta.canWhisper or meta.canRequest) then
             line.requestTarget = whisperTargetFromMemberKey(meta.memberKey)
+            line.memberKey = meta.memberKey
             local showActionButton = meta.canRequest == true
+            local showOrderButton = showActionButton and Addon.OrderDialog ~= nil
             setShownIfChanged(line.actionButton, showActionButton)
+            setShownIfChanged(line.orderButton, showOrderButton)
             setShownIfChanged(line.value, false)
             line.text:ClearAllPoints()
             line.text:SetPoint("TOPLEFT", 0, 0)
             -- Reserve room for the 36px-wide Ask button + 4px breathing
-            -- room. -4 still applies when the button is hidden.
-            line.text:SetPoint("TOPRIGHT", showActionButton and -44 or -4, 0)
+            -- room, and the 44px Order button beside it. -4 still applies
+            -- when the buttons are hidden.
+            line.text:SetPoint("TOPRIGHT", showOrderButton and -92 or (showActionButton and -44 or -4), 0)
         elseif meta and meta.value then
             setShownIfChanged(line.actionButton, false)
+            setShownIfChanged(line.orderButton, false)
             setTextIfChanged(line.value, meta.value)
             setShownIfChanged(line.value, true)
             line.value:ClearAllPoints()
@@ -6162,6 +6200,7 @@ function UI:RenderDetailLines(lines, lineLinks, lineMeta)
             line.text:SetPoint("TOPRIGHT", -(DETAIL_VALUE_WIDTH + 12 + slack), 0)
         else
             setShownIfChanged(line.actionButton, false)
+            setShownIfChanged(line.orderButton, false)
             setShownIfChanged(line.value, false)
             line.text:ClearAllPoints()
             line.text:SetPoint("TOPLEFT", 0, 0)

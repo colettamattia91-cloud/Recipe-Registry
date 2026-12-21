@@ -133,9 +133,20 @@ local function createRecipeRow(content, index)
     row.minus = createButton(row, "-", 20, 18)
     row.minus:SetPoint("RIGHT", row.qty, "LEFT", -8, 0)
 
+    -- Ordinarla a qualcuno: il dialogo con questa ricetta e questi craft, e
+    -- l'artigiano da scegliere (propone il primo online).
+    row.order = createButton(row, "Order", 48, 18)
+    row.order:SetPoint("RIGHT", row.minus, "LEFT", -10, 0)
+    row.order:SetScript("OnClick", function()
+        local entry = row.entry
+        if not (entry and Addon.OrderDialog) then return end
+        Addon.OrderDialog:Open({ lines = { { recipeKey = entry.recipeKey, qty = entry.qty, profession = entry.profession } } })
+    end)
+    setTooltip(row.order, "Order by mail", "Ask a crafter in the guild for these crafts; the request and your materials leave from the next mailbox you open.")
+
     row.label = row:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
     row.label:SetPoint("LEFT", row.icon, "RIGHT", 6, 0)
-    row.label:SetPoint("RIGHT", row.minus, "LEFT", -8, 0)
+    row.label:SetPoint("RIGHT", row.order, "LEFT", -8, 0)
     row.label:SetJustifyH("LEFT")
     if row.label.SetWordWrap then row.label:SetWordWrap(false) end
 

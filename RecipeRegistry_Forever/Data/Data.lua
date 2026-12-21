@@ -106,6 +106,20 @@ local DB_DEFAULTS = {
                 y = 0,
             },
         },
+        -- Gli ordini per posta (Orders/OrderStore.lua, Orders/MailSend.lua). Gli
+        -- ordini stanno in RecipeRegistryOrdersDB; qui solo le preferenze.
+        -- sendOnOpen: la coda parte da sola appena si apre la cassetta, senza il
+        -- clic su Send. Spenta in partenza: la posta non si richiama indietro.
+        orders = {
+            sendOnOpen = false,
+            openAtMailbox = true,
+            frame = {
+                point = "CENTER",
+                relativePoint = "CENTER",
+                x = 0,
+                y = 0,
+            },
+        },
         -- User-tunable sync knobs. Defaults mirror the internal constants in
         -- Sync.lua and are clamped at read time by Sync:GetBlockPullDelay /
         -- :GetMaxInboundSeedSessions / :GetBlockPullResponseTimeout so a bad

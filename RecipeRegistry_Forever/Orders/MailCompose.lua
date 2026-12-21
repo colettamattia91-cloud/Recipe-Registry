@@ -1,0 +1,124 @@
+local Addon = _G.RecipeRegistry
+
+-- Oggetto e testo delle buste d'ordine: quello che leggono le persone, con il
+-- marcatore in fondo.
+--
+-- Il testo e' in inglese come il resto dell'addon, e dice tutto quello che
+-- serve a chi non ha l'addon: cosa si chiede, cosa c'e' nella busta, cosa deve
+-- mettere l'artigiano, a chi rimandare. Chi ha l'addon legge il marcatore.
+--
+-- I nomi arrivano da due funzioni (ricetta, oggetto), cosi' qui non si chiama
+-- il gioco e la spec prova i testi da sola.
+local Compose = {}
+Addon.OrdersMailCompose = Compose
+
+local Codec = Addon.OrdersMailCodec
+local format, concat, sort = string.format, table.concat, table.sort
+
+local function greetingName(memberKey)
+    if type(memberKey) ~= "string" or memberKey == "" then return "there" end
+    return memberKey:match("^(%S+)") or memberKey
+end
+
+local function linesText(lines, recipeName)
+    local parts = {}
+    for i, line in ipairs(lines or {}) do
+        parts[i] = format("%dx %s", line.qty, recipeName(line.recipeKey) or ("recipe " .. tostring(line.recipeKey)))
+    end
+    return concat(parts, ", ")
+end
+
+local function sortedIds(map)
+    local ids = {}
+    for id in pairs(map or {}) do ids[#ids + 1] = id end
+    sort(ids)
+    return ids
+end
+
+local function itemsText(items, itemName)
+    local parts = {}
+    for _, id in ipairs(sortedIds(items)) do
+        parts[#parts + 1] = format("%d %s", items[id], itemName(id) or ("item " .. id))
+    end
+    return concat(parts, ", ")
+end
+
+local function suppliesText(supplies, itemName)
+    local parts = {}
+    for _, id in ipairs(sortedIds(supplies)) do
+        parts[#parts + 1] = itemName(id) or ("item " .. id)
+    end
+    return concat(parts, ", ")
+end
+
+local function subjectFor(order, lines, recipeName, batch, of)
+    local what
+    if #lines == 1 then
+        what = linesText(lines, recipeName)
+    else
+        what = format("%d recipes", #lines)
+    end
+    local part = (of and of > 1) and format(" (%d/%d)", batch, of) or ""
+    return Codec.FitSubject(format("Craft order %s%s: %s", order.id, part, what))
+end
+
+-- order: l'ordine; job: il lavoro in coda (kind, items); batch e of per una
+-- busta con oggetti, items quelli di questa busta. names: { recipe = fn(key),
+-- item = fn(id) }. Restituisce oggetto e testo, o nil e il motivo.
+function Compose.Build(order, job, batch, of, items, names)
+    names = names or {}
+    local recipeName = names.recipe or function() return nil end
+    local itemName = names.item or function() return nil end
+    local lines = order.lines or {}
+    local supplies = order.crafterSupplies or {}
+    local kind = job.kind
+
+    local spec = {
+        orderId = order.id, kind = kind, lines = lines,
+        batch = batch or 0, of = of or 0, items = items or {},
+        crafterSupplies = supplies,
+    }
+    local text = {}
+    local hi = format("Hi %s,", greetingName(job.to))
+
+    if kind == Codec.KIND_REQUEST or kind == Codec.KIND_MATERIALS then
+        text[#text + 1] = hi
+        text[#text + 1] = format("could you craft %s for me?", linesText(lines, recipeName))
+        if kind == Codec.KIND_MATERIALS then
+            text[#text + 1] = format("In this mail (%d of %d): %s.", batch, of, itemsText(items, itemName))
+        elseif next(order.materials or {}) then
+            spec.materials = Codec.MATERIALS_LATER
+            text[#text + 1] = "I'll send the materials as soon as you tell me you can do it."
+        else
+            spec.materials = Codec.MATERIALS_NONE
+        end
+        if next(supplies) then
+            if next(order.materials or {}) then
+                text[#text + 1] = format("From your side: %s.", suppliesText(supplies, itemName))
+            else
+                text[#text + 1] = "You provide all the materials."
+            end
+        end
+        text[#text + 1] = format("Please send the result to %s. Thanks!", tostring(order.requester))
+    elseif kind == Codec.KIND_DELIVERY then
+        text[#text + 1] = hi
+        text[#text + 1] = format("here is your order: %s.", linesText(lines, recipeName))
+        if of and of > 0 then
+            text[#text + 1] = format("In this mail (%d of %d): %s.", batch, of, itemsText(items, itemName))
+        end
+    elseif kind == Codec.KIND_RETURN then
+        text[#text + 1] = hi
+        text[#text + 1] = format("I can't craft %s, sorry.", linesText(lines, recipeName))
+        if of and of > 0 then
+            text[#text + 1] = format("Returning your materials (%d of %d): %s.", batch, of, itemsText(items, itemName))
+        end
+    else
+        return nil, "invalid-kind"
+    end
+
+    local marker, reason = Codec.Encode(spec)
+    if not marker then return nil, reason end
+    local body = Codec.FitBody(concat(text, "\n"), marker)
+    if not body then return nil, "too-long" end
+    return subjectFor(order, lines, recipeName, batch, of), body
+end

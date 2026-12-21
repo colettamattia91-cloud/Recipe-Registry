@@ -65,3 +65,174 @@ function Style.CreateButton(parent, text, width, height)
     button:SetScript("OnEnable", function(self) self:SetAlpha(1) end)
     return button
 end
+
+-- ---------------------------------------------------------------- finestre
+
+-- Le finestre libere dell'addon (lista della spesa, ordini, cassetta) hanno la
+-- stessa cornice: fondo scuro, barra del titolo, X, trascinabili, chiuse da Esc,
+-- con la posizione salvata nel profilo. Le prime righe sono qui una volta sola.
+Style.GOLD = { 1, 0.82, 0 }
+Style.MUTED = { 0.62, 0.62, 0.62 }
+Style.GOOD = { 0.45, 0.85, 0.45 }
+Style.BAD = { 1, 0.42, 0.35 }
+Style.COLOR_BG = { 0.05, 0.05, 0.05, 0.95 }
+Style.COLOR_TITLE_BG = { 0.12, 0.12, 0.12, 1 }
+Style.COLOR_PANEL = { 0.065, 0.065, 0.065, 0.96 }
+Style.COLOR_BORDER = { 0.30, 0.30, 0.30, 0.85 }
+
+function Style.ColorText(text, color)
+    return string.format("|cff%02x%02x%02x%s|r",
+        math.floor(color[1] * 255), math.floor(color[2] * 255), math.floor(color[3] * 255), tostring(text))
+end
+
+function Style.Backdrop(frame, bg, border)
+    if not frame.SetBackdrop then return end
+    frame:SetBackdrop({ bgFile = WHITE, edgeFile = WHITE, edgeSize = 1 })
+    frame:SetBackdropColor(bg[1], bg[2], bg[3], bg[4])
+    frame:SetBackdropBorderColor(border[1], border[2], border[3], border[4])
+end
+
+function Style.Tooltip(widget, title, body)
+    widget:SetScript("OnEnter", function(self)
+        GameTooltip:SetOwner(self, "ANCHOR_TOP")
+        GameTooltip:AddLine(title)
+        if body then GameTooltip:AddLine(body, 0.85, 0.85, 0.85, true) end
+        GameTooltip:Show()
+    end)
+    widget:SetScript("OnLeave", function() GameTooltip:Hide() end)
+end
+
+function Style.CreateCheck(parent, label, onClick)
+    local check = CreateFrame("CheckButton", nil, parent, "UICheckButtonTemplate")
+    check:SetSize(22, 22)
+    check.text = check:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
+    check.text:SetPoint("LEFT", check, "RIGHT", 2, 0)
+    check.text:SetText(label or "")
+    check:SetScript("OnClick", onClick)
+    return check
+end
+
+-- spec: { name, width, height, title, subtitle, settings = fn -> tabella con
+-- .frame (point, relativePoint, x, y), onShow, onHide, strata }
+function Style.CreateWindow(spec)
+    local f = CreateFrame("Frame", spec.name, UIParent, "BackdropTemplate")
+    f:SetSize(spec.width, spec.height)
+    f:SetFrameStrata(spec.strata or "HIGH")
+    f:SetClampedToScreen(true)
+    f:SetMovable(true)
+    f:EnableMouse(true)
+    f:RegisterForDrag("LeftButton")
+    Style.Backdrop(f, Style.COLOR_BG, Style.COLOR_BORDER)
+    f:Hide()
+
+    local function position()
+        local settings = spec.settings and spec.settings()
+        if not settings then return nil end
+        settings.frame = type(settings.frame) == "table" and settings.frame or {}
+        return settings.frame
+    end
+    f:SetScript("OnDragStart", function() f:StartMoving() end)
+    f:SetScript("OnDragStop", function()
+        f:StopMovingOrSizing()
+        local saved = position()
+        if not saved then return end
+        local point, _, relativePoint, x, y = f:GetPoint(1)
+        saved.point, saved.relativePoint = point or "CENTER", relativePoint or "CENTER"
+        saved.x, saved.y = math.floor((x or 0) + 0.5), math.floor((y or 0) + 0.5)
+    end)
+    function f:RestorePosition()
+        local saved = position() or {}
+        self:ClearAllPoints()
+        self:SetPoint(saved.point or "CENTER", UIParent, saved.relativePoint or "CENTER", saved.x or 0, saved.y or 0)
+    end
+    f:RestorePosition()
+    if spec.onShow then f:SetScript("OnShow", spec.onShow) end
+    if spec.onHide then f:SetScript("OnHide", spec.onHide) end
+    if spec.name and type(UISpecialFrames) == "table" then
+        table.insert(UISpecialFrames, spec.name)
+    end
+
+    local titleBar = CreateFrame("Frame", nil, f, "BackdropTemplate")
+    titleBar:SetPoint("TOPLEFT", 1, -1)
+    titleBar:SetPoint("TOPRIGHT", -1, -1)
+    titleBar:SetHeight(spec.subtitle and 40 or 28)
+    Style.Backdrop(titleBar, Style.COLOR_TITLE_BG, Style.COLOR_BORDER)
+    f.titleBar = titleBar
+
+    local title = titleBar:CreateFontString(nil, "OVERLAY", spec.subtitle and "GameFontNormalLarge" or "GameFontNormal")
+    title:SetPoint("TOPLEFT", 12, spec.subtitle and -6 or -7)
+    title:SetText(spec.title or "")
+    title:SetTextColor(Style.GOLD[1], Style.GOLD[2], Style.GOLD[3])
+    f.title = title
+    if spec.subtitle then
+        local subtitle = titleBar:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
+        subtitle:SetPoint("TOPLEFT", title, "BOTTOMLEFT", 0, -1)
+        subtitle:SetText(spec.subtitle)
+        f.subtitle = subtitle
+    end
+
+    local close = CreateFrame("Button", nil, titleBar, "UIPanelCloseButton")
+    close:SetPoint("RIGHT", -2, 0)
+    close:SetScript("OnClick", function() f:Hide() end)
+    f.closeButton = close
+    return f
+end
+
+-- ---------------------------------------------------------------- menu
+
+-- Un menu a tendina semplice, uno per tutto l'addon: una colonna di bottoni sotto
+-- l'ancora. items: { { text, func, disabled, tooltip } }. Si chiude con un clic
+-- su una voce, su Esc o riaprendolo.
+function Style.ShowMenu(anchor, items, width)
+    local menu = Style.menu
+    if not menu then
+        menu = CreateFrame("Frame", "RecipeRegistryStyleMenu", UIParent, "BackdropTemplate")
+        menu:SetFrameStrata("DIALOG")
+        menu:SetClampedToScreen(true)
+        menu:EnableMouse(true)
+        Style.Backdrop(menu, Style.COLOR_TITLE_BG, { 1, 0.82, 0, 0.6 })
+        menu.rows = {}
+        if type(UISpecialFrames) == "table" then table.insert(UISpecialFrames, "RecipeRegistryStyleMenu") end
+        Style.menu = menu
+    end
+    if menu:IsShown() and menu.anchor == anchor then
+        menu:Hide()
+        return
+    end
+    width = width or 180
+    local rowHeight = 20
+    for index, item in ipairs(items) do
+        local row = menu.rows[index]
+        if not row then
+            row = Style.CreateButton(menu, "", width - 8, rowHeight)
+            menu.rows[index] = row
+        end
+        row:SetWidth(width - 8)
+        row:ClearAllPoints()
+        row:SetPoint("TOPLEFT", 4, -4 - (index - 1) * (rowHeight + 2))
+        row:SetText(item.text or "")
+        if item.disabled then row:Disable() else row:Enable() end
+        local func = item.func
+        row:SetScript("OnClick", function()
+            menu:Hide()
+            if func then func() end
+        end)
+        if item.tooltip then
+            Style.Tooltip(row, item.text or "", item.tooltip)
+        else
+            row:SetScript("OnEnter", nil)
+            row:SetScript("OnLeave", nil)
+        end
+        row:Show()
+    end
+    for index = #items + 1, #menu.rows do menu.rows[index]:Hide() end
+    menu:SetSize(width, #items * (rowHeight + 2) + 6)
+    menu:ClearAllPoints()
+    menu:SetPoint("TOPLEFT", anchor, "BOTTOMLEFT", 0, -2)
+    menu.anchor = anchor
+    menu:Show()
+end
+
+function Style.HideMenu()
+    if Style.menu then Style.menu:Hide() end
+end
