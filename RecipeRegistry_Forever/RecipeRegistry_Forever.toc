@@ -55,6 +55,10 @@ Data\GuildLifecycleMaintenance.lua
 Integrations\Market.lua
 Orders\ShoppingPlanner.lua
 Orders\ShoppingList.lua
+Orders\MailCodec.lua
+Orders\OrderStates.lua
+Orders\MailPlan.lua
+Orders\OrderStore.lua
 Sync\Sync.lua
 Sync\SyncRuntime.lua
 Sync\SyncProtocol.lua

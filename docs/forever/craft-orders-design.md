@@ -6,7 +6,15 @@ quanto recuperare dal vecchio ramo `feature/craft-orders-mail-assistant`.
 **Fase 1 scritta il 21/12** sul ramo `feat/forever-orders`, da provare in gioco:
 la lista della spesa (§4.2), in `Orders/ShoppingPlanner.lua`,
 `Orders/ShoppingList.lua` e `UI/ShoppingListFrame.lua`, con lo spec
-`shopping_list_spec.lua`.
+`shopping_list_spec.lua`. Provata il 21/12: quantità, Auctionator e stringa
+per TSM funzionano.
+
+**Fase 2 cominciata il 21/12**, in tre parti, ciascuna con il suo commit:
+1. la logica pura: marcatore (`Orders/MailCodec.lua`), stati
+   (`Orders/OrderStates.lua`), pile e buste (`Orders/MailPlan.lua`), archivio e
+   coda (`Orders/OrderStore.lua`), con lo spec `orders_spec.lua`. **Fatta.**
+2. la spedizione automatica e la finestrella alla cassetta;
+3. la lettura della cassetta, i Ricevuti, il rifiuto e la restituzione.
 
 **Cosa cambia nella revisione del 20/12:**
 - su Forever non ci sono procs, quindi la consegna si semplifica;
@@ -179,11 +187,12 @@ Il modulo vive in `RecipeRegistry_Forever/Orders/` (logica) e
 |---|---|---|
 | `Orders/ShoppingPlanner.lua` (fatto) | il conto, senza chiamate al gioco: ricette × craft → materiali, mancanti, termini per Auctionator, stringa per TSM, costo | puro Lua |
 | `Orders/ShoppingList.lua` (fatto) | la lista e la sua memoria, l'inventario (il personaggio, gli alt con Syndicator o TSM), la ricerca all'asta, gli import | `Data`, `Market`, Syndicator, `TSM_API`, Auctionator (opzionali) |
-| `Orders/Store.lua` | ordini, schema, pulizia dei chiusi | |
-| `Orders/MailCodec.lua` | marcatore: scrittura, lettura, controllo | puro Lua |
-| `Orders/MailSend.lua` | spedizione automatica: divide le pile, allega, spedisce, aspetta l'esito, passa alla busta dopo | API della posta |
+| `Orders/OrderStore.lua` (fatto) | ordini, coda dei lavori da spedire, schema, pulizia dei chiusi | `MailCodec`, `OrderStates` |
+| `Orders/MailCodec.lua` (fatto) | marcatore: scrittura, lettura, controllo; testo e oggetto entro i limiti | puro Lua |
+| `Orders/MailPlan.lua` (fatto) | quali pile allegare e in quante buste, dalle borse vere | puro Lua |
+| `Orders/MailSend.lua` | spedizione automatica: divide le pile, allega, spedisce, aspetta l'esito, passa alla busta dopo | API della posta, `MailPlan` |
 | `Orders/MailScan.lua` | cassetta: riconosce le buste d'ordine e aggiorna gli stati | API della posta, `MailCodec` |
-| `Orders/StateMachine.lua` | stati, transizioni, etichette | puro Lua |
+| `Orders/OrderStates.lua` (fatto) | stati, transizioni, etichette | puro Lua |
 | `Orders/CraftLog.lua` | conta i craft degli ordini in lavorazione | `TRADE_SKILL_ITEM_CRAFTED_RESULT` |
 | `Orders/Notify.lua` | (fase 4) avvisi diretti fra due giocatori online | AceComm, prefisso proprio |
 | `UI/ShoppingListFrame.lua` (fatto) | la lista della spesa: finestra libera, che si apre anche con l'asta | |
@@ -239,18 +248,33 @@ Il testo ha 500 caratteri. Il marcatore va sull'ultima riga, in un formato
 compatto che si legge senza `loadstring`:
 
 ```
-RR1|o=k3f9|k=mat|r=17635x2|b=1/2|i=13464x60,13465x20,13468x2|h=5c1e
+RR1;o=k3f9;k=mat;r=13510x2;b=1/2;i=13464x60,13465x20,13468x2;c=8925;h=5c1e
 ```
+
+**Il separatore è il punto e virgola** (cambiato scrivendo il codec, 21/12). La
+prima versione usava la barra verticale, ma nei testi di WoW la barra è il
+carattere di escape e `|h` apre un link: una busta con `|h=5c1e` rischiava di
+essere mostrata storta, o rifiutata dal server come link malformato. Il vecchio
+ramo la evitava già, con recinzioni e graffe.
 
 | campo | cosa |
 |---|---|
 | `RR1` | versione del formato |
 | `o` | id dell'ordine |
 | `k` | tipo: `req` richiesta, `mat` materiali, `dlv` consegna, `ret` restituzione |
-| `r` | ricette e quantità; chi riceve ricostruisce i reagenti dal proprio database |
-| `b` | busta n di N |
+| `r` | ricette (chiave del registro, anche negativa) e craft; chi riceve ricostruisce i reagenti dal proprio database |
+| `b` | busta n di N fra quelle con oggetti; `0/0` su una richiesta |
 | `i` | oggetti promessi in questa busta |
-| `h` | controllo contro un testo rovinato; non è una firma |
+| `c` | reagenti che mette l'artigiano (F18), se ce ne sono |
+| `m` | solo sulla richiesta: `l` i materiali seguiranno, `n` non ne arrivano |
+| `h` | controllo contro un testo rovinato (Adler a 16 bit); non è una firma |
+
+Ogni busta porta `r`, quindi l'artigiano può aprire l'ordine da qualunque busta
+gli arrivi per prima: una lettera di solo testo arriva subito, una con oggetti
+fra account diversi forse un'ora dopo.
+
+Il testo per le persone si taglia, il marcatore mai, e il taglio cade fra un
+carattere e l'altro (un nome accentato prende due byte).
 
 Sopra il marcatore c'è il testo per le persone, nella lingua di chi spedisce:
 
@@ -311,7 +335,16 @@ richiesta ricevuta ─► materiali arrivati (n/N) ─► in lavorazione (k/qty)
 
 **Come funziona.** Le buste da spedire stanno in una coda (`outbox`). Il
 committente vi mette la richiesta e i materiali, l'artigiano la consegna o la
-restituzione. Con la cassetta aperta, un clic su "Spedisci" la svuota in ordine,
+restituzione.
+
+La coda contiene **lavori**, non buste: "i materiali dell'ordine k3f9 a Tizio".
+Quante buste servono si decide alla cassetta, dalle pile che ci sono davvero in
+borsa: 60 Dreamfoil in tre pile da 20 sono tre allegati, in 20 + 20 + 15 + 5
+sono quattro. È quello che fa TSM su Forever (`Mail/Internal/Send.lua`), con la
+stessa precedenza: prima la pila con la quantità esatta, poi le pile intere, e
+una divisione sola alla fine, in uno spazio libero. Quando un lavoro parte, le
+sue buste si scrivono nell'ordine, così se la cassetta si chiude a metà si
+riprende dalla prossima con lo stesso n di N. Con la cassetta aperta, un clic su "Spedisci" la svuota in ordine,
 una busta alla volta:
 
 1. controlla che gli oggetti della busta siano nelle borse e non bloccati;
@@ -555,6 +588,10 @@ Ogni fase si rilascia da sola, a tre giorni dalla precedente.
 
 ## 8. Da verificare in gioco
 
+- **Il nome del destinatario e del mittente.** Le chiavi dei membri sono "Nome
+  Cognome", e TSM su Forever spedisce a quella forma. Il mittente che
+  `GetInboxHeaderInfo` riporta potrebbe invece essere il solo nome: la lettura
+  della cassetta accetta le due forme, ma va visto in gioco quale arriva.
 - **Allegati e invio da codice:** TSM li fa su Forever da un thread, quindi dovrebbe
   funzionare anche il nostro. Va comunque provato con una busta vera, prima su
   un alt dello stesso account.
@@ -575,11 +612,16 @@ Ogni fase si rilascia da sola, a tre giorni dalla precedente.
 ## 9. Domande aperte
 
 1. Un addon solo, con gli ordini come modulo spegnibile di RecipeRegistry_Forever?
+   **Sì** (19/12).
 2. Prima versione senza replica di gilda, con la posta come trasporto?
+   **Sì**: è il piano della fase 2, accettato partendo con il ramo.
 3. Prima la richiesta e poi i materiali, quando l'artigiano risponde, o tutto
-   insieme? Il disegno permette entrambe le cose; va scelta l'impostazione
-   predefinita.
+   insieme? **Tutto insieme** (21/12). Sull'ordine c'è una casella "solo
+   richiesta, materiali dopo": i materiali restano in coda finché il committente
+   non li rilascia. Non c'è una risposta "accetto" dell'artigiano nella posta: ci
+   si accorda in chat, come oggi.
 4. Spedizione con un clic su "Spedisci", o anche l'opzione di spedire appena si
-   apre la cassetta?
-5. Per gli alt: se ci sono sia Syndicator sia TSM, quale preferire? La mia
-   proposta è Syndicator, che conta anche equipaggiamento e gilde.
+   apre la cassetta? **Il clic**, con l'opzione, spenta in partenza, di partire
+   all'apertura (21/12).
+5. Per gli alt: se ci sono sia Syndicator sia TSM, quale preferire?
+   **Syndicator**, com'è scritto nella fase 1.

@@ -1,0 +1,237 @@
+-- Gli ordini per posta, la parte senza gioco: il marcatore nella busta
+-- (MailCodec), gli stati (OrderStates), quali pile allegare e in quante buste
+-- (MailPlan), e l'archivio degli ordini con la coda (OrderStore).
+
+local fails = 0
+local function t(label, got, want)
+  local ok = (got == want)
+  if not ok then fails = fails + 1 end
+  print(string.format("%-4s %-62s %s", ok and "ok" or "FAIL", label, tostring(got)))
+end
+
+local sent
+local function freshAddon()
+  sent = {}
+  _G.RecipeRegistry = {
+    NewModule = function()
+      return {
+        RegisterEvent = function() end,
+        SendMessage = function(_, message, reason) sent[#sent + 1] = reason end,
+      }
+    end,
+    Data = { GetPlayerKey = function() return "Caio Bianchi" end },
+  }
+  _G.RecipeRegistryOrdersDB = nil
+  dofile("Orders/MailCodec.lua")
+  dofile("Orders/OrderStates.lua")
+  dofile("Orders/MailPlan.lua")
+  dofile("Orders/OrderStore.lua")
+  return _G.RecipeRegistry
+end
+
+-- Un generatore prevedibile per gli id: sempre la stessa sequenza.
+local function sequence(values)
+  local i = 0
+  return function(n)
+    i = i + 1
+    return ((values[i] or 1) - 1) % n + 1
+  end
+end
+
+local Addon = freshAddon()
+local Codec, States, Plan = Addon.OrdersMailCodec, Addon.OrderStates, Addon.OrdersMailPlan
+
+print("== il marcatore ==")
+local line = Codec.Encode({
+  orderId = "k3f9", kind = "mat", lines = { { recipeKey = 13510, qty = 2 }, { recipeKey = -17635, qty = 1 } },
+  batch = 1, of = 2, items = { [13423] = 20, [8846] = 60 }, crafterSupplies = { [8925] = true },
+})
+t("si scrive", line ~= nil, true)
+t("senza barre verticali", line and line:find("|", 1, true), nil)
+t("comincia con la versione", line and line:sub(1, 4), "RR1;")
+t("gli oggetti in ordine di id", line and line:match("i=([^;]*)"), "8846x60,13423x20")
+t("la riga intera", line, "RR1;o=k3f9;k=mat;r=13510x2,-17635x1;b=1/2;i=8846x60,13423x20;c=8925;h=" .. (line and line:match("h=(%x+)$") or "?"))
+
+local body = "Hi Tizio, I'm asking you for 2x Flask of the Titans.\nThanks!\n" .. line
+local m, why = Codec.Decode(body)
+t("si rilegge da un testo con righe sopra", m and m.orderId, "k3f9")
+t("tipo", m and m.kind, "mat")
+t("busta 1 di 2", m and (m.batch .. "/" .. m.of), "1/2")
+t("ricette: la chiave negativa resta negativa", m and m.lines[2].recipeKey, -17635)
+t("oggetti", m and m.items[8846], 60)
+t("reagenti dell'artigiano", m and m.crafterSupplies[8925], true)
+t("con i ritorni a capo di Windows", (Codec.Decode(body:gsub("\n", "\r\n"))) ~= nil, true)
+t("con spazi in fondo alla riga", (Codec.Decode(body .. "   ")) ~= nil, true)
+
+local damaged = body:gsub("8846x60", "8846x90")
+m, why = Codec.Decode(damaged)
+t("un numero cambiato a mano si vede", why, "damaged")
+m, why = Codec.Decode("Hi, can you make me a flask?")
+t("una lettera normale non ha marcatore", why, "no-marker")
+m, why = Codec.Decode("RR2;o=k3f9;k=mat;h=0000")
+t("una versione futura si riconosce", why, "unknown-version")
+t("un tipo sconosciuto non si scrive", (Codec.Encode({ orderId = "k3f9", kind = "zzz", lines = { { recipeKey = 1, qty = 1 } } })), nil)
+t("un id con simboli non si scrive", (Codec.Encode({ orderId = "k3;9", kind = "req", lines = { { recipeKey = 1, qty = 1 } } })), nil)
+t("busta oltre il totale: no", (Codec.Encode({ orderId = "k3f9", kind = "mat", lines = { { recipeKey = 1, qty = 1 } }, batch = 3, of = 2 })), nil)
+
+local req = Codec.Encode({ orderId = "ab12", kind = "req", lines = { { recipeKey = 13444, qty = 5 } }, materials = "l" })
+m = Codec.Decode(req)
+t("richiesta: busta 0 di 0", m and (m.batch .. "/" .. m.of), "0/0")
+t("richiesta: i materiali seguiranno", m and m.materials, "l")
+t("richiesta: nessun oggetto", m and next(m.items), nil)
+
+local same, diff = Codec.CompareItems({ [1] = 5, [2] = 3 }, { [1] = 5, [2] = 2, [9] = 1 })
+t("confronto: non coincide", same, false)
+t("confronto: ne manca uno", diff[2], -1)
+t("confronto: uno in piu'", diff[9], 1)
+t("confronto: quello giusto non c'e'", diff[1], nil)
+
+print("\n== il testo della busta ==")
+local long = string.rep("Dreamfoil, ", 60)
+local fitted = Codec.FitBody(long, line)
+t("non supera 500 caratteri", #fitted <= 500, true)
+t("il marcatore resta intero", fitted:sub(-#line), line)
+t("e si rilegge", (Codec.Decode(fitted)) ~= nil, true)
+local accented = string.rep("\195\168", 300)   -- "è" ripetuto: due byte l'uno
+local cut = Codec.FitBody(accented, line)
+local textPart = cut:sub(1, #cut - #line - 1 - 3)
+t("il taglio non lascia mezzo carattere", #textPart % 2, 0)
+t("una barra nel testo diventa /", Codec.FitBody("a|b", line):sub(1, 3), "a/b")
+t("oggetto: 64 caratteri", #Codec.FitSubject(string.rep("x", 100)), 64)
+t("oggetto corto: com'e'", Codec.FitSubject("Craft order ab12"), "Craft order ab12")
+
+print("\n== gli id ==")
+local id = Codec.NewId({}, sequence({ 1, 2, 3, 4 }))
+t("quattro caratteri", id, "abcd")
+id = Codec.NewId({ abcd = true }, sequence({ 1, 2, 3, 4, 5, 6, 7, 8 }))
+t("se e' preso ne sceglie un altro", id, "efgh")
+t("l'alfabeto non ha l, o, 0, 1", ("abcdefghijkmnpqrstuvwxyz23456789"):find("[lo01]"), nil)
+
+print("\n== gli stati ==")
+t("out: dalla coda a spedito", States.CanMove("out", "queued", "sent"), true)
+t("out: da spedito ad annullato no", (States.CanMove("out", "sent", "cancelled")), false)
+t("out: in attesa, poi di nuovo in coda", States.CanMove("out", "onhold", "queued"), true)
+t("in: da ricevuto a rifiutato", States.CanMove("in", "received", "refused"), true)
+t("in: da spedito a lavorazione no", (States.CanMove("in", "shipped", "crafting")), false)
+t("chiuso e' finale", States.IsFinal("out", "closed"), true)
+t("annullato non e' aperto", States.IsOpen("out", "cancelled"), false)
+t("etichetta", States.Label("out", "onhold"), "Request sent, materials on hold")
+t("stato sconosciuto", (States.CanMove("out", "boh", "sent")), false)
+
+print("\n== quali pile allegare ==")
+local function slot(bag, s, itemID, count) return { bag = bag, slot = s, itemID = itemID, count = count } end
+local bags = {
+  slot(0, 1, 13464, 20), slot(0, 2, 13464, 20), slot(0, 3, 13464, 15), slot(0, 4, 13464, 5),
+  slot(1, 1, 8925, 20), slot(1, 2, 13465, 7),
+}
+local att, missing = Plan.Attachments(bags, { [13464] = 25 })
+t("25 su 20+20+15+5: due allegati", #att, 2)
+t("prima la pila piu' grande, intera", att[1].count, 20)
+t("poi quella esatta, senza dividere", att[2].count .. (att[2].split and " divisa" or ""), "5")
+att = Plan.Attachments(bags, { [13464] = 15 })
+t("15: la pila esatta", att[1].slot .. "/" .. att[1].count, "3/15")
+att = Plan.Attachments(bags, { [8925] = 12 })
+t("12 su 20: si divide", att[1].split, true)
+t("e si allegano 12", att[1].count, 12)
+att, missing = Plan.Attachments(bags, { [13465] = 10 })
+t("ne mancano 3", missing[13465], 3)
+t("i 7 che ci sono si allegano lo stesso nel conto", att[1].count, 7)
+
+local many = {}
+for i = 1, 30 do many[#many + 1] = slot(2, i, 4306, 1) end
+local envelopes = Plan.Envelopes((Plan.Attachments(many, { [4306] = 30 })))
+t("30 pile singole: tre buste", #envelopes, 3)
+t("la prima ne ha 12", #envelopes[1].attachments, 12)
+t("l'ultima 6", envelopes[3].items[4306], 6)
+local ok, reason = Plan.ForEnvelope(many, { [4306] = 13 }, 5)
+t("13 pile in una busta: troppe", reason, "too-many-stacks")
+ok, reason = Plan.ForEnvelope(bags, { [8925] = 12 }, 0)
+t("dividere senza spazio libero: no", reason, "no-free-slot")
+ok, reason = Plan.ForEnvelope(bags, { [8925] = 12 }, 1)
+t("con uno spazio libero si'", ok and #ok, 1)
+local env, why2, what = Plan.ForOrder(bags, { [13464] = 60, [13465] = 9 }, 2)
+t("ordine: cosa manca", why2 .. " " .. tostring(what and what[13465]), "missing 2")
+env = Plan.ForOrder(bags, { [13464] = 60, [8925] = 20, [13465] = 7 }, 2)
+t("ordine: una busta sola", env and #env, 1)
+
+print("\n== l'archivio: un ordine con i materiali ==")
+Addon = freshAddon()
+local Store = Addon.OrderStore
+Store:OnInitialize()
+local order, err = Store:CreateOutgoing({
+  crafter = "Tizio Rossi",
+  lines = { { recipeKey = 13510, qty = 2 } },
+  materials = { [8846] = 60, [13423] = 20, [8925] = 2 },
+  crafterSupplies = { [8925] = true },
+}, sequence({ 5, 6, 7, 8 }))
+t("creato", order and order.key, "out:efgh")
+t("in coda", order and order.status, "queued")
+t("il committente sono io", order and order.requester, "Caio Bianchi")
+t("i reagenti dell'artigiano non si spediscono", order and order.materials[8925], nil)
+local jobs = Store:PendingJobs()
+t("un lavoro solo: richiesta e materiali insieme", #jobs, 1)
+t("ed e' di materiali", jobs[1].kind, "mat")
+t("all'artigiano", jobs[1].to, "Tizio Rossi")
+t("avvisa la UI", sent[#sent], "create")
+
+Store:SetEnvelopes(jobs[1], { { items = { [8846] = 60 } }, { items = { [13423] = 20 } } })
+local index = Store:NextEnvelope(jobs[1])
+t("prima busta", index, 1)
+t("si puo' annullare finche' non parte niente", (Store:CanCancel(order)), true)
+Store:MarkSent(jobs[1], 1)
+t("dopo la prima: ancora in coda", order.status, "queued")
+t("e non si annulla piu'", select(2, Store:CanCancel(order)), "items-sent")
+t("prossima busta", (Store:NextEnvelope(jobs[1])), 2)
+Store:MarkSent(jobs[1], 2)
+t("tutto partito", order.status, "sent")
+t("niente piu' in coda", #Store:PendingJobs(), 0)
+t("la storia lo dice", order.history[#order.history].what, "Everything sent to Tizio Rossi")
+
+print("\n== solo richiesta, materiali dopo ==")
+local held = Store:CreateOutgoing({
+  crafter = "Tizio Rossi", lines = { { recipeKey = 13444, qty = 5 } },
+  materials = { [13463] = 15 }, requestOnly = true,
+}, sequence({ 9, 10, 11, 12 }))
+jobs = Store:PendingJobs()
+t("parte solo la richiesta", #jobs .. " " .. jobs[1].kind, "1 req")
+Store:MarkSent(jobs[1], nil)
+t("poi aspetta", held.status, "onhold")
+t("i materiali restano fermi", #Store:PendingJobs(), 0)
+t("si rilasciano", Store:ReleaseMaterials(held.key), true)
+t("di nuovo in coda", held.status, "queued")
+t("e il lavoro e' pronto", #Store:PendingJobs(), 1)
+t("rilasciare due volte: niente", select(2, Store:ReleaseMaterials(held.key)), "nothing-held")
+
+print("\n== senza materiali, annullare, i limiti ==")
+local bare = Store:CreateOutgoing({ crafter = "Sempronio", lines = { { recipeKey = 10, qty = 1 } } }, sequence({ 13, 14, 15, 16 }))
+jobs = Store:JobsFor(bare.key)
+t("nessun materiale: una richiesta", jobs[1].kind, "req")
+t("solo richiesta senza materiali non trattiene niente", bare.requestOnly, false)
+t("annullato", Store:Cancel(bare.key), true)
+t("stato", bare.status, "cancelled")
+t("il suo lavoro esce dalla coda", #Store:JobsFor(bare.key), 0)
+t("a me stesso no", select(2, Store:CreateOutgoing({ crafter = "Caio Bianchi", lines = { { recipeKey = 1, qty = 1 } } })), "self")
+t("senza ricette no", select(2, Store:CreateOutgoing({ crafter = "Tizio Rossi", lines = {} })), "no-lines")
+local nine = {}
+for i = 1, 9 do nine[i] = { recipeKey = i, qty = 1 } end
+t("nove ricette: troppe per una busta", select(2, Store:CreateOutgoing({ crafter = "Tizio Rossi", lines = nine })), "too-many-lines")
+
+print("\n== la memoria si rilegge e si ripulisce ==")
+local db = _G.RecipeRegistryOrdersDB
+db.orders["out:zzzz"] = { id = "zz;z", side = "out", status = "queued", lines = { { recipeKey = 1, qty = 1 } } }
+db.orders["out:yyyy"] = { id = "yyyy", side = "out", status = "boh", lines = { { recipeKey = 1, qty = 1 } } }
+db.outbox[#db.outbox + 1] = { orderKey = "out:nessuno", kind = "mat", to = "X", items = {} }
+Store:Load()
+t("un id rovinato se ne va", Store:GetOrder("out:zzzz"), nil)
+t("uno stato sconosciuto se ne va", Store:GetOrder("out:yyyy"), nil)
+t("un lavoro senza ordine se ne va", #Store:JobsFor("out:nessuno"), 0)
+t("gli ordini buoni restano", Store:GetOrder(order.key) ~= nil, true)
+t("la lista della spesa non si tocca", db.list, nil)
+Store:Close(order.key)
+Store:PruneOutbox()
+t("chiuso: i suoi lavori partiti escono dalla coda", #Store:JobsFor(order.key), 0)
+t("aperti in uscita", #Store:List("out", true), 1)
+t("tutti in uscita", #Store:List("out"), 3)
+
+print(fails == 0 and "\nTUTTO OK" or ("\nFALLITI: " .. fails))
+os.exit(fails == 0 and 0 or 1)

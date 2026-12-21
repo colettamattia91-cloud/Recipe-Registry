@@ -1,0 +1,278 @@
+local Addon = _G.RecipeRegistry
+
+-- Il marcatore degli ordini nella posta: una riga in fondo al testo della busta,
+-- che l'addon dall'altra parte legge per sapere a quale ordine appartiene.
+--
+--   RR1;o=k3f9;k=mat;r=13510x2;b=1/2;i=8846x60,13423x20;c=8925;h=5c1e
+--
+-- Una riga sola e corta perche' il testo di una busta ha 500 caratteri, e sopra
+-- ci va quello che leggono le persone. Si legge con find e gmatch, mai con
+-- loadstring: arriva da chiunque possa mandare una lettera.
+--
+-- Il separatore e' il punto e virgola e non la barra verticale: nei testi di WoW
+-- la barra e' il carattere di escape, e "|h" apre un link. Una busta con
+-- "|h=5c1e" nel testo si vedrebbe storta, o il server la rifiuterebbe come link
+-- malformato. Nessun campo puo' contenere una barra.
+--
+--   RR1   versione del formato
+--   o     id dell'ordine, corto, scelto da chi lo crea
+--   k     req richiesta, mat materiali, dlv consegna, ret restituzione
+--   r     ricette e quantita' (chiave del registro x craft); chi riceve ricava i
+--         reagenti dal proprio database
+--   b     busta n di N fra quelle con oggetti dell'ordine; 0/0 su una richiesta
+--   i     oggetti allegati a questa busta (id x quantita')
+--   c     reagenti che mette l'artigiano (id), se ce ne sono
+--   m     solo sulla richiesta: l = i materiali seguiranno, n = non ne arrivano
+--   h     controllo contro un testo rovinato; non e' una firma
+--
+-- Tutto qui e' puro: niente chiamate al gioco, si prova da solo.
+local Codec = {}
+Addon.OrdersMailCodec = Codec
+
+Codec.VERSION = 1
+Codec.BODY_MAX = 500      -- caratteri del testo di una busta
+Codec.SUBJECT_MAX = 64    -- caratteri dell'oggetto
+Codec.ID_LENGTH = 4
+
+Codec.KIND_REQUEST = "req"
+Codec.KIND_MATERIALS = "mat"
+Codec.KIND_DELIVERY = "dlv"
+Codec.KIND_RETURN = "ret"
+
+local KINDS = { req = true, mat = true, dlv = true, ret = true }
+local MATERIALS_LATER, MATERIALS_NONE = "l", "n"
+Codec.MATERIALS_LATER, Codec.MATERIALS_NONE = MATERIALS_LATER, MATERIALS_NONE
+
+local floor, format, concat, sort = math.floor, string.format, table.concat, table.sort
+
+local function integer(value)
+    local n = tonumber(value)
+    if not n or n ~= n or n ~= floor(n) then return nil end
+    return n
+end
+
+-- Adler-32 ridotto a 16 bit: basta per accorgersi di un testo tagliato o
+-- toccato a mano, ed e' aritmetica che Lua 5.1 fa senza operatori sui bit.
+local function checksum(text)
+    local a, b = 1, 0
+    for index = 1, #text do
+        a = (a + text:byte(index)) % 65521
+        b = (b + a) % 65521
+    end
+    return format("%04x", (b % 256) * 256 + (a % 256))
+end
+Codec.Checksum = checksum
+
+function Codec.IsValidId(id)
+    return type(id) == "string" and #id >= 1 and #id <= 8 and id:find("^%w+$") ~= nil
+end
+
+-- Un id nuovo che non collide con quelli in `taken` (una tabella id -> qualcosa).
+-- random(n) restituisce un intero da 1 a n; nel gioco e' math.random.
+local ALPHABET = "abcdefghijkmnpqrstuvwxyz23456789"   -- niente l, o, 0, 1: si leggono male
+function Codec.NewId(taken, random)
+    random = random or math.random
+    taken = taken or {}
+    for _ = 1, 1000 do
+        local chars = {}
+        for i = 1, Codec.ID_LENGTH do
+            local at = random(#ALPHABET)
+            chars[i] = ALPHABET:sub(at, at)
+        end
+        local id = concat(chars)
+        if not taken[id] then return id end
+    end
+    return nil
+end
+
+-- items: id -> quantita'. Restituisce "id x n" ordinati per id, o "" se vuota.
+local function encodeItems(items)
+    local ids = {}
+    for itemID, count in pairs(items or {}) do
+        if integer(itemID) and (integer(count) or 0) > 0 then ids[#ids + 1] = itemID end
+    end
+    sort(ids)
+    local parts = {}
+    for i, itemID in ipairs(ids) do
+        parts[i] = format("%dx%d", itemID, items[itemID])
+    end
+    return concat(parts, ",")
+end
+
+local function encodeIds(set)
+    local ids = {}
+    for itemID, on in pairs(set or {}) do
+        if on and integer(itemID) then ids[#ids + 1] = itemID end
+    end
+    sort(ids)
+    for i, itemID in ipairs(ids) do ids[i] = tostring(itemID) end
+    return concat(ids, ",")
+end
+
+-- spec: { orderId, kind, lines = { { recipeKey, qty } }, batch, of,
+--         items = { [id] = n }, crafterSupplies = { [id] = true }, materials = "l"|"n" }
+-- Restituisce la riga, o nil e il motivo.
+function Codec.Encode(spec)
+    if type(spec) ~= "table" then return nil, "invalid-spec" end
+    if not Codec.IsValidId(spec.orderId) then return nil, "invalid-id" end
+    if not KINDS[spec.kind] then return nil, "invalid-kind" end
+
+    local lineParts = {}
+    for _, line in ipairs(spec.lines or {}) do
+        local key, qty = integer(line.recipeKey), integer(line.qty)
+        if not key or key == 0 or not qty or qty < 1 then return nil, "invalid-line" end
+        lineParts[#lineParts + 1] = format("%dx%d", key, qty)
+    end
+    if #lineParts == 0 then return nil, "no-lines" end
+
+    local batch, of = integer(spec.batch or 0), integer(spec.of or 0)
+    if not batch or not of or batch < 0 or of < 0 or batch > of then return nil, "invalid-batch" end
+
+    local fields = {
+        "RR" .. Codec.VERSION,
+        "o=" .. spec.orderId,
+        "k=" .. spec.kind,
+        "r=" .. concat(lineParts, ","),
+        format("b=%d/%d", batch, of),
+        "i=" .. encodeItems(spec.items),
+    }
+    local supplies = encodeIds(spec.crafterSupplies)
+    if supplies ~= "" then fields[#fields + 1] = "c=" .. supplies end
+    if spec.materials == MATERIALS_LATER or spec.materials == MATERIALS_NONE then
+        fields[#fields + 1] = "m=" .. spec.materials
+    end
+    local text = concat(fields, ";")
+    return text .. ";h=" .. checksum(text)
+end
+
+local function decodePairs(value, allowNegative)
+    local out = {}
+    if value == "" then return out end
+    for part in (value .. ","):gmatch("([^,]*),") do
+        local id, n = part:match("^(%-?%d+)x(%d+)$")
+        id, n = tonumber(id), tonumber(n)
+        if not id or not n or n < 1 or id == 0 or (id < 0 and not allowNegative) then return nil end
+        out[#out + 1] = { id, n }
+    end
+    return out
+end
+
+-- La riga del marcatore dentro un testo qualunque: l'ultima che comincia con RR
+-- e un numero. Le righe sopra sono per le persone e possono dire qualunque cosa.
+local function findMarkerLine(body)
+    local found
+    for line in (body .. "\n"):gmatch("([^\n]*)\n") do
+        line = line:gsub("\r", ""):gsub("^%s+", ""):gsub("%s+$", "")
+        if line:find("^RR%d+;") then found = line end
+    end
+    return found
+end
+
+-- Restituisce il marcatore letto, o nil e il motivo: no-marker (una lettera
+-- normale), unknown-version, damaged, invalid.
+function Codec.Decode(body)
+    if type(body) ~= "string" or body == "" then return nil, "no-marker" end
+    local line = findMarkerLine(body)
+    if not line then return nil, "no-marker" end
+
+    local version = tonumber(line:match("^RR(%d+);"))
+    if version ~= Codec.VERSION then return nil, "unknown-version" end
+
+    local text, hash = line:match("^(.*);h=(%x%x%x%x)$")
+    if not text or checksum(text) ~= hash then return nil, "damaged" end
+
+    local fields = {}
+    for key, value in (text .. ";"):gmatch("(%a)=([^;]*);") do
+        fields[key] = value
+    end
+
+    local marker = {
+        version = version,
+        orderId = fields.o,
+        kind = fields.k,
+    }
+    if not Codec.IsValidId(marker.orderId) or not KINDS[marker.kind] then return nil, "invalid" end
+
+    local lines = decodePairs(fields.r or "", true)
+    if not lines or #lines == 0 then return nil, "invalid" end
+    marker.lines = {}
+    for i, pair in ipairs(lines) do
+        marker.lines[i] = { recipeKey = pair[1], qty = pair[2] }
+    end
+
+    local batch, of = (fields.b or ""):match("^(%d+)/(%d+)$")
+    batch, of = tonumber(batch), tonumber(of)
+    if not batch or not of or batch > of then return nil, "invalid" end
+    marker.batch, marker.of = batch, of
+
+    local items = decodePairs(fields.i or "", false)
+    if not items then return nil, "invalid" end
+    marker.items = {}
+    for _, pair in ipairs(items) do
+        marker.items[pair[1]] = (marker.items[pair[1]] or 0) + pair[2]
+    end
+
+    marker.crafterSupplies = {}
+    for id in (fields.c or ""):gmatch("(%d+)") do
+        marker.crafterSupplies[tonumber(id)] = true
+    end
+    if fields.m == MATERIALS_LATER or fields.m == MATERIALS_NONE then
+        marker.materials = fields.m
+    end
+    return marker
+end
+
+-- Due insiemi di oggetti (id -> quantita') a confronto. Restituisce se
+-- coincidono, e per ciascun id la differenza (arrivati - promessi) dove non e' 0.
+function Codec.CompareItems(promised, arrived)
+    local diff, same = {}, true
+    for itemID, count in pairs(promised or {}) do
+        local delta = (arrived and arrived[itemID] or 0) - count
+        if delta ~= 0 then diff[itemID] = delta; same = false end
+    end
+    for itemID, count in pairs(arrived or {}) do
+        if not (promised and promised[itemID]) and count ~= 0 then
+            diff[itemID] = count; same = false
+        end
+    end
+    return same, diff
+end
+
+-- I limiti del gioco sono in byte, e un nome con una lettera accentata ne
+-- prende due: il taglio torna indietro fino all'inizio di un carattere, cosi'
+-- non lascia mezzo carattere in fondo.
+local function cutUtf8(text, bytes)
+    if #text <= bytes then return text end
+    local cut = math.max(0, bytes)
+    while cut > 0 do
+        local nextByte = text:byte(cut + 1)
+        if not nextByte or nextByte < 0x80 or nextByte >= 0xC0 then break end
+        cut = cut - 1
+    end
+    return text:sub(1, cut)
+end
+Codec.CutUtf8 = cutUtf8
+
+local function shorten(text, bytes)
+    if #text <= bytes then return text end
+    local cut = cutUtf8(text, bytes - 3):gsub("%s+$", "")
+    return cut .. "..."
+end
+
+-- Il testo intero: le righe per le persone, poi il marcatore. Se non ci sta,
+-- si accorcia il testo, mai il marcatore. nil se il marcatore da solo e' troppo
+-- lungo: l'ordine ha troppe righe per una busta.
+function Codec.FitBody(text, marker)
+    if type(marker) ~= "string" or #marker > Codec.BODY_MAX then return nil end
+    text = type(text) == "string" and text:gsub("|", "/") or ""
+    local room = Codec.BODY_MAX - #marker - 1
+    if room < 4 then return marker end
+    text = shorten(text, room)
+    if text == "" then return marker end
+    return text .. "\n" .. marker
+end
+
+function Codec.FitSubject(subject)
+    subject = type(subject) == "string" and subject:gsub("|", "/") or ""
+    return shorten(subject, Codec.SUBJECT_MAX)
+end
