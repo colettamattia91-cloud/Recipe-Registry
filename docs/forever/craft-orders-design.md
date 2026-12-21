@@ -1,0 +1,569 @@
+# Ordini di craft su Forever: analisi e disegno
+
+Stato: proposta del 19/12/2026, rivista il 20/12. Nessun codice scritto. Serve a
+decidere la strada e quanto recuperare dal vecchio ramo
+`feature/craft-orders-mail-assistant`.
+
+**Cosa cambia nella revisione del 20/12:**
+- su Forever non ci sono procs, quindi la consegna si semplifica;
+- l'invio della posta diventa automatico;
+- TSM è stato letto dalle sue sorgenti.
+
+Le cose verificate sono indicate come tali. Quelle da provare in gioco sono
+nel §8.
+
+## 0. In breve
+
+1. **Un addon solo.** Gli ordini diventano un modulo di `RecipeRegistry_Forever`
+   e si possono spegnere dalle opzioni.
+   - Reagenti, artigiani, prezzi e schede sono già lì.
+   - Il vecchio addon separato aveva bisogno di un'API pubblica e di un file solo
+     per agganciare le schede. Con un addon solo non servono più.
+2. **Si parte dalla lista della spesa.** È il "tracking" della ricetta, con le
+   quantità e al netto di quello che hai già. Resta tutto in locale, senza posta e
+   senza sync, e serve anche a chi crafta per sé.
+3. **All'asta ci si appoggia ad Auctionator e a TSM, senza sostituirli.**
+   - **Auctionator:** ha un'API che lancia la ricerca con le quantità.
+   - **TSM:** non ha un'API per lanciare ricerche, ma accetta una stringa con
+     oggetti e quantità da incollare. Inoltre dà i conteggi degli alt e i prezzi.
+   - **Senza nessuno dei due:** resta la ricerca di Blizzard.
+4. **La posta trasporta l'ordine.** Ogni busta porta un marcatore che l'addon di
+   chi la riceve riconosce.
+   - Nella prima versione gli ordini non si replicano in gilda.
+   - Il vecchio protocollo a eventi (circa 1250 righe) resta nel cassetto.
+5. **La posta parte da sola.**
+   - Con la cassetta aperta, un clic spedisce tutte le buste pronte: le pile si
+     dividono, gli allegati si mettono, ogni busta si spedisce e si passa alla
+     successiva quando arriva l'esito.
+   - TSM fa già esattamente questo su Forever, quindi si può fare.
+   - Ci sono dei paletti, nel §3.7.
+
+## 1. Cosa c'è oggi su Forever (verificato)
+
+### Client 1.60.1.71542 (codice UI di Blizzard, mirror Gethe ramo `forever`)
+
+- **Finestra professioni.** Su Forever carica la variante "Camelot", che non ha
+  la scheda ordini: gli ordini di craft nativi di retail non esistono. Auctionator
+  stesso salta quella pagina quando gira su Forever. Non c'è niente da imitare né
+  con cui competere.
+- **Tracking delle ricette.** C'è (`C_TradeSkillUI.SetRecipeTracked`,
+  `GetRecipesTracked`, la sezione professioni nell'objective tracker). Copre però
+  solo le ricette della propria finestra professioni, una volta per ricetta e
+  senza quantità.
+- **Asta.** È quella moderna (`Blizzard_AuctionHouseUI`). La barra di ricerca
+  espone `SetSearchText` e `StartSearch`.
+- **Posta.** È la `MailFrame` classica:
+  - 12 allegati per busta;
+  - oggetto di 64 caratteri;
+  - testo di 500 caratteri;
+  - il costo di spedizione si legge con `GetSendMailPrice()`.
+
+  Il limite dei 500 caratteri decide il formato del marcatore (§3.4).
+- **Craft.** L'evento `TRADE_SKILL_ITEM_CRAFTED_RESULT` porta `itemID` e
+  `quantity`. Su Forever non ci sono procs, quindi ogni craft produce la quantità
+  della ricetta e contare i craft basta.
+
+### Auctionator 360 (installato)
+
+- **Su Forever carica il codice mainline, con i suoi due bottoni:**
+  - **"Search" nella finestra della ricetta:** reagenti × quantità.
+  - **Bottone nel tracker:** reagenti delle ricette tracciate, sommati, una
+    copia per ricetta.
+- **API pubblica v1:**
+  - `MultiSearchAdvanced(callerID, termini)`, con termini `{searchString,
+    isExact, quantity}`. Vuole l'asta aperta e mostra i risultati nella sua
+    scheda Shopping.
+  - `CreateShoppingList(callerID, nome, stringhe)`: lista salvata, che si può
+    preparare anche lontano dall'asta.
+  - `ConvertToSearchString`: mette la quantità nella stringa della lista.
+  - `GetAuctionPriceByItemID`: la usa già `Market.lua`.
+- **Cosa manca ai suoi bottoni,** cioè il motivo per farne uno nostro:
+  - non conoscono le ricette che il personaggio non sa fare, che è proprio il
+    caso di chi chiede un craft;
+  - non sottraggono quello che hai;
+  - non espandono i reagenti craftabili;
+  - non contano più copie della stessa ricetta.
+
+### TSM 4.15.14 (installato il 20/12, letto dalle sorgenti)
+
+- **Supporta Forever ufficialmente.** Il TOC dichiara 16001 e il codice ha rami
+  `IsForever()` dedicati.
+- **`TSM_API` non ha funzioni per lanciare una ricerca all'asta, creare una lista
+  o un gruppo, o mettere qualcosa in coda di craft.** È tutta in sola lettura:
+  - **inventario:** `GetPlayerTotals(itemString)` restituisce borse, banca e
+    posta del personaggio, gli alt e le aste; poi `GetBagQuantity`,
+    `GetBankQuantity`, `GetMailQuantity` per personaggio e `GetGuildTotal`;
+  - **prezzi:** `GetCustomPriceValue`, già usata da `Market.lua`;
+  - **coda di craft:** `CraftingQueueIterator`,
+    `GetCraftingQueueItemMaterials`, in sola lettura;
+  - **interfaccia:** `IsUIVisible("AUCTION" | "MAILING" | "CRAFTING" |
+    "VENDORING")`.
+- **Il campo di ricerca Shopping accetta più ricerche separate da `;`.** Ognuna
+  può essere un oggetto con quantità: `i:13464/x28;i:13465/x20`. È verificato
+  sul parser (`ItemFilter`, `^x(%d+)$`; `FilterSearch` divide sul `;`). Una
+  stringa così si genera e si incolla, e questa è la strada verso TSM.
+- **TSM spedisce la posta da solo.** Da un thread divide le pile, allega
+  (`PickupContainerItem` + `ClickSendMailItemButton`), chiama `SendMail`, aspetta
+  `MAIL_SUCCESS` o `MAIL_FAILED` e passa alla busta dopo. È la prova che
+  l'invio automatico su Forever si può fare.
+- **TSM sposta fuori dallo schermo le finestre di Blizzard** di asta, posta e
+  professioni, e mostra le sue. Le finestre restano "aperte" per il gioco ma non
+  si vedono. Due conseguenze:
+  - un pannello agganciato a quelle finestre sparisce con loro, quindi le nostre
+    finestre devono essere libere (§4);
+  - con l'asta di TSM a schermo, anche i risultati di Auctionator finiscono fuori
+    schermo, e lì serve la stringa per TSM.
+
+### Syndicator 295 (installato; è di plusmouse come Auctionator e lo usa Baganator)
+
+- `Syndicator.API.GetInventoryInfoByItemID(itemID, stessoReame, stessaFazione)`
+  dà, per ogni personaggio, le quantità in borse, banca, posta, equipaggiamento e
+  aste, più quelle delle gilde.
+
+Per i conteggi degli alt ci sono quindi due fonti: Syndicator o TSM, quella che
+c'è. Senza nessuna delle due si conta solo il personaggio collegato.
+
+### RecipeRegistry_Forever
+
+- **Reagenti:** 2521 ricette, dal datamining. Bastano anche per le ricette che il
+  personaggio non conosce.
+- **`Data:GetRecipeDisplayInfo`, `Data:GetRecipeCrafters`:** reagenti, prodotto,
+  chi la sa fare, chi è online.
+- **`Market.lua`:** prezzi da Auctionator e TSM, prezzo del venditore, costo dei
+  materiali, margine.
+- **`MAIN_TAB_DEFINITIONS`:** una scheda in più è una riga della tabella più la
+  sua vista.
+- **Server di Forever:** scartano i sussurri addon mandati a raffica (dalla
+  0.1.6). Ogni traffico in più va distanziato.
+
+## 2. Il problema, dai due lati
+
+**Committente.** "Voglio 2 Flask of Supreme Power, le fa Tizio."
+- Deve sapere cosa serve, cosa ha già (anche sugli alt) e cosa comprare.
+- Deve comprarlo senza ricopiare liste.
+- Deve spedirlo a Tizio.
+- Vuole sapere quando i materiali sono arrivati e quando torna il flask.
+
+**Per sé.** "Devo fare 20 Runecloth Bag." È lo stesso calcolo, senza posta. È il
+caso più frequente, e da solo giustifica la fase 1.
+
+**Artigiano.** Arrivano tre buste da Caio.
+- Deve capire per cosa sono e quante volte craftare.
+- Deve sapere se manca qualcosa e a chi rimandare.
+- Deve spedire i pezzi dell'ordine, non la sua scorta dello stesso oggetto.
+- Deve ricordarsi chi aspetta cosa.
+
+**Incantamenti e lavori sull'oggetto.** Si fanno di persona, con lo scambio. La
+posta serve al più per i materiali.
+
+## 3. Architettura
+
+### 3.1 Un addon solo, con i confini di due
+
+Il modulo vive in `RecipeRegistry_Forever/Orders/` (logica) e
+`RecipeRegistry_Forever/UI/Orders*.lua` (viste).
+
+| confine | come |
+|---|---|
+| **dati** | una SavedVariables propria, `RecipeRegistryOrdersDB`. Un ordine rotto non tocca i dati delle ricette, e gli ordini si possono azzerare da soli. |
+| **sync** | nessun contatto con fingerprint, blocchi o HELLO delle ricette. Gli eventuali avvisi diretti (§3.5) avranno un prefisso loro. |
+| **interruttore** | con l'opzione spenta il modulo non registra eventi, non tocca la posta e non mostra la scheda. |
+
+### 3.2 Moduli
+
+| modulo | ruolo | usa |
+|---|---|---|
+| `Orders/Store.lua` | lista della spesa, ordini, schema, pulizia dei chiusi | AceDB |
+| `Orders/Planner.lua` | ricette × quantità → reagenti aggregati, espansione dei craftabili, sottrazione del posseduto | `Data:GetRecipeDisplayInfo` |
+| `Orders/Inventory.lua` | quanto se ne ha: il personaggio con `C_Container`, gli alt con Syndicator o TSM | Syndicator, `TSM_API` (opzionali) |
+| `Orders/Shopping.lua` | mancanti aggregati, ricerca via Auctionator, stringa per TSM, fallback di Blizzard | Auctionator, `TSM_API`, `Market` |
+| `Orders/MailCodec.lua` | marcatore: scrittura, lettura, controllo | puro Lua |
+| `Orders/MailSend.lua` | spedizione automatica: divide le pile, allega, spedisce, aspetta l'esito, passa alla busta dopo | API della posta |
+| `Orders/MailScan.lua` | cassetta: riconosce le buste d'ordine e aggiorna gli stati | API della posta, `MailCodec` |
+| `Orders/StateMachine.lua` | stati, transizioni, etichette | puro Lua |
+| `Orders/CraftLog.lua` | conta i craft degli ordini in lavorazione | `TRADE_SKILL_ITEM_CRAFTED_RESULT` |
+| `Orders/Notify.lua` | (fase 4) avvisi diretti fra due giocatori online | AceComm, prefisso proprio |
+| `UI/OrdersTab.lua` | scheda "Ordini" nella finestra principale | `MAIN_TAB_DEFINITIONS` |
+| `UI/OrdersShoppingWindow.lua` | finestrella libera che si apre con l'asta | |
+| `UI/OrdersMailWindow.lua` | finestrella libera che si apre con la cassetta | |
+
+Le due finestrelle si aprono con gli eventi dell'asta e della posta, e non si
+agganciano ai frame di Blizzard. Così si vedono anche quando TSM ha sostituito
+quei frame. In più, ogni aggancio in meno a un frame di Blizzard è un punto in
+meno da rivedere quando il client cambia.
+
+I moduli di logica non toccano frame. Le spec di planner, marcatore, macchina a
+stati e coda di spedizione girano nell'harness di Forever come le 16 di oggi.
+
+### 3.3 Modello dati
+
+```lua
+RecipeRegistryOrdersDB = {
+  schemaVersion = 1,
+  list = {                                   -- lista della spesa, per account
+    { recipeKey = 17635, qty = 2, crafter = "Tizio-Reame" or nil, addedAt = t },
+  },
+  expand = { [itemID] = "craft" | "buy" },   -- scelta sui reagenti craftabili
+  orders = {
+    ["k3f9"] = {
+      id = "k3f9",                -- corto: finisce nel marcatore
+      side = "out" | "in",        -- l'ho chiesto io / lo devo fare io
+      requester = "Caio-Reame", crafter = "Tizio-Reame",
+      recipient = "Caio-Reame",   -- chi riceve il prodotto (un alt, F11)
+      lines = { { recipeKey = 17635, qty = 2 } },
+      supply = { [itemID] = "requester" | "crafter" },
+      mode = "mail" | "trade",
+      status = "...",             -- §3.6
+      batches = { { kind = "mat", n = 1, of = 2, items = { [itemID] = count },
+                    sentAt = nil, seenAt = nil } },
+      crafted = 0,                -- dal CraftLog
+      history = { { at = t, what = "..." } },
+      createdAt = t, closedAt = nil,
+    },
+  },
+  outbox = { },                   -- buste pronte da spedire, in ordine (§3.7)
+  templates = { },                -- fase 4
+}
+```
+
+Spariscono l'event log con `producer` e `seq`, il reducer e le tombstone del
+vecchio ramo. Ogni lato tiene la sua copia e la aggiorna da quello che vede
+arrivare in posta.
+
+### 3.4 Il marcatore nella busta
+
+Il testo ha 500 caratteri. Il marcatore va sull'ultima riga, in un formato
+compatto che si legge senza `loadstring`:
+
+```
+RR1|o=k3f9|k=mat|r=17635x2|b=1/2|i=13464x60,13465x20,13468x2|h=5c1e
+```
+
+| campo | cosa |
+|---|---|
+| `RR1` | versione del formato |
+| `o` | id dell'ordine |
+| `k` | tipo: `req` richiesta, `mat` materiali, `dlv` consegna, `ret` restituzione |
+| `r` | ricette e quantità; chi riceve ricostruisce i reagenti dal proprio database |
+| `b` | busta n di N |
+| `i` | oggetti promessi in questa busta |
+| `h` | controllo contro un testo rovinato; non è una firma |
+
+Sopra il marcatore c'è il testo per le persone, nella lingua di chi spedisce:
+
+```
+Ciao Tizio, ti chiedo 2x Flask of Supreme Power.
+In questa busta (1 di 2): 60 Dreamfoil, 20 Mountain Silversage, 2 Black Lotus.
+Rimandali a Caio. Grazie!
+RR1|o=k3f9|k=mat|r=17635x2|b=1/2|i=13464x60,13465x20,13468x2|h=5c1e
+```
+
+Chi non ha l'addon legge il testo e ignora l'ultima riga.
+
+**Controlli alla lettura** (dal vecchio §7.4, ridotti a tre):
+- il mittente è quello atteso;
+- gli allegati sono quelli promessi;
+- il numero della busta (n di N) torna con l'ordine.
+
+Se un controllo fallisce, l'ordine non avanza da solo: compare un avviso con
+quello che manca e due azioni, "accetta lo stesso" e "rimanda indietro".
+
+### 3.5 Trasporto: tre livelli, si parte dal primo
+
+| livello | cosa dà | cosa costa |
+|---|---|---|
+| **A. Solo posta** (v1) | Funziona anche se i due non sono mai online insieme. Una busta di sola richiesta avvisa l'artigiano prima di comprare. | Nessun protocollo nuovo. Il committente sa dell'arrivo solo quando torna qualcosa. |
+| **B. Avvisi diretti** (fase 4) | Con entrambi online: "ricevuto", "in lavorazione 3/5", "spedito". Un sussurro corto per cambio di stato. | Un prefisso e pochi messaggi distanziati. Se si perdono, la posta resta la verità. |
+| **C. Replica di gilda** (solo se serve) | Bacheca pubblica: "chi me lo fa?", stato visibile a tutti. | È il vecchio §6: un secondo sync, circa 1250 righe, su un server che scarta i sussurri a raffica. |
+
+### 3.6 Stati
+
+Il nome interno è già la frase che si legge in UI.
+
+**Committente** (`side = "out"`):
+
+```
+bozza ─► richiesta inviata ─► materiali in viaggio (n/N) ─► consegnato ─► chiuso
+   │            │                       │
+   └────────────┴───────────────────────┴─► annullato / restituito
+```
+
+**Artigiano** (`side = "in"`):
+
+```
+richiesta ricevuta ─► materiali arrivati (n/N) ─► in lavorazione (k/qty) ─► spedito ─► chiuso
+        │                       │
+        └───────────────────────┴─► rifiutato ─► restituito
+```
+
+- **Quando cambia lo stato:**
+  - "consegnato" scatta quando nella cassetta del committente compare la busta
+    `dlv` con il suo id;
+  - "materiali arrivati" scatta quando nella cassetta dell'artigiano compare la
+    `mat`.
+- **Con lo scambio:** gli stessi passaggi li segna il giocatore a mano. L'addon
+  non legge la finestra di scambio.
+
+### 3.7 Spedizione automatica
+
+**Come funziona.** Le buste da spedire stanno in una coda (`outbox`). Il
+committente vi mette la richiesta e i materiali, l'artigiano la consegna o la
+restituzione. Con la cassetta aperta, un clic su "Spedisci" la svuota in ordine,
+una busta alla volta:
+
+1. controlla che gli oggetti della busta siano nelle borse e non bloccati;
+2. divide le pile quando serve, aspettando l'aggiornamento delle borse;
+3. allega (`C_Container.PickupContainerItem` + `ClickSendMailItemButton`);
+4. chiama `SendMail(destinatario, oggetto, testo)`;
+5. aspetta `MAIL_SUCCESS` o `MAIL_FAILED`. Con il successo segna la busta come
+   spedita e passa alla prossima.
+
+Un'opzione, spenta in partenza, permette di spedire appena si apre la cassetta,
+senza clic.
+
+**Paletti,** perché la posta non si richiama indietro:
+
+- **quando:** solo con la cassetta aperta. Se si chiude, la coda si ferma e
+  riprende dalla busta dopo l'ultima andata a buon fine;
+- **a chi:** solo a personaggi della gilda presenti nel registro, o agli alt
+  dello stesso account. Un nome scritto a mano non diventa mai destinatario
+  automatico;
+- **cosa:** solo gli oggetti del piano di quella busta, mai "tutto quello che
+  c'è". Gli oggetti vincolati sono esclusi;
+- **errori:** al primo `MAIL_FAILED` la coda si ferma e dice perché;
+- **lavoro in corso del giocatore:** se nella scheda di invio ci sono già
+  allegati messi a mano, la coda non parte;
+- **costo:** prima del clic il riepilogo mostra quante buste partono, a chi e
+  quanto costano (`GetSendMailPrice`);
+- **traccia:** quello che è partito resta nella storia dell'ordine.
+
+## 4. UI
+
+### 4.1 Punti d'ingresso
+
+- **Dettaglio ricetta nel registro:** "Aggiungi alla lista [qtà]" e "Chiedi a
+  [artigiano ▼]". Il menu mette per primi gli artigiani online.
+- **Elenco artigiani di una ricetta:** clic destro su un nome, "Chiedi a Tizio".
+- **Tooltip di un oggetto in lista:** "Lista: 28 di 60".
+- **Comandi:** `/rr lista` e `/rr ordini`.
+- **Import:** dalle ricette tracciate di Blizzard (`GetRecipesTracked`) e dalla
+  coda di craft di TSM (`CraftingQueueIterator`), per chi usa già l'uno o l'altra.
+- **Bottone nella finestra professioni di Blizzard:** scartato. TSM la sostituisce
+  con la sua, quindi spesso il bottone non si vedrebbe, e sarebbe un aggancio in
+  più da mantenere.
+
+### 4.2 Scheda "Ordini" nella finestra principale
+
+Tre sottoschede: Lista della spesa, Inviati, Ricevuti.
+
+```
+┌ Ordini ─ [Lista della spesa] [Inviati 2] [Ricevuti 1] ─────────────────────┐
+│ Ricette                                       qtà    per                    │
+│   Flask of Supreme Power                    [  2]   Tizio ▼            [x] │
+│   Major Healing Potion                      [ 20]   io                 [x] │
+│                                                                            │
+│ Materiali                 servono   hai   alt  mancano   prezzo            │
+│   Dreamfoil                   60     12    20      28    28 × 1g 20s       │
+│   Mountain Silversage         20      0     0      20    20 × 2g 05s       │
+│   Black Lotus                  2      0     0       2     2 × 45g          │
+│   Crystal Vial                22     10     —      12    venditore 20c     │
+│   ▸ Runecloth Bolt             4      0     —       4    [compra | crafta] │
+│                                                                            │
+│ Materiali ~172g · il flask già fatto all'asta: 2 × 95g                     │
+│ [Cerca all'asta]  [Lista Auctionator]  [Copia per TSM]  [Ordina a Tizio]   │
+└────────────────────────────────────────────────────────────────────────────┘
+```
+
+- **"hai":** borse e banca del personaggio. **"alt":** viene da Syndicator o da
+  TSM; senza nessuno dei due la colonna non c'è.
+- **"mancano":** scende da solo con `BAG_UPDATE` mentre si compra.
+- **"▸":** apre un reagente craftabile. Con "crafta", i suoi reagenti entrano
+  nella lista e si vede chi lo fa in gilda.
+- **"Ordina a Tizio":** crea l'ordine e mette in coda le buste (§3.7).
+
+### 4.3 Finestrella all'asta
+
+Si apre con l'asta (c'è un'opzione) e mostra solo i mancanti:
+
+```
+┌ Da comprare ─────────────── ✕ ┐
+│ Dreamfoil              28     │
+│ Mountain Silversage    20     │
+│ Black Lotus             2     │
+│ ───────────────────────────── │
+│ [Cerca tutto] [Copia per TSM] │
+└───────────────────────────────┘
+```
+
+Cosa fanno i bottoni dipende da quale asta è a schermo:
+
+| a schermo | "Cerca tutto" / clic su una riga | "Copia per TSM" |
+|---|---|---|
+| asta di Blizzard con Auctionator | `MultiSearchAdvanced` con i mancanti e le quantità | c'è, se TSM è installato |
+| asta di TSM (`TSM_API.IsUIVisible("AUCTION")`) | non c'è: i risultati di Auctionator finirebbero fuori schermo | in evidenza |
+| asta di Blizzard senza Auctionator | `SetSearchText` + `StartSearch`, una riga alla volta | c'è, se TSM è installato |
+
+- **"Copia per TSM":** apre un campo con la stringa già selezionata, per
+  esempio `i:13464/x28;i:13465/x20;i:13468/x2`. Si copia con Ctrl+C e si incolla
+  nella ricerca Shopping di TSM. Un addon non può scrivere negli appunti, quindi
+  meglio di così non si può fare.
+- **"Lista Auctionator"** (nella scheda): `CreateShoppingList` con il nome "Recipe
+  Registry". La lista resta in Auctionator.
+- **Oggetti vincolati:** non si cercano e non si spediscono. In lista portano
+  l'etichetta "solo scambio o lo mette l'artigiano".
+
+### 4.4 Finestrella alla cassetta
+
+Si apre con la cassetta, sia con quella di Blizzard sia con quella di TSM:
+
+```
+┌ Recipe Registry ─────────────────────────────┐
+│ Da spedire                                   │
+│   Tizio · 2x Flask of Supreme Power          │
+│     richiesta + 2 buste di materiali         │
+│   Caio · consegna 4x Major Healing Potion    │
+│ 4 buste · 1s 20c                             │
+│ [Spedisci]                                   │
+│ ──────────────────────────────────────────── │
+│ Arrivate: 1 busta d'ordine da Caio           │
+└──────────────────────────────────────────────┘
+```
+
+Durante l'invio la riga mostra "3 di 4" e, se la coda si ferma, il motivo.
+
+### 4.5 Ricevuti (lato artigiano)
+
+```
+┌ Ricevuti ──────────────────────────────────────────────────────────────────┐
+│ Caio · 2x Flask of Supreme Power                                           │
+│   materiali 2/2 arrivati · craftati 1/2                                    │
+│   [Apri ricetta]  [Consegna]  [Rifiuta e rimanda]                          │
+└────────────────────────────────────────────────────────────────────────────┘
+```
+
+- **"Apri ricetta":** `C_TradeSkillUI.OpenRecipe`.
+- **Conteggio:** sale con `TRADE_SKILL_ITEM_CRAFTED_RESULT` mentre l'ordine è in
+  lavorazione e la ricetta coincide.
+- **"Consegna":** mette in coda una busta con la quantità ordinata, cioè le
+  copie per la resa della ricetta, e nient'altro. Senza procs non c'è niente da
+  decidere: se in borsa c'è di più, il resto è dell'artigiano e resta lì. Se ce
+  n'è meno, il bottone dice quanti ne mancano.
+- **"Rifiuta e rimanda":** mette in coda una busta `ret` con quello che era
+  arrivato.
+
+### 4.6 Inviati (lato committente)
+
+Una riga per ordine, con lo stato scritto come frase e la data dell'ultimo
+passaggio, per esempio "materiali in viaggio (2/2), spediti ieri". Le azioni
+cambiano con lo stato: annulla, rimetti in coda una busta fallita, segna come
+ricevuto (per lo scambio).
+
+## 5. Funzioni proposte
+
+| # | funzione | priorità |
+|---|---|---|
+| F1 | lista della spesa da qualunque ricetta del registro, con quantità | MVP |
+| F2 | reagenti × quantità, aggregati su tutta la lista | MVP |
+| F3 | quanto se ne ha: personaggio sempre, alt con Syndicator o TSM | MVP |
+| F4 | ricerca all'asta: Auctionator con le quantità, stringa per TSM, fallback di Blizzard | MVP |
+| F5 | costo stimato e confronto con l'oggetto già fatto (`Market`) | MVP |
+| F6 | ordine a un artigiano: buste di richiesta e materiali, divise a 12 allegati | fase 2 |
+| F7 | spedizione automatica della coda, con i paletti del §3.7 | fase 2 |
+| F8 | riconoscimento delle buste d'ordine in cassetta, sui due lati | fase 2 |
+| F9 | rifiuto e restituzione | fase 2 |
+| F10 | conteggio dei craft e consegna della quantità ordinata | fase 3 |
+| F11 | scambio come modo di consegna (incantamenti) | fase 3 |
+| F12 | consegna a un alt (`recipient`) | fase 3 |
+| F13 | reagenti craftabili da aprire: compro o crafto, e chi li fa in gilda | fase 4 |
+| F14 | avvisi diretti fra giocatori online | fase 4 |
+| F15 | modelli ricorrenti ("pozioni del raid") | fase 4 |
+| F16 | "Lista: 28 di 60" nel tooltip | MVP, costa poco |
+| F17 | import dal tracker di Blizzard e dalla coda di craft di TSM | MVP, costa poco |
+| F18 | materiali a carico dell'artigiano, riga per riga | fase 2 |
+
+Restano fuori: pagamenti e contrassegno, lettura della finestra di scambio,
+bacheca pubblica di gilda (livello C).
+
+Due cose che costano poco:
+
+- **"Costa meno comprarlo fatto":** quando l'oggetto pronto all'asta costa meno
+  dei materiali, la lista lo dice.
+- **Ritardo della posta:** se su Forever le buste con oggetti fra account diversi
+  ci mettono un'ora come in vanilla, "materiali in viaggio" deve dirlo. Va
+  verificato (§8).
+
+## 6. Cosa recuperare dal vecchio ramo
+
+Il vecchio addon ha circa 8000 righe di Lua per l'API di TBC, più 32 spec. Se ne
+riprende meno di un quinto del codice, ma quasi tutte le decisioni.
+
+| parte | righe | verdetto |
+|---|---|---|
+| `Store/StateMachine` | 130 | riprendere, con meno stati (§3.6) |
+| `Mail/MailMarker` | 253 | adattare al formato compatto per i 500 caratteri |
+| `Store/CraftOrdersStore` | 610 | adattare: schema nuovo, niente event log |
+| `Planner` + `Shopping` | 393 | riscrivere sul database di Forever, su `MultiSearchAdvanced` e sulla stringa TSM |
+| `Mail/BagScan` | 126 | sostituire con `C_Container` più Syndicator o TSM |
+| `Mail/Mailbox`, `MailScanner` | 542 | adattare: la logica di lettura regge, le chiamate vanno portate |
+| `Mail/MailAssistant` | 604 | riscrivere come coda automatica (§3.7); la divisione in buste si riprende |
+| `Sync/*` | ~1250 | lasciare: serve solo per il livello C |
+| `UI/*` (Board, CartPanel, OrderDialog, ShoppingWindow) | ~2850 | riscrivere sulla scheda di RR; come riferimento dei flussi |
+| `ExternalTabs.lua` e API pubblica RR → Orders | ~290 + doc | non servono più |
+| spec | 32 | riprendere quelle pure (marcatore, stati, planner) dopo l'adattamento |
+
+**Decisioni del vecchio roadmap che restano valide:**
+- niente lettura dello scambio;
+- etichette scritte come frasi;
+- divisione Inviati/Ricevuti;
+- lo scambio come modo pari alla posta;
+- la consegna a un alt;
+- i modelli;
+- prima il percorso felice della posta.
+
+**Decisioni superate il 20/12:**
+- **"Niente invio automatico":** ora è automatico, con i paletti del §3.7.
+- **Il dialogo sui procs (§9.8b-c):** su Forever i procs non ci sono.
+
+## 7. Piano a fasi
+
+Ogni fase si rilascia da sola, a tre giorni dalla precedente.
+
+1. **Lista della spesa.** F1-F5, F16, F17. È tutta locale e si prova da soli.
+   Spec: planner, aggregazione, inventario finto, ponti verso Auctionator e TSM
+   finti, con e senza ciascuno.
+2. **Ordini per posta.** F6-F9 e F18. Per provarla bastano due personaggi, anche
+   sullo stesso account.
+3. **Lavorazione e consegna.** F10-F12.
+4. **Rifiniture.** F13-F15.
+- **C. Bacheca di gilda,** solo se la chiedete.
+
+## 8. Da verificare in gioco
+
+- **Allegati e invio da codice:** TSM li fa su Forever da un thread, quindi dovrebbe
+  funzionare anche il nostro. Va comunque provato con una busta vera, prima su
+  un alt dello stesso account.
+- **Ritardo della posta con oggetti,** fra personaggi dello stesso account e di
+  account diversi.
+- **Pile divise:** quanto ci mette la borsa ad aggiornarsi dopo
+  `SplitContainerItem` e prima dell'allegato. TSM aspetta il segnale di
+  aggiornamento, e faremo lo stesso.
+- **Insieme a TSM:** la nostra coda e il Mailing di TSM usano la stessa scheda di
+  invio, e non devono partire insieme. La regola "non parte se ci sono già
+  allegati" copre il caso comune; serve una prova con la scheda di TSM aperta.
+- **Quantità in Auctionator:** come usa `quantity` su Forever, se la mostra
+  soltanto o se la usa per l'acquisto.
+- **Nomi per la ricerca:** Auctionator cerca per nome, quindi i nomi vanno
+  caricati prima (`Item:ContinueOnItemLoad`). La stringa per TSM usa gli id e
+  non ha questo problema.
+
+## 9. Domande aperte
+
+1. Un addon solo, con gli ordini come modulo spegnibile di RecipeRegistry_Forever?
+2. Prima versione senza replica di gilda, con la posta come trasporto?
+3. Prima la richiesta e poi i materiali, quando l'artigiano risponde, o tutto
+   insieme? Il disegno permette entrambe le cose; va scelta l'impostazione
+   predefinita.
+4. Spedizione con un clic su "Spedisci", o anche l'opzione di spedire appena si
+   apre la cassetta?
+5. Per gli alt: se ci sono sia Syndicator sia TSM, quale preferire? La mia
+   proposta è Syndicator, che conta anche equipaggiamento e gilde.
