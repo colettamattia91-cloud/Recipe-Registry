@@ -1,13 +1,13 @@
 local Addon = _G.RecipeRegistry
 
--- Il dialogo che crea un ordine: a chi, quante, chi mette quali materiali, e se
--- partono subito o dopo. Non spedisce niente: mette l'ordine in coda, e la coda
--- parte dalla prossima cassetta (UI/OrdersMailWindow.lua).
+-- Il dialogo che crea un ordine: a chi, quante, chi mette quali materiali. Non
+-- spedisce niente: mette l'ordine in coda, e la coda parte dalla prossima
+-- cassetta (UI/OrdersMailWindow.lua).
 local OrderDialog = Addon:NewModule("OrderDialog", "AceEvent-3.0")
 Addon.OrderDialog = OrderDialog
 
 local Style = Addon.Style
-local WIDTH, HEIGHT = 540, 470
+local WIDTH, HEIGHT = 540, 450
 local ROW_HEIGHT = 20
 local LINE_ROWS = 4
 local MATERIAL_ROWS = 9
@@ -137,10 +137,9 @@ function OrderDialog:Open(spec)
         Addon:Print("Nobody in the registry can craft that.")
         return false
     end
-    self.state = { lines = lines, crafter = crafter, supply = {}, requestOnly = false }
+    self.state = { lines = lines, crafter = crafter, supply = {} }
     local f = self:CreateFrame()
     f.status:SetText("")
-    f.requestOnly:SetChecked(false)
     f:Show()
     self:Refresh()
     return true
@@ -310,11 +309,6 @@ function OrderDialog:CreateFrame()
     f.moreMaterials = materialsPanel:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
     f.moreMaterials:SetPoint("BOTTOMRIGHT", -8, 4)
 
-    f.requestOnly = Style.CreateCheck(f, "Request only: send the materials later, once the crafter says yes", function(self)
-        OrderDialog.state.requestOnly = self:GetChecked() and true or false
-    end)
-    f.requestOnly:SetPoint("BOTTOMLEFT", 10, 40)
-
     f.status = f:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
     f.status:SetPoint("BOTTOMLEFT", 14, 16)
     f.status:SetPoint("RIGHT", f, "RIGHT", -210, 0)
@@ -434,7 +428,7 @@ function OrderDialog:OnQueue()
     for i, line in ipairs(state.lines) do lines[i] = { recipeKey = line.recipeKey, qty = line.qty } end
     local order, reason = Addon.OrderStore:CreateOutgoing({
         crafter = state.crafter, lines = lines, materials = send,
-        crafterSupplies = supplies, requestOnly = state.requestOnly,
+        crafterSupplies = supplies,
     })
     if not order then
         self.frame.status:SetText(Style.ColorText(REASONS[reason] or tostring(reason), Style.BAD))

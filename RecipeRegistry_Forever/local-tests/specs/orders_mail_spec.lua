@@ -89,16 +89,13 @@ local marker = Codec.Decode(body)
 t("il marcatore si rilegge", marker and marker.kind .. " " .. marker.batch .. "/" .. marker.of, "mat 1/2")
 t("entro 500 caratteri", #body <= 500, true)
 
-subject, body = Compose.Build(order, { kind = "req", to = "Tizio Rossi" }, nil, nil, {}, NAMES)
-t("richiesta sola: una busta, senza (n/N)", subject, "Craft order efgh: 2x Flask of the Titans")
-t("i materiali seguiranno", body:find("I'll send the materials", 1, true) ~= nil, true)
-t("e il marcatore lo dice", Codec.Decode(body).materials, "l")
-
 local all = { id = "zz22", requester = "Caio Bianchi", lines = { { recipeKey = 13444, qty = 5 } },
   materials = {}, crafterSupplies = { [13463] = true, [13467] = true } }
 subject, body = Compose.Build(all, { kind = "req", to = "Tizio Rossi" }, nil, nil, {}, NAMES)
+t("richiesta: una busta, senza (n/N)", subject, "Craft order zz22: 5x Major Mana Potion")
 t("tutto dell'artigiano: lo dice", body:find("You provide all the materials.", 1, true) ~= nil, true)
-t("e il marcatore: niente materiali", Codec.Decode(body).materials, "n")
+t("e non promette materiali", body:find("In this mail", 1, true), nil)
+t("il marcatore e' una richiesta", Codec.Decode(body).kind, "req")
 
 local two = { id = "ab34", requester = "Caio Bianchi",
   lines = { { recipeKey = 13510, qty = 1 }, { recipeKey = 13444, qty = 10 } }, materials = { [8846] = 30 }, crafterSupplies = {} }
@@ -408,25 +405,25 @@ progress = run(Send)
 t("evento perso e allegati ancora li': si ferma", progress.reason, "timeout")
 t("l'ordine resta da spedire", o.status, "queued")
 
-print("\n== richiesta sola, e partire all'apertura ==")
-Store, Send, game = setup({ [0] = { stack(13463, 15) } })
+print("\n== partire all'apertura ==")
+Store, Send, game = setup({ [0] = { stack(13463, 15), stack(13467, 10) } })
 o = Store:CreateOutgoing({ crafter = "Tizio Rossi", lines = { { recipeKey = 13444, qty = 5 } },
-  materials = { [13463] = 15 }, requestOnly = true })
+  materials = { [13463] = 15 } })
 Addon.db.profile.orders.sendOnOpen = true
 Send:OnMailShow()
 fireTimers()
 t("all'apertura parte da sola", #game.sent, 1)
-t("ed e' la sola richiesta", next(game.sent[1].items), nil)
-t("i materiali aspettano", o.status, "onhold")
-t("la Dreamfoil e' ancora in borsa", game.bags[0][1].count, 15)
-Store:ReleaseMaterials(o.key)
+t("con i materiali", game.sent[1].count, 1)
+t("e l'ordine e' spedito", o.status, "sent")
+local o2 = Store:CreateOutgoing({ crafter = "Tizio Rossi", lines = { { recipeKey = 13444, qty = 2 } },
+  materials = { [13467] = 10 } })
 Addon.db.profile.orders.sendOnOpen = nil
 Send:OnMailShow()
 fireTimers()
 t("senza l'opzione non parte da sola", #game.sent, 1)
 progress = run(Send)
-t("con il clic partono i materiali", #game.sent, 2)
-t("e l'ordine e' spedito", o.status, "sent")
+t("con il clic parte", #game.sent, 2)
+t("anche il secondo e' spedito", o2.status, "sent")
 
 -- ------------------------------------------------------------ due giocatori
 
@@ -543,28 +540,36 @@ t("e sa quanti mancano", incoming.warning and incoming.warning.diff[8846], -5)
 t("accettato com'e'", tizio.store:AcceptMaterials(incoming.key), true)
 t("va avanti", incoming.status, "materials")
 
-print("\n== rifiutato quando i materiali aspettano ancora ==")
+print("\n== rifiutato quando non c'e' niente da rimandare ==")
 post = {}
-caio = player("Caio Bianchi", { [0] = { stack(8846, 30) } })
+caio = player("Caio Bianchi", { [0] = {} })
 caioOrder = caio.store:CreateOutgoing({ crafter = "Tizio Rossi", lines = { { recipeKey = 13510, qty = 1 } },
-  materials = { [8846] = 30 }, requestOnly = true })
+  crafterSupplies = { [8846] = true, [13423] = true } })
 mailbox(caio); caio.send:Start(); fireTimers()
-t("Caio: richiesta partita, materiali fermi", caioOrder.status, "onhold")
+t("Caio: parte la sola richiesta", caioOrder.status, "sent")
 tizio = player("Tizio Rossi", { [0] = {} })
 events = mailbox(tizio)
 incoming = tizio.store:List("in")[1]
 t("Tizio: la richiesta", events[1] and events[1].what, "new-order")
-t("senza materiali resta ricevuto", incoming.status, "received")
+t("i materiali li mette lui: resta ricevuto", incoming.status, "received")
 t("rifiuta", tizio.store:Refuse(incoming.key), true)
 tizio.send:Start(); fireTimers()
 t("parte una busta di solo testo", post["Caio Bianchi"] and #post["Caio Bianchi"], 1)
 t("senza oggetti", next(post["Caio Bianchi"][1].items or {}), nil)
 events = mailbox(caio)
 t("Caio: restituito", caioOrder.status, "returned")
-t("i materiali fermi non partono piu'", #caio.store:JobsFor(caioOrder.key) > 0 and caio.store:PendingJobs()[1] ~= nil, false)
-t("e non resta niente di trattenuto", (function()
-  for _, job in ipairs(caio.store:JobsFor(caioOrder.key)) do if job.held then return true end end
-  return false end)(), false)
+
+print("\n== rifiutato prima che parta tutto ==")
+post = {}
+caio = player("Caio Bianchi", { [0] = {} })
+caioOrder = caio.store:CreateOutgoing({ crafter = "Tizio Rossi", lines = { { recipeKey = 13510, qty = 1 } },
+  materials = { [8846] = 30 } })
+t("Caio: in coda", #caio.store:PendingJobs(), 1)
+post["Caio Bianchi"] = { { sender = "Tizio Rossi", subject = "Craft order " .. caioOrder.id .. ": 1x Flask of the Titans",
+  body = "I can't craft it, sorry.\n" .. Codec.Encode({ orderId = caioOrder.id, kind = "ret", lines = { { recipeKey = 13510, qty = 1 } } }) } }
+events = mailbox(caio)
+t("Caio: restituito", caioOrder.status, "returned")
+t("quello che non e' partito non parte piu'", #caio.store:PendingJobs(), 0)
 
 print("\n== una busta che fa saltare qualcosa non ferma le altre ==")
 post = {}

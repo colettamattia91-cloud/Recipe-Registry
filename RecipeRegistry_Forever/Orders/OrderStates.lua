@@ -13,12 +13,10 @@ local Addon = _G.RecipeRegistry
 -- Committente (side "out"):
 --
 --   queued ─► sent ─► delivered ─► closed
---     │  ▲      ├──► returned ──► closed
---     ▼  │      └──► closed            (ricevuto a mano, per esempio con lo scambio)
---   onhold
---     │
---   queued/onhold ─► cancelled        (solo finche' niente con oggetti e' partito)
---   queued/onhold ─► returned         (l'artigiano rifiuta prima che parta tutto)
+--     │         ├──► returned ──► closed
+--     │         └──► closed            (ricevuto a mano, per esempio con lo scambio)
+--     ├──► cancelled                   (solo finche' niente con oggetti e' partito)
+--     └──► returned                    (l'artigiano rifiuta prima che parta tutto)
 --
 -- Artigiano (side "in"):
 --
@@ -36,8 +34,7 @@ States.OUT, States.IN = OUT, IN
 
 local DEFINITIONS = {
     out = {
-        queued    = { label = "Waiting to be sent", next = { "sent", "onhold", "cancelled", "returned" } },
-        onhold    = { label = "Request sent, materials on hold", next = { "queued", "sent", "cancelled", "returned" } },
+        queued    = { label = "Waiting to be sent", next = { "sent", "cancelled", "returned" } },
         sent      = { label = "Sent, waiting for the crafter", next = { "delivered", "returned", "closed" } },
         delivered = { label = "Delivered", next = { "closed" } },
         returned  = { label = "Returned", next = { "closed" } },

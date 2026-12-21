@@ -86,14 +86,10 @@ function Compose.Build(order, job, batch, of, items, names)
         text[#text + 1] = format("could you craft %s for me?", linesText(lines, recipeName))
         if kind == Codec.KIND_MATERIALS then
             text[#text + 1] = format("In this mail (%d of %d): %s.", batch, of, itemsText(items, itemName))
-        elseif next(order.materials or {}) then
-            spec.materials = Codec.MATERIALS_LATER
-            text[#text + 1] = "I'll send the materials as soon as you tell me you can do it."
-        else
-            spec.materials = Codec.MATERIALS_NONE
         end
+        -- Una richiesta parte da sola solo quando i materiali li mette tutti lui.
         if next(supplies) then
-            if next(order.materials or {}) then
+            if kind == Codec.KIND_MATERIALS then
                 text[#text + 1] = format("From your side: %s.", suppliesText(supplies, itemName))
             else
                 text[#text + 1] = "You provide all the materials."

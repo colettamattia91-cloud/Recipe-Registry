@@ -148,7 +148,7 @@ end
 function OrderStore:PendingJobs()
     local out = {}
     for _, job in ipairs(self.db and self.db.outbox or {}) do
-        if not job.sent and not job.held then out[#out + 1] = job end
+        if not job.sent then out[#out + 1] = job end
     end
     return out
 end
@@ -176,11 +176,12 @@ end
 -- ---------------------------------------------------------------- un ordine nuovo
 
 -- spec: { crafter, lines = { { recipeKey, qty } }, materials = { [id] = n },
---         crafterSupplies = { [id] = true }, requestOnly = bool }
+--         crafterSupplies = { [id] = true } }
 --
 -- materials sono gli oggetti che mando io; quelli che mette l'artigiano stanno in
--- crafterSupplies e nel marcatore, non in busta. Con requestOnly parte prima la
--- sola richiesta, e i materiali restano in coda finche' non li rilascio.
+-- crafterSupplies e nel marcatore, non in busta. L'ordine parte in un giro solo:
+-- la richiesta viaggia con i materiali, e da sola solo se non ce ne sono. Chi
+-- vuole chiedere prima lo fa in chat (il bottone Ask accanto all'artigiano).
 function OrderStore:CreateOutgoing(spec, random)
     if type(spec) ~= "table" then return nil, "invalid-spec" end
     local crafter = type(spec.crafter) == "string" and spec.crafter or ""
@@ -216,7 +217,7 @@ function OrderStore:CreateOutgoing(spec, random)
         items = { [999999] = 9999, [999998] = 9999, [999997] = 9999, [999996] = 9999,
                   [999995] = 9999, [999994] = 9999, [999993] = 9999, [999992] = 9999,
                   [999991] = 9999, [999990] = 9999, [999989] = 9999, [999988] = 9999 },
-        crafterSupplies = supplies, materials = Codec.MATERIALS_LATER,
+        crafterSupplies = supplies,
     })
     if not probe or #probe > Codec.BODY_MAX - 120 then return nil, "too-long" end
 
@@ -225,26 +226,16 @@ function OrderStore:CreateOutgoing(spec, random)
         key = key, id = id, side = States.OUT,
         requester = playerKey(), crafter = crafter,
         lines = lines, materials = materials, crafterSupplies = supplies,
-        requestOnly = spec.requestOnly and next(materials) ~= nil or false,
         status = States.INITIAL.out,
         createdAt = now(), updatedAt = now(),
         history = {}, deliveries = {},
     }
     db.orders[key] = order
 
-    local function enqueue(kind, items, held)
-        db.outbox[#db.outbox + 1] = {
-            orderKey = key, kind = kind, to = crafter, items = items or {}, held = held or nil,
-        }
-    end
-    if order.requestOnly then
-        enqueue(Codec.KIND_REQUEST, nil)
-        enqueue(Codec.KIND_MATERIALS, materials, true)
-    elseif next(materials) then
-        enqueue(Codec.KIND_MATERIALS, materials)
-    else
-        enqueue(Codec.KIND_REQUEST, nil)
-    end
+    db.outbox[#db.outbox + 1] = {
+        orderKey = key, to = crafter,
+        kind = next(materials) and Codec.KIND_MATERIALS or Codec.KIND_REQUEST, items = materials,
+    }
 
     self:Note(order, "Order created")
     self:Changed("create")
@@ -303,40 +294,10 @@ function OrderStore:AdvanceAfterSending(order)
         end
         return
     end
-    local pending, held = false, false
     for _, job in ipairs(self:JobsFor(order.key)) do
-        if not job.sent then
-            if job.held then held = true else pending = true end
-        end
+        if not job.sent then return end
     end
-    if pending then return end
-    if held then
-        self:SetStatus(order, "onhold", "Request sent, materials on hold")
-    else
-        self:SetStatus(order, "sent", "Everything sent to " .. tostring(order.crafter))
-    end
-end
-
--- Per un ordine "solo richiesta": i materiali partono alla prossima cassetta.
-function OrderStore:ReleaseMaterials(orderKey)
-    local order = self:GetOrder(orderKey)
-    if not order then return false, "no-order" end
-    local released = false
-    for _, job in ipairs(self:JobsFor(orderKey)) do
-        if job.held and not job.sent then
-            job.held = nil
-            released = true
-        end
-    end
-    if not released then return false, "nothing-held" end
-    order.requestOnly = false
-    if order.status == "onhold" then
-        self:SetStatus(order, "queued", "Materials released")
-    else
-        self:Note(order, "Materials released")
-    end
-    self:Changed("release")
-    return true
+    self:SetStatus(order, "sent", "Everything sent to " .. tostring(order.crafter))
 end
 
 -- Annullare si puo' finche' nessun oggetto e' partito: una busta con oggetti non
@@ -444,7 +405,7 @@ function OrderStore:RecordMail(mail)
                 requester = mail.sender, crafter = playerKey(),
                 lines = lines, crafterSupplies = copySet(marker.crafterSupplies),
                 materials = {}, arrived = {}, promised = {}, batches = {}, deliveries = {},
-                materialsMode = marker.materials, of = 0,
+                of = 0,
                 status = States.INITIAL["in"],
                 createdAt = now(), updatedAt = now(), history = {},
             }
@@ -455,7 +416,6 @@ function OrderStore:RecordMail(mail)
         if kind == Codec.KIND_REQUEST then
             if order.requestSeen then return nil end
             order.requestSeen = true
-            order.materialsMode = marker.materials or order.materialsMode
             if not isNew then self:Note(order, "Request received") end
             self:Changed("mail")
             return { what = isNew and "new-order" or "request", order = order }
@@ -489,7 +449,8 @@ function OrderStore:RecordMail(mail)
         if order.deliveries[n] then return nil end
         order.deliveries[n] = { kind = kind, items = attachments, seenAt = now() }
         if kind == Codec.KIND_RETURN then
-            -- Rifiutato: quello che non e' ancora partito non parte piu'.
+            -- Rifiutato: quello che non e' ancora partito (le ultime buste di
+            -- un ordine diviso) non parte piu'.
             local kept = {}
             for _, job in ipairs(db.outbox) do
                 if job.orderKey ~= order.key or job.sent then kept[#kept + 1] = job end

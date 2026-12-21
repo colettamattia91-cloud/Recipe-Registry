@@ -22,7 +22,6 @@ local Addon = _G.RecipeRegistry
 --   b     busta n di N fra quelle con oggetti dell'ordine; 0/0 su una richiesta
 --   i     oggetti allegati a questa busta (id x quantita')
 --   c     reagenti che mette l'artigiano (id), se ce ne sono
---   m     solo sulla richiesta: l = i materiali seguiranno, n = non ne arrivano
 --   h     controllo contro un testo rovinato; non e' una firma
 --
 -- Tutto qui e' puro: niente chiamate al gioco, si prova da solo.
@@ -40,8 +39,6 @@ Codec.KIND_DELIVERY = "dlv"
 Codec.KIND_RETURN = "ret"
 
 local KINDS = { req = true, mat = true, dlv = true, ret = true }
-local MATERIALS_LATER, MATERIALS_NONE = "l", "n"
-Codec.MATERIALS_LATER, Codec.MATERIALS_NONE = MATERIALS_LATER, MATERIALS_NONE
 
 local floor, format, concat, sort = math.floor, string.format, table.concat, table.sort
 
@@ -110,7 +107,7 @@ local function encodeIds(set)
 end
 
 -- spec: { orderId, kind, lines = { { recipeKey, qty } }, batch, of,
---         items = { [id] = n }, crafterSupplies = { [id] = true }, materials = "l"|"n" }
+--         items = { [id] = n }, crafterSupplies = { [id] = true } }
 -- Restituisce la riga, o nil e il motivo.
 function Codec.Encode(spec)
     if type(spec) ~= "table" then return nil, "invalid-spec" end
@@ -138,9 +135,6 @@ function Codec.Encode(spec)
     }
     local supplies = encodeIds(spec.crafterSupplies)
     if supplies ~= "" then fields[#fields + 1] = "c=" .. supplies end
-    if spec.materials == MATERIALS_LATER or spec.materials == MATERIALS_NONE then
-        fields[#fields + 1] = "m=" .. spec.materials
-    end
     local text = concat(fields, ";")
     return text .. ";h=" .. checksum(text)
 end
@@ -215,9 +209,6 @@ function Codec.Decode(body)
     marker.crafterSupplies = {}
     for id in (fields.c or ""):gmatch("(%d+)") do
         marker.crafterSupplies[tonumber(id)] = true
-    end
-    if fields.m == MATERIALS_LATER or fields.m == MATERIALS_NONE then
-        marker.materials = fields.m
     end
     return marker
 end

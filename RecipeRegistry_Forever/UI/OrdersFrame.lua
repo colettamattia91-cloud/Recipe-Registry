@@ -78,7 +78,6 @@ local function incomingStatusText(order)
             if order.batches[n] then seen = seen + 1 end
         end
         if of > 0 then return string.format("%s: %d of %d mails with materials", label, seen, of) end
-        if order.materialsMode == "l" then return label .. ": the materials come when you say yes" end
         return label .. ": you provide all the materials"
     end
     if order.status == "refused" and hasUnsentJob(order) then
@@ -92,30 +91,23 @@ end
 local function statusText(order)
     if order.side ~= States.OUT then return incomingStatusText(order) end
     local label = States.Label(order.side, order.status)
-    local sent, total, waiting = 0, 0, false
+    local sent, total = 0, 0
     for _, job in ipairs(store():JobsFor(order.key)) do
-        if job.envelopes then
-            for _, envelope in ipairs(job.envelopes) do
-                total = total + 1
-                if envelope.sentAt then sent = sent + 1 end
-            end
-        elseif not job.sent then
-            waiting = true
+        for _, envelope in ipairs(job.envelopes or {}) do
+            total = total + 1
+            if envelope.sentAt then sent = sent + 1 end
         end
     end
     if order.status == "queued" then
         if sent > 0 then return string.format("%s: %d of %d mails sent", label, sent, total) end
         return label .. " at the next mailbox"
     end
-    if order.status == "onhold" and waiting then
-        return label .. " (Send materials when the crafter says yes)"
-    end
     return label
 end
 
 local STATUS_COLOR = {
     out = {
-        queued = Style.GOLD, onhold = Style.GOLD, sent = { 0.6, 0.8, 1 },
+        queued = Style.GOLD, sent = { 0.6, 0.8, 1 },
         delivered = Style.GOOD, returned = Style.BAD, closed = Style.MUTED, cancelled = Style.MUTED,
     },
     ["in"] = {
@@ -129,11 +121,6 @@ function OrdersFrame:ActionsFor(order)
     local actions = {}
     local S = store()
     if order.side == States.OUT then
-        if order.status == "onhold" then
-            actions[#actions + 1] = { text = "Send materials", width = 110,
-                tooltip = "The materials leave from the next mailbox you open.",
-                func = function() S:ReleaseMaterials(order.key) end }
-        end
         if S:CanCancel(order) then
             actions[#actions + 1] = { text = "Cancel", width = 64,
                 tooltip = "Nothing with items has left yet: the order is dropped from the queue.",

@@ -39,10 +39,18 @@ per TSM funzionano.
   accetta così com'è (Accept) o lo rifiuta.
 - Rifiutare rimanda quello che è arrivato, dalle borse: i materiali vanno prima
   presi dalla cassetta. Con niente arrivato parte una busta di solo testo.
-- Per il committente un rifiuto chiude anche quello che non è ancora partito:
-  un ordine "solo richiesta" con i materiali fermi va a "Returned" e i
-  materiali non partono più (per questo `queued` e `onhold` possono passare a
-  `returned`).
+- Per il committente un rifiuto chiude anche quello che non è ancora partito
+  (le ultime buste di un ordine diviso): per questo `queued` può passare a
+  `returned`.
+
+**Tolto il 21/12, dopo la parte 3: il giro separato della richiesta.** C'era una
+casella "solo richiesta, materiali dopo", con lo stato `onhold`, i materiali
+fermi in coda e un bottone "Send materials". Tolta perché il sì dell'artigiano
+passava comunque dalla chat, quindi la busta di richiesta era un sussurro più
+lento; per chiedere prima c'è già il bottone Ask accanto all'artigiano, e un
+rifiuto costa solo il viaggio di ritorno dei materiali. Ora l'ordine parte in un
+giro solo; una busta di sola richiesta parte solo quando i materiali li mette
+tutti l'artigiano. Il campo `m` del marcatore è uscito con lei.
 - Lato artigiano si chiude anche a mano (Done) da Request received, Materials
   arrived e In progress: un ordine consegnato con uno scambio non passa dalla
   posta.
@@ -237,7 +245,7 @@ Il modulo vive in `RecipeRegistry_Forever/Orders/` (logica) e
 | `Orders/Notify.lua` | (fase 4) avvisi diretti fra due giocatori online | AceComm, prefisso proprio |
 | `UI/ShoppingListFrame.lua` (fatto) | la lista della spesa: finestra libera, che si apre anche con l'asta | |
 | `UI/OrdersFrame.lua` (fatto) | finestra "Craft orders", schede Sent e Received; era una scheda della finestra principale nel disegno | |
-| `UI/OrderDialog.lua` (fatto) | dialogo del nuovo ordine: artigiano, craft, chi mette quali materiali, "solo richiesta" | `ShoppingPlanner` |
+| `UI/OrderDialog.lua` (fatto) | dialogo del nuovo ordine: artigiano, craft, chi mette quali materiali | `ShoppingPlanner` |
 | `UI/OrdersMailWindow.lua` (fatto) | finestrella libera che si apre con la cassetta | |
 
 Le due finestrelle si aprono con gli eventi dell'asta e della posta, e non si
@@ -307,12 +315,11 @@ ramo la evitava già, con recinzioni e graffe.
 | `b` | busta n di N fra quelle con oggetti; `0/0` su una richiesta |
 | `i` | oggetti promessi in questa busta |
 | `c` | reagenti che mette l'artigiano (F18), se ce ne sono |
-| `m` | solo sulla richiesta: `l` i materiali seguiranno, `n` non ne arrivano |
 | `h` | controllo contro un testo rovinato (Adler a 16 bit); non è una firma |
 
 Ogni busta porta `r`, quindi l'artigiano può aprire l'ordine da qualunque busta
-gli arrivi per prima: una lettera di solo testo arriva subito, una con oggetti
-fra account diversi forse un'ora dopo.
+gli arrivi per prima, anche se le buste di un ordine diviso arrivano in ordine
+sparso.
 
 Il testo per le persone si taglia, il marcatore mai, e il taglio cade fra un
 carattere e l'altro (un nome accentato prende due byte).
@@ -670,10 +677,10 @@ Ogni fase si rilascia da sola, a tre giorni dalla precedente.
 2. Prima versione senza replica di gilda, con la posta come trasporto?
    **Sì**: è il piano della fase 2, accettato partendo con il ramo.
 3. Prima la richiesta e poi i materiali, quando l'artigiano risponde, o tutto
-   insieme? **Tutto insieme** (21/12). Sull'ordine c'è una casella "solo
-   richiesta, materiali dopo": i materiali restano in coda finché il committente
-   non li rilascia. Non c'è una risposta "accetto" dell'artigiano nella posta: ci
-   si accorda in chat, come oggi.
+   insieme? **Tutto insieme** (21/12). Non c'è una risposta "accetto"
+   dell'artigiano nella posta: chi vuole chiedere prima lo fa in chat. La
+   casella "solo richiesta, materiali dopo", decisa insieme a questa risposta, è
+   stata tolta lo stesso giorno: vedi in testa, "Tolto il 21/12".
 4. Spedizione con un clic su "Spedisci", o anche l'opzione di spedire appena si
    apre la cassetta? **Il clic**, con l'opzione, spenta in partenza, di partire
    all'apertura (21/12).
