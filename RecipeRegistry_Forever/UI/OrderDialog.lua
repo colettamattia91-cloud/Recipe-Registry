@@ -90,8 +90,17 @@ end
 
 -- ---------------------------------------------------------------- il conto
 
+local function requestItemData(itemID)
+    local item = _G.C_Item
+    if item and type(item.RequestLoadItemDataByID) == "function" then
+        pcall(item.RequestLoadItemDataByID, itemID)
+    end
+end
+
 -- I materiali dell'ordine e chi li mette. supply[id] = "crafter" | "requester";
--- gli oggetti vincolati li mette sempre l'artigiano.
+-- gli oggetti vincolati li mette sempre l'artigiano. Di un oggetto che il client
+-- non conosce ancora non si sa se e' vincolato: lo si chiede al server, e il
+-- dialogo si rifa' quando arriva (GET_ITEM_INFO_RECEIVED).
 function OrderDialog:ComputeMaterials()
     local state = self.state
     local materials, unresolved = Addon.ShoppingPlanner.Aggregate(state.lines, function(entry)
@@ -101,7 +110,8 @@ function OrderDialog:ComputeMaterials()
         local id = material.itemID
         material.name = shopping().ItemName(id)
         material.icon = shopping().ItemIcon(id)
-        material.bound = shopping().IsBoundItem(id)
+        material.bound, material.bindKnown = shopping().IsBoundItem(id)
+        if not material.bindKnown then requestItemData(id) end
         if material.bound then
             material.supply = "crafter"
         else
@@ -392,6 +402,11 @@ function OrderDialog:Refresh()
     local hidden = #materials - #f.materialRows
     f.moreMaterials:SetText(hidden > 0 and string.format("and %d more", hidden) or "")
 
+    local loading = false
+    for _, material in ipairs(materials) do
+        if not material.bindKnown then loading = true end
+    end
+
     local problem
     if #unresolved > 0 then
         problem = string.format("The reagents of %s are unknown to the registry.",
@@ -401,6 +416,10 @@ function OrderDialog:Refresh()
     end
     if problem then
         f.status:SetText(Style.ColorText(problem, Style.BAD))
+        f.queue:Disable()
+    elseif loading then
+        -- Finche' non si sa se un materiale e' vincolato, non si sa chi lo mette.
+        f.status:SetText(Style.ColorText("Loading item information...", Style.MUTED))
         f.queue:Disable()
     else
         local mine, theirs = 0, 0
@@ -412,10 +431,22 @@ function OrderDialog:Refresh()
     end
 end
 
+function OrderDialog:OnEnable()
+    pcall(self.RegisterEvent, self, "GET_ITEM_INFO_RECEIVED", "OnItemInfo")
+end
+
+-- Un oggetto e' arrivato dal server: nome, icona e vincolo dei materiali.
+function OrderDialog:OnItemInfo()
+    if self.frame and self.frame:IsShown() and self.state then self:Refresh() end
+end
+
 function OrderDialog:OnQueue()
     local state = self.state
     if not state then return end
-    local materials = self.materials or {}
+    local materials = self:ComputeMaterials()
+    for _, material in ipairs(materials) do
+        if not material.bindKnown then return end
+    end
     local send, supplies = {}, {}
     for _, material in ipairs(materials) do
         if material.supply == "crafter" then

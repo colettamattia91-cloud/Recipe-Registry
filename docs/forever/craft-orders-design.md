@@ -74,6 +74,12 @@ tutti l'artigiano. Il campo `m` del marcatore è uscito con lei.
   posta.
 - Una busta che fa saltare la lettura si salta e finisce nel log; le altre si
   leggono lo stesso.
+- **Materiali vincolati** (vincolo alla raccolta o di missione): li mette sempre
+  l'artigiano, il dialogo non lascia cambiarlo, la busta li elenca in "From your
+  side" e nel campo `c`; la coda non allega mai una pila vincolata. Di un
+  oggetto che il client non conosce ancora il vincolo non si sa: il dialogo lo
+  chiede al server, si rifà quando arriva, e fino ad allora "Queue order" resta
+  spento, perché "presumo di no" lo farebbe spedire a chi non può.
 
 **Cambiato scrivendo la parte 2:** gli ordini non sono una scheda della finestra
 principale ma una finestra loro, "Craft orders" (bottone "Orders" nella barra

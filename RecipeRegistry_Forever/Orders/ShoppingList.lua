@@ -301,10 +301,11 @@ end
 
 -- Vincolato quando lo raccogli (1) o di missione (4): non si compra e non si
 -- spedisce. Senza informazioni si presume di no: meglio cercare un oggetto in
--- piu' che tacere su uno che si poteva comprare.
+-- piu' che tacere su uno che si poteva comprare. Il secondo valore dice se lo
+-- si sa davvero: un ordine non parte su un "presumo".
 local function isBound(itemID)
     local bindType = select(14, itemInfo(itemID))
-    return bindType == 1 or bindType == 4
+    return bindType == 1 or bindType == 4, bindType ~= nil
 end
 
 -- Anche gli ordini ne hanno bisogno: un oggetto vincolato non si spedisce, lo
