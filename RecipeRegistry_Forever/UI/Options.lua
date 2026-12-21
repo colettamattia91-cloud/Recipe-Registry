@@ -223,7 +223,7 @@ end
 local OPTION_PAGES = {
     { key = "browsing",  label = "Browsing",  height = 300 },
     { key = "filters",   label = "Filters",   height = 540 },
-    { key = "economy",   label = "Economy",   height = 280 },
+    { key = "economy",   label = "Economy",   height = 440 },
     { key = "interface", label = "Interface", height = 360 },
     { key = "sync",      label = "Sync",      height = 320 },
     { key = "tools",     label = "Tools",     height = 240 },
@@ -471,6 +471,14 @@ local function setMinimapShown(shown)
     end
 end
 
+-- Le due preferenze della lista della spesa, lette dal vivo da ShoppingList
+-- (all'apertura dell'asta) e da Tooltip (a ogni tooltip): niente da invalidare.
+local function setShoppingSetting(key, enabled)
+    local profile = getProfile()
+    if not (profile and profile.shopping) then return end
+    profile.shopping[key] = enabled == true
+end
+
 local function setAuctionCutSubtracted(enabled)
     local profile = getProfile()
     if not profile then return end
@@ -516,6 +524,12 @@ function Options:RefreshControls()
     end
     if self.auctionCutCheck then
         self.auctionCutCheck:SetChecked(profile.subtractAuctionHouseCut == true)
+    end
+    if self.shoppingAuctionCheck and profile.shopping then
+        self.shoppingAuctionCheck:SetChecked(profile.shopping.openAtAuction ~= false)
+    end
+    if self.shoppingTooltipCheck and profile.shopping then
+        self.shoppingTooltipCheck:SetChecked(profile.shopping.tooltipCounts ~= false)
     end
     if self.mainTabChecks and Addon.UI and Addon.UI.IsMainTabEnabled then
         for tabKey, check in pairs(self.mainTabChecks) do
@@ -808,6 +822,34 @@ function Options:EnsurePanel()
         end
     end)
     priceDiagButton:SetPoint("TOPLEFT", profitFilterNote, "BOTTOMLEFT", -6, -16)
+
+    local shoppingHeader = createHeader(pageEconomy, "Shopping List", priceDiagButton, -24)
+    local shoppingHelp = createText(pageEconomy,
+        "The crafts you plan and what they still need. Add recipes with \"+ List\" in the recipe details, or open the list with /rr list.")
+    shoppingHelp:SetPoint("TOPLEFT", shoppingHeader, "BOTTOMLEFT", 0, -6)
+
+    local shoppingAuctionCheck = createCheck(pageEconomy, "Open the shopping list with the auction house", function(self)
+        setShoppingSetting("openAtAuction", self:GetChecked() and true or false)
+    end)
+    shoppingAuctionCheck:SetPoint("TOPLEFT", shoppingHelp, "BOTTOMLEFT", -2, -10)
+    setHoverTooltip(shoppingAuctionCheck, "Shopping list at the auction house",
+        "When the list is not empty it opens with the auction house and closes with it. Opened by hand, it stays open.")
+    self.shoppingAuctionCheck = shoppingAuctionCheck
+
+    local shoppingTooltipCheck = createCheck(pageEconomy, "Show shopping list counts on item tooltips", function(self)
+        setShoppingSetting("tooltipCounts", self:GetChecked() and true or false)
+    end)
+    shoppingTooltipCheck:SetPoint("TOPLEFT", shoppingAuctionCheck, "BOTTOMLEFT", 0, -4)
+    setHoverTooltip(shoppingTooltipCheck, "Shopping list on tooltips",
+        "A line on the tooltip of every material the list needs: how many, and how many are still missing.")
+    self.shoppingTooltipCheck = shoppingTooltipCheck
+
+    local openShoppingButton = createButton(pageEconomy, "Open Shopping List", 180, function()
+        if Addon.ShoppingListFrame then
+            Addon.ShoppingListFrame:Show()
+        end
+    end)
+    openShoppingButton:SetPoint("TOPLEFT", shoppingTooltipCheck, "BOTTOMLEFT", -4, -14)
 
     local tuningHeader = createPageHeader(pageSync, "Sync Tuning")
     local tuningHelp = createText(pageSync,

@@ -363,6 +363,7 @@ local MOCK_SCENARIOS = "light, medium, heavy, burst, bootstrap, traffic, offline
 local function printMainHelp(self)
     self:Print("Commands:")
     self:Print("/rr - open or close the main window.")
+    self:Print("/rr list - open or close the shopping list.")
     self:Print("/rr options, /rr mini, /rr debug, /rr debug log")
     self:Print("/rr rescan - queue a profession scan and scan active profession API data.")
     self:Print("/rr version, /rr versions, /rr adoption, /rr dump, /rr self [profession], /rr sync [debug, diag, peers, sessions, log], /rr offline, /rr pull")
@@ -1473,6 +1474,13 @@ function Addon:SlashHandler(input)
 
     if cmd == "share" then
         if self.UI then self.UI:ShareSelectedRecipe(rest) end
+        return
+    end
+
+    if cmd == "list" or cmd == "shopping" then
+        if self.ShoppingListFrame then
+            self.ShoppingListFrame:Toggle()
+        end
         return
     end
 

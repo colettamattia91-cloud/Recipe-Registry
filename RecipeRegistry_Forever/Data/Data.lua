@@ -94,6 +94,18 @@ local DB_DEFAULTS = {
             hide = false,
             minimapPos = 220,
         },
+        -- La lista della spesa (Orders/ShoppingList.lua). La lista stessa sta
+        -- in RecipeRegistryOrdersDB; qui solo come la si vuole vedere.
+        shopping = {
+            openAtAuction = true,
+            tooltipCounts = true,
+            frame = {
+                point = "CENTER",
+                relativePoint = "CENTER",
+                x = 0,
+                y = 0,
+            },
+        },
         -- User-tunable sync knobs. Defaults mirror the internal constants in
         -- Sync.lua and are clamped at read time by Sync:GetBlockPullDelay /
         -- :GetMaxInboundSeedSessions / :GetBlockPullResponseTimeout so a bad

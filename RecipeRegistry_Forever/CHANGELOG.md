@@ -2,6 +2,15 @@
 
 All notable changes to this addon are documented in this file.
 
+## [Unreleased]
+
+### Added
+
+- **Shopping list.** Add recipes with "+ List" in the recipe details, as many
+  crafts as you plan: the list adds up their materials, counts what you and your
+  alts already have, and searches what is missing at the auction house with
+  Auctionator, or as a search string for TSM. Open it with /rr list.
+
 ## [0.2.8] - 2026-12-19
 
 ### Added

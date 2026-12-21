@@ -1,8 +1,12 @@
 # Ordini di craft su Forever: analisi e disegno
 
-Stato: proposta del 19/12/2026, rivista il 20/12. Nessun codice scritto. Serve a
-decidere la strada e quanto recuperare dal vecchio ramo
-`feature/craft-orders-mail-assistant`.
+Stato: proposta del 19/12/2026, rivista il 20/12. Serve a decidere la strada e
+quanto recuperare dal vecchio ramo `feature/craft-orders-mail-assistant`.
+
+**Fase 1 scritta il 21/12** sul ramo `feat/forever-orders`, da provare in gioco:
+la lista della spesa (§4.2), in `Orders/ShoppingPlanner.lua`,
+`Orders/ShoppingList.lua` e `UI/ShoppingListFrame.lua`, con lo spec
+`shopping_list_spec.lua`.
 
 **Cosa cambia nella revisione del 20/12:**
 - su Forever non ci sono procs, quindi la consegna si semplifica;
@@ -173,18 +177,17 @@ Il modulo vive in `RecipeRegistry_Forever/Orders/` (logica) e
 
 | modulo | ruolo | usa |
 |---|---|---|
-| `Orders/Store.lua` | lista della spesa, ordini, schema, pulizia dei chiusi | AceDB |
-| `Orders/Planner.lua` | ricette × quantità → reagenti aggregati, espansione dei craftabili, sottrazione del posseduto | `Data:GetRecipeDisplayInfo` |
-| `Orders/Inventory.lua` | quanto se ne ha: il personaggio con `C_Container`, gli alt con Syndicator o TSM | Syndicator, `TSM_API` (opzionali) |
-| `Orders/Shopping.lua` | mancanti aggregati, ricerca via Auctionator, stringa per TSM, fallback di Blizzard | Auctionator, `TSM_API`, `Market` |
+| `Orders/ShoppingPlanner.lua` (fatto) | il conto, senza chiamate al gioco: ricette × craft → materiali, mancanti, termini per Auctionator, stringa per TSM, costo | puro Lua |
+| `Orders/ShoppingList.lua` (fatto) | la lista e la sua memoria, l'inventario (il personaggio, gli alt con Syndicator o TSM), la ricerca all'asta, gli import | `Data`, `Market`, Syndicator, `TSM_API`, Auctionator (opzionali) |
+| `Orders/Store.lua` | ordini, schema, pulizia dei chiusi | |
 | `Orders/MailCodec.lua` | marcatore: scrittura, lettura, controllo | puro Lua |
 | `Orders/MailSend.lua` | spedizione automatica: divide le pile, allega, spedisce, aspetta l'esito, passa alla busta dopo | API della posta |
 | `Orders/MailScan.lua` | cassetta: riconosce le buste d'ordine e aggiorna gli stati | API della posta, `MailCodec` |
 | `Orders/StateMachine.lua` | stati, transizioni, etichette | puro Lua |
 | `Orders/CraftLog.lua` | conta i craft degli ordini in lavorazione | `TRADE_SKILL_ITEM_CRAFTED_RESULT` |
 | `Orders/Notify.lua` | (fase 4) avvisi diretti fra due giocatori online | AceComm, prefisso proprio |
-| `UI/OrdersTab.lua` | scheda "Ordini" nella finestra principale | `MAIN_TAB_DEFINITIONS` |
-| `UI/OrdersShoppingWindow.lua` | finestrella libera che si apre con l'asta | |
+| `UI/ShoppingListFrame.lua` (fatto) | la lista della spesa: finestra libera, che si apre anche con l'asta | |
+| `UI/OrdersTab.lua` | scheda "Ordini" (Inviati, Ricevuti) nella finestra principale | `MAIN_TAB_DEFINITIONS` |
 | `UI/OrdersMailWindow.lua` | finestrella libera che si apre con la cassetta | |
 
 Le due finestrelle si aprono con gli eventi dell'asta e della posta, e non si
@@ -352,9 +355,22 @@ senza clic.
   con la sua, quindi spesso il bottone non si vedrebbe, e sarebbe un aggancio in
   più da mantenere.
 
-### 4.2 Scheda "Ordini" nella finestra principale
+### 4.2 Lista della spesa e scheda "Ordini"
 
-Tre sottoschede: Lista della spesa, Inviati, Ricevuti.
+**Cambiato scrivendo la fase 1:** la lista della spesa non è una sottoscheda
+della finestra principale, ma una finestra sua (`UI/ShoppingListFrame.lua`), e
+fa anche da finestrella all'asta (§4.3). I motivi:
+- la finestra principale (1200x750) all'asta copre quello che si compra;
+- le sue viste sono intrecciate in un file di 6600 righe, e una quarta vista lo
+  toccava in molti punti.
+
+La si apre da "+ List" (clic destro), dal bottone "Shopping list" nella barra
+del titolo, con `/rr list` e dalle opzioni. La scheda "Ordini" della finestra
+principale resta per Inviati e Ricevuti, dalla fase 2.
+
+Il bozzetto qui sotto è il disegno originale. Nella finestra vera le ricette
+stanno sopra, con il numero di craft (- e +) e la x per toglierle, e i
+materiali sotto, con le stesse colonne.
 
 ```
 ┌ Ordini ─ [Lista della spesa] [Inviati 2] [Ricevuti 1] ─────────────────────┐

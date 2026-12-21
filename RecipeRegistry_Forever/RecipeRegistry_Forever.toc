@@ -23,10 +23,10 @@
 ## Version: 0.1.0-dev
 ## X-Build-Channel: dev
 ## X-Build-ID: forever-dev
-## SavedVariables: RecipeRegistryDB,RecipeRegistryLogDB
+## SavedVariables: RecipeRegistryDB,RecipeRegistryLogDB,RecipeRegistryOrdersDB
 ## SavedVariablesPerCharacter: RecipeRegistryCharDB
 ## X-Category: Guild
-## OptionalDeps: TradeSkillMaster,Auctionator
+## OptionalDeps: TradeSkillMaster,Auctionator,Syndicator
 
 Libs\embeds.xml
 
@@ -53,6 +53,8 @@ Sync\BootstrapSync.lua
 Sync\SyncPausePolicy.lua
 Data\GuildLifecycleMaintenance.lua
 Integrations\Market.lua
+Orders\ShoppingPlanner.lua
+Orders\ShoppingList.lua
 Sync\Sync.lua
 Sync\SyncRuntime.lua
 Sync\SyncProtocol.lua
@@ -64,3 +66,4 @@ UI\Tooltip.lua
 UI\MinimapButton.lua
 UI\Options.lua
 UI\MainFrame.lua
+UI\ShoppingListFrame.lua

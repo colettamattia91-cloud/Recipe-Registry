@@ -2203,9 +2203,16 @@ function UI:CreateMainFrame()
     end)
     f.cleanupButton = cleanup
 
+    local shoppingButton = createButton(titleBar, "Shopping list", 104, 22)
+    shoppingButton:SetPoint("RIGHT", cleanup, "LEFT", -8, 0)
+    shoppingButton:SetScript("OnClick", function()
+        if Addon.ShoppingListFrame then Addon.ShoppingListFrame:Toggle() end
+    end)
+    f.shoppingButton = shoppingButton
+
     local syncDot = titleBar:CreateTexture(nil, "OVERLAY")
     syncDot:SetSize(10, 10)
-    syncDot:SetPoint("RIGHT", cleanup, "LEFT", -10, 0)
+    syncDot:SetPoint("RIGHT", shoppingButton, "LEFT", -10, 0)
     syncDot:SetTexture("Interface\\Buttons\\WHITE8x8")
     syncDot:SetVertexColor(0.2, 0.9, 0.2, 1)
     f.syncDot = syncDot
@@ -2769,7 +2776,7 @@ function UI:CreateMainFrame()
 
     local detailTitle = right:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
     detailTitle:SetPoint("TOPLEFT", 12, -12)
-    detailTitle:SetPoint("TOPRIGHT", -132, -12)
+    detailTitle:SetPoint("TOPRIGHT", -196, -12)
     detailTitle:SetJustifyH("LEFT")
     if detailTitle.SetWordWrap then
         detailTitle:SetWordWrap(false)
@@ -2863,6 +2870,56 @@ function UI:CreateMainFrame()
     end)
     f.detailShareButton = detailShareButton
 
+    -- La lista della spesa (Orders/ShoppingList.lua): un clic mette in lista un
+    -- craft della ricetta aperta, Maiuscole+clic cinque, il destro apre la lista.
+    local detailListButton = CreateFrame("Button", nil, right, "BackdropTemplate")
+    detailListButton:SetSize(56, 18)
+    detailListButton:SetPoint("TOPRIGHT", detailShareButton, "TOPLEFT", -6, 0)
+    if detailListButton.SetBackdrop then
+        createBackdrop(detailListButton, 0.13, 0.11, 0.08, 0.95, 1, 0.82, 0, 0.75)
+    end
+    detailListButton.label = detailListButton:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+    detailListButton.label:SetPoint("CENTER")
+    detailListButton.label:SetText("+ List")
+    detailListButton.label:SetTextColor(1.0, 0.92, 0.75)
+    detailListButton:SetHighlightTexture("Interface\\Buttons\\WHITE8x8", "ADD")
+    local listHi = detailListButton:GetHighlightTexture()
+    if listHi and listHi.SetVertexColor then
+        listHi:SetVertexColor(1, 0.82, 0, 0.18)
+    end
+    detailListButton:RegisterForClicks("LeftButtonUp", "RightButtonUp")
+    detailListButton:SetScript("OnMouseDown", function()
+        releaseSearchFocus()
+    end)
+    detailListButton:SetScript("OnClick", function(self, button)
+        if button == "RightButton" then
+            if Addon.ShoppingListFrame then Addon.ShoppingListFrame:Toggle() end
+            return
+        end
+        local shopping = Addon.ShoppingList
+        local detail = UI.currentDetail
+        if not (shopping and detail and UI.selectedRecipeKey) then return end
+        shopping:Add(UI.selectedRecipeKey, IsShiftKeyDown() and 5 or 1, detail.professionName)
+        local onEnter = self:GetScript("OnEnter")
+        if onEnter and GameTooltip:IsOwned(self) then onEnter(self) end
+    end)
+    detailListButton:SetScript("OnEnter", function(self)
+        GameTooltip:SetOwner(self, "ANCHOR_CURSOR")
+        GameTooltip:AddLine("Add to the shopping list")
+        local shopping = Addon.ShoppingList
+        local inList = shopping and UI.selectedRecipeKey and shopping:CountCrafts(UI.selectedRecipeKey) or 0
+        if inList > 0 then
+            GameTooltip:AddLine(string.format("In the list: %d craft(s)", inList), 1, 0.82, 0)
+        end
+        GameTooltip:AddLine("Click: one more craft. Shift-click: five.", 0.8, 0.8, 0.8)
+        GameTooltip:AddLine("Right-click: open the list.", 0.8, 0.8, 0.8)
+        GameTooltip:Show()
+    end)
+    detailListButton:SetScript("OnLeave", function()
+        GameTooltip:Hide()
+    end)
+    f.detailListButton = detailListButton
+
     -- Il template puo' non esserci, e allora CreateFrame solleva un errore che
     -- non si ferma al menu: si porta dietro tutto il resto della costruzione
     -- del frame. Ogni altro uso di UIDropDownMenu in questo file e' gia' dietro
@@ -2879,7 +2936,7 @@ function UI:CreateMainFrame()
 
     local detailTitleButton = CreateFrame("Button", nil, right)
     detailTitleButton:SetPoint("TOPLEFT", 10, -10)
-    detailTitleButton:SetPoint("TOPRIGHT", detailShareButton, "TOPLEFT", -10, 0)
+    detailTitleButton:SetPoint("TOPRIGHT", detailListButton, "TOPLEFT", -10, 0)
     detailTitleButton:SetHeight(18)
     detailTitleButton:SetScript("OnClick", function(_, button)
         if button ~= "LeftButton" or not IsShiftKeyDown() then return end
@@ -6173,6 +6230,7 @@ function UI:RefreshDetailPanel()
         self.frame.detailFavoriteButton.isFavorite = false
         setFavoriteButtonState(self.frame.detailFavoriteButton, false)
         setButtonEnabledIfChanged(self.frame.detailShareButton, false)
+        setButtonEnabledIfChanged(self.frame.detailListButton, false)
         if self.frame.detailTooltip then
             self.frame.detailTooltip:Hide()
         end
@@ -6248,6 +6306,7 @@ function UI:RefreshDetailPanel()
     self.frame.detailFavoriteButton.isFavorite = isFavorite
     setFavoriteButtonState(self.frame.detailFavoriteButton, isFavorite)
     setButtonEnabledIfChanged(self.frame.detailShareButton, true)
+    setButtonEnabledIfChanged(self.frame.detailListButton, true)
 
     local subtitleParts = {}
     if detail.professionName then subtitleParts[#subtitleParts + 1] = detail.professionName end
