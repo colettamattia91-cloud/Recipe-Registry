@@ -97,6 +97,7 @@ local function installGame(own)
 end
 
 local function loadModules()
+  dofile("Core/Compat.lua")
   dofile("Orders/ShoppingPlanner.lua")
   dofile("Orders/ShoppingList.lua")
   local SL = _G.RecipeRegistry.ShoppingList
@@ -225,6 +226,21 @@ g = byId(mats)
 t("un oggetto vincolato si segna", g[99001].bound, true)
 t("e non si cerca", SL.IsSearchable(g[99001]), false)
 RECIPES[55555] = nil
+
+print("\n== su Forever il nome arriva da C_Item, non da un globale ==")
+-- Il client non ha piu' GetItemInfo globale: chiamarlo come tale dava nil, e la
+-- lista mostrava "item:3172" con il punto di domanda.
+local globalInfo = _G.GetItemInfo
+_G.GetItemInfo = nil
+_G.C_Item.GetItemInfo = globalInfo
+_G.C_Item.GetItemInfoInstant = function(id) return id, nil, nil, nil, "instant" .. id end
+g = byId(SL:GetMaterials())
+t("il nome c'e' anche senza il globale", g[13463].name, "Dreamfoil")
+t("l'icona anche", g[13463].icon, "icon13463")
+_G.C_Item.GetItemInfo = function() return nil end   -- il server non ha ancora risposto
+g = byId(SL:GetMaterials())
+t("senza nome, l'icona arriva subito", g[13463].icon, "instant13463")
+_G.GetItemInfo, _G.C_Item.GetItemInfo, _G.C_Item.GetItemInfoInstant = globalInfo, nil, nil
 
 print("\n== gli alt: Syndicator, poi TSM ==")
 _G.Syndicator = { API = {

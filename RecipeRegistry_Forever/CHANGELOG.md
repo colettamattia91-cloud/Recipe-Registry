@@ -11,6 +11,10 @@ All notable changes to this addon are documented in this file.
   alts already have, and searches what is missing at the auction house with
   Auctionator, or as a search string for TSM. Open it with /rr list.
 
+### Changed
+
+- Every button in the addon windows has the same dark style.
+
 ## [0.2.8] - 2026-12-19
 
 ### Added

@@ -62,6 +62,7 @@ Sync\SyncCodec.lua
 Sync\SyncRequests.lua
 Sync\SyncTransfer.lua
 Sync\SyncDiagnostics.lua
+UI\Style.lua
 UI\Tooltip.lua
 UI\MinimapButton.lua
 UI\Options.lua

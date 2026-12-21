@@ -433,11 +433,11 @@ local function releaseSearchFocus()
     end
 end
 
+-- I bottoni d'azione hanno lo stile scuro dell'addon (UI/Style.lua), non quello
+-- rosso del modello di Blizzard che avevano qui.
 local function createButton(parent, text, width, height)
-    local b = CreateFrame("Button", nil, parent, "UIPanelButtonTemplate")
-    b:SetSize(width, height)
-    b:SetText(text)
-    b:SetScript("OnMouseDown", function()
+    local b = Addon.Style.CreateButton(parent, text, width, height)
+    b:HookScript("OnMouseDown", function()
         releaseSearchFocus()
     end)
     return b
@@ -2872,25 +2872,9 @@ function UI:CreateMainFrame()
 
     -- La lista della spesa (Orders/ShoppingList.lua): un clic mette in lista un
     -- craft della ricetta aperta, Maiuscole+clic cinque, il destro apre la lista.
-    local detailListButton = CreateFrame("Button", nil, right, "BackdropTemplate")
-    detailListButton:SetSize(56, 18)
+    local detailListButton = createButton(right, "+ List", 56, 18)
     detailListButton:SetPoint("TOPRIGHT", detailShareButton, "TOPLEFT", -6, 0)
-    if detailListButton.SetBackdrop then
-        createBackdrop(detailListButton, 0.13, 0.11, 0.08, 0.95, 1, 0.82, 0, 0.75)
-    end
-    detailListButton.label = detailListButton:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-    detailListButton.label:SetPoint("CENTER")
-    detailListButton.label:SetText("+ List")
-    detailListButton.label:SetTextColor(1.0, 0.92, 0.75)
-    detailListButton:SetHighlightTexture("Interface\\Buttons\\WHITE8x8", "ADD")
-    local listHi = detailListButton:GetHighlightTexture()
-    if listHi and listHi.SetVertexColor then
-        listHi:SetVertexColor(1, 0.82, 0, 0.18)
-    end
     detailListButton:RegisterForClicks("LeftButtonUp", "RightButtonUp")
-    detailListButton:SetScript("OnMouseDown", function()
-        releaseSearchFocus()
-    end)
     detailListButton:SetScript("OnClick", function(self, button)
         if button == "RightButton" then
             if Addon.ShoppingListFrame then Addon.ShoppingListFrame:Toggle() end

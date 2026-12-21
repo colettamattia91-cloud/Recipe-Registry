@@ -276,18 +276,34 @@ end
 
 -- ---------------------------------------------------------------- oggetti
 
+-- Sempre da Compat: su Forever GetItemInfo non e' piu' un globale, c'e' solo
+-- C_Item.GetItemInfo. Chiamato come globale tornava nil, e la lista mostrava
+-- "item:3172" con il punto di domanda al posto di nome e icona.
+local Compat = Addon.Compat
+
+local function itemInfo(itemID)
+    if not (Compat and Compat.GetItemInfo) then return nil end
+    return Compat.GetItemInfo(itemID)
+end
+
 local function itemName(itemID)
-    if type(_G.GetItemInfo) ~= "function" then return nil end
-    local name = _G.GetItemInfo(itemID)
+    local name = itemInfo(itemID)
     return name
+end
+
+-- L'icona non aspetta il server: GetItemInfoInstant la sa subito, anche per un
+-- oggetto di cui il client non ha ancora il nome.
+local function itemIcon(itemID)
+    if not (Compat and Compat.GetItemInfoInstant) then return nil end
+    local _, _, _, _, icon = Compat.GetItemInfoInstant(itemID)
+    return icon
 end
 
 -- Vincolato quando lo raccogli (1) o di missione (4): non si compra e non si
 -- spedisce. Senza informazioni si presume di no: meglio cercare un oggetto in
 -- piu' che tacere su uno che si poteva comprare.
 local function isBound(itemID)
-    if type(_G.GetItemInfo) ~= "function" then return false end
-    local bindType = select(14, _G.GetItemInfo(itemID))
+    local bindType = select(14, itemInfo(itemID))
     return bindType == 1 or bindType == 4
 end
 
@@ -316,10 +332,9 @@ function ShoppingList:GetMaterials()
     local Market = Addon.Market
     for _, material in ipairs(materials) do
         local id = material.itemID
-        if type(_G.GetItemInfo) == "function" then
-            local name, link, quality, _, _, _, _, _, _, icon = _G.GetItemInfo(id)
-            material.name, material.link, material.quality, material.icon = name, link, quality, icon
-        end
+        local name, link, quality, _, _, _, _, _, _, icon = itemInfo(id)
+        material.name, material.link, material.quality = name, link, quality
+        material.icon = icon or itemIcon(id)
         material.bound = isBound(id)
         if Market and Market.GetMaterialCost then
             local ok, price, source = pcall(Market.GetMaterialCost, Market, id)

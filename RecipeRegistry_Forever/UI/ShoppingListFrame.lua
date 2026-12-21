@@ -56,11 +56,9 @@ local function createBackdrop(frame, bg, border)
     frame:SetBackdropBorderColor(border[1], border[2], border[3], border[4])
 end
 
-local function createButton(parent, text, width)
-    local button = CreateFrame("Button", nil, parent, "UIPanelButtonTemplate")
-    button:SetSize(width, 22)
-    button:SetText(text)
-    return button
+-- Lo stile scuro dell'addon (UI/Style.lua), come ogni altro bottone.
+local function createButton(parent, text, width, height)
+    return Addon.Style.CreateButton(parent, text, width, height or 22)
 end
 
 local function setTooltip(widget, title, body)
@@ -117,16 +115,12 @@ local function createRecipeRow(content, index)
     row.icon:SetSize(16, 16)
     row.icon:SetPoint("LEFT", 4, 0)
 
-    row.remove = CreateFrame("Button", nil, row, "UIPanelButtonTemplate")
-    row.remove:SetSize(20, 18)
+    row.remove = createButton(row, "x", 20, 18)
     row.remove:SetPoint("RIGHT", -2, 0)
-    row.remove:SetText("x")
     setTooltip(row.remove, "Remove from the list")
 
-    row.plus = CreateFrame("Button", nil, row, "UIPanelButtonTemplate")
-    row.plus:SetSize(20, 18)
+    row.plus = createButton(row, "+", 20, 18)
     row.plus:SetPoint("RIGHT", row.remove, "LEFT", -8, 0)
-    row.plus:SetText("+")
 
     row.qty = CreateFrame("EditBox", nil, row, "InputBoxTemplate")
     row.qty:SetSize(40, 18)
@@ -136,10 +130,8 @@ local function createRecipeRow(content, index)
     row.qty:SetMaxLetters(4)
     row.qty:SetJustifyH("CENTER")
 
-    row.minus = CreateFrame("Button", nil, row, "UIPanelButtonTemplate")
-    row.minus:SetSize(20, 18)
+    row.minus = createButton(row, "-", 20, 18)
     row.minus:SetPoint("RIGHT", row.qty, "LEFT", -8, 0)
-    row.minus:SetText("-")
 
     row.label = row:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
     row.label:SetPoint("LEFT", row.icon, "RIGHT", 6, 0)
