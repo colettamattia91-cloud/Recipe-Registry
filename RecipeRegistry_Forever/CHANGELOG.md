@@ -15,6 +15,11 @@ All notable changes to this addon are documented in this file.
 
 - Every button in the addon windows has the same dark style.
 
+### Fixed
+
+- Reagents sold by vendors, such as vials and thread, are priced at what the
+  vendor charges once you have opened a vendor that sells them.
+
 ## [0.2.8] - 2026-12-19
 
 ### Added

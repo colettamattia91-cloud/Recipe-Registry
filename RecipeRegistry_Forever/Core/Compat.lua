@@ -25,6 +25,24 @@ function Compat.GetItemInfoInstant(...)
     return api(...)
 end
 
+-- Forever has no GetMerchantItemInfo global: its merchant window reads
+-- C_MerchantFrame.GetItemInfo, which returns a struct. Same classic tuple
+-- either way: name, texture, price, quantity, numAvailable, isPurchasable,
+-- isUsable, extendedCost. `price` is for the whole stack of `quantity`, and
+-- numAvailable is -1 for unlimited stock, on both.
+function Compat.GetMerchantItemInfo(index)
+    local structApi = C_MerchantFrame and C_MerchantFrame.GetItemInfo
+    if structApi then
+        local info = structApi(index)
+        if not info then return nil end
+        return info.name, info.texture, info.price, info.stackCount, info.numAvailable,
+            info.isPurchasable, info.isUsable, info.hasExtendedCost
+    end
+    local api = _G.GetMerchantItemInfo
+    if not api then return nil end
+    return api(index)
+end
+
 function Compat.GetSpellTexture(spellID)
     local api = (C_Spell and C_Spell.GetSpellTexture) or _G.GetSpellTexture
     if not api then return nil end

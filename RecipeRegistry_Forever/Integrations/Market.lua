@@ -176,15 +176,21 @@ end
 -- merchants the player visits. Items bought with an alternate currency
 -- (honor, tokens, badges) are skipped too: their copper price is not what
 -- they cost.
+--
+-- The item info goes through Compat. Reading the GetMerchantItemInfo global
+-- directly found nothing on Forever, which only has C_MerchantFrame.GetItemInfo,
+-- and the scan returned before the first item: no vendor price was ever stored,
+-- and every vial and thread looked like an auction-house item.
 function Market:ScanMerchantPrices()
     local getNum = _G.GetMerchantNumItems
-    local getInfo = _G.GetMerchantItemInfo
-    if type(getNum) ~= "function" or type(getInfo) ~= "function" then return 0 end
+    local getInfo = Addon.Compat.GetMerchantItemInfo
+    if type(getNum) ~= "function" then return 0 end
 
     local store = vendorPriceStore(true)
     if not store then return 0 end
 
     local reagentIds = self:GetPriceableReagentIds()
+    local getID = _G.GetMerchantItemID
     local getLink = _G.GetMerchantItemLink
     local learned = 0
     local count = getNum() or 0
@@ -200,7 +206,11 @@ function Market:ScanMerchantPrices()
         if ok and extendedCost ~= true then
             local unit = clampCopper((tonumber(price) or 0) / math.max(1, tonumber(quantity) or 1))
             local itemID
-            if type(getLink) == "function" then
+            if type(getID) == "function" then
+                local okID, id = pcall(getID, index)
+                itemID = okID and tonumber(id) or nil
+            end
+            if not itemID and type(getLink) == "function" then
                 local okLink, link = pcall(getLink, index)
                 itemID = okLink and link and extractItemIDFromQuery(link) or nil
             end
