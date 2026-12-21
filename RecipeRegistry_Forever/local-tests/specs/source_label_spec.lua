@@ -58,6 +58,12 @@ got = describe({ kind = "drop", places = { { name = "Gilnid", zone = "The Deadmi
 t("drop", got.label, "Drop: Gilnid (The Deadmines)")
 got = describe({ kind = "vendor", places = { { name = "Alynsia", zone = "Redridge Mountains" } } })
 t("vendor", got.label, "Vendor: Alynsia (Redridge Mountains)")
+got = describe({ kind = "container", places = { { name = "Journal of Jandice Barov", zone = "Scholomance" } } })
+t("container con il nome", got.label, "Found in Journal of Jandice Barov (Scholomance)")
+got = describe({ kind = "container", places = { { zone = "Stratholme" } } })
+t("container con la zona", got.label, "Found in Stratholme")
+got = describe({ kind = "container" })
+t("container senza niente", got.label, "Found in an instance")
 got = describe({ kind = "drop", worldDrop = true })
 t("world drop", got.kind, "worldDrop")
 

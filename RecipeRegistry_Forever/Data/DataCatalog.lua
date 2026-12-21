@@ -1850,7 +1850,9 @@ local function sourceLabelFor(source, who, where)
     if source.kind == "container" then
         -- A chest, a book on a shelf, a schematic on the floor. "Found in"
         -- covers all six without promising a creature to kill or a particular
-        -- chest to look for.
+        -- chest to look for. Quando l'oggetto ha un nome (un libro, un
+        -- pacchetto) lo si dice: e' quello che il giocatore cerca.
+        if who then return "container", "Found in " .. who end
         return "container", where and ("Found in " .. where) or "Found in an instance"
     end
     if source.kind == "drop" then
