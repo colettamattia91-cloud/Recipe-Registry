@@ -141,7 +141,9 @@ function OrdersMailWindow:Refresh()
 
     local progress = sender():GetProgress()
     local text = ""
-    if progress.running then
+    if progress.running and progress.confirming then
+        text = Style.ColorText("The game asks you to confirm this mail: answer its window.", Style.GOLD)
+    elseif progress.running then
         if progress.batch and progress.of then
             text = string.format("Sending to %s: mail %d of %d...", tostring(progress.to), progress.batch, progress.of)
         else

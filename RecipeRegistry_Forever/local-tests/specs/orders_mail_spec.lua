@@ -154,10 +154,12 @@ local function fakeGame(bags)
     if game.cursor and game.cursor.bag then game.bags[game.cursor.bag][game.cursor.slot].locked = nil end
     game.cursor = nil
   end
+  function api.IsTSMMailingShown() return game.tsmShown == true end
   function api.Attach()
     if game.cursor then
       game.attachments[#game.attachments + 1] = game.cursor
       game.cursor = nil
+      if game.tsmSendTab then api.ClearSendMail() end   -- la scheda Send di TSM se lo prende
       if game.extraAttach then
         game.attachments[#game.attachments + 1] = { itemID = 4306, count = 1 }
         game.extraAttach = nil
@@ -192,8 +194,7 @@ local function fakeGame(bags)
       end }
       return
     end
-    local result = game.mailResult
-    if result == "MAIL_SEND_SUCCESS" then
+    local function deliver()
       if game.post then
         local box = game.post[to] or {}
         game.post[to] = box
@@ -204,6 +205,23 @@ local function fakeGame(bags)
       end
       game.attachments = {}
       game.money = game.money - game.price
+    end
+    if game.secureConfirm then
+      -- il server chiede conferma; il giocatore accetta, o chiude la finestra
+      timers[#timers + 1] = { fn = function()
+        if game.secureConfirm == "accept" then
+          timers[#timers + 1] = { fn = function()
+            deliver()
+            game.addon.MailSend:OnWaitEvent("MAIL_SEND_SUCCESS")
+          end }
+        end
+        game.addon.MailSend:OnWaitEvent("SECURE_TRANSFER_CONFIRM_SEND_MAIL")
+      end }
+      return
+    end
+    local result = game.mailResult
+    if result == "MAIL_SEND_SUCCESS" then
+      deliver()
     end
     if result then
       timers[#timers + 1] = { fn = function() game.addon.MailSend:OnWaitEvent(result) end }
@@ -671,6 +689,44 @@ t("e la busta conta come spedita", caioOrder.status, "sent")
 caio.scan:OnOpeningAll(false)
 caio.send:Start(); fireTimers()
 t("il clic dopo non la rispedisce", #post["Tizio Rossi"], 1)
+
+print("\n== la scheda Send di TSM ==")
+Store, Send, game = setup({ [0] = { stack(13463, 15) } })
+o = Store:CreateOutgoing({ crafter = "Tizio Rossi", lines = { { recipeKey = 13444, qty = 5 } }, materials = { [13463] = 15 } })
+game.tsmShown, game.tsmSendTab = true, true
+Send:OnMailShow()
+progress = run(Send)
+t("si ferma e dice perche'", progress.reason, "tsm-send-tab")
+t("niente spedito", #game.sent, 0)
+t("l'ordine resta in coda", o.status, "queued")
+game.tsmShown = false
+Send:OnMailShow()
+progress = run(Send)
+t("senza TSM a schermo: l'allegato che non entra", progress.reason, "attach-failed")
+game.tsmSendTab = false
+Send:OnMailShow()
+progress = run(Send)
+t("sulla scheda Inbox di TSM si spedisce", o.status, "sent")
+
+print("\n== il server chiede conferma ==")
+Store, Send, game = setup({ [0] = { stack(13463, 15) } })
+o = Store:CreateOutgoing({ crafter = "Tizio Rossi", lines = { { recipeKey = 13444, qty = 5 } }, materials = { [13463] = 15 } })
+game.secureConfirm = "accept"
+Send:OnMailShow()
+Send:Start()
+fireTimers()
+t("confermata: spedita", o.status, "sent")
+t("una busta", #game.sent, 1)
+Store, Send, game = setup({ [0] = { stack(13463, 15) } })
+o = Store:CreateOutgoing({ crafter = "Tizio Rossi", lines = { { recipeKey = 13444, qty = 5 } }, materials = { [13463] = 15 } })
+game.secureConfirm = "ignore"
+Send:OnMailShow()
+Send:Start()
+fireTimers()
+progress = Send:GetProgress()
+t("non confermata: si ferma", progress.reason, "confirm-declined")
+t("la busta resta da spedire", o.status, "queued")
+t("il modulo d'invio e' vuoto", #game.attachments, 0)
 
 print("\n== rifiutato quando non c'e' niente da rimandare ==")
 post = {}

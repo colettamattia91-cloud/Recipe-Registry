@@ -37,6 +37,8 @@ MailSend.CHANGED_MESSAGE = CHANGED_MESSAGE
 
 local ATTACHMENTS_MAX = 12
 local SEND_TIMEOUT = 20
+-- Quanto si aspetta il giocatore quando il server chiede di confermare la busta.
+local CONFIRM_TIMEOUT = 60
 local SPLIT_TIMEOUT = 3
 
 -- Le ragioni di uno stop, come si leggono.
@@ -54,6 +56,8 @@ local REASONS = {
     ["split-timeout"] = "A stack could not be split.",
     ["attach-failed"] = "An item could not be attached.",
     ["attach-mismatch"] = "The attachments did not match the order, nothing was sent.",
+    ["tsm-send-tab"] = "The attachments were taken away. TSM's Send tab takes every attachment into its own list: switch TSM to its Inbox tab, take our materials out of its send list, then Send again.",
+    ["confirm-declined"] = "The game asked you to confirm the mail and no confirmation came. If you confirmed it later, the mail has left: check before sending again.",
     ["money"] = "Not enough money for the postage.",
     ["mail-failed"] = "The mail could not be sent.",
     ["timeout"] = "The mail server did not answer.",
@@ -133,6 +137,14 @@ local function defaultApi()
     function api.IsSendTabShown()
         local frame = _G.MailFrame
         return frame ~= nil and frame.activeSubFrame ~= nil and frame.activeSubFrame == _G.SendMailFrame
+    end
+    -- L'interfaccia della posta di TSM a schermo. La sua scheda Send si prende ogni
+    -- allegato e svuota il modulo d'invio; quale scheda sia aperta TSM non lo dice.
+    function api.IsTSMMailingShown()
+        local tsm = _G.TSM_API
+        if type(tsm) ~= "table" or type(tsm.IsUIVisible) ~= "function" then return false end
+        local ok, shown = pcall(tsm.IsUIVisible, "MAILING")
+        return ok and shown == true
     end
     function api.IsCommandPending()
         local mail = _G.C_Mail
@@ -394,7 +406,7 @@ function MailSend:AttachAll(attachments, free)
         end, 2)
         if not attached then
             if api.CursorHasItem() then api.ClearCursor() end
-            fail("attach-failed")
+            fail(api.IsTSMMailingShown() and "tsm-send-tab" or "attach-failed")
         end
     end
 end
@@ -409,6 +421,12 @@ end
 --
 -- Se l'esito non arriva affatto vale lo stesso segno: allegati spariti, busta
 -- partita. Fermarsi li' la farebbe rispedire al prossimo clic.
+--
+-- Oggetti a uno "sconosciuto": il server non spedisce, chiede conferma in una
+-- finestra protetta di Blizzard (SECURE_TRANSFER_CONFIRM_SEND_MAIL), che un
+-- addon non puo' ne' toccare ne' leggere. Se il giocatore accetta arriva
+-- l'esito di sempre; se chiude, non arriva niente. Si aspetta piu' a lungo, e
+-- la finestrella dice di confermare.
 function MailSend:AwaitResult(items)
     self.awaitingResult = true
     self:AwaitResultOf(items)
@@ -419,30 +437,43 @@ function MailSend:AwaitResultOf(items)
     local api = self.api
     local hasItems = next(items) ~= nil
     local remaining = SEND_TIMEOUT
+    local events = {
+        MAIL_SEND_SUCCESS = true, MAIL_SUCCESS = true, MAIL_FAILED = true,
+        SECURE_TRANSFER_CONFIRM_SEND_MAIL = true, SECURE_TRANSFER_CANCEL = true,
+    }
     while true do
-        local result = self:Wait({ MAIL_SEND_SUCCESS = true, MAIL_SUCCESS = true, MAIL_FAILED = true }, remaining)
+        local result = self:Wait(events, remaining)
         if result == "MAIL_FAILED" then fail("mail-failed") end
-        if result == "timeout" then
+        if result == "SECURE_TRANSFER_CANCEL" then fail("confirm-declined") end
+        if result == "SECURE_TRANSFER_CONFIRM_SEND_MAIL" then
+            self.progress.confirming = true
+            self:Changed()
+            remaining = CONFIRM_TIMEOUT
+        elseif result == "timeout" then
             local _, still = api.Attachments()
             if hasItems and still == 0 then return end
+            if self.progress.confirming then fail("confirm-declined") end
             -- Senza risposta la busta resta da spedire. Se nel frattempo e'
             -- arrivato uno stop (la cassetta chiusa), al giocatore serve quello.
             fail(self.stopRequested or "timeout")
+        else
+            self.progress.confirming = nil
+            if not hasItems then return end
+            for _ = 1, 10 do
+                local _, still = api.Attachments()
+                if still == 0 then return end
+                if self:Wait({ MAIL_FAILED = true }, 0.1) == "MAIL_FAILED" then fail("mail-failed") end
+            end
+            remaining = math.max(1, remaining - 1)
         end
-        if not hasItems then return end
-        for _ = 1, 10 do
-            local _, still = api.Attachments()
-            if still == 0 then return end
-            if self:Wait({ MAIL_FAILED = true }, 0.1) == "MAIL_FAILED" then fail("mail-failed") end
-        end
-        remaining = math.max(1, remaining - 1)
     end
 end
 
 function MailSend:SendEnvelope(order, job, batch, of, items)
     local api = self.api
     if next(items) then
-        local attached = api.Attachments()
+        local attached, n = api.Attachments()
+        if n == 0 and api.IsTSMMailingShown() then fail("tsm-send-tab") end
         for itemID, count in pairs(items) do
             if attached[itemID] ~= count then fail("attach-mismatch") end
         end
@@ -478,7 +509,8 @@ end
 function MailSend:OnEnable()
     self:RegisterOptional("MAIL_SHOW", "OnMailShow")
     self:RegisterOptional("MAIL_CLOSED", "OnMailClosed")
-    for _, event in ipairs({ "MAIL_SEND_SUCCESS", "MAIL_SUCCESS", "MAIL_FAILED", "BAG_UPDATE_DELAYED" }) do
+    for _, event in ipairs({ "MAIL_SEND_SUCCESS", "MAIL_SUCCESS", "MAIL_FAILED", "BAG_UPDATE_DELAYED",
+            "SECURE_TRANSFER_CONFIRM_SEND_MAIL", "SECURE_TRANSFER_CANCEL" }) do
         self:RegisterOptional(event, "OnWaitEvent")
     end
 end

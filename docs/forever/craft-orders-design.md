@@ -690,9 +690,27 @@ Ogni fase si rilascia da sola, a tre giorni dalla precedente.
 - **Pile divise:** quanto ci mette la borsa ad aggiornarsi dopo
   `SplitContainerItem` e prima dell'allegato. TSM aspetta il segnale di
   aggiornamento, e faremo lo stesso.
-- **Insieme a TSM:** la nostra coda e il Mailing di TSM usano la stessa scheda di
-  invio, e non devono partire insieme. La regola "non parte se ci sono già
-  allegati" copre il caso comune; serve una prova con la scheda di TSM aperta.
+- **Insieme a TSM** (letto nel codice di TSM 4.15.14, 21/12): TSM apre la
+  posta sempre sulla sua scheda Inbox, e lì la nostra coda lavora. La sua scheda
+  **Send** invece, finché è a schermo, si prende ogni allegato messo nel modulo
+  d'invio (`MAIL_SEND_INFO_UPDATE`), lo mette nella sua lista e svuota il
+  modulo: la coda si ferma con "tsm-send-tab", che dice di tornare alla scheda
+  Inbox e di togliere i nostri materiali dalla lista di TSM. Niente parte di
+  sbagliato, perché gli allegati si controllano prima di spedire. Quale scheda
+  sia aperta TSM non lo dice, quindi ci si accorge solo quando l'allegato
+  sparisce. TSM sostituisce `TakeInboxItem`, `TakeInboxMoney`,
+  `AutoLootMailItem` e `SendMail` con funzioni sue, ma le chiama per nome:
+  i nostri agganci scattano comunque. La sua apertura in blocco legge il testo
+  (segna lette le buste) e cancella solo le buste senza testo e vuote, quindi
+  non le nostre. Da provare in gioco.
+- **Conferma "sconosciuto".** Spedendo oggetti a chi il gioco considera uno
+  sconosciuto, il server non spedisce ma chiede conferma in una finestra
+  protetta (`SECURE_TRANSFER_CONFIRM_SEND_MAIL`, Blizzard_SecureTransferUI) che
+  un addon non può né toccare né leggere; il bottone si abilita dopo qualche
+  secondo. La coda la segnala nella finestrella e aspetta fino a 60 s; se la
+  conferma non arriva si ferma con "confirm-declined", che dice di controllare
+  prima di rispedire (se il giocatore conferma dopo, la busta parte lo stesso).
+  Da vedere in gioco se un compagno di gilda la fa scattare: di norma no.
 - **Quantità in Auctionator:** come usa `quantity` su Forever, se la mostra
   soltanto o se la usa per l'acquisto.
 - **Nomi per la ricerca:** Auctionator cerca per nome, quindi i nomi vanno
