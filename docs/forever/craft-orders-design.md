@@ -34,9 +34,27 @@ per TSM funzionano.
 - Leggere il testo segna la busta come letta: lo si fa solo per le buste
   d'ordine, la posta normale resta com'è. Le buste tornate indietro (le mie,
   scadute o respinte) si saltano.
-- Una busta di materiali diversa da come promessa non blocca niente per sempre:
+- Una busta con oggetti in più, o non promessi, non blocca niente per sempre:
   l'ordine resta "Request received" con l'avviso in rosso, l'artigiano lo
   accetta così com'è (Accept) o lo rifiuta.
+- **Open All.** Quello di Blizzard prende gli allegati di tutte le buste (tranne
+  GM e contrassegno), uno ogni 0,15 s, con `TakeInboxItem`, e le lascia in
+  cassetta vuote; si ferma a borse piene. Per leggere le buste d'ordine prima
+  che si svuotino, `MailScan` si aggancia a `C_Mail.SetOpeningAll`, che Open All
+  chiama prima del primo oggetto, e a `TakeInboxItem` e `AutoLootMailItem`, che
+  usano anche il clic a mano e gli addon della posta. Una busta trovata già
+  vuota, o vuota a metà, vale per quello che dice il suo elenco (`i=` nel
+  marcatore, e la riga "In this mail" nel testo), segnata come non controllata:
+  che manchino oggetti non dice niente, li può aver presi chiunque. L'avviso
+  rosso resta per gli oggetti in più, che nessun Open All spiega.
+- Mentre Open All lavora la coda non parte, e se parte mentre la coda lavora la
+  coda si ferma: gli oggetti presi finiscono nelle borse da cui si allega.
+- **Una busta già consegnata al server non si ferma più.** Uno stop (Stop,
+  cassetta chiusa, Open All) arrivato mentre la coda aspetta l'esito viene
+  rimandato: si aspetta l'esito con le regole di sempre, la busta si segna, e lo
+  stop vale subito dopo. Prima la busta restava "da spedire": con altri
+  materiali uguali in borsa sarebbe ripartita, senza restava ferma con un falso
+  "mancano materiali"
 - Rifiutare rimanda quello che è arrivato, dalle borse: i materiali vanno prima
   presi dalla cassetta. Con niente arrivato parte una busta di solo testo.
 - Per il committente un rifiuto chiude anche quello che non è ancora partito
@@ -648,6 +666,11 @@ Ogni fase si rilascia da sola, a tre giorni dalla precedente.
   `GetInboxHeaderInfo` riporta potrebbe invece essere il solo nome: la lettura
   della cassetta accetta le due forme (il solo nome diventa il membro con quel
   nome, se ce n'è uno solo), ma va visto in gioco quale arriva.
+- **Open All e gli agganci:** che `TakeInboxItem` agganciato legga ancora gli
+  allegati (l'aggancio gira subito dopo la chiamata, prima della risposta del
+  server, ma va visto); che le buste d'ordine, che hanno un testo, restino in
+  cassetta dopo Open All; se l'apertura in blocco di TSM passa da quelle
+  funzioni. Se non ci passa, vale l'elenco della busta.
 - **Leggere il testo di una busta:** `GetInboxText` la segna come letta, e il
   testo potrebbe non essere pronto al primo `MAIL_INBOX_UPDATE`. La lettura
   aspetta mezzo secondo dopo l'ultimo aggiornamento; se in gioco una busta

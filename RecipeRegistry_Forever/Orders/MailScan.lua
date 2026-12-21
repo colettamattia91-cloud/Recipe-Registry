@@ -11,10 +11,19 @@ Addon.MailScan = MailScan
 -- Le buste rimandate indietro (scadute o respinte) sono le mie che tornano, e
 -- non sono ordini nuovi: si saltano.
 --
+-- Open All di Blizzard prende gli allegati di tutte le buste, uno ogni 0,15 s, e
+-- le lascia in cassetta vuote. Per leggere le buste d'ordine prima che si
+-- svuotino ci si aggancia a C_Mail.SetOpeningAll, che Open All chiama prima di
+-- prendere il primo oggetto, e alle due funzioni che prendono gli oggetti
+-- (TakeInboxItem, AutoLootMailItem), che usano anche il clic a mano e gli
+-- addon della posta. Una busta trovata gia' vuota vale per quello che dice il
+-- suo elenco (OrderStore:RecordMail).
+--
 -- Ogni chiamata al gioco passa da self.api, che la spec sostituisce.
 local Codec = Addon.OrdersMailCodec
 
 local SUBJECT_PATTERN = "^Craft order (%w+)"
+local SCAN_DELAY = 0.2
 MailScan.SCANNED_MESSAGE = "RR_MAIL_SCANNED"
 local ATTACHMENTS_MAX_RECEIVE = 16
 
@@ -121,7 +130,7 @@ function MailScan:Describe(event)
         return string.format("Materials for %s's order (%s): mail %d of %d arrived.",
             order.requester, what, event.batch or 0, order.of or 0)
     elseif event.what == "mismatch" then
-        return string.format("A mail of %s's order (%s) did not hold what it promised: check it in /rr orders.",
+        return string.format("A mail of %s's order (%s) held items it did not promise: check it in /rr orders.",
             order.requester, what)
     elseif event.what == "delivered" then
         return string.format("%s delivered your order: %s.", order.crafter, what)
@@ -134,13 +143,31 @@ function MailScan:Describe(event)
 end
 
 function MailScan:ScanAndReport()
-    self.scanTimer = nil
+    if self.scanTimer then
+        if self.CancelTimer then self:CancelTimer(self.scanTimer) end
+        self.scanTimer = nil
+    end
     if not self.mailboxOpen then return end
     local ok, events = pcall(self.Scan, self)
     if not ok then
         if Addon.Trace then Addon:Trace("orders", "mail scan failed", tostring(events)) end
         return
     end
+    self:Report(events)
+end
+
+-- Una busta sola, subito: sta per perdere un allegato.
+function MailScan:ReadOne(index)
+    if not self.mailboxOpen or type(index) ~= "number" then return end
+    local ok, event = pcall(readMail, self.api, Addon.OrderStore, index)
+    if not ok then
+        if Addon.Trace then Addon:Trace("orders", "mail", index, "unreadable", tostring(event)) end
+        return
+    end
+    if event then self:Report({ event }) end
+end
+
+function MailScan:Report(events)
     for _, event in ipairs(events) do
         local text = self:Describe(event)
         if text then Addon:Print(text) end
@@ -157,28 +184,55 @@ end
 
 function MailScan:ScheduleScan(delay)
     if self.scanTimer then return end
-    self.scanTimer = self:ScheduleTimer("ScanAndReport", delay or 0.5)
+    self.scanTimer = self:ScheduleTimer("ScanAndReport", delay or SCAN_DELAY)
+end
+
+-- Open All comincia (on) o finisce. Comincia: si legge tutto adesso, e la coda
+-- delle spedizioni si ferma, perche' gli oggetti presi finiscono nelle borse da
+-- cui la coda sta allegando.
+function MailScan:OnOpeningAll(on)
+    self.openingAll = on and true or false
+    if not on then return end
+    local sender = Addon.MailSend
+    if sender and sender.IsRunning and sender:IsRunning() then sender:Stop("opening-all") end
+    self:ScanAndReport()
+end
+
+function MailScan:InstallHooks()
+    if self.hooked or type(_G.hooksecurefunc) ~= "function" then return end
+    self.hooked = true
+    local mail = _G.C_Mail
+    if mail and type(mail.SetOpeningAll) == "function" then
+        pcall(_G.hooksecurefunc, mail, "SetOpeningAll", function(on) MailScan:OnOpeningAll(on) end)
+    end
+    for _, name in ipairs({ "TakeInboxItem", "AutoLootMailItem" }) do
+        if type(_G[name]) == "function" then
+            pcall(_G.hooksecurefunc, name, function(index) MailScan:ReadOne(index) end)
+        end
+    end
 end
 
 function MailScan:OnEnable()
     pcall(self.RegisterEvent, self, "MAIL_SHOW", "OnMailShow")
     pcall(self.RegisterEvent, self, "MAIL_CLOSED", "OnMailClosed")
     pcall(self.RegisterEvent, self, "MAIL_INBOX_UPDATE", "OnInboxUpdate")
+    self:InstallHooks()
 end
 
 function MailScan:OnMailShow()
     self.mailboxOpen = true
-    self:ScheduleScan(0.5)
+    self:ScheduleScan(SCAN_DELAY)
 end
 
 -- La cassetta arriva a pezzi: un aggiornamento per ogni gruppo di buste
--- caricato. Una lettura sola dopo l'ultimo.
+-- caricato, e uno per ogni oggetto preso.
 function MailScan:OnInboxUpdate()
-    if self.mailboxOpen then self:ScheduleScan(0.5) end
+    if self.mailboxOpen then self:ScheduleScan(SCAN_DELAY) end
 end
 
 function MailScan:OnMailClosed()
     self.mailboxOpen = false
+    self.openingAll = false
     if self.scanTimer then
         self:CancelTimer(self.scanTimer)
         self.scanTimer = nil

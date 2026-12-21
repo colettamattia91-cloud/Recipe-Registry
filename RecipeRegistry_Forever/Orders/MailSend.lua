@@ -44,6 +44,7 @@ local REASONS = {
     ["closed"] = "The mailbox was closed.",
     ["stopped"] = "Stopped.",
     ["busy"] = "The mailbox is busy, try again in a moment.",
+    ["opening-all"] = "Open All is taking your mail: send when it has finished.",
     ["compose-in-use"] = "Finish or clear the mail you are writing first.",
     ["cursor-busy"] = "Something is on the cursor.",
     ["recipient"] = "The recipient is not in the guild registry.",
@@ -195,6 +196,7 @@ local function store() return Addon.OrderStore end
 function MailSend:CanStart()
     if self.co then return false, "running" end
     if not self.mailboxOpen then return false, "closed" end
+    if Addon.MailScan and Addon.MailScan.openingAll then return false, "opening-all" end
     if #store():PendingJobs() == 0 then return false, "nothing" end
     local _, attached = self.api.Attachments()
     if attached > 0 or (self.api.ComposeText() or "") ~= "" then return false, "compose-in-use" end
@@ -219,10 +221,13 @@ function MailSend:Start()
     return true
 end
 
+-- Una busta gia' consegnata al server non si ferma piu': la coda ne aspetta
+-- l'esito con le regole di sempre, la segna, e lo stop vale subito dopo.
+-- Fermarsi prima la lascerebbe "da spedire", e il clic seguente la rispedirebbe.
 function MailSend:Stop(reason)
     if not self.co then return end
     self.stopRequested = reason or "stopped"
-    if self.waiting then self:OnWaitEvent("stop") end
+    if self.waiting and not self.awaitingResult then self:OnWaitEvent("stop") end
 end
 
 function MailSend:Resume(...)
@@ -245,6 +250,7 @@ end
 function MailSend:Finish(reason, detail)
     self.co = nil
     self.waiting = nil
+    self.awaitingResult = false
     if self.waitTimer then self:CancelTimer(self.waitTimer); self.waitTimer = nil end
     if reason and reason ~= "done" then
         -- Quello che era gia' allegato torna nelle borse: una busta a meta' non
@@ -277,7 +283,7 @@ function MailSend:Wait(events, timeout)
         self:OnWaitEvent("timeout")
     end, timeout or 1)
     local result = coroutine.yield()
-    if result == "stop" or self.stopRequested then
+    if not self.awaitingResult and (result == "stop" or self.stopRequested) then
         fail(self.stopRequested or "stopped")
     end
     return result
@@ -404,6 +410,12 @@ end
 -- Se l'esito non arriva affatto vale lo stesso segno: allegati spariti, busta
 -- partita. Fermarsi li' la farebbe rispedire al prossimo clic.
 function MailSend:AwaitResult(items)
+    self.awaitingResult = true
+    self:AwaitResultOf(items)
+    self.awaitingResult = false
+end
+
+function MailSend:AwaitResultOf(items)
     local api = self.api
     local hasItems = next(items) ~= nil
     local remaining = SEND_TIMEOUT
@@ -413,7 +425,9 @@ function MailSend:AwaitResult(items)
         if result == "timeout" then
             local _, still = api.Attachments()
             if hasItems and still == 0 then return end
-            fail("timeout")
+            -- Senza risposta la busta resta da spedire. Se nel frattempo e'
+            -- arrivato uno stop (la cassetta chiusa), al giocatore serve quello.
+            fail(self.stopRequested or "timeout")
         end
         if not hasItems then return end
         for _ = 1, 10 do

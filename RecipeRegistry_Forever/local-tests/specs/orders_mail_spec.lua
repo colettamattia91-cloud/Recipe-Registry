@@ -524,21 +524,153 @@ t("Caio: la restituzione", events[1] and events[1].what, "returned")
 t("Caio: stato restituito", caioOrder.status, "returned")
 t("e in chat", caio.game.printed and caio.game.printed[1], "Tizio Rossi can't craft your order (2x Flask of the Titans) and sent it back.")
 
-print("\n== una busta che non contiene quello che promette ==")
+print("\n== una busta con piu' di quello che promette ==")
 post = {}
 caio = player("Caio Bianchi", { [0] = { stack(8846, 30) } })
 caioOrder = caio.store:CreateOutgoing({ crafter = "Tizio Rossi", lines = { { recipeKey = 13510, qty = 1 } },
   materials = { [8846] = 30 } })
 mailbox(caio); caio.send:Start(); fireTimers()
-post["Tizio Rossi"][1].items[8846] = 25    -- qualcuno ha tolto 5 Gromsblood
+post["Tizio Rossi"][1].items[8846] = 35    -- 5 Gromsblood che l'elenco non dice
 tizio = player("Tizio Rossi", { [0] = {} })
 events = mailbox(tizio)
 incoming = tizio.store:List("in")[1]
 t("si vede", events[1] and events[1].what, "mismatch")
 t("l'ordine non avanza da solo", incoming.status, "received")
-t("e sa quanti mancano", incoming.warning and incoming.warning.diff[8846], -5)
+t("e sa quanti in piu'", incoming.warning and incoming.warning.diff[8846], 5)
 t("accettato com'e'", tizio.store:AcceptMaterials(incoming.key), true)
 t("va avanti", incoming.status, "materials")
+
+-- Caio manda 30 Gromsblood a Tizio; restituisce Tizio, con la busta in cassetta.
+local function orderTo(tizioBags)
+  post = {}
+  caio = player("Caio Bianchi", { [0] = { stack(8846, 30) } })
+  caioOrder = caio.store:CreateOutgoing({ crafter = "Tizio Rossi", lines = { { recipeKey = 13510, qty = 1 } },
+    materials = { [8846] = 30 } })
+  mailbox(caio); caio.send:Start(); fireTimers()
+  return player("Tizio Rossi", tizioBags or { [0] = {} })
+end
+
+print("\n== busta gia' svuotata quando l'addon la legge ==")
+tizio = orderTo()
+takeAll(tizio)                               -- un altro addon, o un clic prima dell'addon
+events = mailbox(tizio)
+incoming = tizio.store:List("in")[1]
+t("l'ordine c'e'", events[1] and events[1].what, "new-order")
+t("nessun avviso", incoming.warning, nil)
+t("conta quello che dice l'elenco", incoming.arrived[8846], 30)
+t("ma lo segna come non controllato", incoming.batches[1].checked, false)
+t("e va avanti", incoming.status, "materials")
+t("e lo scrive nella storia", (function()
+  for _, entry in ipairs(incoming.history) do if entry.what:find("already emptied", 1, true) then return true end end
+  return false end)(), true)
+
+print("\n== svuotata a meta' ==")
+tizio = orderTo()
+post["Tizio Rossi"][1].items[8846] = 10
+events = mailbox(tizio)
+incoming = tizio.store:List("in")[1]
+t("nessun avviso", incoming.warning, nil)
+t("conta l'elenco, non i 10 rimasti", incoming.arrived[8846], 30)
+
+print("\n== Open All: si legge prima che prenda il primo oggetto ==")
+tizio = orderTo()
+tizio.scan:OnMailShow()                      -- la lettura e' programmata, non ancora fatta
+tizio.scan:OnOpeningAll(true)
+incoming = tizio.store:List("in")[1]
+t("letta subito", incoming ~= nil, true)
+t("con gli allegati ancora dentro: controllata", incoming and incoming.batches[1].checked, true)
+takeAll(tizio)
+fireTimers()
+t("svuotata dopo: niente di nuovo", #(tizio.scan.lastEvents or {}), 1)
+t("niente avvisi", incoming.warning, nil)
+tizio.scan:OnOpeningAll(false)
+t("finito", tizio.scan.openingAll, false)
+
+print("\n== un oggetto preso a mano, o da un altro addon ==")
+tizio = orderTo()
+tizio.scan:OnMailShow()
+tizio.scan:ReadOne(1)
+incoming = tizio.store:List("in")[1]
+t("letta prima che sparisca", incoming and incoming.batches[1].checked, true)
+tizio.scan:ReadOne(1)
+t("una volta sola", #tizio.store:List("in"), 1)
+
+print("\n== gli agganci ==")
+do
+  local savedHook, savedMail, savedTake, savedLoot = _G.hooksecurefunc, _G.C_Mail, _G.TakeInboxItem, _G.AutoLootMailItem
+  _G.hooksecurefunc = function(a, b, c)
+    local tbl, name, fn = a, b, c
+    if type(a) == "string" then tbl, name, fn = _G, a, b end
+    local original = tbl[name]
+    tbl[name] = function(...) local r = { original(...) }; fn(...); return unpack(r) end
+  end
+  _G.C_Mail = { SetOpeningAll = function() end }
+  local taken = {}
+  _G.TakeInboxItem = function(index, slot) taken[#taken + 1] = index end
+  _G.AutoLootMailItem = function(index) taken[#taken + 1] = index end
+  tizio = orderTo()
+  tizio.scan.hooked = nil
+  tizio.scan:InstallHooks()
+  tizio.scan:OnMailShow()
+  _G.C_Mail.SetOpeningAll(true)
+  t("SetOpeningAll: Open All in corso", tizio.scan.openingAll, true)
+  t("e la busta e' gia' letta", #tizio.store:List("in"), 1)
+  _G.C_Mail.SetOpeningAll(false)
+  t("finito", tizio.scan.openingAll, false)
+  tizio = orderTo()
+  tizio.scan.hooked = nil
+  tizio.scan:InstallHooks()
+  tizio.scan:OnMailShow()
+  _G.TakeInboxItem(1, 1)
+  t("TakeInboxItem: il gioco prende l'oggetto", taken[#taken], 1)
+  t("e la busta e' letta", #tizio.store:List("in"), 1)
+  _G.hooksecurefunc, _G.C_Mail, _G.TakeInboxItem, _G.AutoLootMailItem = savedHook, savedMail, savedTake, savedLoot
+end
+
+print("\n== la coda e Open All ==")
+post = {}
+caio = player("Caio Bianchi", { [0] = { stack(8846, 30) } })
+caioOrder = caio.store:CreateOutgoing({ crafter = "Tizio Rossi", lines = { { recipeKey = 13510, qty = 1 } },
+  materials = { [8846] = 30 } })
+caio.send:OnMailShow(); caio.scan:OnMailShow()
+caio.scan:OnOpeningAll(true)
+caio.send:Start(); fireTimers()
+t("durante Open All non parte", caio.send:GetProgress().reason, "opening-all")
+t("niente spedito", #(post["Tizio Rossi"] or {}), 0)
+caio.scan:OnOpeningAll(false)
+caio.send:Start(); fireTimers()
+t("dopo, parte", caioOrder.status, "sent")
+
+-- Open All cliccato mentre la coda divide una pila: niente e' ancora partito.
+post = {}
+caio = player("Caio Bianchi", { [0] = { stack(8846, 40) } })
+caio.game.splitLands = false
+caioOrder = caio.store:CreateOutgoing({ crafter = "Tizio Rossi", lines = { { recipeKey = 13510, qty = 1 } },
+  materials = { [8846] = 30 } })
+caio.send:OnMailShow(); caio.scan:OnMailShow()
+caio.send:Start()
+caio.scan:OnOpeningAll(true)
+fireTimers()
+t("prima della busta: si ferma", caio.send:GetProgress().reason, "opening-all")
+t("niente spedito", #(post["Tizio Rossi"] or {}), 0)
+t("l'ordine resta in coda", caioOrder.status, "queued")
+t("e il modulo d'invio e' vuoto", #caio.game.attachments, 0)
+
+-- Open All cliccato mentre la busta aspetta l'esito: e' gia' partita.
+post = {}
+caio = player("Caio Bianchi", { [0] = { stack(8846, 30) } })
+caioOrder = caio.store:CreateOutgoing({ crafter = "Tizio Rossi", lines = { { recipeKey = 13510, qty = 1 } },
+  materials = { [8846] = 30 } })
+caio.send:OnMailShow(); caio.scan:OnMailShow()
+caio.send:Start()
+t("la busta e' consegnata al server", #(post["Tizio Rossi"] or {}), 1)
+caio.scan:OnOpeningAll(true)
+fireTimers()
+t("si aspetta l'esito, poi si ferma", caio.send:GetProgress().reason, "opening-all")
+t("e la busta conta come spedita", caioOrder.status, "sent")
+caio.scan:OnOpeningAll(false)
+caio.send:Start(); fireTimers()
+t("il clic dopo non la rispedisce", #post["Tizio Rossi"], 1)
 
 print("\n== rifiutato quando non c'e' niente da rimandare ==")
 post = {}

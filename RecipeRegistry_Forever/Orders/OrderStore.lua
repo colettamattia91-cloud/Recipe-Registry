@@ -424,15 +424,32 @@ function OrderStore:RecordMail(mail)
         local n = marker.batch
         if order.batches[n] then return nil end
         order.of = math.max(tonumber(order.of) or 0, marker.of or 0)
+
+        -- Gli allegati a confronto con l'elenco della busta. Che ne manchino non
+        -- dice niente: Open All, o la mano del giocatore, puo' averli presi
+        -- prima che l'addon leggesse la busta, e allora vale l'elenco. Che ce ne
+        -- siano in piu', o di non promessi, non lo spiega nessun Open All.
         local same, diff = Codec.CompareItems(marker.items, attachments)
-        order.batches[n] = { promised = copyCounts(marker.items), arrived = attachments, ok = same, seenAt = now() }
-        addCounts(order.arrived, attachments)
+        local extra = false
+        for _, delta in pairs(diff) do
+            if delta > 0 then extra = true end
+        end
+        local counted = (same or extra) and attachments or copyCounts(marker.items)
+        order.batches[n] = {
+            promised = copyCounts(marker.items), arrived = counted,
+            ok = not extra, checked = same, seenAt = now(),
+        }
+        addCounts(order.arrived, counted)
         addCounts(order.promised, marker.items)
-        self:Note(order, string.format("Mail %d of %d with materials", n, order.of))
+        if same or extra then
+            self:Note(order, string.format("Mail %d of %d with materials", n, order.of))
+        else
+            self:Note(order, string.format("Mail %d of %d already emptied: counted as its list says", n, order.of))
+        end
         local result = { what = isNew and "new-order" or "materials", order = order, batch = n }
-        if not same then
+        if extra then
             order.warning = { batch = n, diff = diff }
-            self:Note(order, string.format("Mail %d of %d did not hold what it promised", n, order.of))
+            self:Note(order, string.format("Mail %d of %d held items it did not promise", n, order.of))
             result.what = "mismatch"
         elseif allMaterialsIn(order) and order.status == "received" then
             self:SetStatus(order, "materials", "All materials arrived")

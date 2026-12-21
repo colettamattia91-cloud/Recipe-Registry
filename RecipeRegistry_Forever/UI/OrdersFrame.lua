@@ -70,7 +70,7 @@ end
 local function incomingStatusText(order)
     local label = States.Label(order.side, order.status)
     if order.warning and isWorking(order) then
-        return label .. ": a mail did not hold what it promised", Style.BAD
+        return label .. ": a mail held items it did not promise", Style.BAD
     end
     if order.status == "received" then
         local of, seen = tonumber(order.of) or 0, 0
@@ -139,7 +139,7 @@ function OrdersFrame:ActionsFor(order)
     local working = isWorking(order)
     if order.warning and working then
         actions[#actions + 1] = { text = "Accept", width = 64,
-            tooltip = "Go ahead with what arrived. The tooltip of the row says what is different.",
+            tooltip = "Go ahead with what arrived. The tooltip of the row says what was extra.",
             func = function() S:AcceptMaterials(order.key) end }
     end
     if working then
@@ -366,6 +366,17 @@ function OrdersFrame:ShowOrderTooltip(row)
         end
         table.sort(arrived)
         GameTooltip:AddLine("Arrived: " .. table.concat(arrived, ", "), 0.85, 0.85, 0.85, true)
+    end
+    local unchecked = {}
+    for n, batch in pairs(order.batches or {}) do
+        if batch.checked == false and batch.ok ~= false then unchecked[#unchecked + 1] = n end
+    end
+    if #unchecked > 0 then
+        table.sort(unchecked)
+        local list = {}
+        for i, n in ipairs(unchecked) do list[i] = tostring(n) end
+        GameTooltip:AddLine(string.format("Mail %s already emptied when the addon read it: counted as its list says.",
+            table.concat(list, ", ")), 0.6, 0.6, 0.6, true)
     end
     if order.warning then
         local diff = {}
