@@ -25,6 +25,27 @@ Style.BUTTON_BG = BG
 Style.BUTTON_BORDER = BORDER
 Style.BUTTON_TEXT = TEXT
 
+-- I bordi da 1 unita' non si allineano ai pixel dello schermo. Con la scala
+-- dell'interfaccia un'unita' non e' un pixel intero, e l'allineamento a volte
+-- riduce a zero un lato intero, angoli compresi: visto in gioco il 23/12, il
+-- bordo superiore di Order e Ask spariva. Senza allineamento il bordo c'e'
+-- sempre, al piu' un filo meno netto. Blizzard fa lo stesso
+-- (NineSliceUtil.DisableSharpening).
+local BACKDROP_PIECES = {
+    "TopLeftCorner", "TopRightCorner", "BottomLeftCorner", "BottomRightCorner",
+    "TopEdge", "BottomEdge", "LeftEdge", "RightEdge", "Center",
+}
+
+function Style.CrispEdges(frame)
+    for _, name in ipairs(BACKDROP_PIECES) do
+        local piece = frame[name]
+        if type(piece) == "table" and piece.SetSnapToPixelGrid then
+            piece:SetTexelSnappingBias(0)
+            piece:SetSnapToPixelGrid(false)
+        end
+    end
+end
+
 local function paint(frame, bg)
     if not frame.SetBackdropColor then return end
     frame:SetBackdropColor(bg[1], bg[2], bg[3], bg[4])
@@ -40,6 +61,7 @@ function Style.CreateButton(parent, text, width, height, template)
         button:SetBackdrop({ bgFile = WHITE, edgeFile = WHITE, edgeSize = 1 })
         paint(button, BG)
         button:SetBackdropBorderColor(BORDER[1], BORDER[2], BORDER[3], BORDER[4])
+        Style.CrispEdges(button)
     end
 
     local label = button:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
@@ -98,11 +120,24 @@ function Style.ColorText(text, color)
         math.floor(color[1] * 255), math.floor(color[2] * 255), math.floor(color[3] * 255), tostring(text))
 end
 
+-- Il nome di un personaggio nel colore della sua classe, come nella finestra
+-- principale. Senza classe nota (fuori dal roster di gilda) resta del colore
+-- del testo intorno.
+function Style.MemberName(memberKey)
+    local d = Addon.Data
+    local name = d and d.GetMemberKeyName and d:GetMemberKeyName(memberKey) or memberKey
+    local meta = d and d.GetGuildMemberMeta and d:GetGuildMemberMeta(memberKey)
+    local color = meta and meta.classFile and RAID_CLASS_COLORS and RAID_CLASS_COLORS[meta.classFile]
+    if not color then return tostring(name) end
+    return Style.ColorText(name, { color.r, color.g, color.b })
+end
+
 function Style.Backdrop(frame, bg, border)
     if not frame.SetBackdrop then return end
     frame:SetBackdrop({ bgFile = WHITE, edgeFile = WHITE, edgeSize = 1 })
     frame:SetBackdropColor(bg[1], bg[2], bg[3], bg[4])
     frame:SetBackdropBorderColor(border[1], border[2], border[3], border[4])
+    Style.CrispEdges(frame)
 end
 
 function Style.Tooltip(widget, title, body)
@@ -123,6 +158,18 @@ function Style.CreateCheck(parent, label, onClick)
     check.text:SetText(label or "")
     check:SetScript("OnClick", onClick)
     return check
+end
+
+-- Le finestre libere stanno tutte nello strato HIGH, e due aperte insieme si
+-- intrecciavano: i pezzi di una passavano sopra l'altra, perche' i livelli dei
+-- loro figli si mescolano (visto in gioco il 23/12). Portata davanti quando si
+-- apre o si clicca, una finestra sta tutta sopra le altre. Va chiamata dopo il
+-- SetScript di OnShow, che sostituirebbe l'aggancio.
+function Style.KeepOnTop(frame)
+    if frame.SetToplevel then frame:SetToplevel(true) end
+    frame:HookScript("OnShow", function(self)
+        if self.Raise then self:Raise() end
+    end)
 end
 
 -- spec: { name, width, height, title, subtitle, settings = fn -> tabella con
@@ -161,6 +208,7 @@ function Style.CreateWindow(spec)
     f:RestorePosition()
     if spec.onShow then f:SetScript("OnShow", spec.onShow) end
     if spec.onHide then f:SetScript("OnHide", spec.onHide) end
+    Style.KeepOnTop(f)
     if spec.name and type(UISpecialFrames) == "table" then
         table.insert(UISpecialFrames, spec.name)
     end
@@ -195,12 +243,15 @@ end
 
 -- Un menu a tendina semplice, uno per tutto l'addon: una colonna di bottoni sotto
 -- l'ancora. items: { { text, func, disabled, tooltip } }. Si chiude con un clic
--- su una voce, su Esc o riaprendolo.
+-- su una voce, su Esc, riaprendolo o quando sparisce l'ancora.
+--
+-- Sta sopra le finestre, come le tendine di Blizzard: allo strato DIALOG del
+-- dialogo d'ordine i bottoni e le scritte sotto l'ancora gli passavano sopra.
 function Style.ShowMenu(anchor, items, width)
     local menu = Style.menu
     if not menu then
         menu = CreateFrame("Frame", "RecipeRegistryStyleMenu", UIParent, "BackdropTemplate")
-        menu:SetFrameStrata("DIALOG")
+        menu:SetFrameStrata("FULLSCREEN_DIALOG")
         menu:SetClampedToScreen(true)
         menu:EnableMouse(true)
         Style.Backdrop(menu, Style.COLOR_TITLE_BG, { 1, 0.82, 0, 0.6 })
@@ -243,6 +294,12 @@ function Style.ShowMenu(anchor, items, width)
     menu:ClearAllPoints()
     menu:SetPoint("TOPLEFT", anchor, "BOTTOMLEFT", 0, -2)
     menu.anchor = anchor
+    if not anchor.rrMenuHooked and anchor.HookScript then
+        anchor.rrMenuHooked = true
+        anchor:HookScript("OnHide", function(self)
+            if Style.menu and Style.menu.anchor == self then Style.menu:Hide() end
+        end)
+    end
     menu:Show()
 end
 

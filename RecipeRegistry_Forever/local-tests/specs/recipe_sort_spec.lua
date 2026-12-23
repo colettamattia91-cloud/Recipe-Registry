@@ -6,6 +6,10 @@
 -- livello va in fondo, non in testa: trattarla come livello 0 la metterebbe
 -- prima di tutte, ed e' proprio l'ordine sbagliato che il dataset vecchio,
 -- con 1 su ogni ricetta, dava.
+--
+-- "profit" (23/12) mette in testa i craft che rendono di piu', con il conto del
+-- filtro "solo ricette in guadagno". Il conto si fa una volta per riga prima
+-- del sort, e chi non ha prezzi va in fondo, come chi non ha un livello.
 
 local Addon = { Compat = setmetatable({}, { __index = function() return function() end end }) }
 _G.RecipeRegistry = Addon
@@ -36,6 +40,7 @@ local function sorted(mode)
     row("Azure Silk Hood", 145, 2),
     row("Admiral's Hat", nil, 3),
   }
+  Data:PrepareRecipeRowsForSort(rows, mode)
   table.sort(rows, function(a, b) return Data:CompareRecipeRows(a, b, mode) end)
   local labels = {}
   for i, r in ipairs(rows) do labels[i] = r.label end
@@ -57,6 +62,31 @@ t("livello crescente, i senza livello in fondo", sorted("skill"),
 print("\n== skill, dal piu' alto ==")
 t("livello decrescente, i senza livello sempre in fondo", sorted("skilldesc"),
   "Azure Silk Hood, Bolt of Silk Cloth, Brown Linen Vest, Admiral's Hat, Ninja Rope")
+
+print("\n== profit ==")
+local profits = {
+  ["Bolt of Silk Cloth"] = 500,
+  ["Brown Linen Vest"] = -20,
+  ["Azure Silk Hood"] = 1200,
+}
+local calls = 0
+Addon.Market = {
+  EstimateRecipeProfit = function(_, recipeKey)
+    calls = calls + 1
+    if recipeKey == "Admiral's Hat" then error("prezzo rotto") end
+    if profits[recipeKey] then return profits[recipeKey], "priced" end
+    return nil, "unpriceable"
+  end,
+}
+t("profitto decrescente, senza prezzi in fondo", sorted("profit"),
+  "Azure Silk Hood, Bolt of Silk Cloth, Brown Linen Vest, Admiral's Hat, Ninja Rope")
+t("un conto per riga, non per confronto", calls, 5)
+calls = 0
+sorted("alpha")
+t("gli altri sort non chiedono prezzi", calls, 0)
+Addon.Market = nil
+t("senza mercato: per nome", sorted("profit"),
+  "Admiral's Hat, Azure Silk Hood, Bolt of Silk Cloth, Brown Linen Vest, Ninja Rope")
 
 print(fails == 0 and "\nTUTTO OK" or ("\n" .. fails .. " FALLITI"))
 os.exit(fails == 0 and 0 or 1)

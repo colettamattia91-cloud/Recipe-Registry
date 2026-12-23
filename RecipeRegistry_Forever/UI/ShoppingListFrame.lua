@@ -11,7 +11,10 @@ local Addon = _G.RecipeRegistry
 local ShoppingListFrame = Addon:NewModule("ShoppingListFrame", "AceEvent-3.0", "AceTimer-3.0")
 Addon.ShoppingListFrame = ShoppingListFrame
 
-local WIDTH, HEIGHT = 680, 560
+-- Il piede, dal basso: la fila dei bottoni (10-32), la riga di stato (40-52),
+-- il totale sotto i materiali (54-68). Con "Craft next" in basso a sinistra il
+-- totale non ha piu' la fila per se': a 560 finiva dietro il bottone.
+local WIDTH, HEIGHT = 680, 592
 local ROW_HEIGHT = 20
 local RECIPE_ROWS = 6
 local MATERIAL_ROWS = 12
@@ -142,7 +145,8 @@ local function createRecipeRow(content, index)
         if not (entry and Addon.OrderDialog) then return end
         Addon.OrderDialog:Open({ lines = { { recipeKey = entry.recipeKey, qty = entry.qty, profession = entry.profession } } })
     end)
-    setTooltip(row.order, "Order by mail", "Ask a crafter in the guild for these crafts; the request and your materials leave from the next mailbox you open.")
+    setTooltip(row.order, "Order by mail", "Ask a crafter in the guild for these crafts; the request and your materials leave from the next mailbox you open. "
+        .. "Once they have left, the crafts ordered come off the list.")
 
     row.label = row:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
     row.label:SetPoint("LEFT", row.icon, "RIGHT", 6, 0)
@@ -284,6 +288,7 @@ function ShoppingListFrame:CreateFrame()
         if f.copyPopup then f.copyPopup:Hide() end
         ShoppingListFrame.openedByAuction = false
     end)
+    Addon.Style.KeepOnTop(f)
     createBackdrop(f, COLOR_BG, COLOR_BORDER)
     f:Hide()
     -- Esc chiude la finestra come le finestre del gioco.

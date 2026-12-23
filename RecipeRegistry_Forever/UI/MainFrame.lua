@@ -222,14 +222,18 @@ local function colorText(text, r, g, b)
     return string.format("|cff%02x%02x%02x%s|r", r * 255, g * 255, b * 255, tostring(text))
 end
 
--- Il pulsante del sort gira sulle tre modalita' in quest'ordine.
-local NEXT_SORT_MODE = { alpha = "rarity", rarity = "skill", skill = "skilldesc", skilldesc = "alpha" }
-local SORT_LABELS = {
-    alpha = "Sort: Alphabetical",
-    rarity = "Sort: Rarity",
-    skill = "Sort: Skill (low)",
-    skilldesc = "Sort: Skill (high)",
+-- Le modalita' del sort, nell'ordine del menu a tendina del pulsante.
+local SORT_MODES = {
+    { key = "alpha", name = "Alphabetical" },
+    { key = "rarity", name = "Rarity" },
+    { key = "skill", name = "Skill (low)" },
+    { key = "skilldesc", name = "Skill (high)" },
+    { key = "profit", name = "Profit",
+      tooltip = "What the crafted item sells for, minus the materials, from TSM or Auctionator prices. "
+          .. "Recipes without prices go last." },
 }
+local SORT_LABELS = {}
+for _, mode in ipairs(SORT_MODES) do SORT_LABELS[mode.key] = "Sort: " .. mode.name end
 
 local function lowerSafe(v)
     if v == nil then return "" end
@@ -414,6 +418,7 @@ local function createBackdrop(frame, bgR, bgG, bgB, bgA, borderR, borderG, borde
     })
     frame:SetBackdropColor(bgR or COLOR_BG[1], bgG or COLOR_BG[2], bgB or COLOR_BG[3], bgA or COLOR_BG[4])
     frame:SetBackdropBorderColor(borderR or COLOR_BORDER[1], borderG or COLOR_BORDER[2], borderB or COLOR_BORDER[3], borderA or COLOR_BORDER[4])
+    if Addon.Style and Addon.Style.CrispEdges then Addon.Style.CrispEdges(frame) end
 end
 
 local function releaseSearchFocus()
@@ -2497,10 +2502,8 @@ function UI:CreateMainFrame()
     local sortSwitch = createCardStyleButton(center, 130, 24)
     sortSwitch:SetPoint("TOPRIGHT", -8, -8)
     sortSwitch:SetLabel("Sort: Alphabetical")
-    sortSwitch:SetScript("OnClick", function()
-        UI.sortMode = NEXT_SORT_MODE[UI.sortMode] or "alpha"
-        if Addon.db and Addon.db.profile then Addon.db.profile.sortMode = UI.sortMode end
-        UI:Refresh()
+    sortSwitch:SetScript("OnClick", function(self)
+        UI:ShowSortMenu(self)
     end)
     f.sortSwitch = sortSwitch
 
@@ -3309,6 +3312,7 @@ function UI:EnsureDetailLine(index)
         })
         line.actionButton:SetBackdropColor(0.13, 0.11, 0.08, 0.95)
         line.actionButton:SetBackdropBorderColor(1, 0.82, 0, 0.75)
+        Addon.Style.CrispEdges(line.actionButton)
     end
     line.actionButton.label = line.actionButton:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
     line.actionButton.label:SetPoint("LEFT", 2, 0)
@@ -3355,8 +3359,13 @@ function UI:EnsureDetailLine(index)
         local memberKey = self:GetParent().memberKey
         local detail = UI.currentDetail
         if not (memberKey and detail and UI.selectedRecipeKey and Addon.OrderDialog) then return end
+        -- La ricetta entra in lista se non c'e': e' li' che si vede cosa resta da
+        -- procurarsi, e quando l'ordine parte la lista scende da sola.
         local shopping = Addon.ShoppingList
         local inList = shopping and shopping:CountCrafts(UI.selectedRecipeKey) or 0
+        if shopping and inList == 0 and shopping:Add(UI.selectedRecipeKey, 1, detail.professionName) then
+            inList = 1
+        end
         Addon.OrderDialog:Open({
             lines = { { recipeKey = UI.selectedRecipeKey, qty = inList > 0 and inList or 1,
                         profession = detail.professionName } },
@@ -3366,7 +3375,9 @@ function UI:EnsureDetailLine(index)
     line.orderButton:SetScript("OnEnter", function(self)
         GameTooltip:SetOwner(self, "ANCHOR_LEFT")
         GameTooltip:AddLine("Order by mail")
-        GameTooltip:AddLine("Choose quantities and materials; the request and your materials leave from the next mailbox you open.", 0.8, 0.8, 0.8, true)
+        GameTooltip:AddLine("Adds the recipe to your shopping list and opens the order: choose quantities and materials. "
+            .. "The request and your materials leave from the next mailbox you open, and then the list goes down by what you ordered.",
+            0.8, 0.8, 0.8, true)
         GameTooltip:Show()
     end)
     line.orderButton:SetScript("OnLeave", function() GameTooltip:Hide() end)
@@ -3398,6 +3409,26 @@ function UI:EnsureDetailLine(index)
     end)
     self.frame.detailLines[index] = line
     return line
+end
+
+-- Il sort si sceglie da un menu: a giro, con cinque modalita', per arrivare a
+-- quella che serve bisognava passare dalle altre, una lista alla volta.
+function UI:ShowSortMenu(anchor)
+    local items = {}
+    for _, mode in ipairs(SORT_MODES) do
+        local key = mode.key
+        items[#items + 1] = {
+            text = key == (self.sortMode or "alpha") and colorText(mode.name, 1, 0.82, 0) or mode.name,
+            tooltip = mode.tooltip,
+            func = function()
+                if UI.sortMode == key then return end
+                UI.sortMode = key
+                if Addon.db and Addon.db.profile then Addon.db.profile.sortMode = key end
+                UI:Refresh()
+            end,
+        }
+    end
+    Addon.Style.ShowMenu(anchor, items, anchor:GetWidth() or 130)
 end
 
 function UI:IsFavorite(recipeKey)
@@ -5728,6 +5759,7 @@ function UI:GetCrafterRequestMeta(recipeKey, crafter, selfKey)
 
     return {
         canRequest = canRequest,
+        canOrder = canRequest,
         canWhisper = true,
         memberKey = crafter and crafter.memberKey or nil,
         requestable = requestable,
@@ -6079,6 +6111,7 @@ function UI:BuildFavoriteRecipeRows(filterContext)
     end
 
     local sortMode = self.sortMode
+    Addon.Data:PrepareRecipeRowsForSort(out, sortMode)
     table.sort(out, function(a, b) return Addon.Data:CompareRecipeRows(a, b, sortMode) end)
 
     return out
@@ -6174,20 +6207,35 @@ function UI:RenderDetailLines(lines, lineLinks, lineMeta)
         -- this craft" affordance which sends a whisper from the addon —
         -- gated by canRequest, i.e. hidden only for crafts a remote
         -- crafter cannot deliver (BoP output, self-only outputless).
-        if meta and meta.memberKey and (meta.canWhisper or meta.canRequest) then
-            line.requestTarget = whisperTargetFromMemberKey(meta.memberKey)
+        --
+        -- L'ordine va per posta e non chiede che l'artigiano sia online: le
+        -- righe offline hanno solo canOrder, senza sussurro e senza Ask.
+        if meta and meta.memberKey and (meta.canWhisper or meta.canRequest or meta.canOrder) then
+            if meta.canWhisper or meta.canRequest then
+                line.requestTarget = whisperTargetFromMemberKey(meta.memberKey)
+            end
             line.memberKey = meta.memberKey
             local showActionButton = meta.canRequest == true
-            local showOrderButton = showActionButton and Addon.OrderDialog ~= nil
+            local showOrderButton = meta.canOrder == true and Addon.OrderDialog ~= nil
             setShownIfChanged(line.actionButton, showActionButton)
             setShownIfChanged(line.orderButton, showOrderButton)
             setShownIfChanged(line.value, false)
+            -- Order sta accanto ad Ask, o al suo posto quando Ask non c'e'.
+            line.orderButton:ClearAllPoints()
+            if showActionButton then
+                line.orderButton:SetPoint("RIGHT", line.actionButton, "LEFT", -4, 0)
+            else
+                line.orderButton:SetPoint("RIGHT", -2, 0)
+            end
             line.text:ClearAllPoints()
             line.text:SetPoint("TOPLEFT", 0, 0)
             -- Reserve room for the 36px-wide Ask button + 4px breathing
-            -- room, and the 44px Order button beside it. -4 still applies
-            -- when the buttons are hidden.
-            line.text:SetPoint("TOPRIGHT", showOrderButton and -92 or (showActionButton and -44 or -4), 0)
+            -- room, and the 44px Order button beside it or alone (48).
+            -- -4 still applies when the buttons are hidden.
+            local reserve = 4
+            if showActionButton then reserve = reserve + 40 end
+            if showOrderButton then reserve = reserve + 48 end
+            line.text:SetPoint("TOPRIGHT", -reserve, 0)
         elseif meta and meta.value then
             setShownIfChanged(line.actionButton, false)
             setShownIfChanged(line.orderButton, false)
@@ -6402,6 +6450,11 @@ function UI:RefreshDetailPanel()
                         nameText = nameText .. " " .. colorText("[Not requestable]", unpackColor(MUTED))
                     end
                     lines[#lines + 1] = string.format("%s %s", state, nameText)
+                    -- Offline si ordina lo stesso: l'ordine aspetta nella sua
+                    -- cassetta. Niente sussurro, che non arriverebbe.
+                    if requestable == true and (not selfKey or crafter.memberKey ~= selfKey) then
+                        lineMeta[#lines] = { memberKey = crafter.memberKey, canOrder = true }
+                    end
                 end
             end
         end

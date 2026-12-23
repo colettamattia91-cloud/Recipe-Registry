@@ -164,6 +164,32 @@ function ShoppingList:Remove(entry)
     return false
 end
 
+-- I craft di un ordine partito escono dalla lista: li fa un altro. Scende la
+-- voce della ricetta, in qualunque mestiere, e a zero esce; un ordine piu'
+-- grande della voce la toglie e basta. Una ricetta che non e' in lista non
+-- cambia niente.
+function ShoppingList:TakeOrdered(lines)
+    local changed = false
+    for _, line in ipairs(lines or {}) do
+        local recipeKey = tonumber(line.recipeKey)
+        local left = Planner.PositiveInteger(line.qty)
+        while recipeKey and left > 0 do
+            local entry, index = self:FindAny(recipeKey)
+            if not entry then break end
+            local take = min(left, entry.qty)
+            left = left - take
+            if take >= entry.qty then
+                table.remove(self:GetEntries(), index)
+            else
+                entry.qty = entry.qty - take
+            end
+            changed = true
+        end
+    end
+    if changed then self:Changed("ordered") end
+    return changed
+end
+
 function ShoppingList:Clear()
     local list = self:GetEntries()
     if #list == 0 then return false end

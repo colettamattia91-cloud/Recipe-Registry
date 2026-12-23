@@ -15,8 +15,9 @@ per TSM funzionano.
    coda (`Orders/OrderStore.lua`), con lo spec `orders_spec.lua`. **Fatta.**
 2. la spedizione automatica e la finestrella alla cassetta: testo delle buste
    (`Orders/MailCompose.lua`), coda (`Orders/MailSend.lua`), dialogo del nuovo
-   ordine (`UI/OrderDialog.lua`), finestrella alla cassetta
-   (`UI/OrdersMailWindow.lua`), finestra degli ordini (`UI/OrdersFrame.lua`),
+   ordine (`UI/OrderDialog.lua`), finestrella alla cassetta (era
+   `UI/OrdersMailWindow.lua`, dal 23/12 dentro `UI/OrdersFrame.lua`, §4.4),
+   finestra degli ordini (`UI/OrdersFrame.lua`),
    con lo spec `orders_mail_spec.lua`. **Fatta**, da provare in gioco;
 3. la lettura della cassetta, i Ricevuti, il rifiuto e la restituzione:
    `Orders/MailScan.lua` legge le buste il cui oggetto comincia con "Craft
@@ -134,6 +135,44 @@ principale ma una finestra loro, "Craft orders" (bottone "Orders" nella barra
 del titolo, `/rr orders`), per gli stessi motivi della lista della spesa (§4.2).
 Un ordine si crea con "Order" accanto a un artigiano nel dettaglio della
 ricetta, o accanto a una ricetta nella lista della spesa.
+
+**Lista e ordini, deciso il 23/12 in prova:** "Order" nel dettaglio mette la
+ricetta in lista se non c'è, poi apre il dialogo; aprire un ordine senza
+vederlo in lista non era intuitivo. Quando l'ultima busta dell'ordine parte
+(`queued` → `sent`) la voce scende dei craft ordinati e a zero esce, una volta
+sola per ordine (`listSettled`). All'invio e non alla coda: fino alla cassetta
+i materiali da mandare devono essere in borsa, ed è la lista a dire quali
+mancano. Un ordine annullato prima di partire non tocca la lista.
+
+**Una lista sola, con l'artigiano sulla riga, deciso il 23/12 dopo la prova.**
+Lista, dialogo e "Craft orders" erano tre posti per una sola intenzione,
+"voglio questo craft", e in prova confondevano anche chi li aveva pensati. In
+più mancava il craft per sé seguito come un ordine. Si passa a:
+
+- **una finestra, "Craft list"**, con due schede: *My list* (quello che voglio
+  fare o farmi fare) e *For others* (gli ordini ricevuti, l'attuale Received).
+  Si apre all'asta, per i materiali, e alla cassetta, per Send;
+- **ogni riga ha un artigiano**: io (il craft per sé), un compagno di gilda, o
+  nessuno (solo spesa, o ferma). "+ List" mette me se la ricetta la conosco,
+  altrimenti nessuno; "Order" accanto a un nome mette quel nome, senza
+  dialogo. L'artigiano si cambia dalla tendina della riga, dove c'è anche
+  "Details…" per i casi rari: chi mette quali materiali e la consegna a un alt
+  (il vecchio dialogo, che ora modifica la riga);
+- **lo stato della riga** dice cosa manca: materiali da comprare, pronta per la
+  cassetta, scegliere l'artigiano;
+- **l'ordine nasce al Send**, non prima. Alla cassetta Send prende le righe con
+  un artigiano della gilda e i materiali in borsa, le raggruppa per artigiano
+  (e consegna e modo) e crea un ordine per gruppo, diviso da solo se non sta in
+  una busta; le righe diventano ordini ed escono dalla lista. Le altre restano
+  con il motivo. N artigiani in lista possono dare M ordini, anche più di uno
+  per artigiano in giorni diversi;
+- **gli ordini partiti restano in My list** come righe con lo stato della posta,
+  fino alla chiusura: la scheda Sent non serve più. Un ordine annullato prima
+  che partano oggetti torna in lista come righe, con lo stesso artigiano;
+- Craft next prende le righe mie e quelle senza artigiano che conosco.
+
+Questo sostituisce il paragrafo precedente (`listSettled` non serve più: le
+righe escono quando diventano ordini).
 
 **Cosa cambia nella revisione del 20/12:**
 - su Forever non ci sono procs, quindi la consegna si semplifica;
@@ -317,11 +356,10 @@ Il modulo vive in `RecipeRegistry_Forever/Orders/` (logica) e
 | `UI/CraftButton.lua` (fatto) | il bottone "Craft next" e il suo gemello protetto che apre il mestiere | `SecureActionButtonTemplate` |
 | `Orders/Notify.lua` | (fase 4) avvisi diretti fra due giocatori online | AceComm, prefisso proprio |
 | `UI/ShoppingListFrame.lua` (fatto) | la lista della spesa: finestra libera, che si apre anche con l'asta | |
-| `UI/OrdersFrame.lua` (fatto) | finestra "Craft orders", schede Sent e Received; era una scheda della finestra principale nel disegno | |
+| `UI/OrdersFrame.lua` (fatto) | finestra "Craft orders", schede Sent e Received, e in fondo la coda delle buste con Send: si apre anche con la cassetta (§4.4); era una scheda della finestra principale nel disegno | |
 | `UI/OrderDialog.lua` (fatto) | dialogo del nuovo ordine: artigiano, craft, chi mette quali materiali | `ShoppingPlanner` |
-| `UI/OrdersMailWindow.lua` (fatto) | finestrella libera che si apre con la cassetta | |
 
-Le due finestrelle si aprono con gli eventi dell'asta e della posta, e non si
+La lista e la finestra degli ordini si aprono con gli eventi dell'asta e della posta, e non si
 agganciano ai frame di Blizzard. Così si vedono anche quando TSM ha sostituito
 quei frame. In più, ogni aggancio in meno a un frame di Blizzard è un punto in
 meno da rivedere quando il client cambia.
@@ -584,9 +622,20 @@ Cosa fanno i bottoni dipende da quale asta è a schermo:
 - **Oggetti vincolati:** non si cercano e non si spediscono. In lista portano
   l'etichetta "solo scambio o lo mette l'artigiano".
 
-### 4.4 Finestrella alla cassetta
+### 4.4 Alla cassetta
 
-Si apre con la cassetta, sia con quella di Blizzard sia con quella di TSM:
+**Cambiato il 23/12 in prova:** la finestrella separata non c'e' piu'. Aperta
+insieme a "Craft orders" se ne stava sopra o sotto a pezzi, e diceva in piccolo
+cose che la finestra grande dice gia'. Ora alla cassetta si apre "Craft orders"
+stessa, se c'e' qualcosa da spedire o e' arrivata una busta d'ordine (su
+Received); in fondo ha la riga della coda, con il dettaglio delle buste nel
+tooltip, e il bottone Send, che durante l'invio diventa Stop. Se era stata la
+cassetta ad aprirla, si richiude con lei; aperta a mano, resta. Le finestre
+libere, poi, salgono tutte intere sopra le altre quando si aprono o si
+cliccano (`Style.KeepOnTop`).
+
+Il disegno originale, per memoria. Si apriva con la cassetta, sia con quella di
+Blizzard sia con quella di TSM:
 
 ```
 ┌ Recipe Registry ─────────────────────────────┐
@@ -759,7 +808,7 @@ Ogni fase si rilascia da sola, a tre giorni dalla precedente.
   sconosciuto, il server non spedisce ma chiede conferma in una finestra
   protetta (`SECURE_TRANSFER_CONFIRM_SEND_MAIL`, Blizzard_SecureTransferUI) che
   un addon non può né toccare né leggere; il bottone si abilita dopo qualche
-  secondo. La coda la segnala nella finestrella e aspetta fino a 60 s; se la
+  secondo. La coda la segnala in fondo a "Craft orders" e aspetta fino a 60 s; se la
   conferma non arriva si ferma con "confirm-declined", che dice di controllare
   prima di rispedire (se il giocatore conferma dopo, la busta parte lo stesso).
   Da vedere in gioco se un compagno di gilda la fa scattare: di norma no.

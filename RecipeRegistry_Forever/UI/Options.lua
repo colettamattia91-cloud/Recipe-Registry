@@ -480,7 +480,7 @@ local function setShoppingSetting(key, enabled)
 end
 
 -- Le preferenze degli ordini per posta, lette dal vivo da MailSend e dalla
--- finestrella della cassetta (UI/OrdersMailWindow.lua).
+-- finestra degli ordini (UI/OrdersFrame.lua), che e' anche quella della cassetta.
 local function setOrdersSetting(key, enabled)
     local profile = getProfile()
     if not profile then return end
@@ -876,7 +876,7 @@ function Options:EnsurePanel()
     end)
     ordersMailboxCheck:SetPoint("TOPLEFT", ordersHelp, "BOTTOMLEFT", -2, -10)
     setHoverTooltip(ordersMailboxCheck, "Orders at the mailbox",
-        "A small window opens with the mailbox when orders are waiting to be sent, with the Send button, or when an order for you has arrived.")
+        "The Craft orders window opens with the mailbox when mail is waiting to be sent, with the Send button at the bottom, or when an order for you has arrived. It closes with the mailbox.")
     self.ordersMailboxCheck = ordersMailboxCheck
 
     local ordersSendOnOpenCheck = createCheck(pageEconomy, "Send them as soon as I open a mailbox", function(self)

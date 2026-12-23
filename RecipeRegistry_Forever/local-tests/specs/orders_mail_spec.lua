@@ -114,18 +114,19 @@ local function fakeGame(bags)
   }
   local api = {}
   function api.ReadBags()
-    local slots, free = {}, {}
+    local slots, free, locked = {}, {}, {}
     for bag = 0, 1 do
       for slot = 1, 8 do
         local s = game.bags[bag] and game.bags[bag][slot]
         if s then
-          if not s.locked then slots[#slots + 1] = { bag = bag, slot = slot, itemID = s.itemID, count = s.count } end
+          if not s.locked then slots[#slots + 1] = { bag = bag, slot = slot, itemID = s.itemID, count = s.count }
+          else locked[s.itemID] = (locked[s.itemID] or 0) + s.count end
         else
           free[#free + 1] = { bag = bag, slot = slot }
         end
       end
     end
-    return slots, free
+    return slots, free, locked
   end
   function api.SlotInfo(bag, slot)
     local s = game.bags[bag] and game.bags[bag][slot]
@@ -326,6 +327,43 @@ progress = run(Send)
 t("mancano materiali: si ferma", progress.reason, "missing")
 t("e dice quali", progress.detail and progress.detail[8846], 10)
 t("niente spedito", #game.sent, 0)
+
+local held = stack(8846, 30)
+held.locked = true
+Store, Send, game = setup({ [0] = { held } })
+Store:CreateOutgoing({ crafter = "Tizio Rossi", lines = { { recipeKey = 13510, qty = 1 } }, materials = { [8846] = 30 } })
+Send:OnMailShow()
+progress = run(Send)
+t("in borsa ma bloccati: lo dice, non 'mancano'", progress.reason, "locked")
+t("e dice quali", progress.detail and progress.detail[8846], 30)
+t("niente spedito neanche cosi'", #game.sent, 0)
+
+print("\n== le borse vere: anche quella dei reagenti ==")
+Addon = freshAddon()
+Addon.MailSend.api = nil
+Addon.MailSend:OnInitialize()
+local real = Addon.MailSend.api
+local bagsSeen = {
+  [0] = { { itemID = 8846, stackCount = 5 }, false },
+  [5] = { { itemID = 2589, stackCount = 10 }, false },
+  [1] = { { itemID = 2589, stackCount = 4, isLocked = true } },
+}
+_G.NUM_BAG_SLOTS, _G.NUM_TOTAL_EQUIPPED_BAG_SLOTS = 4, 5
+_G.C_Container = {
+  GetContainerNumSlots = function(bag) return bagsSeen[bag] and #bagsSeen[bag] or 0 end,
+  GetContainerNumFreeSlots = function(bag) return 0, bag == 5 and 0 or 0 end,
+  GetContainerItemInfo = function(bag, slot)
+    local v = bagsSeen[bag] and bagsSeen[bag][slot]
+    return v or nil
+  end,
+}
+local slots, free, locked = real.ReadBags()
+local found = {}
+for _, s in ipairs(slots) do found[#found + 1] = s.bag .. ":" .. s.itemID .. "x" .. s.count end
+t("le pile: zaino e borsa dei reagenti", table.concat(found, " "), "0:8846x5 5:2589x10")
+t("gli spazi liberi solo nelle borse normali", #free, 1)
+t("la pila bloccata si conta a parte", locked[2589], 4)
+_G.C_Container, _G.NUM_BAG_SLOTS, _G.NUM_TOTAL_EQUIPPED_BAG_SLOTS = nil, nil, nil
 
 Store, Send, game = setup({ [0] = { stack(8846, 30) } })
 Store:CreateOutgoing({ crafter = "Tizio Rossi", lines = { { recipeKey = 13510, qty = 1 } }, materials = { [8846] = 30 } })

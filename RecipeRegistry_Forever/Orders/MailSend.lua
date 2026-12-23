@@ -51,6 +51,7 @@ local REASONS = {
     ["cursor-busy"] = "Something is on the cursor.",
     ["recipient"] = "The recipient is not in the guild registry.",
     ["missing"] = "Some materials are not in your bags.",
+    ["locked"] = "Some materials are locked in your bags: attached to a mail you are writing, or being moved. Clear the mail and Send again.",
     ["too-many-stacks"] = "The materials are spread over too many stacks: stack them and try again.",
     ["no-free-slot"] = "A stack has to be split and your bags are full.",
     ["split-timeout"] = "A stack could not be split.",
@@ -76,29 +77,39 @@ local function defaultApi()
     local api = {}
 
     function api.NumBags() return _G.NUM_BAG_SLOTS or 4 end
+    -- Le borse equipaggiate compresa quella dei reagenti, che il client di
+    -- Forever conosce (NUM_REAGENTBAG_SLOTS nel suo Constants.lua): i materiali
+    -- di un ordine ci stanno spesso, e saltarla li dava per mancanti.
+    function api.NumEquippedBags() return _G.NUM_TOTAL_EQUIPPED_BAG_SLOTS or api.NumBags() end
 
     -- Le pile utilizzabili e gli spazi liberi nelle borse normali. Le borse
-    -- speciali (erbe, incantesimi) non prendono qualunque cosa: una pila divisa
-    -- ci andrebbe solo se e' del tipo giusto, quindi non si contano.
+    -- speciali (erbe, incantesimi, reagenti) non prendono qualunque cosa: una
+    -- pila divisa ci andrebbe solo se e' del tipo giusto, quindi i loro spazi
+    -- liberi non si contano; le loro pile si'. locked: quanto c'e' di bloccato
+    -- per oggetto (allegato a una busta, a meta' di uno spostamento), per dire
+    -- "bloccato" invece di "manca".
     function api.ReadBags()
         local C = containerApi()
-        local slots, free = {}, {}
-        if not C then return slots, free end
-        for bag = 0, api.NumBags() do
+        local slots, free, locked = {}, {}, {}
+        if not C then return slots, free, locked end
+        local normal = api.NumBags()
+        for bag = 0, api.NumEquippedBags() do
             local numSlots = C.GetContainerNumSlots(bag) or 0
             local _, family = C.GetContainerNumFreeSlots(bag)
             for slot = 1, numSlots do
                 local info = C.GetContainerItemInfo(bag, slot)
                 if info then
-                    if not info.isLocked and not info.isBound then
+                    if info.isLocked then
+                        if info.itemID then locked[info.itemID] = (locked[info.itemID] or 0) + (info.stackCount or 0) end
+                    elseif not info.isBound then
                         slots[#slots + 1] = { bag = bag, slot = slot, itemID = info.itemID, count = info.stackCount }
                     end
-                elseif (family or 0) == 0 then
+                elseif (family or 0) == 0 and bag <= normal then
                     free[#free + 1] = { bag = bag, slot = slot }
                 end
             end
         end
-        return slots, free
+        return slots, free, locked
     end
 
     function api.SlotInfo(bag, slot)
@@ -335,6 +346,17 @@ function MailSend:RunQueue()
     self:Finish("done")
 end
 
+-- Un materiale che manca solo perche' la sua pila e' bloccata non manca: e'
+-- allegato alla busta che si sta scrivendo, o a meta' di uno spostamento. Il
+-- giocatore lo vede in borsa, e "manca" lo mandava a cercare quello che ha.
+local function missingOrLocked(reason, what, locked)
+    if reason ~= "missing" or type(what) ~= "table" or type(locked) ~= "table" then return reason, what end
+    for itemID in pairs(what) do
+        if (locked[itemID] or 0) > 0 then return "locked", what end
+    end
+    return reason, what
+end
+
 function MailSend:RunJob(job)
     local order = store():GetOrder(job.orderKey)
     if not order then fail("error", "order missing") end
@@ -353,9 +375,9 @@ function MailSend:RunJob(job)
     end
 
     if not job.envelopes then
-        local slots, free = self.api.ReadBags()
+        local slots, free, locked = self.api.ReadBags()
         local envelopes, reason, what = Plan.ForOrder(slots, job.items, #free)
-        if not envelopes then fail(reason, what) end
+        if not envelopes then fail(missingOrLocked(reason, what, locked)) end
         store():SetEnvelopes(job, envelopes)
     end
 
@@ -365,9 +387,9 @@ function MailSend:RunJob(job)
         if not index then break end
         self.progress.batch, self.progress.of = index, #job.envelopes
         self:Changed()
-        local slots, free = self.api.ReadBags()
+        local slots, free, locked = self.api.ReadBags()
         local attachments, reason, what = Plan.ForEnvelope(slots, envelope.items, #free)
-        if not attachments then fail(reason, what) end
+        if not attachments then fail(missingOrLocked(reason, what, locked)) end
         self:AttachAll(attachments, free)
         self:SendEnvelope(order, job, index, #job.envelopes, envelope.items)
         store():MarkSent(job, index)

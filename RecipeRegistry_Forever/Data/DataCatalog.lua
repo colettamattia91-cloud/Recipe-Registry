@@ -1280,6 +1280,25 @@ local function allowUncataloguedWhenUnknown(profName, filterContext)
     return filterContext
 end
 
+-- Il profitto di ogni riga per il sort "profit", calcolato una volta prima del
+-- sort: dentro il confronto lo si chiederebbe n log n volte. Lo stesso conto
+-- del filtro "solo ricette in guadagno" (Market:EstimateRecipeProfit): con un
+-- reagente senza prezzo e' un tetto, senza nessun prezzo non c'e'.
+function Data:PrepareRecipeRowsForSort(rows, sortMode)
+    if sortMode ~= "profit" then return end
+    local market = Addon.Market
+    local estimate = market and market.EstimateRecipeProfit
+    for i = 1, #rows do
+        local row = rows[i]
+        local profit
+        if estimate and row.recipeKey ~= nil then
+            local ok, value = pcall(estimate, market, row.recipeKey)
+            if ok and type(value) == "number" then profit = value end
+        end
+        row.sortProfit = profit
+    end
+end
+
 -- L'ordine delle righe della scheda Recipes, uguale per la lista, la sua
 -- versione a passi e i preferiti.
 --   alpha   per nome
@@ -1287,10 +1306,19 @@ end
 --   skill      il livello a cui si impara, dal piu' basso
 --   skilldesc  lo stesso, dal piu' alto: quello che serve quando cerchi cosa
 --              craftare adesso
--- In entrambe chi non ha un livello va in fondo, invece di passare per una
--- ricetta di livello 0 o di livello infinito.
+--   profit     quanto rende un craft, dal piu' alto (sortProfit, messo da
+--              PrepareRecipeRowsForSort)
+-- In tutte chi non ha il valore va in fondo, invece di passare per una
+-- ricetta di livello 0 o di livello infinito, o in pari.
 function Data:CompareRecipeRows(a, b, sortMode)
-    if sortMode == "rarity" then
+    if sortMode == "profit" then
+        local ap, bp = a.sortProfit, b.sortProfit
+        if ap ~= bp then
+            if ap == nil then return false end
+            if bp == nil then return true end
+            return ap > bp
+        end
+    elseif sortMode == "rarity" then
         local aq = (a.detail and (a.detail.createdItemQuality or a.detail.recipeItemQuality))
         local bq = (b.detail and (b.detail.createdItemQuality or b.detail.recipeItemQuality))
         aq = aq == nil and -1 or aq
@@ -1409,6 +1437,7 @@ function Data:GetRecipeList(profName, query, sortMode, searchMode, categoryName,
         end
     end
 
+    self:PrepareRecipeRowsForSort(out, sortMode)
     sort(out, function(a, b) return self:CompareRecipeRows(a, b, sortMode) end)
 
     rememberBoundedCache(
@@ -1621,6 +1650,7 @@ function Data:RunRecipeListBuildStep(state, ctx)
     end
 
     local sortMode = state.sortMode
+    self:PrepareRecipeRowsForSort(out, sortMode)
     sort(out, function(a, b) return self:CompareRecipeRows(a, b, sortMode) end)
 
     -- If the underlying caches were invalidated mid-build (roster presence

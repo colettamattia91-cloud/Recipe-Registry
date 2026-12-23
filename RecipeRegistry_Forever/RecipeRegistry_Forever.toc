@@ -78,5 +78,4 @@ UI\MainFrame.lua
 UI\CraftButton.lua
 UI\ShoppingListFrame.lua
 UI\OrderDialog.lua
-UI\OrdersMailWindow.lua
 UI\OrdersFrame.lua

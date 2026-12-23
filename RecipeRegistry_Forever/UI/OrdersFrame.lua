@@ -6,12 +6,21 @@ local Addon = _G.RecipeRegistry
 --
 -- Una finestra libera come la lista della spesa, per gli stessi motivi: la
 -- finestra principale e' gia' fitta, e questa serve anche alla cassetta.
+--
+-- E' anche la finestra della cassetta. Fino al 23/12 ce n'era una seconda,
+-- "Craft orders at the mailbox", con la coda e Send: restava aperta accanto a
+-- questa, le due si intrecciavano, e per passare dall'una all'altra serviva un
+-- bottone. Ora questa si apre con la cassetta quando c'e' qualcosa da spedire o
+-- e' arrivato un ordine, si richiude con lei se l'ha aperta lei, e in fondo ha
+-- la riga della coda e Send.
 local OrdersFrame = Addon:NewModule("OrdersFrame", "AceEvent-3.0", "AceTimer-3.0")
 Addon.OrdersFrame = OrdersFrame
 
 local Style = Addon.Style
 local States = Addon.OrderStates
-local WIDTH, HEIGHT = 620, 430
+-- Il piede, dal basso: la fila dei bottoni (10-32: Craft next e Send), la riga
+-- della coda e degli esiti (40-52), poi la lista, che finisce a 60 dal fondo.
+local WIDTH, HEIGHT = 620, 462
 local ROW_HEIGHT = 40
 local VISIBLE_ROWS = 8
 local MAX_ACTIONS = 3
@@ -52,6 +61,57 @@ end
 
 local function itemName(itemID)
     return Addon.ShoppingList and Addon.ShoppingList.ItemName(itemID) or ("item " .. tostring(itemID))
+end
+
+local function itemsText(detail)
+    local parts = {}
+    for itemID, count in pairs(detail) do parts[#parts + 1] = string.format("%d %s", count, itemName(itemID)) end
+    table.sort(parts)
+    return table.concat(parts, ", ")
+end
+
+-- "Tizio Rossi: materials for 2x Flask of the Titans"
+local function describeJob(job)
+    local order = store():GetOrder(job.orderKey)
+    if not order then return tostring(job.to) end
+    local what
+    if #order.lines == 1 then
+        what = string.format("%dx %s", order.lines[1].qty, recipeLabel(order.lines[1].recipeKey))
+    else
+        what = string.format("%d recipes", #order.lines)
+    end
+    local kinds = { req = "request for", mat = "materials for", dlv = "delivery of", ret = "return of" }
+    return string.format("%s: %s %s", tostring(job.to), kinds[job.kind] or tostring(job.kind), what)
+end
+
+-- La riga della posta: cosa sta partendo, perche' la coda si e' fermata, o cosa
+-- aspetta una cassetta. Testo e colore.
+local function mailStatus()
+    local send = Addon.MailSend
+    local progress = send:GetProgress() or {}
+    if progress.running and progress.confirming then
+        return "The game asks you to confirm this mail: answer its window.", Style.GOLD
+    elseif progress.running then
+        if progress.batch and progress.of then
+            return string.format("Sending to %s: mail %d of %d...", tostring(progress.to), progress.batch, progress.of)
+        end
+        return string.format("Sending to %s...", tostring(progress.to or "?"))
+    elseif progress.done and progress.reason == "done" then
+        return string.format("Sent %d mail(s).", progress.sent or 0), Style.GOOD
+    elseif progress.done and progress.reason and progress.reason ~= "nothing" then
+        local reason = send.REASONS[progress.reason] or tostring(progress.reason)
+        if (progress.reason == "missing" or progress.reason == "locked") and type(progress.detail) == "table" then
+            reason = reason .. (progress.reason == "locked" and " Needed: " or " Missing: ") .. itemsText(progress.detail) .. "."
+        elseif progress.reason == "recipient" and progress.detail then
+            reason = reason .. " (" .. tostring(progress.detail) .. ")"
+        end
+        return reason, Style.BAD
+    end
+    local pending = #store():PendingJobs()
+    if pending == 0 then return "Nothing waiting to be sent.", Style.MUTED end
+    local what = pending == 1 and "1 mail job waiting" or string.format("%d mail jobs waiting", pending)
+    if send:IsMailboxOpen() then return what .. ": click Send.", Style.GOLD end
+    return what .. ": open a mailbox and click Send."
 end
 
 local function hasUnsentJob(order)
@@ -274,17 +334,52 @@ function OrdersFrame:CreateFrame()
     f.empty:SetWidth(WIDTH - 80)
 
     f.footer = f:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-    f.footer:SetPoint("BOTTOMLEFT", 14, 16)
-    f.footer:SetPoint("RIGHT", f, "RIGHT", -224, 0)
+    f.footer:SetPoint("BOTTOMLEFT", 14, 40)
+    f.footer:SetPoint("RIGHT", f, "RIGHT", -14, 0)
     f.footer:SetJustifyH("LEFT")
     if f.footer.SetWordWrap then f.footer:SetWordWrap(false) end
+    -- Una riga sola: un motivo lungo si legge intero passandoci sopra, insieme
+    -- a cosa c'e' in coda.
+    local footerHover = CreateFrame("Frame", nil, f)
+    footerHover:SetAllPoints(f.footer)
+    footerHover:EnableMouse(true)
+    footerHover:SetScript("OnEnter", function(self) OrdersFrame:ShowFooterTooltip(self) end)
+    footerHover:SetScript("OnLeave", function() GameTooltip:Hide() end)
+
+    f.send = Style.CreateButton(f, "Send", 80, 22)
+    f.send:SetPoint("BOTTOMRIGHT", -12, 10)
+    f.send:SetScript("OnClick", function()
+        local send = Addon.MailSend
+        if send:IsRunning() then send:Stop("stopped") else send:Start() end
+    end)
+    Style.Tooltip(f.send, "Send the queue",
+        "With a mailbox open, sends the requests, materials and deliveries waiting to leave, one mail at a time. "
+        .. "Mail can't be recalled.")
 
     -- Il craft degli ordini ricevuti, dal piu' vecchio; solo nella loro scheda.
     f.craftButton = Addon.CraftButton.Create(f, "orders", 200, function(text, color)
         OrdersFrame:SetMessage(text, color)
     end)
-    f.craftButton:SetPoint("BOTTOMRIGHT", -12, 10)
+    f.craftButton:SetPoint("RIGHT", f.send, "LEFT", -6, 0)
     return f
+end
+
+function OrdersFrame:ShowFooterTooltip(owner)
+    local f = self.frame
+    local text = f and f.footer:GetText()
+    if not text or text == "" then return end
+    GameTooltip:SetOwner(owner, "ANCHOR_TOP")
+    GameTooltip:AddLine(text, 1, 1, 1, true)
+    local jobs = store():PendingJobs()
+    if #jobs > 0 then
+        GameTooltip:AddLine(" ")
+        GameTooltip:AddLine("Waiting to be sent:", Style.GOLD[1], Style.GOLD[2], Style.GOLD[3])
+        for i = 1, math.min(#jobs, 10) do
+            GameTooltip:AddLine(describeJob(jobs[i]), 0.85, 0.85, 0.85, true)
+        end
+        if #jobs > 10 then GameTooltip:AddLine(string.format("and %d more", #jobs - 10), 0.6, 0.6, 0.6) end
+    end
+    GameTooltip:Show()
 end
 
 local MESSAGE_SECONDS = 8
@@ -310,9 +405,6 @@ function OrdersFrame:Deliver(order)
     local ok, reason, detail = Addon.Crafting:Deliver(order.key)
     if ok then
         self:SetMessage("Delivery queued: it leaves from your bags at the next mailbox you open.")
-        if Addon.MailSend and Addon.MailSend:IsMailboxOpen() and Addon.OrdersMailWindow then
-            Addon.OrdersMailWindow:Show()
-        end
         return
     end
     if reason == "missing" then
@@ -339,6 +431,8 @@ end
 
 function OrdersFrame:Toggle()
     local f = self:CreateFrame()
+    -- Aperta o chiusa a mano: non e' piu' della cassetta, che non la richiude.
+    self.openedByMailbox = false
     if f:IsShown() then f:Hide() else f:Show() end
 end
 
@@ -426,13 +520,21 @@ function OrdersFrame:Refresh()
         if side == States.IN then f.craftButton:Show() else f.craftButton:Hide() end
         Addon.CraftButton.Update(f.craftButton)
     end
-    local pending = #store():PendingJobs()
+    local text, color
     if self.message then
-        f.footer:SetText(self.message.color and Style.ColorText(self.message.text, self.message.color) or self.message.text)
-    elseif pending > 0 then
-        f.footer:SetText(string.format("%d to send: open a mailbox and click Send.", pending))
+        text, color = self.message.text, self.message.color
     else
-        f.footer:SetText(Style.ColorText("Nothing waiting to be sent.", Style.MUTED))
+        text, color = mailStatus()
+    end
+    f.footer:SetText(color and Style.ColorText(text, color) or text)
+
+    local send = Addon.MailSend
+    if send:IsRunning() then
+        f.send:SetText("Stop")
+        f.send:Enable()
+    else
+        f.send:SetText("Send")
+        if #store():PendingJobs() > 0 and send:IsMailboxOpen() then f.send:Enable() else f.send:Disable() end
     end
 end
 
@@ -500,6 +602,49 @@ end
 function OrdersFrame:OnEnable()
     self:RegisterMessage(Addon.OrderStore.CHANGED_MESSAGE, "OnChanged")
     self:RegisterMessage(Addon.MailSend.CHANGED_MESSAGE, "OnChanged")
+    self:RegisterMessage(Addon.MailScan.SCANNED_MESSAGE, "OnScanned")
+    pcall(self.RegisterEvent, self, "MAIL_SHOW", "OnMailShow")
+    pcall(self.RegisterEvent, self, "MAIL_CLOSED", "OnMailClosed")
+end
+
+-- ---------------------------------------------------------------- la cassetta
+
+local function opensAtMailbox()
+    return (settings() or {}).openAtMailbox ~= false
+end
+
+-- Aperta per la cassetta, si richiude con lei; se era gia' aperta, resta com'e'.
+function OrdersFrame:ShowForMailbox(side)
+    if not (self.frame and self.frame:IsShown()) then self.openedByMailbox = true end
+    self:Show(side)
+end
+
+-- Con qualcosa da spedire la finestra si apre da sola.
+function OrdersFrame:OnMailShow()
+    if opensAtMailbox() and #store():PendingJobs() > 0 then self:ShowForMailbox() end
+    -- La coda sa della cassetta nello stesso evento: Send si accende al giro dopo.
+    self:OnChanged()
+end
+
+function OrdersFrame:OnMailClosed()
+    if self.openedByMailbox and self.frame then self.frame:Hide() end
+    self.openedByMailbox = false
+    self:OnChanged()
+end
+
+-- Un ordine arrivato: la finestra si apre sui ricevuti, o lo dice se e' gia' aperta.
+function OrdersFrame:OnScanned(_, events)
+    local incoming = 0
+    for _, event in ipairs(events or {}) do
+        if Addon.MailScan.IsIncoming(event) then incoming = incoming + 1 end
+    end
+    if incoming == 0 then return end
+    if not (self.frame and self.frame:IsShown()) then
+        if not (opensAtMailbox() and Addon.MailSend:IsMailboxOpen()) then return end
+        self:ShowForMailbox(States.IN)
+    end
+    self:SetMessage(incoming == 1 and "A mail for an order you craft arrived: see Received."
+        or string.format("%d mails for orders you craft arrived: see Received.", incoming), Style.GOLD)
 end
 
 function OrdersFrame:OnChanged()

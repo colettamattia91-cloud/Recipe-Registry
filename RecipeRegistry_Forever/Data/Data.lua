@@ -1319,7 +1319,8 @@ function Data:InvalidateRecipeCaches(scope)
         return
     end
     -- Prices change what a detail SHOWS, and -- only while the profitable-only
-    -- filter is on -- which recipes the list contains. They change neither who
+    -- filter is on -- which recipes the list contains, or, sorted by profit,
+    -- in which order. They change neither who
     -- knows what nor how a recipe is catalogued, so the ownership index and the
     -- by-profession map survive: rebuilding those walks every member of the
     -- guild, and an auction scan sends an update every few hundred
@@ -1333,8 +1334,10 @@ function Data:InvalidateRecipeCaches(scope)
             self.db.global.recipeDetailCache = nil
             self.db.global.recipeDetailCacheOrder = nil
         end
-        local prefilters = Addon.db and Addon.db.profile and Addon.db.profile.recipePrefilters
-        if prefilters and prefilters.showOnlyProfitableRecipes == true then
+        local profile = Addon.db and Addon.db.profile
+        local prefilters = profile and profile.recipePrefilters
+        if (prefilters and prefilters.showOnlyProfitableRecipes == true)
+            or (profile and profile.sortMode == "profit") then
             self._recipeListCacheGeneration = (self._recipeListCacheGeneration or 0) + 1
             self._recipeListCache = nil
             self._recipeListCacheOrder = nil

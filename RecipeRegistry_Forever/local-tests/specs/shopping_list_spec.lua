@@ -204,6 +204,28 @@ SL:Clear()
 t("svuotata", #SL:GetEntries(), 0)
 t("una chiave assurda non entra", SL:Add(0), nil)
 
+print("\n== un ordine partito scala la lista ==")
+SL:Add(13444, 3)
+SL:Add(13510, 2)
+local before = #sent
+t("parte un ordine di 2: la voce scende", SL:TakeOrdered({ { recipeKey = 13444, qty = 2 } }), true)
+t("da 3 a 1", SL:CountCrafts(13444), 1)
+t("un avviso solo", #sent - before, 1)
+t("che dice perche'", sent[#sent].reason, "ordered")
+SL:TakeOrdered({ { recipeKey = 13444, qty = 5 }, { recipeKey = 13510, qty = 1 } })
+t("un ordine piu' grande della voce la toglie", SL:CountCrafts(13444), 0)
+t("l'altra riga dello stesso ordine scende", SL:CountCrafts(13510), 1)
+before = #sent
+t("una ricetta che non e' in lista: niente", SL:TakeOrdered({ { recipeKey = 13446, qty = 1 } }), false)
+t("e nessun avviso", #sent - before, 0)
+SL:Clear()
+SL:Add(13444, 2, "Alchemy")
+SL:Add(13444, 3, "Mining")
+SL:TakeOrdered({ { recipeKey = "13444", qty = 4 } })
+t("due mestieri: si scala dalla prima e poi dalla seconda", SL:CountCrafts(13444), 1)
+t("la prima e' uscita", #SL:GetEntries(), 1)
+SL:Clear()
+
 -- ------------------------------------------------------------ nel gioco
 
 print("\n== i materiali: vendor, vincolati, prezzi ==")

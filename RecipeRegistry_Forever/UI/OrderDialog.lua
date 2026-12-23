@@ -2,13 +2,14 @@ local Addon = _G.RecipeRegistry
 
 -- Il dialogo che crea un ordine: a chi, quante, chi mette quali materiali. Non
 -- spedisce niente: mette l'ordine in coda, e la coda parte dalla prossima
--- cassetta (UI/OrdersMailWindow.lua).
+-- cassetta (la riga della coda in UI/OrdersFrame.lua).
 local OrderDialog = Addon:NewModule("OrderDialog", "AceEvent-3.0")
 Addon.OrderDialog = OrderDialog
 
 local Style = Addon.Style
 local WIDTH, HEIGHT = 540, 476
 local SHIFT = 26          -- la riga "Deliver to" sotto quella dell'artigiano
+local FIELD_X = 96        -- dove partono i bottoni delle due righe, dopo l'etichetta piu' lunga
 local ROW_HEIGHT = 20
 local LINE_ROWS = 4
 local MATERIAL_ROWS = 9
@@ -303,7 +304,7 @@ function OrderDialog:CreateFrame()
     crafterLabel:SetPoint("TOPLEFT", 14, -56)
     crafterLabel:SetText("Crafter")
     f.crafterButton = Style.CreateButton(f, "", 220, 22)
-    f.crafterButton:SetPoint("LEFT", crafterLabel, "RIGHT", 12, 0)
+    f.crafterButton:SetPoint("LEFT", crafterLabel, "LEFT", FIELD_X - 14, 0)
     f.crafterButton:SetScript("OnClick", function(self) OrderDialog:ShowCrafterMenu(self) end)
     Style.Tooltip(f.crafterButton, "Choose the crafter", "Everyone in the registry who knows every recipe of this order; online first.")
     f.crafterOnline = f:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
@@ -313,7 +314,7 @@ function OrderDialog:CreateFrame()
     deliverLabel:SetPoint("TOPLEFT", 14, -56 - SHIFT)
     deliverLabel:SetText("Deliver to")
     f.recipientButton = Style.CreateButton(f, "", 160, 22)
-    f.recipientButton:SetPoint("LEFT", f.crafterButton, "LEFT", 0, -SHIFT)
+    f.recipientButton:SetPoint("LEFT", deliverLabel, "LEFT", FIELD_X - 14, 0)
     f.recipientButton:SetScript("OnClick", function(self) OrderDialog:ShowRecipientMenu(self) end)
     Style.Tooltip(f.recipientButton, "Who gets the result",
         "You, or another of your characters on this realm. A character shows up here once it has logged in with the addon.")
@@ -379,7 +380,7 @@ function OrderDialog:ShowCrafterMenu(anchor)
     for _, crafter in ipairs(self:CraftersFor(self.state.lines)) do
         local key = crafter.memberKey
         items[#items + 1] = {
-            text = crafter.online and (key .. "  (online)") or key,
+            text = Style.MemberName(key) .. (crafter.online and ("  " .. Style.ColorText("(online)", Style.GOOD)) or ""),
             func = function()
                 self.state.crafter = key
                 self:Refresh()
@@ -418,7 +419,7 @@ end
 function OrderDialog:Refresh()
     local f, state = self.frame, self.state
     if not (f and state) then return end
-    f.crafterButton:SetText(state.crafter or "Choose...")
+    f.crafterButton:SetText(state.crafter and Style.MemberName(state.crafter) or "Choose...")
     local online = false
     for _, crafter in ipairs(self:CraftersFor(state.lines)) do
         if crafter.memberKey == state.crafter then online = crafter.online end
@@ -543,7 +544,7 @@ function OrderDialog:OnQueue()
     self.frame:Hide()
     Addon:Print(string.format("Order %s for %s queued: it leaves from the next mailbox you open.",
         order.id, order.crafter))
-    if Addon.OrdersMailWindow and Addon.MailSend and Addon.MailSend:IsMailboxOpen() then
-        Addon.OrdersMailWindow:Show()
+    if Addon.OrdersFrame and Addon.MailSend and Addon.MailSend:IsMailboxOpen() then
+        Addon.OrdersFrame:ShowForMailbox(Addon.OrderStates.OUT)
     end
 end

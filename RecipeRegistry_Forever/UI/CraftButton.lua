@@ -79,6 +79,15 @@ function CraftButton.Create(window, scope, width, onMessage)
     local secure = Style.CreateButton(UIParent, "", width, 22, "SecureActionButtonTemplate")
     secure:SetFrameStrata(window:GetFrameStrata() or "HIGH")
     secure:SetFrameLevel((window:GetFrameLevel() or 1) + 20)
+    -- La finestra sale davanti alle altre quando si apre o si clicca
+    -- (Style.KeepOnTop): il gemello, che non e' suo figlio, la segue, o
+    -- finirebbe sotto di lei e non si cliccherebbe piu'. Gira solo mentre si
+    -- vede, e in combattimento e' nascosto.
+    secure:SetScript("OnUpdate", function(self)
+        if inCombat() then return end
+        local want = (window:GetFrameLevel() or 1) + 20
+        if self:GetFrameLevel() ~= want then self:SetFrameLevel(want) end
+    end)
     local keyDown = _G.GetCVarBool and _G.GetCVarBool("ActionButtonUseKeyDown")
     secure:RegisterForClicks(keyDown and "LeftButtonDown" or "LeftButtonUp")
     secure:Hide()
@@ -118,7 +127,7 @@ function CraftButton.Update(button)
         button:Enable()
     elseif plan.state == C.OPEN then
         secureText = "Open " .. tostring(plan.profession)
-        button:SetText(secureText)
+        button:SetText(plan.openSpell and secureText or (secureText .. " first"))
         button:Disable()
     else
         button:SetText("Craft next")
@@ -126,14 +135,33 @@ function CraftButton.Update(button)
     end
     if inCombat() then return end
     local secure = button.secure
-    if secureText and plan.openSpell and place(button) then
+    if secureText and plan.openSpell then
         secure:SetAttribute("type", "spell")
         secure:SetAttribute("spell", plan.openSpell)
         secure:SetText(secureText)
-        secure:Show()
+        if place(button) then
+            CraftButton.retries = 0
+            secure:Show()
+        else
+            -- Una finestra appena aperta non ha ancora una posizione sullo
+            -- schermo: il gemello non sa dove mettersi, e restava nascosto
+            -- sopra un bottone spento, "Open First Aid" che non si cliccava
+            -- (visto in gioco il 23/12). Si riprova fra un attimo.
+            secure:Hide()
+            CraftButton:RetryLater()
+        end
     else
         secure:Hide()
     end
+end
+
+function CraftButton:RetryLater()
+    if self.retryTimer or (self.retries or 0) >= 20 then return end
+    self.retries = (self.retries or 0) + 1
+    self.retryTimer = self:ScheduleTimer(function()
+        self.retryTimer = nil
+        self:UpdateAll()
+    end, 0.05)
 end
 
 function CraftButton:UpdateAll()

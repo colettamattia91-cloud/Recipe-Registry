@@ -70,6 +70,7 @@ local function sanitizeOrder(key, order)
     order.crafted = copyCounts(order.crafted)
     if not Codec.IsValidName(order.recipient) then order.recipient = nil end
     order.mode = order.mode == "trade" and "trade" or "mail"
+    order.listSettled = order.listSettled == true or nil
     return order
 end
 
@@ -351,6 +352,18 @@ function OrderStore:AdvanceAfterSending(order)
         if not job.sent then return end
     end
     self:SetStatus(order, "sent", "Everything sent to " .. tostring(order.crafter))
+    self:SettleShoppingList(order)
+end
+
+-- Un ordine partito e' un craft che non devo piu' fare io: la lista della spesa
+-- scende di quanto ho ordinato, una volta sola per ordine. All'invio e non alla
+-- coda, perche' fino alla cassetta i materiali che mando devono essere in borsa,
+-- ed e' la lista a dire quali mancano. Un ordine annullato prima non la tocca.
+function OrderStore:SettleShoppingList(order)
+    if not order or order.side ~= States.OUT or order.listSettled then return end
+    order.listSettled = true
+    local list = Addon.ShoppingList
+    if list and list.TakeOrdered then list:TakeOrdered(order.lines) end
 end
 
 -- Annullare si puo' finche' nessun oggetto e' partito: una busta con oggetti non
