@@ -222,14 +222,16 @@ local function colorText(text, r, g, b)
     return string.format("|cff%02x%02x%02x%s|r", r * 255, g * 255, b * 255, tostring(text))
 end
 
--- Il pulsante del sort gira sulle tre modalita' in quest'ordine.
-local NEXT_SORT_MODE = { alpha = "rarity", rarity = "skill", skill = "skilldesc", skilldesc = "alpha" }
-local SORT_LABELS = {
-    alpha = "Sort: Alphabetical",
-    rarity = "Sort: Rarity",
-    skill = "Sort: Skill (low)",
-    skilldesc = "Sort: Skill (high)",
+-- Le modalita' del sort, nell'ordine del menu a tendina del pulsante.
+local SORT_MODES = {
+    { key = "alpha", name = "Alphabetical" },
+    { key = "rarity", name = "Rarity" },
+    { key = "skill", name = "Skill (low)" },
+    { key = "skilldesc", name = "Skill (high)" },
+    { key = "profit", name = "Profit" },
 }
+local SORT_LABELS = {}
+for _, mode in ipairs(SORT_MODES) do SORT_LABELS[mode.key] = "Sort: " .. mode.name end
 
 local function lowerSafe(v)
     if v == nil then return "" end
@@ -406,6 +408,26 @@ local function getClassColorizedName(memberKey)
     return colorText(Addon.Data:GetMemberKeyName(memberKey), getClassColor(memberKey))
 end
 
+-- I bordi da 1 unita' non si allineano ai pixel dello schermo. Con la scala
+-- dell'interfaccia un'unita' non e' un pixel intero, e l'allineamento a volte
+-- riduce a zero un lato intero, angoli compresi: visto in gioco il 23/12, il
+-- bordo superiore di Ask spariva. Senza allineamento il bordo c'e' sempre, al
+-- piu' un filo meno netto. Blizzard fa lo stesso (NineSliceUtil.DisableSharpening).
+local BACKDROP_PIECES = {
+    "TopLeftCorner", "TopRightCorner", "BottomLeftCorner", "BottomRightCorner",
+    "TopEdge", "BottomEdge", "LeftEdge", "RightEdge", "Center",
+}
+
+local function crispEdges(frame)
+    for _, name in ipairs(BACKDROP_PIECES) do
+        local piece = frame[name]
+        if type(piece) == "table" and piece.SetSnapToPixelGrid then
+            piece:SetTexelSnappingBias(0)
+            piece:SetSnapToPixelGrid(false)
+        end
+    end
+end
+
 local function createBackdrop(frame, bgR, bgG, bgB, bgA, borderR, borderG, borderB, borderA)
     frame:SetBackdrop({
         bgFile = "Interface\\Buttons\\WHITE8x8",
@@ -414,6 +436,7 @@ local function createBackdrop(frame, bgR, bgG, bgB, bgA, borderR, borderG, borde
     })
     frame:SetBackdropColor(bgR or COLOR_BG[1], bgG or COLOR_BG[2], bgB or COLOR_BG[3], bgA or COLOR_BG[4])
     frame:SetBackdropBorderColor(borderR or COLOR_BORDER[1], borderG or COLOR_BORDER[2], borderB or COLOR_BORDER[3], borderA or COLOR_BORDER[4])
+    crispEdges(frame)
 end
 
 local function releaseSearchFocus()
@@ -2483,10 +2506,8 @@ function UI:CreateMainFrame()
     local sortSwitch = createCardStyleButton(center, 130, 24)
     sortSwitch:SetPoint("TOPRIGHT", -8, -8)
     sortSwitch:SetLabel("Sort: Alphabetical")
-    sortSwitch:SetScript("OnClick", function()
-        UI.sortMode = NEXT_SORT_MODE[UI.sortMode] or "alpha"
-        if Addon.db and Addon.db.profile then Addon.db.profile.sortMode = UI.sortMode end
-        UI:Refresh()
+    sortSwitch:SetScript("OnClick", function(self)
+        UI:ShowSortMenu(self)
     end)
     f.sortSwitch = sortSwitch
 
@@ -3261,6 +3282,7 @@ function UI:EnsureDetailLine(index)
         })
         line.actionButton:SetBackdropColor(0.13, 0.11, 0.08, 0.95)
         line.actionButton:SetBackdropBorderColor(1, 0.82, 0, 0.75)
+        crispEdges(line.actionButton)
     end
     line.actionButton.label = line.actionButton:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
     line.actionButton.label:SetPoint("LEFT", 2, 0)
@@ -3325,6 +3347,27 @@ function UI:EnsureDetailLine(index)
     end)
     self.frame.detailLines[index] = line
     return line
+end
+
+-- Il sort si sceglie da un menu: a giro, con cinque modalita', per arrivare a
+-- quella che serve bisognava passare da tutte le altre.
+function UI:ShowSortMenu(anchor)
+    local items = {}
+    local current = self.sortMode or "alpha"
+    for _, mode in ipairs(SORT_MODES) do
+        local key = mode.key
+        items[#items + 1] = {
+            text = mode.name,
+            checked = key == current,
+            func = function()
+                if UI.sortMode == key then return end
+                UI.sortMode = key
+                if Addon.db and Addon.db.profile then Addon.db.profile.sortMode = key end
+                UI:Refresh()
+            end,
+        }
+    end
+    self:OpenDropdown(anchor, items, anchor:GetWidth() or 130)
 end
 
 function UI:IsFavorite(recipeKey)
@@ -6006,6 +6049,7 @@ function UI:BuildFavoriteRecipeRows(filterContext)
     end
 
     local sortMode = self.sortMode
+    Addon.Data:PrepareRecipeRowsForSort(out, sortMode)
     table.sort(out, function(a, b) return Addon.Data:CompareRecipeRows(a, b, sortMode) end)
 
     return out
