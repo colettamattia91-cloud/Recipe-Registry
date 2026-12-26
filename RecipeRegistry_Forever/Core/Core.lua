@@ -392,11 +392,10 @@ local function dumpFilterStatus(self)
     end
     local counts = metadata:GetRecordCounts()
     self:Print(string.format(
-        "Recipe filters: metadata=%s unresolved=%d remoteBop=%s profitOnly=%s",
+        "Recipe filters: metadata=%s unresolved=%d remoteBop=%s",
         tostring(metadata.metadataVersion or "unknown"),
         counts.unresolved or 0,
-        filters.showRemoteBopOutputRecipes == true and "show" or "hide",
-        filters.showOnlyProfitableRecipes == true and "on" or "off"
+        filters.showRemoteBopOutputRecipes == true and "show" or "hide"
     ))
 end
 

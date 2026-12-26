@@ -287,6 +287,14 @@ local function createMaterialRow(content, index)
 
     row.by = createButton(row, "", 58, 16)
     row.by:SetPoint("RIGHT", row.cells.by, "RIGHT", 0, 0)
+    -- La freccetta dei bottoni con un menu: il reagente ha tre scelte, perche'
+    -- l'artigiano lo sa anche fare (ShoppingListFrame:ShowSourceMenu).
+    row.by.arrow = row.by:CreateTexture(nil, "ARTWORK")
+    row.by.arrow:SetSize(10, 10)
+    row.by.arrow:SetPoint("RIGHT", -3, 0)
+    row.by.arrow:SetTexture(Addon.Style.MENU_ARROW_TEXTURE)
+    if row.by.arrow.SetVertexColor then row.by.arrow:SetVertexColor(1, 0.82, 0, 1) end
+    row.by.arrow:Hide()
     row.by:SetScript("OnClick", function()
         GameTooltip:Hide()
         ShoppingListFrame:OnSupplyClick(row)
@@ -345,13 +353,68 @@ local function createCopyPopup(parent)
     return popup
 end
 
+-- For others, sotto gli ordini: i materiali che metto io
+-- (ShoppingList:GetCrafterMaterials), con le colonne di My list. Prima
+-- l'artigiano lo scopriva solo da Deliver, a craft finiti (l'utente, 26/12).
+local CRAFTER_ROWS = 6
+local CRAFTER_PANEL_HEIGHT = CRAFTER_ROWS * ROW_HEIGHT + 24
+local CRAFTER_LIST_BOTTOM = 60 + CRAFTER_PANEL_HEIGHT + 30
+
+function ShoppingListFrame:BuildCrafterMaterials(parent)
+    local f = self.frame
+    local panel = CreateFrame("Frame", nil, parent, "BackdropTemplate")
+    panel:SetPoint("BOTTOMLEFT", 10, 60)
+    panel:SetPoint("BOTTOMRIGHT", -10, 60)
+    panel:SetHeight(CRAFTER_PANEL_HEIGHT)
+    createBackdrop(panel, COLOR_PANEL, COLOR_BORDER)
+
+    local title = parent:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+    title:SetPoint("BOTTOMLEFT", panel, "TOPLEFT", 4, 9)
+    title:SetText("Materials you provide")
+    local summary = parent:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
+    summary:SetPoint("LEFT", title, "RIGHT", 10, 0)
+    summary:SetPoint("RIGHT", panel, "RIGHT", -4, 0)
+    summary:SetJustifyH("LEFT")
+    if summary.SetWordWrap then summary:SetWordWrap(false) end
+    f.crafterSummary = summary
+
+    local itemHeader = panel:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
+    itemHeader:SetPoint("TOPLEFT", 8, -6)
+    itemHeader:SetText("Item  (click: search at the auction house)")
+    local right = -(SCROLLBAR_LANE + 6)
+    for i = #MATERIAL_COLUMNS, 1, -1 do
+        local column = MATERIAL_COLUMNS[i]
+        local header = panel:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
+        header:SetWidth(column.width)
+        header:SetPoint("TOPRIGHT", right, -6)
+        header:SetJustifyH("RIGHT")
+        -- Niente By (li metto tutti io) e niente Alts (qui non si contano).
+        header:SetText((column.key == "by" or column.key == "alts") and "" or column.label)
+        right = right - column.width
+    end
+
+    local scroll = createScrollArea(panel, CRAFTER_ROWS)
+    scroll:SetPoint("TOPLEFT", 2, -20)
+    scroll:SetPoint("TOPRIGHT", -SCROLLBAR_LANE, -20)
+    f.crafterScroll = scroll
+
+    local empty = panel:CreateFontString(nil, "OVERLAY", "GameFontDisable")
+    empty:SetPoint("TOPLEFT", 16, -34)
+    empty:SetPoint("TOPRIGHT", -16, -34)
+    empty:SetJustifyH("LEFT")
+    f.crafterEmpty = empty
+end
+
 function ShoppingListFrame:CreateFrame()
     if self.frame then return self.frame end
     local f = CreateFrame("Frame", "RecipeRegistryShoppingListFrame", UIParent, "BackdropTemplate")
     self.frame = f
     self.tab = self.tab or "mine"
     f:SetSize(WIDTH, HEIGHT)
-    f:SetFrameStrata("HIGH")
+    -- Lo strato delle finestre del gioco: borse, asta (anche quella di TSM),
+    -- posta. In HIGH stava sempre sopra di loro anche cliccandole (visto in
+    -- gioco il 26/12); allo stesso strato va davanti quella cliccata.
+    f:SetFrameStrata("MEDIUM")
     f:SetClampedToScreen(true)
     f:SetMovable(true)
     f:EnableMouse(true)
@@ -582,7 +645,8 @@ function ShoppingListFrame:CreateFrame()
     local others = CreateFrame("Frame", nil, f)
     others:SetAllPoints()
     f.others = others
-    Addon.OrdersFrame:BuildPanel(others, WIDTH)
+    Addon.OrdersFrame:BuildPanel(others, WIDTH, { listBottom = CRAFTER_LIST_BOTTOM })
+    self:BuildCrafterMaterials(others)
 
     f.copyPopup = createCopyPopup(f)
     self:SetTab(self.tab)
@@ -827,7 +891,10 @@ local function renderBy(row, by)
         row.by:Hide()
         row.cells.by:SetText(colorText("crafter", MUTED))
     else
-        row.by:SetText(by.crafter and colorText("crafter", GOLD) or "me")
+        local text = by.converted and colorText("crafts", GOLD) or by.crafter and colorText("crafter", GOLD) or "me"
+        row.by:SetText(text)
+        setShown(row.by.arrow, by.choices == true)
+        if row.by.label then row.by.label:SetPoint("RIGHT", by.choices and -12 or -4, 0) end
         row.by:Show()
     end
 end
@@ -916,6 +983,10 @@ local function renderSuppliedRow(row, item)
     row.name:SetText(colorText(info.name or ("item:" .. info.itemID), MUTED))
     for _, cell in pairs(row.cells) do cell:SetText("") end
     row.cells.need:SetText(colorText(tostring(share.need), MUTED))
+    -- Un reagente che fa l'artigiano: i suoi craft, nella colonna del costo.
+    if item.part then
+        row.cells.cost:SetText(colorText(string.format("crafted x%d", item.part.qty), MUTED))
+    end
     renderBy(row, item.by)
 end
 
@@ -945,13 +1016,28 @@ function ShoppingListFrame:MaterialDisplayRows(materials, grouped)
     local SL = list()
     for _, group in ipairs(SL:GetMaterialGroups()) do
         local guild = SL:CrafterKind(group.entry) == "guild"
+        -- Tre scelte invece di due per un reagente della ricetta che
+        -- l'artigiano sa fare; i materiali di base di un reagente che fa lui
+        -- restano a due (un livello solo).
+        local direct = {}
+        if guild then
+            local info = SL:ResolveRecipe(group.entry)
+            for _, reagent in ipairs(info and info.reagents or {}) do
+                local itemID = tonumber(reagent.itemID)
+                if itemID then direct[itemID] = true end
+            end
+        end
+        local function choices(itemID)
+            return direct[itemID] == true and SL:ReagentRecipe(group.entry, itemID) ~= nil
+        end
         local rows, cost = {}, 0
         for _, share in ipairs(group.materials) do
             local material = byItem[share.itemID]
             if material then
                 rows[#rows + 1] = { material = material, share = share,
                     missing = share.missing, name = material.name, itemID = share.itemID,
-                    by = guild and { entry = group.entry, itemID = share.itemID, locked = material.bound } or nil }
+                    by = guild and { entry = group.entry, itemID = share.itemID, locked = material.bound,
+                        choices = not material.bound and choices(share.itemID) } or nil }
                 if share.missing > 0 and material.unitCost and not material.bound then
                     cost = cost + material.unitCost * share.missing
                 end
@@ -964,9 +1050,18 @@ function ShoppingListFrame:MaterialDisplayRows(materials, grouped)
             local info = SL:DescribeItem(share.itemID)
             supplied[#supplied + 1] = { supplied = info, share = share, entry = group.entry,
                 name = info.name, itemID = share.itemID,
-                by = { entry = group.entry, itemID = share.itemID, crafter = true, locked = info.bound } }
+                by = { entry = group.entry, itemID = share.itemID, crafter = true, locked = info.bound,
+                    choices = not info.bound and choices(share.itemID) } }
         end
         table.sort(supplied, materialSort)
+        -- I reagenti che fa l'artigiano: in grigio come quelli che mette lui,
+        -- fuori dai conti; i loro materiali di base sono fra quelli sopra.
+        for _, part in ipairs(group.parts or {}) do
+            local info = SL:DescribeItem(part.itemID)
+            supplied[#supplied + 1] = { supplied = info, share = { need = part.need }, entry = group.entry,
+                part = part, name = info.name, itemID = part.itemID,
+                by = { entry = group.entry, itemID = part.itemID, converted = true, choices = true } }
+        end
         display[#display + 1] = { group = group, cost = cost }
         for _, row in ipairs(rows) do display[#display + 1] = row end
         for _, row in ipairs(supplied) do display[#display + 1] = row end
@@ -983,6 +1078,7 @@ function ShoppingListFrame:Refresh()
     Style.SetSelected(f.tabs.others, self.tab == "others")
     if self.tab == "others" then
         Addon.OrdersFrame:Refresh()
+        self:RefreshCrafterMaterials()
         return
     end
     local SL = list()
@@ -1142,6 +1238,49 @@ function ShoppingListFrame:Refresh()
     end
 end
 
+-- I materiali che metto io negli ordini ricevuti: una riga per oggetto, verde
+-- quando in borsa ce n'e' abbastanza.
+function ShoppingListFrame:RefreshCrafterMaterials()
+    local f = self.frame
+    if not (f and f.crafterScroll) then return end
+    local SL = list()
+    local materials, unresolved = SL:GetCrafterMaterials()
+    table.sort(materials, materialSort)
+    local scroll = f.crafterScroll
+    for index, material in ipairs(materials) do
+        local row = scroll.rows[index] or createMaterialRow(scroll.content, index)
+        scroll.rows[index] = row
+        renderMaterialRow(row, material, material, false, nil)
+        row:Show()
+    end
+    for index = #materials + 1, #scroll.rows do scroll.rows[index]:Hide() end
+    scroll.content:SetHeight(math.max(1, #materials) * ROW_HEIGHT)
+
+    local toGet = 0
+    for _, material in ipairs(materials) do
+        if (material.missing or 0) > 0 then toGet = toGet + 1 end
+    end
+    local summary = {}
+    if #materials > 0 then
+        summary[#summary + 1] = toGet > 0 and string.format("%d of %d still to get", toGet, #materials)
+            or "everything is in hand"
+        summary[#summary + 1] = "for the crafts still to do"
+        summary[#summary + 1] = "only your bags count"
+    end
+    if #unresolved > 0 then
+        summary[#summary + 1] = string.format("%d recipe(s) without known materials", #unresolved)
+    end
+    f.crafterSummary:SetText(table.concat(summary, "  -  "))
+    if #materials > 0 then
+        f.crafterEmpty:Hide()
+    else
+        f.crafterEmpty:SetText(SL:HasWorkingOrders()
+            and "Nothing: the guildmates send every material of the open orders."
+            or "Nothing: no open orders to craft.")
+        f.crafterEmpty:Show()
+    end
+end
+
 -- ---------------------------------------------------------------- tooltip
 
 function ShoppingListFrame:ShowRecipeTooltip(row)
@@ -1224,9 +1363,12 @@ function ShoppingListFrame:ShowMaterialTooltip(row)
     local SL = list()
     for _, use in ipairs(material.uses or {}) do
         local info = SL:ResolveRecipe(use.entry)
-        local label = info and info.label or tostring(use.entry.recipeKey)
-        GameTooltip:AddDoubleLine(string.format("%s x%d", label, use.entry.qty), tostring(use.amount),
-            0.85, 0.85, 0.85, 1, 1, 1)
+        local label = string.format("%s x%d", info and info.label or tostring(use.entry.recipeKey), use.entry.qty)
+        -- Nella scheda For others la voce e' un ordine ricevuto: per chi.
+        if use.entry.order then label = label .. " for " .. Style.MemberName(use.entry.order.requester) end
+        -- Il materiale di un reagente che fa l'artigiano: quale.
+        if use.via then label = label .. ", as " .. tostring(itemName(use.via)) end
+        GameTooltip:AddDoubleLine(label, tostring(use.amount), 0.85, 0.85, 0.85, 1, 1, 1)
     end
     if material.vendor then
         GameTooltip:AddLine("A vendor sells it for less: left out of the auction searches.", 0.7, 0.7, 0.7, true)
@@ -1243,6 +1385,22 @@ function ShoppingListFrame:ShowSuppliedTooltip(row)
     GameTooltip:SetOwner(row, "ANCHOR_RIGHT")
     GameTooltip:SetHyperlink(info.link or ("item:" .. info.itemID))
     GameTooltip:AddLine(" ")
+    if item.part then
+        local base = {}
+        for _, piece in ipairs(item.part.base or {}) do
+            base[#base + 1] = string.format("%d %s", piece.amount, tostring(itemName(piece.itemID)))
+        end
+        GameTooltip:AddDoubleLine(Style.MemberName(item.entry.crafter) .. " crafts it", tostring(item.share.need),
+            GOLD[1], GOLD[2], GOLD[3], 1, 1, 1)
+        GameTooltip:AddLine(string.format("%d craft(s), from what you send: %s.", item.part.qty,
+            table.concat(base, ", ")), 0.85, 0.85, 0.85, true)
+        GameTooltip:AddLine("It is out of your materials and of the order mail: its materials are in, "
+            .. "for the whole amount. The order asks for it first, and the crafter's Craft makes it first.",
+            0.7, 0.7, 0.7, true)
+        GameTooltip:AddLine("Shift-click: link in chat.", 0.6, 0.6, 0.6, true)
+        GameTooltip:Show()
+        return
+    end
     GameTooltip:AddDoubleLine(Style.MemberName(item.entry.crafter) .. " provides it", tostring(item.share.need),
         GOLD[1], GOLD[2], GOLD[3], 1, 1, 1)
     if info.bound then
@@ -1262,7 +1420,13 @@ function ShoppingListFrame:ShowSupplyTooltip(button, row)
     local crafter = Style.MemberName(by.entry.crafter)
     GameTooltip:SetOwner(button, "ANCHOR_TOP")
     GameTooltip:AddLine("Who provides it")
-    if by.crafter then
+    if by.choices then
+        local now = by.converted and (crafter .. " crafts it from materials you send.")
+            or by.crafter and (crafter .. " uses their own.") or "You send it with the order."
+        GameTooltip:AddLine(now, 0.85, 0.85, 0.85, true)
+        GameTooltip:AddLine("Click: choose. " .. crafter .. " can also craft it, if you send its materials.",
+            0.6, 0.6, 0.6, true)
+    elseif by.crafter then
         GameTooltip:AddLine(crafter .. " uses their own: it is out of your materials and of the order mail.",
             0.85, 0.85, 0.85, true)
         GameTooltip:AddLine("Click: you send it with the order.", 0.6, 0.6, 0.6, true)
@@ -1316,9 +1480,91 @@ function ShoppingListFrame:OnMaterialClick(row)
     if not ok then self:SetStatus(SEARCH_REASONS[reason] or SEARCH_REASONS.failed) end
 end
 
+-- Il prezzo di un oggetto per il confronto del menu, o nil.
+local function unitPrice(itemID)
+    local Market = Addon.Market
+    if not (Market and Market.GetMaterialCost) then return nil end
+    local ok, price = pcall(Market.GetMaterialCost, Market, itemID)
+    return ok and type(price) == "number" and price or nil
+end
+
+-- Le tre scelte di un reagente che l'artigiano sa fare: lo mando io, lo mette
+-- lui, o lo fa lui con i materiali di base che gli mando. La terza dice quali
+-- e quanti, e il confronto dei prezzi fra il reagente pronto e i suoi
+-- materiali (l'utente, 26/12: forse conviene mandare la stoffa grezza).
+function ShoppingListFrame:ShowSourceMenu(row)
+    local by = row.byInfo
+    local SL = list()
+    local entry, itemID = by.entry, by.itemID
+    local sub = SL:ReagentRecipe(entry, itemID)
+    if not sub then return end
+    local crafter = Style.MemberName(entry.crafter)
+    local current = SL:ReagentSource(entry, itemID)
+    local amount = 0
+    local recipe = SL:ResolveRecipe(entry)
+    for _, reagent in ipairs(recipe and recipe.reagents or {}) do
+        if tonumber(reagent.itemID) == itemID then
+            amount = amount + Addon.ShoppingPlanner.PositiveInteger(reagent.count or 1) * entry.qty
+        end
+    end
+    local crafts, base = Addon.ShoppingPlanner.ConvertReagent(amount, sub)
+    local baseText, baseCost = {}, 0
+    for _, piece in ipairs(base) do
+        baseText[#baseText + 1] = string.format("%d %s", piece.amount, tostring(itemName(piece.itemID)))
+        local price = unitPrice(piece.itemID)
+        baseCost = (baseCost and price) and baseCost + price * piece.amount or nil
+    end
+    local readyPrice = unitPrice(itemID)
+    local readyCost = readyPrice and readyPrice * amount or nil
+
+    local craftsText = string.format("%s crafts it from %s", crafter, table.concat(baseText, ", "))
+    local compare
+    if readyCost and baseCost then
+        local diff = readyCost - baseCost
+        if diff > 0 then
+            craftsText = craftsText .. colorText("  saves " .. formatMoney(diff), GOOD)
+        elseif diff < 0 then
+            craftsText = craftsText .. colorText("  costs " .. formatMoney(-diff) .. " more", Style.BAD)
+        end
+        compare = string.format("%d %s ready: %s. Their materials: %s.", amount, tostring(itemName(itemID)),
+            formatMoney(readyCost), formatMoney(baseCost))
+    else
+        compare = "No price to compare for the item or for its materials."
+    end
+    local function mark(text, who)
+        return who == current and (colorText("> ", GOLD) .. text) or text
+    end
+    local function choose(who)
+        return function()
+            local ok = SL:SetReagentSource(entry, itemID, who)
+            if not ok then return end
+            local name = tostring(itemName(itemID))
+            if who == "crafts" then
+                self:SetStatus(string.format("%s crafts %d %s: you send %s instead.", crafter, amount, name,
+                    table.concat(baseText, ", ")))
+            elseif who == "crafter" then
+                self:SetStatus(string.format("%s provides %s: it is out of your materials and of the order.",
+                    crafter, name))
+            else
+                self:SetStatus(string.format("You send %s with the order.", name))
+            end
+        end
+    end
+    Style.ShowMenu(row.by, {
+        { text = mark("I send it", "me"), func = choose("me"),
+          tooltip = "It counts in your materials and goes in the order mail." },
+        { text = mark(crafter .. " provides it", "crafter"), func = choose("crafter"),
+          tooltip = "Out of your materials and of the order mail: the crafter uses their own." },
+        { text = mark(craftsText, "crafts"), func = choose("crafts"),
+          tooltip = string.format("You send its materials instead, for the whole amount: %d craft(s). The order "
+              .. "asks for it as an extra line, and the crafter's Craft makes it first. %s", crafts, compare) },
+    }, 340)
+end
+
 function ShoppingListFrame:OnSupplyClick(row)
     local by = row.byInfo
     if not (by and by.entry) then return end
+    if by.choices then return self:ShowSourceMenu(row) end
     local ok, who = list():ToggleSupply(by.entry, by.itemID)
     if not ok then
         if who == "bound" then self:SetStatus("Bound: it can't be mailed, so the crafter provides it.") end
@@ -1405,7 +1651,6 @@ end
 local PICKER_WIDTH = 250
 local PICKER_ROWS = 10
 local PICKER_ROW_HEIGHT = 20
-local PICKER_GAP = 2
 
 local function crafterMatches(memberKey, query)
     if query == "" then return true end
@@ -1455,7 +1700,15 @@ function ShoppingListFrame:CrafterPicker()
     picker.scroll = scroll
     picker.rows = {}
 
-    picker.nobody = createButton(picker, "", PICKER_WIDTH - 8, PICKER_ROW_HEIGHT)
+    -- Il piede: una riga lo separa dalla lista, e le sue due voci sono voci
+    -- come le altre, senza cornice (Style.CreateMenuRow).
+    local footerLine = Style.CreateMenuSeparator(picker)
+    footerLine:SetPoint("BOTTOMLEFT", 6, 4 + PICKER_ROW_HEIGHT + 3)
+    footerLine:SetPoint("BOTTOMRIGHT", -6, 4 + PICKER_ROW_HEIGHT + 3)
+
+    picker.nobody = Style.CreateMenuRow(picker, PICKER_WIDTH - 8, PICKER_ROW_HEIGHT)
+    picker.nobody.separator:Hide()
+    picker.nobody.label:SetJustifyH("CENTER")
     picker.nobody:SetPoint("BOTTOMLEFT", 4, 4)
     picker.nobody:SetScript("OnClick", function()
         local entry = picker.entry
@@ -1464,7 +1717,10 @@ function ShoppingListFrame:CrafterPicker()
     end)
     setTooltip(picker.nobody, "Nobody yet", "The row only counts for shopping, and Send leaves it in the list.")
 
-    picker.details = createButton(picker, "Details...", (PICKER_WIDTH - 12) / 2, PICKER_ROW_HEIGHT)
+    picker.details = Style.CreateMenuRow(picker, (PICKER_WIDTH - 12) / 2, PICKER_ROW_HEIGHT)
+    picker.details:SetText("Details...")
+    picker.details.separator:Hide()
+    picker.details.label:SetJustifyH("CENTER")
     picker.details:SetPoint("BOTTOMRIGHT", -4, 4)
     picker.details:SetScript("OnClick", function()
         local entry = picker.entry
@@ -1476,16 +1732,11 @@ function ShoppingListFrame:CrafterPicker()
 
     -- Un clic fuori lo chiude, come un menu del gioco; il clic sul bottone
     -- dell'artigiano lo chiude da se' (ShowCrafterMenu).
-    picker:SetScript("OnEvent", function(self)
-        if self:IsMouseOver() or (self.anchor and self.anchor:IsMouseOver()) then return end
-        self:Hide()
-    end)
-    picker:SetScript("OnShow", function(self) pcall(self.RegisterEvent, self, "GLOBAL_MOUSE_DOWN") end)
     picker:SetScript("OnHide", function(self)
-        pcall(self.UnregisterEvent, self, "GLOBAL_MOUSE_DOWN")
         self.search:ClearFocus()
         self.anchor, self.entry = nil, nil
     end)
+    Style.CloseOnClickOutside(picker, function(self) return self.anchor end)
     self.picker = picker
     return picker
 end
@@ -1562,9 +1813,8 @@ function ShoppingListFrame:FilterCrafterPicker()
     for index, item in ipairs(items) do
         local button = picker.rows[index]
         if not button then
-            button = createButton(content, "", PICKER_WIDTH - 32, PICKER_ROW_HEIGHT)
-            button.label:SetJustifyH("LEFT")
-            button:SetPoint("TOPLEFT", 0, -(index - 1) * (PICKER_ROW_HEIGHT + PICKER_GAP))
+            button = Style.CreateMenuRow(content, PICKER_WIDTH - 32, PICKER_ROW_HEIGHT)
+            button:SetPoint("TOPLEFT", 0, -(index - 1) * PICKER_ROW_HEIGHT)
             button:SetScript("OnClick", function(self)
                 local key = self.memberKey
                 local entry = picker.entry
@@ -1576,13 +1826,14 @@ function ShoppingListFrame:FilterCrafterPicker()
         button.memberKey = item.memberKey
         button:SetText(item.text)
         setEnabled(button, not item.disabled)
+        setShown(button.separator, index < #items)
         button:Show()
     end
     for index = #items + 1, #picker.rows do picker.rows[index]:Hide() end
 
     local visible = math.min(#items, PICKER_ROWS)
-    local listHeight = visible * (PICKER_ROW_HEIGHT + PICKER_GAP)
-    content:SetHeight(math.max(1, #items * (PICKER_ROW_HEIGHT + PICKER_GAP)))
+    local listHeight = visible * PICKER_ROW_HEIGHT
+    content:SetHeight(math.max(1, #items * PICKER_ROW_HEIGHT))
     picker.scroll:SetHeight(listHeight)
     picker.scroll:SetVerticalScroll(0)
     -- La barra solo quando la lista non sta tutta; il template la chiama

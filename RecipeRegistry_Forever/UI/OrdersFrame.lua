@@ -38,10 +38,12 @@ local function recipeLabel(recipeKey)
     return ok and info and info.label or ("recipe " .. tostring(recipeKey))
 end
 
+-- Una riga "part" e' un reagente che l'artigiano fa per le altre: si crafta e
+-- non si consegna.
 local function linesText(order)
     local parts = {}
     for i, line in ipairs(order.lines) do
-        parts[i] = string.format("%dx %s", line.qty, recipeLabel(line.recipeKey))
+        parts[i] = string.format("%dx %s%s", line.qty, recipeLabel(line.recipeKey), line.part and " (reagent)" or "")
     end
     return table.concat(parts, ", ")
 end
@@ -298,7 +300,9 @@ end
 
 -- Il pannello "For others", costruito dentro parent: la finestra della lista
 -- gli da' lo spazio sotto la barra del titolo, e lo mostra con la sua scheda.
-function OrdersFrame:BuildPanel(parent, width)
+-- opts.listBottom: dove finisce la lista degli ordini, contato dal fondo; sotto
+-- la finestra mette i materiali che spettano all'artigiano.
+function OrdersFrame:BuildPanel(parent, width, opts)
     if self.frame then return self.frame end
     local f = parent
     self.frame = f
@@ -314,7 +318,7 @@ function OrdersFrame:BuildPanel(parent, width)
     local listPanel = CreateFrame("Frame", nil, f, "BackdropTemplate")
     listPanel:SetPoint("TOPLEFT", 10, -74)
     listPanel:SetPoint("TOPRIGHT", -10, -74)
-    listPanel:SetPoint("BOTTOM", f, "BOTTOM", 0, 60)
+    listPanel:SetPoint("BOTTOM", f, "BOTTOM", 0, opts and opts.listBottom or 60)
     Style.Backdrop(listPanel, Style.COLOR_PANEL, Style.COLOR_BORDER)
 
     local scroll = CreateFrame("ScrollFrame", nil, listPanel, "UIPanelScrollFrameTemplate")

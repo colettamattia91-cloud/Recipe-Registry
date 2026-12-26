@@ -86,6 +86,10 @@ local function twin()
         CraftButton.HideTwin()
     end)
     secure:HookScript("PostClick", function()
+        -- Aperto da qui: a serie finita il mestiere si richiude (Orders/Crafting.lua).
+        local owner = CraftButton.twinOwner
+        local plan = owner and owner.plan
+        if plan and plan.profession and crafting() then crafting():NoteOpening(plan.profession) end
         CraftButton.HideTwin()
         -- Il mestiere si apre fra un attimo: i bottoni passano a "Craft".
         CraftButton:ScheduleTimer("UpdateAll", 0.3)
@@ -101,6 +105,16 @@ function CraftButton.HideTwin()
     CraftButton.twinOwner = nil
 end
 
+-- Lo strato sopra quello del bottone. Allo stesso strato, dieci livelli sopra,
+-- in gioco il gemello c'era, con lo spell giusto, ma il mouse restava al
+-- bottone: tooltip "Craft" e clic al bottone (26/12). Uno strato sopra non lo
+-- copre nessun livello della finestra; il gemello sparisce appena il mouse
+-- esce, quindi non resta sopra niente.
+local STRATA_ABOVE = {
+    BACKGROUND = "LOW", LOW = "MEDIUM", MEDIUM = "HIGH", HIGH = "DIALOG",
+    DIALOG = "FULLSCREEN", FULLSCREEN = "FULLSCREEN_DIALOG", FULLSCREEN_DIALOG = "TOOLTIP",
+}
+
 -- Il gemello sopra il bottone, se il bottone apre un mestiere.
 function CraftButton.ShowTwin(button)
     if inCombat() then return false end
@@ -113,7 +127,7 @@ function CraftButton.ShowTwin(button)
     secure:ClearAllPoints()
     secure:SetSize(width * scale, height * scale)
     secure:SetPoint("BOTTOMLEFT", UIParent, "BOTTOMLEFT", left * scale, bottom * scale)
-    secure:SetFrameStrata(button:GetFrameStrata() or "HIGH")
+    secure:SetFrameStrata(STRATA_ABOVE[button:GetFrameStrata() or "MEDIUM"] or "DIALOG")
     secure:SetFrameLevel((button:GetFrameLevel() or 1) + 10)
     local keyDown = _G.GetCVarBool and _G.GetCVarBool("ActionButtonUseKeyDown")
     secure:RegisterForClicks(keyDown and "LeftButtonDown" or "LeftButtonUp")

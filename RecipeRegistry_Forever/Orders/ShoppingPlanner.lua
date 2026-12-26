@@ -25,9 +25,37 @@ local function positiveInteger(value)
 end
 Planner.PositiveInteger = positiveInteger
 
+-- Quanto prende un reagente: count a craft per i craft della voce, o total
+-- se c'e'. total e' per i materiali di un reagente che fa l'artigiano
+-- (ConvertReagent): i craft di quel reagente si arrotondano, e il conto non e'
+-- piu' una quantita' per craft.
+local function reagentAmount(reagent, crafts)
+    if reagent.total ~= nil then return positiveInteger(reagent.total) end
+    return positiveInteger(reagent.count or 1) * crafts
+end
+
+-- Un reagente che l'artigiano fa da se' con i materiali che gli mando: amount
+-- pezzi, con una ricetta che ne fa numCreated a craft. Restituisce i craft, per
+-- eccesso, e i materiali di base, { { itemID, amount } }. Esempio dell'utente
+-- (26/12): 8 Bolt of Runecloth a Flask, 3 Flask: 24 bolt, 24 craft da 4
+-- Runecloth, 96 Runecloth.
+function Planner.ConvertReagent(amount, recipe)
+    amount = positiveInteger(amount)
+    local each = max(1, positiveInteger(recipe and recipe.numCreated or 1))
+    local crafts = math.ceil(amount / each)
+    local base = {}
+    for _, reagent in ipairs(recipe and recipe.reagents or {}) do
+        local itemID = tonumber(reagent.itemID)
+        local n = positiveInteger(reagent.count or 1) * crafts
+        if itemID and n > 0 then base[#base + 1] = { itemID = itemID, amount = n } end
+    end
+    return crafts, base
+end
+
 -- entries: le voci della lista, { recipeKey, profession, qty }.
 -- resolve(entry): la ricetta, { reagents = { { itemID, count } } }, o nil se il
--- registro non la conosce.
+-- registro non la conosce. Un reagente puo' dire total al posto di count
+-- (reagentAmount), e via, l'oggetto che l'artigiano ne fa.
 --
 -- Restituisce i materiali nell'ordine in cui compaiono la prima volta, ognuno
 -- con need (il totale) e uses (quanto ne prende ogni voce), e le voci che non si
@@ -43,7 +71,7 @@ function Planner.Aggregate(entries, resolve)
             else
                 for _, reagent in ipairs(recipe.reagents or {}) do
                     local itemID = tonumber(reagent.itemID)
-                    local amount = positiveInteger(reagent.count or 1) * crafts
+                    local amount = reagentAmount(reagent, crafts)
                     if itemID and amount > 0 then
                         local material = byItem[itemID]
                         if not material then
@@ -52,7 +80,7 @@ function Planner.Aggregate(entries, resolve)
                             materials[#materials + 1] = material
                         end
                         material.need = material.need + amount
-                        material.uses[#material.uses + 1] = { entry = entry, amount = amount }
+                        material.uses[#material.uses + 1] = { entry = entry, amount = amount, via = reagent.via }
                     end
                 end
             end
@@ -79,8 +107,9 @@ end
 --
 -- counts come in ApplyInventory: bags, bank, alts. Restituisce i gruppi
 -- { entry, materials = { { itemID, need, have, bank, alts, missing } },
---   supplied = { { itemID, need } }, covered };
--- una voce che non si risolve, o senza materiali, non fa gruppo.
+--   supplied = { { itemID, need } }, parts, covered };
+-- parts sono i reagenti che fa l'artigiano, come li da' resolve. Una voce che
+-- non si risolve, o senza materiali, non fa gruppo.
 function Planner.GroupByRecipe(entries, resolve, counts)
     counts = counts or {}
     local left = { bags = {}, bank = {}, alts = {} }
@@ -100,12 +129,13 @@ function Planner.GroupByRecipe(entries, resolve, counts)
         local crafts = positiveInteger(entry.qty)
         local recipe = crafts > 0 and resolve(entry) or nil
         if recipe then
-            local group = { entry = entry, materials = {}, supplied = {}, covered = true }
+            local group = { entry = entry, materials = {}, supplied = {}, parts = recipe.parts or {},
+                covered = true }
             local function collect(reagents, into)
                 local byItem = {}
                 for _, reagent in ipairs(reagents or {}) do
                     local itemID = tonumber(reagent.itemID)
-                    local amount = positiveInteger(reagent.count or 1) * crafts
+                    local amount = reagentAmount(reagent, crafts)
                     if itemID and amount > 0 then
                         local material = byItem[itemID]
                         if not material then
@@ -126,7 +156,9 @@ function Planner.GroupByRecipe(entries, resolve, counts)
                 material.alts = take("alts", material.itemID, material.missing - (material.bank or 0))
                 if material.missing > 0 then group.covered = false end
             end
-            if #group.materials > 0 or #group.supplied > 0 then groups[#groups + 1] = group end
+            if #group.materials > 0 or #group.supplied > 0 or #group.parts > 0 then
+                groups[#groups + 1] = group
+            end
         end
     end
     return groups
@@ -267,6 +299,14 @@ end
 -- rows, lines = { { recipeKey, qty } }, materials, supplies }. Un oggetto che in
 -- un ordine mette l'artigiano non parte nemmeno per le altre righe: il
 -- marcatore dice chi mette cosa per l'ordine intero.
+-- Le righe di un reagente che l'artigiano fa (row.parts) vanno nell'ordine
+-- come righe "part": prima delle altre, perche' il suo Craft le faccia per
+-- prime, e non si sommano a una riga uguale ordinata per se', perche' quelle
+-- non si consegnano (Crafting:DeliveryItems).
+local function lineKey(recipeKey, part)
+    return tostring(recipeKey) .. (part and ":part" or "")
+end
+
 function Planner.GroupOrders(rows, maxLines)
     maxLines = positiveInteger(maxLines)
     if maxLines <= 0 then maxLines = 1 end
@@ -274,7 +314,13 @@ function Planner.GroupOrders(rows, maxLines)
     for _, row in ipairs(rows or {}) do
         local key = tostring(row.crafter) .. "\031" .. tostring(row.recipient or "") .. "\031" .. tostring(row.mode or "mail")
         local group = open[key]
-        if group and not group.lineOf[row.recipeKey] and #group.lines >= maxLines then group = nil end
+        if group then
+            local adds = group.lineOf[lineKey(row.recipeKey)] and 0 or 1
+            for _, part in ipairs(row.parts or {}) do
+                if not group.lineOf[lineKey(part.recipeKey, true)] then adds = adds + 1 end
+            end
+            if adds > 0 and #group.lines + adds > maxLines then group = nil end
+        end
         if not group then
             group = { crafter = row.crafter, recipient = row.recipient, mode = row.mode or "mail",
                 rows = {}, lines = {}, materials = {}, supplies = {}, lineOf = {} }
@@ -282,14 +328,19 @@ function Planner.GroupOrders(rows, maxLines)
             open[key] = group
         end
         group.rows[#group.rows + 1] = row
-        local qty = positiveInteger(row.qty)
-        local lineIndex = group.lineOf[row.recipeKey]
-        if lineIndex then
-            group.lines[lineIndex].qty = group.lines[lineIndex].qty + qty
-        else
-            group.lines[#group.lines + 1] = { recipeKey = row.recipeKey, qty = qty }
-            group.lineOf[row.recipeKey] = #group.lines
+        local function addLine(recipeKey, qty, part)
+            local lineIndex = group.lineOf[lineKey(recipeKey, part)]
+            if lineIndex then
+                group.lines[lineIndex].qty = group.lines[lineIndex].qty + qty
+            else
+                group.lines[#group.lines + 1] = { recipeKey = recipeKey, qty = qty, part = part or nil }
+                group.lineOf[lineKey(recipeKey, part)] = #group.lines
+            end
         end
+        for _, part in ipairs(row.parts or {}) do
+            addLine(part.recipeKey, positiveInteger(part.qty), true)
+        end
+        addLine(row.recipeKey, positiveInteger(row.qty), false)
         for itemID, amount in pairs(row.send or {}) do
             group.materials[itemID] = (group.materials[itemID] or 0) + positiveInteger(amount)
         end
@@ -298,6 +349,12 @@ function Planner.GroupOrders(rows, maxLines)
     for _, group in ipairs(groups) do
         group.lineOf = nil
         for itemID in pairs(group.supplies) do group.materials[itemID] = nil end
+        local parts, others = {}, {}
+        for _, line in ipairs(group.lines) do
+            if line.part then parts[#parts + 1] = line else others[#others + 1] = line end
+        end
+        for _, line in ipairs(others) do parts[#parts + 1] = line end
+        group.lines = parts
     end
     return groups
 end

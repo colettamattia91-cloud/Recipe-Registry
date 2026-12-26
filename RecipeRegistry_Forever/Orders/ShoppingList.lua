@@ -69,6 +69,9 @@ local function sanitizeEntry(entry)
         crafter = nonEmptyString(entry.crafter),
         recipient = nonEmptyString(entry.recipient),
         supply = sanitizeSupply(entry.supply),
+        -- I reagenti che l'artigiano fa da se' con i materiali che gli mando
+        -- (SetReagentSource): stessa forma di supply.
+        convert = sanitizeSupply(entry.convert),
         trade = entry.trade == true or nil,
     }
 end
@@ -234,6 +237,9 @@ function ShoppingList:SetCrafter(entry, crafter)
         end
     end
     entry.crafter = crafter
+    -- Far fare un reagente e' un accordo con quell'artigiano: con un altro si
+    -- ricomincia dal reagente.
+    entry.convert = nil
     self:Changed("crafter")
     return entry
 end
@@ -272,10 +278,21 @@ function ShoppingList:ReturnOrder(order)
             supply[itemID] = true
         end
     end
+    -- Le righe "part" erano reagenti che l'artigiano faceva: tornano come
+    -- scelta sulle righe, non come righe a se'. La chiave di una ricetta che
+    -- produce un oggetto e' l'oggetto.
+    local convert
+    for _, line in ipairs(order.lines) do
+        local itemID = tonumber(line.recipeKey)
+        if line.part and itemID and itemID > 0 then
+            convert = convert or {}
+            convert[itemID] = true
+        end
+    end
     local list, changed = self:GetEntries(), false
     for _, line in ipairs(order.lines) do
         local recipeKey, qty = tonumber(line.recipeKey), Planner.PositiveInteger(line.qty)
-        if recipeKey and qty > 0 then
+        if recipeKey and qty > 0 and not line.part then
             local entry
             for _, candidate in ipairs(list) do
                 if candidate.recipeKey == recipeKey and candidate.crafter == crafter then
@@ -285,9 +302,13 @@ function ShoppingList:ReturnOrder(order)
             end
             if entry then
                 entry.qty = min(MAX_CRAFTS, entry.qty + qty)
+                for itemID in pairs(convert or {}) do
+                    entry.convert = entry.convert or {}
+                    entry.convert[itemID] = true
+                end
             else
                 list[#list + 1] = sanitizeEntry({ recipeKey = recipeKey, qty = qty, crafter = crafter,
-                    recipient = order.recipient, supply = supply, trade = order.mode == "trade",
+                    recipient = order.recipient, supply = supply, convert = convert, trade = order.mode == "trade",
                     addedAt = time and time() or 0 })
             end
             changed = true
@@ -561,12 +582,35 @@ local function requestItemData(itemID)
     end
 end
 
+-- La ricetta con cui l'artigiano della riga fa un reagente, se la sa, o nil.
+-- La chiave del registro di una ricetta che produce un oggetto e' l'oggetto
+-- (RecipeKeyFromSpell), quindi il reagente e' gia' la chiave da cercare. Solo
+-- lo stesso artigiano: farlo fare a un altro vorrebbe dire una busta che
+-- aspetta un'altra persona, e l'utente l'ha escluso (26/12).
+function ShoppingList:ReagentRecipe(entry, itemID)
+    itemID = tonumber(itemID)
+    if not (itemID and itemID > 0 and entry) or self:CrafterKind(entry) ~= "guild" then return nil end
+    local recipe = self:ResolveRecipe({ recipeKey = itemID })
+    if not recipe or tonumber(recipe.createdItemID) ~= itemID then return nil end
+    for _, row in ipairs(self:Crafters(itemID)) do
+        if row.memberKey == entry.crafter then return recipe end
+    end
+    return nil
+end
+
 -- Quello che serve per mandare la riga al suo artigiano: { send, supplies,
--- mode, recipient } e, se non si puo' ancora, perche' (unresolved, blocked,
--- bindUnknown). I vincolati li mette sempre l'artigiano, e cosi' quelli che la
--- riga gli lascia in Details.
+-- parts, mode, recipient } e, se non si puo' ancora, perche' (unresolved,
+-- blocked, bindUnknown). I vincolati li mette sempre l'artigiano, e cosi'
+-- quelli che la riga gli lascia nella colonna By o in Details.
+--
+-- parts sono i reagenti che l'artigiano fa da se' (entry.convert): { recipeKey,
+-- qty = i suoi craft, itemID, need = i pezzi che servono, base = { { itemID,
+-- amount } } }. Il reagente sparisce dal conto, e al suo posto entrano i suoi
+-- materiali di base, per tutta la quantita'. Se l'artigiano non sa piu' la
+-- ricetta, la scelta non vale e il reagente si manda come prima.
 function ShoppingList:OrderPlan(entry)
-    local plan = { send = {}, supplies = {}, mode = (entry.trade or self:NeedsTrade(entry)) and "trade" or "mail" }
+    local plan = { send = {}, supplies = {}, parts = {},
+        mode = (entry.trade or self:NeedsTrade(entry)) and "trade" or "mail" }
     plan.recipient = plan.mode == "mail" and entry.recipient or nil
     local can, reason = self:CanOrder(entry.recipeKey)
     if not can then plan.blocked = reason end
@@ -575,19 +619,30 @@ function ShoppingList:OrderPlan(entry)
         plan.unresolved = true
         return plan
     end
+    local function add(itemID, amount)
+        local bound, known = isBound(itemID)
+        if not known then
+            plan.bindUnknown = true
+            requestItemData(itemID)
+        end
+        if bound or (entry.supply and entry.supply[itemID]) then
+            plan.supplies[itemID] = true
+        else
+            plan.send[itemID] = (plan.send[itemID] or 0) + amount
+        end
+    end
     for _, reagent in ipairs(recipe.reagents or {}) do
         local itemID = tonumber(reagent.itemID)
         local amount = Planner.PositiveInteger(reagent.count or 1) * entry.qty
         if itemID and amount > 0 then
-            local bound, known = isBound(itemID)
-            if not known then
-                plan.bindUnknown = true
-                requestItemData(itemID)
-            end
-            if bound or (entry.supply and entry.supply[itemID]) then
-                plan.supplies[itemID] = true
+            local sub = entry.convert and entry.convert[itemID] and self:ReagentRecipe(entry, itemID)
+            if sub then
+                local crafts, base = Planner.ConvertReagent(amount, sub)
+                plan.parts[#plan.parts + 1] = { recipeKey = itemID, qty = crafts, itemID = itemID,
+                    need = amount, base = base }
+                for _, piece in ipairs(base) do add(piece.itemID, piece.amount) end
             else
-                plan.send[itemID] = (plan.send[itemID] or 0) + amount
+                add(itemID, amount)
             end
         end
     end
@@ -598,20 +653,37 @@ end
 -- faccio io o se non ha artigiano; se la fa un altro, solo quello che gli
 -- mando. Quello che mette lui va in supplied, che non conta (la tabella per
 -- ricetta lo mostra, Planner.GroupByRecipe).
+--
+-- Un reagente che fa l'artigiano non c'e': ci sono i suoi materiali di base,
+-- con total (la quantita' intera, ShoppingPlanner) e via (il reagente), e il
+-- reagente sta in parts.
 function ShoppingList:ResolveForMe(entry)
     local recipe = self:ResolveRecipe(entry)
     if not recipe or self:CrafterKind(entry) ~= "guild" then return recipe end
     local plan = self:OrderPlan(entry)
-    local reagents, supplied = {}, {}
+    local reagents, supplied, converted = {}, {}, {}
+    for _, part in ipairs(plan.parts) do converted[part.itemID] = true end
     for _, reagent in ipairs(recipe.reagents or {}) do
         local itemID = tonumber(reagent.itemID)
-        if itemID and plan.supplies[itemID] then
+        if itemID and converted[itemID] then
+            -- lo fa l'artigiano: al suo posto, sotto, i materiali di base
+        elseif itemID and plan.supplies[itemID] then
             supplied[#supplied + 1] = reagent
         elseif itemID then
             reagents[#reagents + 1] = reagent
         end
     end
-    return { reagents = reagents, supplied = supplied, label = recipe.label }
+    for _, part in ipairs(plan.parts) do
+        for _, piece in ipairs(part.base) do
+            local reagent = { itemID = piece.itemID, total = piece.amount, via = part.itemID }
+            if plan.supplies[piece.itemID] then
+                supplied[#supplied + 1] = reagent
+            else
+                reagents[#reagents + 1] = reagent
+            end
+        end
+    end
+    return { reagents = reagents, supplied = supplied, parts = plan.parts, label = recipe.label }
 end
 
 -- Chi mette un materiale di una riga per un compagno: io, che lo spedisco con
@@ -624,10 +696,37 @@ function ShoppingList:ToggleSupply(entry, itemID)
     if not (entry and itemID) or self:CrafterKind(entry) ~= "guild" then return false, "not-guild" end
     if isBound(itemID) then return false, "bound" end
     local supply = entry.supply or {}
-    if supply[itemID] then supply[itemID] = nil else supply[itemID] = true end
+    return self:SetReagentSource(entry, itemID, supply[itemID] and "me" or "crafter")
+end
+
+-- Chi da' un reagente di una riga per un compagno: "me" (lo mando io),
+-- "crafter" (lo mette lui) o "crafts" (lo fa lui, con i materiali di base che
+-- gli mando; solo se sa la ricetta, ReagentRecipe). La scelta e' del
+-- committente, reagente per reagente (l'utente, 26/12).
+function ShoppingList:ReagentSource(entry, itemID)
+    itemID = tonumber(itemID)
+    if entry and entry.convert and entry.convert[itemID] and self:ReagentRecipe(entry, itemID) then
+        return "crafts"
+    end
+    if isBound(itemID) or (entry and entry.supply and entry.supply[itemID]) then return "crafter" end
+    return "me"
+end
+
+-- Cambia quella scelta. Restituisce true e la scelta, o false e il motivo:
+-- not-guild, invalid, bound, unknown (l'artigiano non la sa fare).
+function ShoppingList:SetReagentSource(entry, itemID, who)
+    itemID = tonumber(itemID)
+    if not (entry and itemID) or self:CrafterKind(entry) ~= "guild" then return false, "not-guild" end
+    if who ~= "me" and who ~= "crafter" and who ~= "crafts" then return false, "invalid" end
+    if isBound(itemID) then return false, "bound" end
+    if who == "crafts" and not self:ReagentRecipe(entry, itemID) then return false, "unknown" end
+    local supply, convert = entry.supply or {}, entry.convert or {}
+    supply[itemID] = who == "crafter" or nil
+    convert[itemID] = who == "crafts" or nil
     entry.supply = next(supply) and supply or nil
+    entry.convert = next(convert) and convert or nil
     self:Changed("details")
-    return true, supply[itemID] and "crafter" or "me"
+    return true, who
 end
 
 -- Quello che serve per mostrare un oggetto fuori dalla tabella dei materiali.
@@ -698,7 +797,8 @@ function ShoppingList:ReadyOrderRows()
         if state.kind == "guild" and state.ready then
             local entry, plan = state.entry, state.plan
             out[#out + 1] = { entry = entry, crafter = entry.crafter, recipient = plan.recipient, mode = plan.mode,
-                recipeKey = entry.recipeKey, qty = entry.qty, send = plan.send, supplies = plan.supplies }
+                recipeKey = entry.recipeKey, qty = entry.qty, send = plan.send, supplies = plan.supplies,
+                parts = plan.parts }
         end
     end
     return out
@@ -706,16 +806,8 @@ end
 
 -- ---------------------------------------------------------------- il conto
 
-function ShoppingList:GetMaterials()
-    local materials, unresolved = Planner.Aggregate(self:GetEntries(), function(entry)
-        return self:ResolveForMe(entry)
-    end)
-    local altSource = self:GetAltSource()
-    Planner.ApplyInventory(materials, {
-        bags = bagCount,
-        bank = bankCount,
-        alts = altSource and function(itemID) return self:GetAltCount(itemID) end or nil,
-    })
+-- Nome, icona, vincolo e prezzo di ogni materiale, per la tabella.
+local function describeMaterials(materials)
     local Market = Addon.Market
     for _, material in ipairs(materials) do
         local id = material.itemID
@@ -731,8 +823,79 @@ function ShoppingList:GetMaterials()
             end
         end
     end
+    return materials
+end
+
+function ShoppingList:GetMaterials()
+    local materials, unresolved = Planner.Aggregate(self:GetEntries(), function(entry)
+        return self:ResolveForMe(entry)
+    end)
+    local altSource = self:GetAltSource()
+    Planner.ApplyInventory(materials, {
+        bags = bagCount,
+        bank = bankCount,
+        alts = altSource and function(itemID) return self:GetAltCount(itemID) end or nil,
+    })
+    describeMaterials(materials)
     self._needByItem = Planner.NeedByItem(materials)
     return materials, unresolved, altSource
+end
+
+-- Gli ordini ricevuti ancora da craftare, una riga per ricetta con i craft che
+-- mancano: { recipeKey, qty, order }. La forma delle voci della lista, per
+-- fare il conto con Planner.Aggregate.
+local function workingOrderRows()
+    local Store = Addon.OrderStore
+    local rows = {}
+    if not (Store and Store.List) then return rows end
+    for _, order in ipairs(Store:List("in", true)) do
+        if Store.WORKING[order.status] then
+            local seen = {}
+            for _, line in ipairs(order.lines or {}) do
+                local recipeKey = tonumber(line.recipeKey)
+                if recipeKey and not seen[recipeKey] then
+                    seen[recipeKey] = true
+                    local remaining = Store:Remaining(order, recipeKey)
+                    if remaining > 0 then
+                        rows[#rows + 1] = { recipeKey = recipeKey, qty = remaining, order = order }
+                    end
+                end
+            end
+        end
+    end
+    return rows
+end
+
+-- I materiali che metto io negli ordini ricevuti, per i craft che mancano: quelli
+-- che il committente mi ha lasciato, vincolati compresi (crafterSupplies). Il
+-- resto lo manda lui, e arriva per posta.
+--
+-- Stanno nella scheda For others, separati da My list anche nel conto
+-- (l'utente, 26/12): qui non entrano le righe della lista, e la borsa la
+-- contano per intero tutte e due le schede. Sono per lo piu' vincolati o da
+-- venditore: la tabella dice quanti ne servono, quanti ce ne sono in borsa e
+-- da dove vengono. Ogni materiale ha uses = { { entry = { recipeKey, qty,
+-- order }, amount } }, per il tooltip.
+function ShoppingList:GetCrafterMaterials()
+    local materials, unresolved = Planner.Aggregate(workingOrderRows(), function(row)
+        local supplies = row.order.crafterSupplies or {}
+        if not next(supplies) then return { reagents = {} } end
+        local recipe = self:ResolveRecipe(row)
+        if not recipe then return nil end
+        local reagents = {}
+        for _, reagent in ipairs(recipe.reagents or {}) do
+            if supplies[tonumber(reagent.itemID)] then reagents[#reagents + 1] = reagent end
+        end
+        return { reagents = reagents }
+    end)
+    Planner.ApplyInventory(materials, { bags = bagCount, bank = bankCount })
+    describeMaterials(materials)
+    return materials, unresolved
+end
+
+-- C'e' qualcosa da craftare per un compagno: le borse contano anche per lui.
+function ShoppingList:HasWorkingOrders()
+    return #workingOrderRows() > 0
 end
 
 -- I materiali ricetta per ricetta (Planner.GroupByRecipe), con la stessa
@@ -983,7 +1146,8 @@ end
 -- Le borse cambiano a raffica mentre si compra: un segnale solo per mezzo
 -- secondo, e solo se c'e' qualcosa in lista da ricontare.
 function ShoppingList:OnInventoryChanged()
-    if #self:GetEntries() == 0 or self._inventoryTimer then return end
+    if self._inventoryTimer then return end
+    if #self:GetEntries() == 0 and not self:HasWorkingOrders() then return end
     self._inventoryTimer = self:ScheduleTimer(function()
         self._inventoryTimer = nil
         self:SendMessage(CHANGED_MESSAGE, "inventory")

@@ -107,6 +107,10 @@ end
 -- stessa cornice: fondo scuro, barra del titolo, X, trascinabili, chiuse da Esc,
 -- con la posizione salvata nel profilo. Le prime righe sono qui una volta sola.
 Style.GOLD = { 1, 0.82, 0 }
+
+-- La freccetta di chi apre un menu: Share, il sort, le intestazioni delle
+-- colonne, la colonna By della lista. Una sola texture per tutti.
+Style.MENU_ARROW_TEXTURE = "Interface\\ChatFrame\\UI-ChatIcon-ScrollDown-Up"
 Style.MUTED = { 0.62, 0.62, 0.62 }
 Style.GOOD = { 0.45, 0.85, 0.45 }
 Style.BAD = { 1, 0.42, 0.35 }
@@ -160,11 +164,11 @@ function Style.CreateCheck(parent, label, onClick)
     return check
 end
 
--- Le finestre libere stanno tutte nello strato HIGH, e due aperte insieme si
--- intrecciavano: i pezzi di una passavano sopra l'altra, perche' i livelli dei
--- loro figli si mescolano (visto in gioco il 23/12). Portata davanti quando si
--- apre o si clicca, una finestra sta tutta sopra le altre. Va chiamata dopo il
--- SetScript di OnShow, che sostituirebbe l'aggancio.
+-- Le finestre libere stanno nello strato MEDIUM, con quelle del gioco, e due
+-- aperte insieme si intrecciavano: i pezzi di una passavano sopra l'altra,
+-- perche' i livelli dei loro figli si mescolano (visto in gioco il 23/12).
+-- Portata davanti quando si apre o si clicca, una finestra sta tutta sopra le
+-- altre. Va chiamata dopo il SetScript di OnShow, che sostituirebbe l'aggancio.
 function Style.KeepOnTop(frame)
     if frame.SetToplevel then frame:SetToplevel(true) end
     frame:HookScript("OnShow", function(self)
@@ -177,7 +181,7 @@ end
 function Style.CreateWindow(spec)
     local f = CreateFrame("Frame", spec.name, UIParent, "BackdropTemplate")
     f:SetSize(spec.width, spec.height)
-    f:SetFrameStrata(spec.strata or "HIGH")
+    f:SetFrameStrata(spec.strata or "MEDIUM")
     f:SetClampedToScreen(true)
     f:SetMovable(true)
     f:EnableMouse(true)
@@ -241,9 +245,71 @@ end
 
 -- ---------------------------------------------------------------- menu
 
--- Un menu a tendina semplice, uno per tutto l'addon: una colonna di bottoni sotto
+-- Un clic fuori dal menu lo chiude, come le tendine del gioco: prima restava
+-- aperto sopra quello che si cliccava dopo (visto in gioco il 26/12).
+-- GLOBAL_MOUSE_DOWN arriva alla pressione, prima del clic: sull'ancora non fa
+-- niente, perche' il clic dell'ancora richiude il menu da se', e chiuderlo
+-- prima lo farebbe riaprire. anchorOf(frame) da' l'ancora del momento. Va
+-- chiamata dopo i SetScript di OnShow e OnHide, che sostituirebbero gli agganci.
+function Style.CloseOnClickOutside(frame, anchorOf)
+    frame:HookScript("OnShow", function(self) pcall(self.RegisterEvent, self, "GLOBAL_MOUSE_DOWN") end)
+    frame:HookScript("OnHide", function(self) pcall(self.UnregisterEvent, self, "GLOBAL_MOUSE_DOWN") end)
+    frame:HookScript("OnEvent", function(self, event)
+        if event ~= "GLOBAL_MOUSE_DOWN" or not self:IsShown() then return end
+        if self:IsMouseOver() then return end
+        local anchor = anchorOf and anchorOf(self)
+        if anchor and anchor.IsMouseOver and anchor:IsMouseOver() then return end
+        self:Hide()
+    end)
+end
+
+-- Una voce di menu: il testo su fondo libero, acceso sotto il mouse, e una riga
+-- sottile che la separa dalla voce dopo. Le voci erano bottoni con la cornice,
+-- e un menu di dieci voci era dieci cornici gialle una sull'altra (l'utente,
+-- 26/12): la cornice resta al menu, fra le voci basta una riga, come nelle
+-- tendine della finestra principale. row.separator si nasconde sull'ultima.
+local MENU_SEPARATOR = { 0.35, 0.30, 0.16, 0.8 }
+local MENU_HIGHLIGHT = { 1, 0.82, 0, 0.14 }
+
+-- La linea sottile fra le voci; da sola separa un gruppo di voci da quelle
+-- sotto (il piede dell'elenco degli artigiani).
+function Style.CreateMenuSeparator(parent)
+    local line = parent:CreateTexture(nil, "ARTWORK")
+    line:SetHeight(1)
+    line:SetColorTexture(MENU_SEPARATOR[1], MENU_SEPARATOR[2], MENU_SEPARATOR[3], MENU_SEPARATOR[4])
+    return line
+end
+
+function Style.CreateMenuRow(parent, width, height)
+    local row = CreateFrame("Button", nil, parent)
+    row:SetSize(width or 160, height or 20)
+    local label = row:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+    label:SetPoint("LEFT", 6, 0)
+    label:SetPoint("RIGHT", -6, 0)
+    label:SetJustifyH("LEFT")
+    if label.SetWordWrap then label:SetWordWrap(false) end
+    label:SetTextColor(TEXT[1], TEXT[2], TEXT[3])
+    row:SetFontString(label)
+    row.label = label
+    row:SetHighlightTexture(WHITE, "ADD")
+    local highlight = row:GetHighlightTexture()
+    if highlight and highlight.SetVertexColor then
+        highlight:SetVertexColor(MENU_HIGHLIGHT[1], MENU_HIGHLIGHT[2], MENU_HIGHLIGHT[3], MENU_HIGHLIGHT[4])
+    end
+    local separator = Style.CreateMenuSeparator(row)
+    separator:SetPoint("BOTTOMLEFT", 2, 0)
+    separator:SetPoint("BOTTOMRIGHT", -2, 0)
+    row.separator = separator
+    row:SetScript("OnDisable", function(self)
+        self.label:SetTextColor(Style.MUTED[1], Style.MUTED[2], Style.MUTED[3])
+    end)
+    row:SetScript("OnEnable", function(self) self.label:SetTextColor(TEXT[1], TEXT[2], TEXT[3]) end)
+    return row
+end
+
+-- Un menu a tendina semplice, uno per tutto l'addon: una colonna di voci sotto
 -- l'ancora. items: { { text, func, disabled, tooltip } }. Si chiude con un clic
--- su una voce, su Esc, riaprendolo o quando sparisce l'ancora.
+-- su una voce o fuori, su Esc, riaprendolo o quando sparisce l'ancora.
 --
 -- Sta sopra le finestre, come le tendine di Blizzard: allo strato DIALOG del
 -- dialogo d'ordine i bottoni e le scritte sotto l'ancora gli passavano sopra.
@@ -256,6 +322,7 @@ function Style.ShowMenu(anchor, items, width)
         menu:EnableMouse(true)
         Style.Backdrop(menu, Style.COLOR_TITLE_BG, { 1, 0.82, 0, 0.6 })
         menu.rows = {}
+        Style.CloseOnClickOutside(menu, function(self) return self.anchor end)
         if type(UISpecialFrames) == "table" then table.insert(UISpecialFrames, "RecipeRegistryStyleMenu") end
         Style.menu = menu
     end
@@ -268,13 +335,14 @@ function Style.ShowMenu(anchor, items, width)
     for index, item in ipairs(items) do
         local row = menu.rows[index]
         if not row then
-            row = Style.CreateButton(menu, "", width - 8, rowHeight)
+            row = Style.CreateMenuRow(menu, width - 8, rowHeight)
             menu.rows[index] = row
         end
         row:SetWidth(width - 8)
         row:ClearAllPoints()
-        row:SetPoint("TOPLEFT", 4, -4 - (index - 1) * (rowHeight + 2))
+        row:SetPoint("TOPLEFT", 4, -4 - (index - 1) * rowHeight)
         row:SetText(item.text or "")
+        if index < #items then row.separator:Show() else row.separator:Hide() end
         if item.disabled then row:Disable() else row:Enable() end
         local func = item.func
         row:SetScript("OnClick", function()
@@ -290,7 +358,7 @@ function Style.ShowMenu(anchor, items, width)
         row:Show()
     end
     for index = #items + 1, #menu.rows do menu.rows[index]:Hide() end
-    menu:SetSize(width, #items * (rowHeight + 2) + 6)
+    menu:SetSize(width, #items * rowHeight + 8)
     menu:ClearAllPoints()
     menu:SetPoint("TOPLEFT", anchor, "BOTTOMLEFT", 0, -2)
     menu.anchor = anchor

@@ -579,5 +579,142 @@ t("la lista salvata si fa anche lontano dall'asta", ok, true)
 t("con il nostro nome", savedName, "Recipe Registry")
 t("una stringa per oggetto", saved and #saved, 2)
 
+print("\n== i materiali che metto io negli ordini ricevuti ==")
+freshAddon()
+installGame({ [8925] = 1 })
+SL = loadModules()
+local received = {
+  -- 3 Flask, 1 gia' fatta: per le 2 che mancano metto vial e Stonescale Oil
+  { key = "in:A", status = "crafting", requester = "Caio Bianchi", crafterSupplies = { [8925] = true, [13423] = true },
+    lines = { { recipeKey = 13510, qty = 3 } }, crafted = { [13510] = 1 } },
+  { key = "in:B", status = "received", requester = "Tizio Rossi", crafterSupplies = { [8925] = true },
+    lines = { { recipeKey = 13446, qty = 2 } } },
+  -- tutto dal committente
+  { key = "in:C", status = "materials", requester = "Sempronio", crafterSupplies = {},
+    lines = { { recipeKey = 13444, qty = 4 } } },
+  -- gia' consegnato
+  { key = "in:D", status = "shipped", requester = "Altro", crafterSupplies = { [8925] = true },
+    lines = { { recipeKey = 13444, qty = 9 } } },
+  -- una ricetta che il registro non conosce
+  { key = "in:E", status = "received", requester = "Altro", crafterSupplies = { [8925] = true },
+    lines = { { recipeKey = 55555, qty = 1 } } },
+}
+_G.RecipeRegistry.OrderStore = {
+  WORKING = { received = true, materials = true, crafting = true },
+  List = function(_, side) return side == "in" and received or {} end,
+  Remaining = function(_, order, recipeKey)
+    local wanted = 0
+    for _, line in ipairs(order.lines) do
+      if line.recipeKey == recipeKey then wanted = wanted + line.qty end
+    end
+    return math.max(0, wanted - ((order.crafted or {})[recipeKey] or 0))
+  end,
+}
+local crafterMats, crafterUnresolved = SL:GetCrafterMaterials()
+local cm = byId(crafterMats)
+t("due oggetti: vial e Stonescale Oil", #crafterMats, 2)
+t("vial: 2 per le Flask che mancano, 2 per le pozioni", cm[8925] and cm[8925].need, 4)
+t("in borsa ce n'e' uno", cm[8925] and cm[8925].have, 1)
+t("ne mancano 3", cm[8925] and cm[8925].missing, 3)
+t("e' del venditore", cm[8925] and cm[8925].vendor, true)
+t("Stonescale Oil: 10 per craft, 2 craft", cm[13423] and cm[13423].need, 20)
+t("niente Gromsblood: lo manda Caio", cm[8846], nil)
+t("niente dall'ordine gia' consegnato ne' da quello del committente", cm[13463], nil)
+t("il vial dice per quali ordini", cm[8925] and #cm[8925].uses, 2)
+t("con l'ordine dentro", cm[8925] and cm[8925].uses[1].entry.order.requester, "Caio Bianchi")
+t("la ricetta sconosciuta si conta a parte", #crafterUnresolved, 1)
+t("ci sono ordini da craftare", SL:HasWorkingOrders(), true)
+local beforeInventory = #sent
+SL:OnInventoryChanged()
+t("lista vuota, ma le borse contano per gli ordini", #sent > beforeInventory and sent[#sent].reason, "inventory")
+received = {}
+t("senza ordini, niente", #SL:GetCrafterMaterials(), 0)
+t("e niente da craftare", SL:HasWorkingOrders(), false)
+beforeInventory = #sent
+SL:OnInventoryChanged()
+t("lista vuota e niente ordini: le borse non svegliano nessuno", #sent, beforeInventory)
+
+print("\n== un reagente che l'artigiano fa: si mandano i suoi materiali ==")
+freshAddon()
+ITEMS[14047] = { "Runecloth", 1 }
+ITEMS[14048] = { "Bolt of Runecloth", 1 }
+ITEMS[8343] = { "Heavy Silken Thread", 1 }
+installGame({ [14047] = 200, [8343] = 10 })
+installCrafters()
+RECIPES[14048] = { label = "Bolt of Runecloth", createdItemID = 14048, numCreated = 1,
+  reagents = { { itemID = 14047, count = 4 } } }
+RECIPES[13858] = { label = "Runecloth Robe", createdItemID = 13858, numCreated = 1,
+  reagents = { { itemID = 14048, count = 8 }, { itemID = 8343, count = 2 } } }
+CRAFTERS[13858] = { { memberKey = "Tizio Rossi" } }
+CRAFTERS[14048] = { { memberKey = "Tizio Rossi" } }
+SL, Planner = loadModules()
+local convCrafts, convBase = Planner.ConvertReagent(24, RECIPES[14048])
+t("24 bolt da 1 a craft: 24 craft", convCrafts, 24)
+t("96 Runecloth", convBase[1] and convBase[1].amount, 96)
+t("7 pezzi, 5 a craft: 2 craft, per eccesso",
+  (Planner.ConvertReagent(7, { numCreated = 5, reagents = { { itemID = 1, count = 2 } } })), 2)
+local robe = SL:OrderFrom(13858, "Tailoring", "Tizio Rossi", 3)
+t("il sarto sa fare i bolt", SL:ReagentRecipe(robe, 14048) ~= nil, true)
+t("la Runecloth no", SL:ReagentRecipe(robe, 14047), nil)
+t("all'inizio i bolt li mando io", SL:ReagentSource(robe, 14048), "me")
+local convPlan = SL:OrderPlan(robe)
+t("prima: 24 bolt in busta", convPlan.send[14048], 24)
+t("scelta: li fa lui", (SL:SetReagentSource(robe, 14048, "crafts")), true)
+t("e la riga lo ricorda", SL:ReagentSource(robe, 14048), "crafts")
+convPlan = SL:OrderPlan(robe)
+t("i bolt spariscono dalla busta", convPlan.send[14048], nil)
+t("al loro posto 96 Runecloth", convPlan.send[14047], 96)
+t("il filo resta: 2 a veste", convPlan.send[8343], 6)
+t("una riga del bolt", #convPlan.parts, 1)
+t("con 24 craft", convPlan.parts[1] and convPlan.parts[1].qty, 24)
+local convMats = byId((SL:GetMaterials()))
+t("nei materiali: 96 Runecloth", convMats[14047] and convMats[14047].need, 96)
+t("niente bolt", convMats[14048], nil)
+t("la Runecloth dice per quale reagente", convMats[14047] and convMats[14047].uses[1].via, 14048)
+local convGroups = SL:GetMaterialGroups()
+t("il gruppo porta il bolt che fa lui", convGroups[1] and #convGroups[1].parts, 1)
+local convGroupMats = byId(convGroups[1] and convGroups[1].materials or {})
+t("e la Runecloth nel gruppo", convGroupMats[14047] and convGroupMats[14047].need, 96)
+t("che le borse coprono", convGroups[1] and convGroups[1].covered, true)
+local convRows = SL:ReadyOrderRows()
+t("la riga e' pronta", #convRows, 1)
+local convOrders = Planner.GroupOrders(convRows, 8)
+t("un ordine", #convOrders, 1)
+t("due righe", convOrders[1] and #convOrders[1].lines, 2)
+t("prima il bolt", convOrders[1] and convOrders[1].lines[1].recipeKey, 14048)
+t("segnato come reagente", convOrders[1] and convOrders[1].lines[1].part, true)
+t("poi la veste", convOrders[1] and convOrders[1].lines[2].recipeKey, 13858)
+t("in busta la Runecloth", convOrders[1] and convOrders[1].materials[14047], 96)
+t("e non i bolt", convOrders[1] and convOrders[1].materials[14048], nil)
+local mixed = Planner.GroupOrders({
+  { crafter = "T", recipeKey = 14048, qty = 10, send = {} },
+  { crafter = "T", recipeKey = 13858, qty = 3, send = {}, parts = { { recipeKey = 14048, qty = 24 } } },
+}, 8)
+t("i bolt per me e quelli per la veste: righe diverse", #mixed[1].lines, 3)
+t("il reagente va prima", mixed[1].lines[1].part, true)
+t("i bolt per me si consegnano", mixed[1].lines[2].part, nil)
+t("e restano 10", mixed[1].lines[2].qty, 10)
+local tooMany = Planner.GroupOrders({
+  { crafter = "T", recipeKey = 1, qty = 1, send = {} },
+  { crafter = "T", recipeKey = 13858, qty = 3, send = {}, parts = { { recipeKey = 14048, qty = 24 } } },
+}, 2)
+t("riga e reagente non stanno nelle righe rimaste: un ordine nuovo", #tooMany, 2)
+SL:TakeRows({ robe })
+SL:ReturnOrder({ crafter = "Tizio Rossi",
+  lines = { { recipeKey = 14048, qty = 24, part = true }, { recipeKey = 13858, qty = 3 } } })
+local robeBack = SL:GetEntries()[1]
+t("un ordine annullato: torna la veste sola", #SL:GetEntries(), 1)
+t("con 3 craft", robeBack and robeBack.qty, 3)
+t("e la scelta dei bolt", robeBack and robeBack.convert and robeBack.convert[14048], true)
+t("il bolt fatto da lui non e' un'altra cosa da chiedere", SL:ReagentSource(robeBack, 14048), "crafts")
+t("lo mette lui: la scelta si sposta", (SL:SetReagentSource(robeBack, 14048, "crafter")), true)
+t("niente piu' conversione", robeBack.convert, nil)
+t("e ora lo mette lui", robeBack.supply and robeBack.supply[14048], true)
+SL:SetReagentSource(robeBack, 14048, "crafts")
+SL:SetCrafter(robeBack, "Sempronio")
+t("un altro artigiano: la scelta si perde", robeBack.convert, nil)
+t("che non sa fare i bolt", (SL:SetReagentSource(robeBack, 14048, "crafts")), false)
+t("un vincolato non si sceglie", (SL:SetReagentSource(robeBack, 99001, "crafts")), false)
+
 print(fails == 0 and "\nTUTTO OK" or ("\n" .. fails .. " FALLITI"))
 os.exit(fails == 0 and 0 or 1)

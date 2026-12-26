@@ -70,23 +70,38 @@ foreach ($existing in Get-ChildItem $target) {
         }
     }
 }
-# e dentro Libs, dove le rimozioni sono per cartella
-$libSource = Join-Path $addonRoot "Libs"
-$libTarget = Join-Path $target "Libs"
-if ((Test-Path $libSource) -and (Test-Path $libTarget)) {
-    foreach ($lib in Get-ChildItem $libTarget -Directory) {
-        if (-not (Test-Path (Join-Path $libSource $lib.Name))) {
-            $resolved = [IO.Path]::GetFullPath($lib.FullName)
-            $libPrefix = [IO.Path]::GetFullPath($libTarget).TrimEnd('\') + '\'
-            if (-not $resolved.StartsWith($libPrefix, [StringComparison]::OrdinalIgnoreCase)) {
-                throw "Cleanup path outside Libs: $resolved"
-            }
+# e dentro le cartelle, file per file. Fino al 26/12 si guardavano solo le
+# librerie, per cartella: un file tolto o rinominato in UI, Orders o Core
+# restava nel client, inerte finche' il TOC non lo nomina, ma contato fra i
+# file installati e trovato da chi cercava nella cartella del client.
+foreach ($f in $folders) {
+    $srcDir = Join-Path $addonRoot $f
+    $dstDir = Join-Path $target $f
+    if (-not ((Test-Path $srcDir) -and (Test-Path $dstDir))) { continue }
+    $srcRoot = [IO.Path]::GetFullPath($srcDir).TrimEnd('\') + '\'
+    $dstRoot = [IO.Path]::GetFullPath($dstDir).TrimEnd('\') + '\'
+    foreach ($item in Get-ChildItem -LiteralPath $dstDir -Recurse -File -Force) {
+        $full = [IO.Path]::GetFullPath($item.FullName)
+        if (-not $full.StartsWith($dstRoot, [StringComparison]::OrdinalIgnoreCase)) {
+            throw "Cleanup path outside $($f): $full"
+        }
+        $relative = $full.Substring($dstRoot.Length)
+        if (-not (Test-Path -LiteralPath (Join-Path $srcRoot $relative))) {
             try {
-                Remove-Item $lib.FullName -Recurse -Force -ErrorAction Stop
-                Write-Host "Rimossa   Libs\$($lib.Name) (non e' piu' nel repo)"
+                Remove-Item -LiteralPath $full -Force -ErrorAction Stop
+                Write-Host "Rimosso   $f\$relative (non e' piu' nel repo)"
             } catch {
-                Write-Warning "Non ho potuto rimuovere Libs\$($lib.Name): $($_.Exception.Message)"
+                Write-Warning "Non ho potuto rimuovere $f\$($relative): $($_.Exception.Message)"
             }
+        }
+    }
+    # le cartelle rimaste vuote, dalla piu' profonda: una libreria tolta sparisce intera
+    $dirs = Get-ChildItem -LiteralPath $dstDir -Recurse -Directory -Force | Sort-Object { $_.FullName.Length } -Descending
+    foreach ($dir in $dirs) {
+        if (-not (Get-ChildItem -LiteralPath $dir.FullName -Force)) {
+            $relative = [IO.Path]::GetFullPath($dir.FullName).Substring($dstRoot.Length)
+            Remove-Item -LiteralPath $dir.FullName -Force
+            Write-Host "Rimossa   $f\$relative (vuota)"
         }
     }
 }

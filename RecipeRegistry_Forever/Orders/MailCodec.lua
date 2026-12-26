@@ -108,7 +108,7 @@ local function encodeIds(set)
     return concat(ids, ",")
 end
 
--- spec: { orderId, kind, lines = { { recipeKey, qty } }, batch, of,
+-- spec: { orderId, kind, lines = { { recipeKey, qty, part } }, batch, of,
 --         items = { [id] = n }, crafterSupplies = { [id] = true },
 --         recipient = "Nome Cognome" o nil, mode = "mail" | "trade" }
 -- Restituisce la riga, o nil e il motivo.
@@ -117,11 +117,12 @@ function Codec.Encode(spec)
     if not Codec.IsValidId(spec.orderId) then return nil, "invalid-id" end
     if not KINDS[spec.kind] then return nil, "invalid-kind" end
 
-    local lineParts = {}
-    for _, line in ipairs(spec.lines or {}) do
+    local lineParts, partLines = {}, {}
+    for index, line in ipairs(spec.lines or {}) do
         local key, qty = integer(line.recipeKey), integer(line.qty)
         if not key or key == 0 or not qty or qty < 1 then return nil, "invalid-line" end
         lineParts[#lineParts + 1] = format("%dx%d", key, qty)
+        if line.part then partLines[#partLines + 1] = tostring(index) end
     end
     if #lineParts == 0 then return nil, "no-lines" end
 
@@ -136,6 +137,11 @@ function Codec.Encode(spec)
         format("b=%d/%d", batch, of),
         "i=" .. encodeItems(spec.items),
     }
+    -- p=: le posizioni delle righe "part", i reagenti che l'artigiano fa per
+    -- le altre e non consegna. Per posizione, non per ricetta: la stessa
+    -- ricetta puo' esserci anche ordinata per se'. Un lettore che non conosce
+    -- il campo lo salta, come ogni campo.
+    if #partLines > 0 then fields[#fields + 1] = "p=" .. concat(partLines, ",") end
     local supplies = encodeIds(spec.crafterSupplies)
     if supplies ~= "" then fields[#fields + 1] = "c=" .. supplies end
     if spec.recipient ~= nil then
@@ -208,6 +214,10 @@ function Codec.Decode(body)
     marker.lines = {}
     for i, pair in ipairs(lines) do
         marker.lines[i] = { recipeKey = pair[1], qty = pair[2] }
+    end
+    for index in (fields.p or ""):gmatch("(%d+)") do
+        local line = marker.lines[tonumber(index)]
+        if line then line.part = true end
     end
 
     local batch, of = (fields.b or ""):match("^(%d+)/(%d+)$")

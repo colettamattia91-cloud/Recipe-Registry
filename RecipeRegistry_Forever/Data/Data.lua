@@ -77,10 +77,6 @@ local DB_DEFAULTS = {
         recipePrefilters = {
             showRemoteBopOutputRecipes = false,
             hideUncataloguedRecipes = true,
-            -- Off by default: it is the one prefilter that needs auction
-            -- prices, so with no TSM/Auctionator data it would empty the
-            -- list rather than filter it.
-            showOnlyProfitableRecipes = false,
         },
         mainFrame = {
             point = "CENTER",
@@ -545,7 +541,6 @@ function Data:OnInitialize()
         self.db.profile.recipePrefilters = {
             showRemoteBopOutputRecipes = false,
             hideUncataloguedRecipes = true,
-            showOnlyProfitableRecipes = false,
         }
     else
         local prefilters = self.db.profile.recipePrefilters
@@ -555,9 +550,10 @@ function Data:OnInitialize()
         if prefilters.hideUncataloguedRecipes == nil then
             prefilters.hideUncataloguedRecipes = true
         end
-        if prefilters.showOnlyProfitableRecipes == nil then
-            prefilters.showOnlyProfitableRecipes = false
-        end
+        -- The "profitable crafts only" filter is gone (2026-12-26): the
+        -- profit sort says the same without hiding anything. A saved "on"
+        -- would be a setting nothing reads, so it goes with it.
+        prefilters.showOnlyProfitableRecipes = nil
     end
     self._onlineCache = {}
     self._guildMetaCache = {}
@@ -1340,9 +1336,7 @@ function Data:InvalidateRecipeCaches(scope)
             self.db.global.recipeDetailCacheOrder = nil
         end
         local profile = Addon.db and Addon.db.profile
-        local prefilters = profile and profile.recipePrefilters
-        if (prefilters and prefilters.showOnlyProfitableRecipes == true)
-            or (profile and profile.sortMode == "profit") then
+        if profile and profile.sortMode == "profit" then
             self._recipeListCacheGeneration = (self._recipeListCacheGeneration or 0) + 1
             self._recipeListCache = nil
             self._recipeListCacheOrder = nil

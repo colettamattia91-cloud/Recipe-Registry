@@ -330,6 +330,67 @@ t("un tentativo fallito non chiude", C.session ~= nil, true)
 C:OnSpellSucceeded("UNIT_SPELLCAST_SUCCEEDED", "player", "guid", 20015)
 t("lanciato sull'oggetto: contato", Store:Remaining(enchant, -20015), 0)
 
+print("\n== a serie finita il mestiere si richiude, se l'ha aperto il gemello ==")
+C, game = freshCrafting()
+local capi = C:GetApi()
+game.now, game.timers, game.closed = 100, {}, 0
+capi.Now = function() return game.now end
+capi.After = function(_, fn) game.timers[#game.timers + 1] = fn end
+capi.CloseProfession = function() game.closed = game.closed + 1 end
+local function runTimers()
+  local due = game.timers
+  game.timers = {}
+  for _, fn in ipairs(due) do fn() end
+end
+local function craftOnce() C:OnSpellSucceeded("UNIT_SPELLCAST_SUCCEEDED", "player", "guid", 19800) end
+game.known[15997] = { "Engineering" }
+game.learned[19800], game.craftable[19800] = true, 10
+entries[1] = { recipeKey = 15997, qty = 2 }
+game.open = "Engineering"
+C:OnTradeSkillShow()
+C:CraftNext("list"); craftOnce(); craftOnce(); runTimers()
+t("aperto a mano: resta aperto", game.closed, 0)
+t("e niente da aspettare", #game.timers, 0)
+C:OnTradeSkillClosed()
+entries[1] = { recipeKey = 15997, qty = 2 }
+C:NoteOpening("Engineering")
+C:OnTradeSkillShow()
+t("aperto dal gemello: segnato", C.openedHere, "Engineering")
+C:CraftNext("list"); craftOnce()
+t("a meta' serie niente", #game.timers, 0)
+craftOnce()
+t("finita: si aspetta un attimo", game.closed, 0)
+runTimers()
+t("e poi si chiude", game.closed, 1)
+t("una volta sola", C.openedHere, nil)
+entries[1] = { recipeKey = 15997, qty = 1 }
+entries[2] = { recipeKey = 15997, qty = 3, crafter = "Tizio Rossi" }
+C:NoteOpening("Engineering")
+C:OnTradeSkillShow()
+C:CraftNext(entries[1]); craftOnce(); runTimers()
+t("un'altra riga pronta nello stesso mestiere: resta aperto", game.closed, 1)
+t("e resta segnato", C.openedHere, "Engineering")
+C:CraftNext("list")
+C:OnSpellStopped("UNIT_SPELLCAST_INTERRUPTED", "player", "guid", 19800)
+runTimers()
+t("interrotta: resta aperto", game.closed, 1)
+game.casting = true
+C:CloseIfDone()
+t("mentre si lancia qualcosa no", game.closed, 1)
+game.casting = false
+game.open = "Alchemy"
+C:OnTradeSkillShow()
+t("un altro mestiere aperto a mano: il segno se ne va", C.openedHere, nil)
+C:NoteOpening("Engineering")
+game.now = game.now + 30
+game.open = "Engineering"
+C:OnTradeSkillShow()
+t("un clic di mezzo minuto fa non vale", C.openedHere, nil)
+C:NoteOpening("Engineering")
+C:OnTradeSkillShow()
+C:OnTradeSkillClosed()
+t("chiuso a mano: il segno se ne va", C.openedHere, nil)
+
 print("\n== cosa si consegna ==")
 C, game = freshCrafting()
 local deliver = receive("dv01", { { recipeKey = 13446, qty = 3 }, { recipeKey = 15997, qty = 2 } })
@@ -347,6 +408,18 @@ t("in coda", Store:JobsFor(deliver.key)[1].items[15997], 10)
 local noItem = receive("dv02", { { recipeKey = -20015, qty = 1 } })
 ok, why = C:Deliver(noItem.key)
 t("un incantamento non ha oggetto", why, "no-item")
+
+print("\n== un reagente fatto per l'ordine si crafta e non si consegna ==")
+C, game = freshCrafting()
+local withPart = receive("pt01", { { recipeKey = 15997, qty = 2, part = true }, { recipeKey = 13446, qty = 3 } })
+t("la riga del reagente arriva segnata", withPart and withPart.lines[1].part, true)
+t("l'altra no", withPart and withPart.lines[2].part, nil)
+local partItems = C:DeliveryItems(withPart)
+t("si consegnano le pozioni", partItems and partItems[13446], 3)
+t("non il reagente", partItems and partItems[15997], nil)
+local partTargets = C:Targets(withPart.key)
+t("il reagente si crafta per primo", partTargets[1] and partTargets[1].recipeKey, 15997)
+t("poi le pozioni", partTargets[2] and partTargets[2].recipeKey, 13446)
 
 print(fails == 0 and "\nTUTTO OK" or ("\nFALLITI: " .. fails))
 os.exit(fails == 0 and 0 or 1)

@@ -1281,9 +1281,9 @@ local function allowUncataloguedWhenUnknown(profName, filterContext)
 end
 
 -- Il profitto di ogni riga per il sort "profit", calcolato una volta prima del
--- sort: dentro il confronto lo si chiederebbe n log n volte. Lo stesso conto
--- del filtro "solo ricette in guadagno" (Market:EstimateRecipeProfit): con un
--- reagente senza prezzo e' un tetto, senza nessun prezzo non c'e'.
+-- sort: dentro il confronto lo si chiederebbe n log n volte. Il conto e'
+-- Market:EstimateRecipeProfit: con un reagente senza prezzo e' un tetto, senza
+-- nessun prezzo non c'e'.
 function Data:PrepareRecipeRowsForSort(rows, sortMode)
     if sortMode ~= "profit" then return end
     local market = Addon.Market

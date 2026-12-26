@@ -55,9 +55,6 @@ local function getProfilePrefilters()
     if filters.hideUncataloguedRecipes == nil then
         filters.hideUncataloguedRecipes = true
     end
-    if filters.showOnlyProfitableRecipes == nil then
-        filters.showOnlyProfitableRecipes = false
-    end
     return filters
 end
 
@@ -88,76 +85,14 @@ function RecipeUiFilters:IsSupportedProfession(professionKey)
     return false
 end
 
--- The profit filter is a setting, not options-panel state. The collection
--- strip and the recipe header drive the same switch the options panel does, so
--- both the reading and the writing live here, next to the code that consumes
--- them: one setter, one invalidation path, rather than one of each per surface.
-function RecipeUiFilters:IsProfitableOnly()
-    return getProfilePrefilters().showOnlyProfitableRecipes == true
-end
-
-function RecipeUiFilters:SetProfitableOnly(enabled)
-    getProfilePrefilters().showOnlyProfitableRecipes = enabled == true
-    self:InvalidateProfessionProjection(nil, "filters:profitable-only")
-end
-
--- Profit gate for the "only profitable recipes" toggle. Deliberately the
--- last thing RecipePasses does, and only when the toggle is on: it is the
--- one predicate that costs price lookups, so the default path never pays
--- for it.
---
--- Only a craft that prices out at a loss is dropped. One that cannot be
--- priced at all stays visible and is marked in the list instead: reagents
--- with no auctions (vials, thread, spices) are common enough that hiding
--- the unpriceable would quietly empty whole professions -- every flask
--- needs a vial -- and the filter would be hiding recipes out of ignorance
--- rather than out of a verdict.
--- Four answers, not three. A craft whose best case already loses money is
--- unprofitable whatever the missing reagent costs, so a partial estimate is
--- still grounds to hide it; a partial estimate in the black is not, because
--- the missing reagent could take it back under.
-local function profitVerdict(recipeKey, info)
-    local market = Addon.Market
-    if not (market and market.EstimateRecipeProfit) then
-        return "unpriceable"
-    end
-    local profit, quality = market:EstimateRecipeProfit(recipeKey, info)
-    if type(profit) ~= "number" then
-        return "unpriceable"
-    end
-    if profit <= 0 then
-        return "unprofitable"
-    end
-    return quality == "partial" and "partial" or "profitable"
-end
-
+-- Whether a recipe shows in the list, and why. There was a profit gate after
+-- EvaluateVisibility, for the "profitable crafts only" filter; it went with
+-- the filter on 2026-12-26, when the profit sort made it redundant.
 function RecipeUiFilters:RecipePasses(recipeKey, recipeInfo, filterContext)
-    local passes, reason = self:EvaluateVisibility(recipeKey, recipeInfo, filterContext)
-    if passes ~= true then
-        return passes, reason
-    end
-    if getProfilePrefilters().showOnlyProfitableRecipes ~= true then
-        return true, reason
-    end
-    local metadata = getMetadata()
-    local info = recipeInfo or (metadata and metadata:GetRecipeInfo(recipeKey)) or nil
-    local verdict = profitVerdict(recipeKey, info)
-    if verdict == "unprofitable" then
-        Addon:Trace("filters", "recipe hidden by profit filter", recipeKey)
-        return false, "hidden-not-profitable"
-    end
-    if verdict == "partial" then
-        return true, "visible-partial-price"
-    end
-    if verdict == "unpriceable" then
-        return true, "visible-unpriced"
-    end
-    return true, reason
+    return self:EvaluateVisibility(recipeKey, recipeInfo, filterContext)
 end
 
--- Everything except the profit gate: ownership, BoP/outputless
--- and the uncatalogued cleanup. Split out so the expensive gate can run
--- once, last, on the survivors.
+-- Ownership, BoP/outputless and the uncatalogued cleanup.
 function RecipeUiFilters:EvaluateVisibility(recipeKey, recipeInfo, filterContext)
     local metadata = getMetadata()
     if not metadata then
@@ -289,10 +224,6 @@ function RecipeUiFilters:BuildFilterCacheKey(ctx)
         "flavor=" .. tostring(metadata.flavor or ""),
         "remoteBop=" .. boolToken(filters.showRemoteBopOutputRecipes == true),
         "hideUncat=" .. boolToken(filters.hideUncataloguedRecipes ~= false),
-        -- Price data itself is not in the key: Market:InvalidatePriceCache
-        -- drops the recipe list caches wholesale when the auction house
-        -- closes, which is the only moment the underlying prices move.
-        "profitOnly=" .. boolToken(filters.showOnlyProfitableRecipes == true),
         "ownership=" .. tostring(data._recipeOwnershipIndexGeneration or 0),
     }
 

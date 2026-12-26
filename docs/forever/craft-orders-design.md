@@ -693,7 +693,13 @@ Durante l'invio la riga mostra "3 di 4" e, se la coda si ferma, il motivo.
 ```
 
 - **"Craft"** (era "Apri ricetta"): lancia il prossimo craft dell'ordine, come
-  "Craft next" (§0, fase 3).
+  "Craft next" (§0, fase 3). Il mestiere aperto dal bottone si richiude da
+  solo a serie finita (26/12), ma solo se:
+  - la serie non è stata interrotta;
+  - in quel mestiere non resta altro di pronto;
+  - è passato un secondo dall'ultimo pezzo, perché le borse si aggiornino.
+
+  Una finestra aperta a mano resta aperta.
 - **Conteggio:** sale con `UNIT_SPELLCAST_SUCCEEDED` dello spell della ricetta
   (l'evento del pezzo fatto non dice la ricetta).
 - **"Consegna":** mette in coda una busta con la quantità ordinata, cioè le
@@ -890,13 +896,24 @@ Ogni fase si rilascia da sola, a tre giorni dalla precedente.
    - Invio sceglie il primo della lista;
    - in fondo, fissi, "Nobody yet" e, per una riga di un compagno,
      "Details...".
-7. I materiali che spettano all'artigiano. **Separati** (26/12): quelli che
-   deve procurarsi per gli ordini ricevuti, cioè i `crafterSupplies` e quel che
-   non è arrivato, restano fuori dai conti dei craft personali e delle
-   richieste di My list, anche nel calcolo. Resta da decidere dove mostrarli e
-   come cercarli all'asta; oggi For others non ha né la tabella né la
-   ricerca, e l'artigiano lo scopre solo da "Consegna" ("Not in your bags
-   yet"), a craft finiti.
+7. I materiali che spettano all'artigiano. **Separati, nella scheda For
+   others. Fatto il 26/12.** Prima l'artigiano lo scopriva solo da Deliver
+   ("Not in your bags yet"), a craft finiti. Ora For others ha, sotto gli
+   ordini, la tabella "Materials you provide":
+   - ci sono i `crafterSupplies` degli ordini ricevuti ancora da craftare,
+     vincolati compresi, per i craft che mancano
+     (`ShoppingList:GetCrafterMaterials`);
+   - quello che manda il committente non c'è: arriva per posta, e lo stato
+     dell'ordine dice quante buste sono arrivate;
+   - le colonne sono quelle di My list: Need, Bags, Bank, To get, Cost
+     ("bound", "vendor" e il prezzo). La riga è verde quando in borsa ce n'è
+     abbastanza; il tooltip dice per quali ordini e per chi;
+   - il conto è separato da My list anche nei numeri: le righe della lista
+     non entrano, e la borsa la contano per intero tutte e due le schede.
+
+   L'utente si aspetta che siano soprattutto vincolati o da venditore, più
+   che da asta. Il clic sulla riga cerca all'asta come in My list; una
+   ricerca di tutti insieme non c'è, per ora.
 8. "Chi mette i materiali" si trovava male. **Fatto il 26/12.** L'utente non
    l'aveva più trovato: stava solo in "Details...", in fondo al menu
    dell'artigiano, e solo quando l'artigiano della riga era un compagno. Ora
@@ -909,3 +926,64 @@ Ogni fase si rilascia da sola, a tre giorni dalla precedente.
    - un vincolato dice "crafter" e non si cambia.
 
    Details resta, per la consegna e per chi riceve il risultato.
+9. I reagenti craftabili (F13). **Proposta del 26/12, da confermare.**
+   Esempio dell'utente: una ricetta vuole X Bolt of Runecloth, e il sarto a
+   cui la chiedo sa fare anche i bolt. Forse conviene mandargli la Runecloth
+   e fargli fare anche quelli. Proposta:
+   - **Stesso artigiano: risoluzione automatica proposta.** Se l'artigiano
+     della riga sa fare il reagente, in qualunque suo mestiere, la tabella
+     per ricetta lo dice e confronta i prezzi: il reagente fatto contro i
+     suoi materiali. Un clic sceglie di mandare i materiali di base. L'ordine
+     prende la ricetta del reagente come riga in più, e il Craft dell'artigiano
+     fa prima quella. Si scende anche di più livelli, finché resta lo stesso
+     artigiano.
+   - **Un altro artigiano: niente catena automatica.** L'oggetto fatto da B
+     deve arrivare ad A prima del suo craft, e la posta non lega le due buste.
+     La tabella dice chi in gilda lo sa fare, e un clic lo aggiunge alla lista
+     come riga a parte, con il suo artigiano. Il risultato arriva a me e
+     parte con l'ordine principale, contato dai materiali come oggi.
+
+   **Approvata dall'utente il 26/12**, con due punti fermi:
+   - è **facoltativa**: la scelta è del committente, reagente per reagente.
+     Senza un suo clic l'ordine resta com'è;
+   - resta da decidere come si porta il reagente: **ordine a parte** o
+     **sotto-ordine** dell'ordine principale, all'invio e alla ricezione.
+
+   **Deciso il 26/12:**
+   - **solo lo stesso artigiano.** L'altro artigiano è escluso del tutto,
+     anche la scorciatoia della riga a parte: chi vuole il reagente da un
+     altro lo ordina a mano, come ogni altra ricetta;
+   - **una riga in più nello stesso ordine**: una busta sola, e il Craft
+     dell'artigiano fa prima il reagente;
+   - **il conto si converte**: il reagente sparisce dai materiali e al suo
+     posto entrano quelli della sua ricetta. Esempio: 8 Bolt of Runecloth per
+     craft, N craft chiesti: servono 8N bolt; con la ricetta del bolt (4
+     Runecloth per 1 bolt) sono ceil(8N / resa) craft del bolt, cioè M
+     Runecloth da mandare. Gli 8N bolt non contano più né nella spesa né
+     nella busta, e l'ordine porta la riga del bolt con quei craft;
+   - la conversione vale per tutta la quantità. Chi ha già dei bolt in borsa
+     non la accende e li manda come oggi.
+
+   **Fatto il 26/12, da provare in gioco:**
+   - nella colonna By, un reagente che l'artigiano della riga sa fare ha la
+     freccetta e apre un menu con tre scelte: "I send it", "<artigiano>
+     provides it", "<artigiano> crafts it from <materiali>". La terza dice
+     quanto si risparmia, o quanto costa in più, fra il reagente pronto e i
+     suoi materiali;
+   - un livello solo: i materiali di base di un reagente convertito hanno
+     le due scelte di sempre;
+   - il reagente convertito resta nel gruppo in grigio, come quelli che
+     mette l'artigiano, con "crafted xN"; i materiali di base stanno fra
+     quelli da mandare, per la quantità intera (`reagent.total` nel planner);
+   - la scelta si salva sulla riga (`entry.convert`) e si perde se cambia
+     l'artigiano;
+   - l'ordine porta la riga del reagente segnata `part`, prima delle altre.
+     Nel marcatore è il campo `p=`, con le posizioni delle righe;
+   - l'artigiano la crafta per prima e non la consegna
+     (`Crafting:DeliveryItems`);
+   - un ordine annullato torna in lista con la scelta, non con una riga in
+     più.
+
+10. CHANGELOG, README e screenshot della pagina dell'addon. **Alla fine**,
+    quando si è pronti a rilasciare (26/12): vanno riscritti tutti e tre,
+    perché descrivano il comportamento finale.

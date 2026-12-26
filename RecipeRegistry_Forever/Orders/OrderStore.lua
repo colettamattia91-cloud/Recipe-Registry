@@ -217,8 +217,9 @@ end
 
 -- ---------------------------------------------------------------- un ordine nuovo
 
--- spec: { crafter, lines = { { recipeKey, qty } }, materials = { [id] = n },
+-- spec: { crafter, lines = { { recipeKey, qty, part } }, materials = { [id] = n },
 --         crafterSupplies = { [id] = true } }
+-- part: un reagente che l'artigiano fa per le altre righe; non si consegna.
 --
 -- materials sono gli oggetti che mando io; quelli che mette l'artigiano stanno in
 -- crafterSupplies e nel marcatore, non in busta. L'ordine parte in un giro solo:
@@ -234,7 +235,7 @@ function OrderStore:CreateOutgoing(spec, random)
     for _, line in ipairs(spec.lines or {}) do
         local key, qty = tonumber(line.recipeKey), positiveInteger(line.qty)
         if key and key ~= 0 and key == floor(key) and qty > 0 then
-            lines[#lines + 1] = { recipeKey = key, qty = qty }
+            lines[#lines + 1] = { recipeKey = key, qty = qty, part = line.part == true or nil }
         end
     end
     if #lines == 0 then return nil, "no-lines" end
@@ -497,7 +498,9 @@ function OrderStore:RecordMail(mail)
         local isNew = order == nil
         if isNew then
             local lines = {}
-            for i, line in ipairs(marker.lines or {}) do lines[i] = { recipeKey = line.recipeKey, qty = line.qty } end
+            for i, line in ipairs(marker.lines or {}) do
+                lines[i] = { recipeKey = line.recipeKey, qty = line.qty, part = line.part }
+            end
             order = {
                 key = key, id = marker.orderId, side = States.IN,
                 requester = mail.sender, crafter = playerKey(),

@@ -15,8 +15,14 @@ local Addon = _G.RecipeRegistry
 -- da solo quando il mestiere aperto dal primo clic e' pronto: il secondo clic
 -- serve, come in TSM, e cade sullo stesso bottone diventato "Craft N".
 -- E la finestra di Blizzard resta aperta finche' i craft non finiscono:
--- chiuderla ferma la serie dopo il primo pezzo (provato lo stesso giorno),
--- quindi l'addon non la chiude mai da se'.
+-- chiuderla ferma la serie dopo il primo pezzo (provato lo stesso giorno).
+--
+-- Dal 26/12 la richiude l'addon, ma solo quando l'ha aperta lui (il clic sul
+-- gemello) e la serie lanciata dal bottone e' finita da sola, non interrotta,
+-- e in quel mestiere non c'e' altro di pronto. Una finestra aperta a mano la
+-- chiude chi l'ha aperta. Si aspetta un secondo dopo l'ultimo pezzo: il tempo
+-- che le borse si aggiornino, perche' il pezzo appena fatto puo' essere il
+-- materiale della riga dopo.
 --
 -- Conta anche i craft fatti, da UNIT_SPELLCAST_SUCCEEDED: l'evento del pezzo
 -- fatto (TRADE_SKILL_ITEM_CRAFTED_RESULT) non dice la ricetta. Un craft lanciato
@@ -39,6 +45,11 @@ Crafting.OPEN = "open"              -- prima va aperto un mestiere
 Crafting.MATERIALS = "materials"    -- il mestiere e' aperto, mancano i materiali
 Crafting.NOTHING = "nothing"        -- niente che questo personaggio sappia fare
 Crafting.EMPTY = "empty"            -- niente da fare
+
+-- Quanto aspettare dopo l'ultimo pezzo prima di chiudere, e per quanto un clic
+-- sul gemello vale come "l'ha aperto l'addon".
+local CLOSE_DELAY = 1
+local OPENING_SECONDS = 10
 
 local function store() return Addon.OrderStore end
 local function shopping() return Addon.ShoppingList end
@@ -128,6 +139,18 @@ local function defaultApi()
         local item = _G.C_Item
         if item and item.GetItemCount then return tonumber(pcallValue(item.GetItemCount, itemID, false)) or 0 end
         return tonumber(_G.GetItemCount and _G.GetItemCount(itemID, false)) or 0
+    end
+    -- Chiude il mestiere come fa TSM su Forever (TradeSkill.CloseUI).
+    function api.CloseProfession()
+        local ct = CT()
+        if ct and ct.CloseTradeSkill then pcall(ct.CloseTradeSkill) end
+    end
+    function api.Now()
+        return _G.GetTime and _G.GetTime() or 0
+    end
+    function api.After(seconds, fn)
+        local timer = _G.C_Timer
+        if timer and timer.After then timer.After(seconds, fn) end
     end
     return api
 end
@@ -278,6 +301,24 @@ local function stillListed(entry)
     return false
 end
 
+-- Un craft della serie lanciata da qui, a chi l'ha chiesto. false se non c'e'
+-- piu' (l'ordine e' a posto, la riga e' stata tolta): allora va come uno
+-- lanciato da altrove.
+function Crafting:CountSessionCraft(target)
+    if target.kind == "order" then
+        if store():Remaining(store():GetOrder(target.orderKey), target.recipeKey) > 0 then
+            store():RecordCraft(target.orderKey, target.recipeKey, 1)
+            self:Changed("crafted")
+            return true
+        end
+    elseif target.kind == "list" and stillListed(target.entry) then
+        shopping():SetQuantity(target.entry, target.entry.qty - 1)
+        self:Changed("crafted")
+        return true
+    end
+    return false
+end
+
 -- Un craft finito: a chi va.
 function Crafting:OnCrafted(spellID)
     spellID = tonumber(spellID)
@@ -286,18 +327,9 @@ function Crafting:OnCrafted(spellID)
     if session and session.spellID == spellID then
         session.left = session.left - 1
         if session.left <= 0 then self.session = nil end
-        local target = session.target
-        if target.kind == "order" then
-            if store():Remaining(store():GetOrder(target.orderKey), target.recipeKey) > 0 then
-                store():RecordCraft(target.orderKey, target.recipeKey, 1)
-                self:Changed("crafted")
-                return
-            end
-        elseif target.kind == "list" and stillListed(target.entry) then
-            shopping():SetQuantity(target.entry, target.entry.qty - 1)
-            self:Changed("crafted")
-            return
-        end
+        local counted = self:CountSessionCraft(session.target)
+        if session.left <= 0 then self:ScheduleClose(session) end
+        if counted then return end
     end
     -- Lanciato da altrove, o oltre quanto chiesto: all'ordine che aspetta da
     -- piu' tempo. Questo evento scatta per ogni spell del giocatore, anche in
@@ -333,6 +365,57 @@ function Crafting:OnOrdersChanged()
     self:Changed("orders")
 end
 
+-- ---------------------------------------------------------------- la finestra
+
+-- Il clic sul gemello che apre profession (UI/CraftButton.lua).
+function Crafting:NoteOpening(profession)
+    local api = self:GetApi()
+    self.opening = { profession = profession, at = api.Now and api.Now() or 0 }
+end
+
+-- Il mestiere si apre: e' quello appena chiesto dal gemello? Un mestiere
+-- diverso, aperto a mano, toglie il segno.
+function Crafting:OnTradeSkillShow()
+    local api = self:GetApi()
+    local opening = self.opening
+    self.opening = nil
+    local now = api.Now and api.Now() or 0
+    if opening and now - opening.at <= OPENING_SECONDS then
+        self.openedHere = opening.profession
+    else
+        local open = api.OpenProfession()
+        if open and open ~= self.openedHere then self.openedHere = nil end
+    end
+    self:Changed("trade-skill")
+end
+
+-- Finita una serie, fra un attimo si guarda se chiudere. Un incantamento no:
+-- si lancia dalla finestra, sull'oggetto scelto li'.
+function Crafting:ScheduleClose(session)
+    if not self.openedHere then return end
+    local target = session and session.target
+    if target and target.info and target.info.directEnchant then return end
+    local api = self:GetApi()
+    if api.After then api.After(CLOSE_DELAY, function() self:CloseIfDone() end) end
+end
+
+-- Chiude il mestiere se l'ha aperto l'addon, nessuna serie e' in corso e non
+-- c'e' altro di pronto in quel mestiere. true se l'ha chiuso.
+function Crafting:CloseIfDone()
+    local api = self:GetApi()
+    local here = self.openedHere
+    if not here or self.session then return false end
+    if api.OpenProfession() ~= here then
+        self.openedHere = nil
+        return false
+    end
+    if api.InCombat() or api.IsCasting() then return false end
+    if self:Plan(nil).state == Crafting.READY then return false end
+    self.openedHere = nil
+    if api.CloseProfession then api.CloseProfession() end
+    return true
+end
+
 function Crafting:EndSession(spellID)
     if self.session and (spellID == nil or self.session.spellID == tonumber(spellID)) then
         self.session = nil
@@ -344,15 +427,19 @@ end
 
 -- Cosa spedire per un ordine ricevuto: l'oggetto di ogni ricetta, per i craft
 -- ordinati e quanti pezzi ne fa uno (il minimo, se varia). nil e la ricetta se
--- una non produce un oggetto: quella si consegna con uno scambio.
+-- una non produce un oggetto: quella si consegna con uno scambio. Le righe
+-- "part" no: sono reagenti fatti per le altre righe, e sono gia' dentro i
+-- loro oggetti.
 function Crafting:DeliveryItems(order)
     local items = {}
     for _, line in ipairs(order.lines) do
-        local info = self:GetApi().RecipeInfo(line.recipeKey, nil)
-        local itemID = info and tonumber(info.createdItemID)
-        if not itemID or itemID <= 0 then return nil, line.recipeKey end
-        local each = math.max(1, tonumber(info.numCreated) or 1)
-        items[itemID] = (items[itemID] or 0) + line.qty * each
+        if not line.part then
+            local info = self:GetApi().RecipeInfo(line.recipeKey, nil)
+            local itemID = info and tonumber(info.createdItemID)
+            if not itemID or itemID <= 0 then return nil, line.recipeKey end
+            local each = math.max(1, tonumber(info.numCreated) or 1)
+            items[itemID] = (items[itemID] or 0) + line.qty * each
+        end
     end
     return items
 end
@@ -381,7 +468,8 @@ function Crafting:OnEnable()
     for _, event in ipairs({ "UNIT_SPELLCAST_INTERRUPTED", "UNIT_SPELLCAST_FAILED", "UNIT_SPELLCAST_FAILED_QUIET" }) do
         pcall(self.RegisterEvent, self, event, "OnSpellStopped")
     end
-    for _, event in ipairs({ "TRADE_SKILL_SHOW", "TRADE_SKILL_LIST_UPDATE", "BAG_UPDATE_DELAYED" }) do
+    pcall(self.RegisterEvent, self, "TRADE_SKILL_SHOW", "OnTradeSkillShow")
+    for _, event in ipairs({ "TRADE_SKILL_LIST_UPDATE", "BAG_UPDATE_DELAYED" }) do
         pcall(self.RegisterEvent, self, event, "OnTradeSkillChanged")
     end
     pcall(self.RegisterEvent, self, "TRADE_SKILL_CLOSE", "OnTradeSkillClosed")
@@ -410,6 +498,7 @@ function Crafting:OnTradeSkillChanged()
 end
 
 function Crafting:OnTradeSkillClosed()
+    self.openedHere = nil
     self:EndSession(nil)
     self:Changed("trade-skill")
 end

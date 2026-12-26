@@ -281,5 +281,16 @@ Addon.ShoppingList = nil
 created = Store:QueueFromList()
 t("senza lista: niente, senza errori", #created, 0)
 
+print("\n== le righe dei reagenti che fa l'artigiano ==")
+local withParts = Codec.Encode({ orderId = "pp01", kind = "req",
+  lines = { { recipeKey = 14048, qty = 24, part = true }, { recipeKey = 14048, qty = 10 }, { recipeKey = 13858, qty = 3 } } })
+t("si scrivono per posizione", withParts and withParts:match("p=([^;]*)"), "1")
+local partsBack = Codec.Decode(withParts or "")
+t("si rileggono", partsBack and partsBack.lines[1].part, true)
+t("la stessa ricetta ordinata per se' resta senza segno", partsBack and partsBack.lines[2].part, nil)
+t("e la terza pure", partsBack and partsBack.lines[3].part, nil)
+local noParts = Codec.Encode({ orderId = "pp02", kind = "req", lines = { { recipeKey = 13858, qty = 3 } } })
+t("senza reagenti, niente campo", noParts and noParts:find("p=", 1, true), nil)
+
 print(fails == 0 and "\nTUTTO OK" or ("\nFALLITI: " .. fails))
 os.exit(fails == 0 and 0 or 1)
