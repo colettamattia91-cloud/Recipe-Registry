@@ -26,6 +26,7 @@ local function freshAddon()
   dofile("Orders/OrderStates.lua")
   dofile("Orders/MailPlan.lua")
   dofile("Orders/OrderStore.lua")
+  dofile("Orders/ShoppingPlanner.lua")
   return _G.RecipeRegistry
 end
 
@@ -181,15 +182,9 @@ Store:MarkSent(jobs[1], 1)
 t("dopo la prima: ancora in coda", order.status, "queued")
 t("e non si annulla piu'", select(2, Store:CanCancel(order)), "items-sent")
 t("prossima busta", (Store:NextEnvelope(jobs[1])), 2)
-local taken = {}
-Addon.ShoppingList = { TakeOrdered = function(_, lines) taken[#taken + 1] = lines end }
 Store:MarkSent(jobs[1], 2)
 t("tutto partito", order.status, "sent")
-t("la lista della spesa scende", #taken, 1)
-t("dei craft ordinati", taken[1] and taken[1][1].recipeKey .. "x" .. taken[1][1].qty, "13510x2")
-t("e l'ordine lo ricorda", order.listSettled, true)
 Store:AdvanceAfterSending(order)
-t("una volta sola", #taken, 1)
 t("niente piu' in coda", #Store:PendingJobs(), 0)
 t("la storia lo dice", order.history[#order.history].what, "Everything sent to Tizio Rossi")
 
@@ -198,9 +193,12 @@ local bare = Store:CreateOutgoing({ crafter = "Sempronio", lines = { { recipeKey
 jobs = Store:JobsFor(bare.key)
 t("nessun materiale: una richiesta", jobs[1].kind, "req")
 t("una sola", #jobs, 1)
+local returned = {}
+Addon.ShoppingList = { ReturnOrder = function(_, o) returned[#returned + 1] = o end }
 t("annullato", Store:Cancel(bare.key), true)
 t("stato", bare.status, "cancelled")
-t("annullato prima di partire: la lista non scende", #taken, 1)
+t("le sue righe tornano in lista", returned[1] and returned[1].key, bare.key)
+Addon.ShoppingList = nil
 t("il suo lavoro esce dalla coda", #Store:JobsFor(bare.key), 0)
 t("a me stesso no", select(2, Store:CreateOutgoing({ crafter = "Caio Bianchi", lines = { { recipeKey = 1, qty = 1 } } })), "self")
 t("senza ricette no", select(2, Store:CreateOutgoing({ crafter = "Tizio Rossi", lines = {} })), "no-lines")
@@ -218,13 +216,70 @@ t("un id rovinato se ne va", Store:GetOrder("out:zzzz"), nil)
 t("uno stato sconosciuto se ne va", Store:GetOrder("out:yyyy"), nil)
 t("un lavoro senza ordine se ne va", #Store:JobsFor("out:nessuno"), 0)
 t("gli ordini buoni restano", Store:GetOrder(order.key) ~= nil, true)
-t("e ricordano di aver gia' scalato la lista", Store:GetOrder(order.key).listSettled, true)
 t("la lista della spesa non si tocca", db.list, nil)
 Store:Close(order.key)
 Store:PruneOutbox()
 t("chiuso: i suoi lavori partiti escono dalla coda", #Store:JobsFor(order.key), 0)
 t("aperti in uscita: nessuno", #Store:List("out", true), 0)
 t("tutti in uscita: il chiuso e l'annullato", #Store:List("out"), 2)
+
+print("\n== dalla lista agli ordini ==")
+Addon = freshAddon()
+Store = Addon.OrderStore
+Store:OnInitialize()
+-- Una lista finta: le righe pronte come le da' ShoppingList:ReadyOrderRows, e
+-- quelle che diventano ordini escono.
+local function fakeList(rows)
+  local list = { rows = rows, taken = {} }
+  function list:ReadyOrderRows() return self.rows end
+  function list:TakeRows(entries)
+    for _, entry in ipairs(entries) do self.taken[#self.taken + 1] = entry end
+  end
+  return list
+end
+local function row(crafter, recipeKey, qty, send, extra)
+  local r = { entry = { recipeKey = recipeKey, crafter = crafter }, crafter = crafter, recipeKey = recipeKey,
+    qty = qty, send = send or {}, supplies = {}, mode = "mail" }
+  for k, v in pairs(extra or {}) do r[k] = v end
+  return r
+end
+Addon.ShoppingList = fakeList({
+  row("Tizio Rossi", 13510, 2, { [8846] = 60 }),
+  row("Sempronio", 13444, 5, { [13463] = 15 }),
+  row("Tizio Rossi", 13444, 1, { [13463] = 3 }),
+  row("Tizio Rossi", 13510, 1, { [8846] = 30 }),
+})
+local created, failed = Store:QueueFromList()
+t("due artigiani, due ordini", #created, 2)
+t("niente fallito", #failed, 0)
+t("il primo e' di Tizio", created[1] and created[1].crafter, "Tizio Rossi")
+t("con due ricette", created[1] and #created[1].lines, 2)
+t("le righe della stessa ricetta si sommano", created[1] and created[1].lines[1].qty, 3)
+t("e i materiali anche", created[1] and created[1].materials[8846], 90)
+t("il secondo e' di Sempronio", created[2] and created[2].crafter, "Sempronio")
+t("le righe ordinate escono dalla lista", #Addon.ShoppingList.taken, 4)
+t("in coda due lavori", #Store:PendingJobs(), 2)
+
+Addon.ShoppingList = fakeList({ row("Tizio Rossi", 1, 1, {}, { recipient = "Tizia Verdi" }), row("Tizio Rossi", 2, 1) })
+created = Store:QueueFromList()
+t("un'altra consegna: un altro ordine", #created, 2)
+t("che lo ricorda", created[1] and created[1].recipient, "Tizia Verdi")
+
+local many = {}
+for i = 1, 10 do many[i] = row("Sempronio", 100 + i, 1) end
+Addon.ShoppingList = fakeList(many)
+created = Store:QueueFromList()
+t("dieci ricette allo stesso artigiano: due ordini", #created, 2)
+t("il primo pieno", created[1] and #created[1].lines, Store.MAX_LINES)
+
+Addon.ShoppingList = fakeList({ row("Caio Bianchi", 7, 1) })
+created, failed = Store:QueueFromList()
+t("una riga che non puo' partire resta in lista", #Addon.ShoppingList.taken, 0)
+t("e lo dice", failed[1] and failed[1].reason, "self")
+
+Addon.ShoppingList = nil
+created = Store:QueueFromList()
+t("senza lista: niente, senza errori", #created, 0)
 
 print(fails == 0 and "\nTUTTO OK" or ("\nFALLITI: " .. fails))
 os.exit(fails == 0 and 0 or 1)

@@ -1,15 +1,24 @@
 local Addon = _G.RecipeRegistry
 
--- Il bottone "Craft next" delle finestre lista e ordini. Quando il mestiere da
--- usare e' chiuso, sopra il bottone compare il suo gemello protetto, "Open
--- <mestiere>", che lancia lo spell del mestiere: su Forever e' l'unico modo di
--- aprirlo da un addon, ed e' quello che usa TSM.
+-- I bottoni di craft: "Craft next" in fondo alle finestre, e "Craft" su ogni
+-- riga da craftare. Con il mestiere aperto un clic mette in coda tutti i craft
+-- della riga che i materiali permettono (C_TradeSkillUI.CraftRecipe con il
+-- numero, come fa TSM). Con il mestiere chiuso il bottone dice "Open
+-- <mestiere>": su Forever lo apre solo un bottone protetto che lancia lo spell
+-- del mestiere, ed e' quello che usa TSM.
 --
--- Il gemello non e' figlio della finestra e non e' ancorato a lei. Un bottone
--- protetto rende protetto chi lo contiene e chi gli fa da ancora, e una finestra
--- protetta non si chiude piu' in combattimento (Esc compreso). Sta su UIParent,
--- messo alle coordinate del bottone, e si nasconde all'inizio di ogni
--- combattimento, quando ancora si puo'.
+-- Il bottone protetto e' uno solo, il gemello, e si mette sopra il bottone su
+-- cui passa il mouse. Non e' figlio della finestra e non e' ancorato a lei: un
+-- bottone protetto rende protetto chi lo contiene e chi gli fa da ancora, e una
+-- finestra protetta non si chiude piu' in combattimento (Esc compreso). Sta su
+-- UIParent, alle coordinate del bottone sotto il mouse, e sparisce quando il
+-- mouse esce o comincia un combattimento.
+--
+-- Fino al 23/12 ogni bottone aveva il suo gemello, messo in posizione quando
+-- la finestra si apriva: una finestra appena aperta non ha ancora una
+-- posizione, il gemello restava nascosto e "Open First Aid" non si cliccava.
+-- Sotto il mouse il bottone c'e' sempre, e una riga che scorre non si porta
+-- dietro un gemello fuori posto.
 local CraftButton = Addon:NewModule("CraftButton", "AceEvent-3.0", "AceTimer-3.0")
 Addon.CraftButton = CraftButton
 
@@ -42,7 +51,9 @@ function CraftButton.Describe(ok, reason, plan)
         return string.format("Crafting %d %s.", plan.count, plan.label)
     end
     if reason == C.OPEN and plan then
-        return string.format("Open %s first.", tostring(plan.profession))
+        if inCombat() then return MESSAGES.combat, Style.BAD end
+        return string.format("Open %s first: click the button again, or open it from the spellbook.",
+            tostring(plan.profession)), Style.BAD
     end
     if reason == C.MATERIALS and plan then
         return string.format("Not enough materials for %s.", plan.label), Style.BAD
@@ -50,54 +61,97 @@ function CraftButton.Describe(ok, reason, plan)
     return MESSAGES[reason] or tostring(reason), Style.BAD
 end
 
-local function place(button)
-    local secure = button.secure
+local function shorten(text, max)
+    if #text <= max then return text end
+    return text:sub(1, max - 3) .. "..."
+end
+
+-- ---------------------------------------------------------------- il gemello
+
+local function twin()
+    if CraftButton.twin then return CraftButton.twin end
+    local secure = Style.CreateButton(UIParent, "", 100, 22, "SecureActionButtonTemplate")
+    secure:Hide()
+    secure:HookScript("OnEnter", function(self)
+        local owner = CraftButton.twinOwner
+        local plan = owner and owner.plan
+        GameTooltip:SetOwner(self, "ANCHOR_TOP")
+        GameTooltip:AddLine("Open " .. tostring(plan and plan.profession or "the profession"))
+        GameTooltip:AddLine("The game crafts only with the profession open. After this click the same button crafts.",
+            0.85, 0.85, 0.85, true)
+        GameTooltip:Show()
+    end)
+    secure:HookScript("OnLeave", function()
+        GameTooltip:Hide()
+        CraftButton.HideTwin()
+    end)
+    secure:HookScript("PostClick", function()
+        CraftButton.HideTwin()
+        -- Il mestiere si apre fra un attimo: i bottoni passano a "Craft".
+        CraftButton:ScheduleTimer("UpdateAll", 0.3)
+    end)
+    CraftButton.twin = secure
+    return secure
+end
+
+function CraftButton.HideTwin()
+    local secure = CraftButton.twin
+    if not secure or inCombat() then return end
+    secure:Hide()
+    CraftButton.twinOwner = nil
+end
+
+-- Il gemello sopra il bottone, se il bottone apre un mestiere.
+function CraftButton.ShowTwin(button)
+    if inCombat() then return false end
+    local plan = button.plan
+    if not (plan and plan.state == crafting().OPEN and plan.openSpell) then return false end
     local left, bottom, width, height = button:GetRect()
     if not left then return false end
+    local secure = twin()
     local scale = button:GetEffectiveScale() / UIParent:GetEffectiveScale()
     secure:ClearAllPoints()
     secure:SetSize(width * scale, height * scale)
     secure:SetPoint("BOTTOMLEFT", UIParent, "BOTTOMLEFT", left * scale, bottom * scale)
+    secure:SetFrameStrata(button:GetFrameStrata() or "HIGH")
+    secure:SetFrameLevel((button:GetFrameLevel() or 1) + 10)
+    local keyDown = _G.GetCVarBool and _G.GetCVarBool("ActionButtonUseKeyDown")
+    secure:RegisterForClicks(keyDown and "LeftButtonDown" or "LeftButtonUp")
+    secure:SetAttribute("type", "spell")
+    secure:SetAttribute("spell", plan.openSpell)
+    secure:SetText(button:GetText() or "")
+    CraftButton.twinOwner = button
+    secure:Show()
     return true
 end
 
-function CraftButton.HideSecure(button)
-    if button.secure and not inCombat() then button.secure:Hide() end
-end
+-- ---------------------------------------------------------------- i bottoni
 
--- window: la finestra che contiene il bottone (per seguirla quando si muove o
--- si chiude). scope: "list", "orders" o la chiave di un ordine. onMessage(text,
--- color): dove scrivere l'esito di un clic.
-function CraftButton.Create(window, scope, width, onMessage)
-    local button = Style.CreateButton(window, "Craft next", width, 22)
-    button.scope, button.window, button.onMessage = scope, window, onMessage
+-- parent: dove sta il bottone. scope: cosa crafta, "list", "orders", la chiave
+-- di un ordine o una riga della lista; si puo' cambiare (button.scope) e poi
+-- chiamare Update, come fanno le righe. onMessage(text, color): dove scrivere
+-- l'esito di un clic. opts.compact: il testo corto delle righe ("Craft 4").
+function CraftButton.Create(parent, scope, width, onMessage, opts)
+    opts = opts or {}
+    local button = Style.CreateButton(parent, opts.compact and "Craft" or "Craft next", width, opts.height or 22)
+    button.scope, button.onMessage, button.compact = scope, onMessage, opts.compact == true
     button:SetScript("OnClick", function(self) CraftButton.OnClick(self) end)
-    Style.Tooltip(button, "Craft next",
-        "Starts the next craft you have the materials for, as many times as needed, without looking for the recipe "
-        .. "in the profession window. One click per recipe. When the right profession is closed, the button opens it.")
-
-    local secure = Style.CreateButton(UIParent, "", width, 22, "SecureActionButtonTemplate")
-    secure:SetFrameStrata(window:GetFrameStrata() or "HIGH")
-    secure:SetFrameLevel((window:GetFrameLevel() or 1) + 20)
-    -- La finestra sale davanti alle altre quando si apre o si clicca
-    -- (Style.KeepOnTop): il gemello, che non e' suo figlio, la segue, o
-    -- finirebbe sotto di lei e non si cliccherebbe piu'. Gira solo mentre si
-    -- vede, e in combattimento e' nascosto.
-    secure:SetScript("OnUpdate", function(self)
-        if inCombat() then return end
-        local want = (window:GetFrameLevel() or 1) + 20
-        if self:GetFrameLevel() ~= want then self:SetFrameLevel(want) end
+    if opts.compact then
+        Style.Tooltip(button, "Craft",
+            "Crafts this row as many times as needed and the materials allow, in one click. "
+            .. "When its profession is closed, the button opens it first.")
+    else
+        Style.Tooltip(button, "Craft next",
+            "Starts the next craft you have the materials for, as many times as needed, without looking for the recipe "
+            .. "in the profession window. One click per recipe. When the right profession is closed, the button opens it.")
+    end
+    button:HookScript("OnEnter", function(self)
+        CraftButton.Update(self)
+        CraftButton.ShowTwin(self)
     end)
-    local keyDown = _G.GetCVarBool and _G.GetCVarBool("ActionButtonUseKeyDown")
-    secure:RegisterForClicks(keyDown and "LeftButtonDown" or "LeftButtonUp")
-    secure:Hide()
-    button.secure = secure
-
-    window:HookScript("OnShow", function() CraftButton.Update(button) end)
-    window:HookScript("OnHide", function() CraftButton.HideSecure(button) end)
-    window:HookScript("OnDragStart", function() CraftButton.HideSecure(button) end)
-    window:HookScript("OnDragStop", function() CraftButton.Update(button) end)
-    button:HookScript("OnHide", function() CraftButton.HideSecure(button) end)
+    button:HookScript("OnHide", function(self)
+        if CraftButton.twinOwner == self then CraftButton.HideTwin() end
+    end)
     buttons[#buttons + 1] = button
     return button
 end
@@ -108,60 +162,31 @@ function CraftButton.OnClick(button)
     CraftButton.Update(button)
 end
 
-local function shorten(text, max)
-    if #text <= max then return text end
-    return text:sub(1, max - 3) .. "..."
-end
-
 function CraftButton.Update(button)
     if not button:IsVisible() then
-        CraftButton.HideSecure(button)
+        if CraftButton.twinOwner == button then CraftButton.HideTwin() end
         return
     end
     local C = crafting()
     local plan = C:Plan(button.scope)
     button.plan = plan
-    local secureText
     if plan.state == C.READY then
-        button:SetText(shorten(string.format("Craft %d %s", plan.count, plan.label), 34))
+        if button.compact then
+            button:SetText(string.format("Craft %d", plan.count))
+        else
+            button:SetText(shorten(string.format("Craft %d %s", plan.count, plan.label), 34))
+        end
         button:Enable()
     elseif plan.state == C.OPEN then
-        secureText = "Open " .. tostring(plan.profession)
-        button:SetText(plan.openSpell and secureText or (secureText .. " first"))
-        button:Disable()
+        -- Acceso: il clic vero lo prende il gemello, che compare sotto il mouse.
+        local text = "Open " .. tostring(plan.profession)
+        button:SetText(button.compact and shorten(text, 16) or text)
+        button:Enable()
     else
-        button:SetText("Craft next")
+        button:SetText(button.compact and "Craft" or "Craft next")
         button:Disable()
     end
-    if inCombat() then return end
-    local secure = button.secure
-    if secureText and plan.openSpell then
-        secure:SetAttribute("type", "spell")
-        secure:SetAttribute("spell", plan.openSpell)
-        secure:SetText(secureText)
-        if place(button) then
-            CraftButton.retries = 0
-            secure:Show()
-        else
-            -- Una finestra appena aperta non ha ancora una posizione sullo
-            -- schermo: il gemello non sa dove mettersi, e restava nascosto
-            -- sopra un bottone spento, "Open First Aid" che non si cliccava
-            -- (visto in gioco il 23/12). Si riprova fra un attimo.
-            secure:Hide()
-            CraftButton:RetryLater()
-        end
-    else
-        secure:Hide()
-    end
-end
-
-function CraftButton:RetryLater()
-    if self.retryTimer or (self.retries or 0) >= 20 then return end
-    self.retries = (self.retries or 0) + 1
-    self.retryTimer = self:ScheduleTimer(function()
-        self.retryTimer = nil
-        self:UpdateAll()
-    end, 0.05)
+    if CraftButton.twinOwner == button and plan.state ~= C.OPEN then CraftButton.HideTwin() end
 end
 
 function CraftButton:UpdateAll()
@@ -177,10 +202,9 @@ function CraftButton:OnEnable()
 end
 
 function CraftButton:OnCombatStart()
+    if CraftButton.twin then CraftButton.twin:Hide() end
+    CraftButton.twinOwner = nil
     CraftButton.combat = true
-    for _, button in ipairs(buttons) do
-        if button.secure then button.secure:Hide() end
-    end
     self:UpdateAll()
 end
 

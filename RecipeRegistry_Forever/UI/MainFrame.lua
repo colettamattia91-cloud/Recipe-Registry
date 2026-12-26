@@ -2208,23 +2208,17 @@ function UI:CreateMainFrame()
     end)
     f.cleanupButton = cleanup
 
-    local shoppingButton = createButton(titleBar, "Shopping list", 104, 22)
+    -- La lista e gli ordini sono una finestra sola, "Craft list": un bottone.
+    local shoppingButton = createButton(titleBar, "Craft list", 84, 22)
     shoppingButton:SetPoint("RIGHT", cleanup, "LEFT", -8, 0)
     shoppingButton:SetScript("OnClick", function()
         if Addon.ShoppingListFrame then Addon.ShoppingListFrame:Toggle() end
     end)
     f.shoppingButton = shoppingButton
 
-    local ordersButton = createButton(titleBar, "Orders", 64, 22)
-    ordersButton:SetPoint("RIGHT", shoppingButton, "LEFT", -8, 0)
-    ordersButton:SetScript("OnClick", function()
-        if Addon.OrdersFrame then Addon.OrdersFrame:Toggle() end
-    end)
-    f.ordersButton = ordersButton
-
     local syncDot = titleBar:CreateTexture(nil, "OVERLAY")
     syncDot:SetSize(10, 10)
-    syncDot:SetPoint("RIGHT", ordersButton, "LEFT", -10, 0)
+    syncDot:SetPoint("RIGHT", shoppingButton, "LEFT", -10, 0)
     syncDot:SetTexture("Interface\\Buttons\\WHITE8x8")
     syncDot:SetVertexColor(0.2, 0.9, 0.2, 1)
     f.syncDot = syncDot
@@ -2880,40 +2874,6 @@ function UI:CreateMainFrame()
     end)
     f.detailShareButton = detailShareButton
 
-    -- La lista della spesa (Orders/ShoppingList.lua): un clic mette in lista un
-    -- craft della ricetta aperta, Maiuscole+clic cinque, il destro apre la lista.
-    local detailListButton = createButton(right, "+ List", 56, 18)
-    detailListButton:SetPoint("TOPRIGHT", detailShareButton, "TOPLEFT", -6, 0)
-    detailListButton:RegisterForClicks("LeftButtonUp", "RightButtonUp")
-    detailListButton:SetScript("OnClick", function(self, button)
-        if button == "RightButton" then
-            if Addon.ShoppingListFrame then Addon.ShoppingListFrame:Toggle() end
-            return
-        end
-        local shopping = Addon.ShoppingList
-        local detail = UI.currentDetail
-        if not (shopping and detail and UI.selectedRecipeKey) then return end
-        shopping:Add(UI.selectedRecipeKey, IsShiftKeyDown() and 5 or 1, detail.professionName)
-        local onEnter = self:GetScript("OnEnter")
-        if onEnter and GameTooltip:IsOwned(self) then onEnter(self) end
-    end)
-    detailListButton:SetScript("OnEnter", function(self)
-        GameTooltip:SetOwner(self, "ANCHOR_CURSOR")
-        GameTooltip:AddLine("Add to the shopping list")
-        local shopping = Addon.ShoppingList
-        local inList = shopping and UI.selectedRecipeKey and shopping:CountCrafts(UI.selectedRecipeKey) or 0
-        if inList > 0 then
-            GameTooltip:AddLine(string.format("In the list: %d craft(s)", inList), 1, 0.82, 0)
-        end
-        GameTooltip:AddLine("Click: one more craft. Shift-click: five.", 0.8, 0.8, 0.8)
-        GameTooltip:AddLine("Right-click: open the list.", 0.8, 0.8, 0.8)
-        GameTooltip:Show()
-    end)
-    detailListButton:SetScript("OnLeave", function()
-        GameTooltip:Hide()
-    end)
-    f.detailListButton = detailListButton
-
     -- Il template puo' non esserci, e allora CreateFrame solleva un errore che
     -- non si ferma al menu: si porta dietro tutto il resto della costruzione
     -- del frame. Ogni altro uso di UIDropDownMenu in questo file e' gia' dietro
@@ -2930,7 +2890,7 @@ function UI:CreateMainFrame()
 
     local detailTitleButton = CreateFrame("Button", nil, right)
     detailTitleButton:SetPoint("TOPLEFT", 10, -10)
-    detailTitleButton:SetPoint("TOPRIGHT", detailListButton, "TOPLEFT", -10, 0)
+    detailTitleButton:SetPoint("TOPRIGHT", detailShareButton, "TOPLEFT", -10, 0)
     detailTitleButton:SetHeight(18)
     detailTitleButton:SetScript("OnClick", function(_, button)
         if button ~= "LeftButton" or not IsShiftKeyDown() then return end
@@ -3351,33 +3311,55 @@ function UI:EnsureDetailLine(index)
     end)
     line.actionButton:Hide()
 
-    -- "Order": lo stesso artigiano, ma per posta. Apre il dialogo dell'ordine con
-    -- questa ricetta, tanti craft quanti ne ha la lista della spesa (o uno).
+    -- "Order": lo stesso artigiano, ma per posta. Mette in lista un craft per
+    -- lui; l'ordine parte con Send alla cassetta.
+    --
+    -- Sulla riga del personaggio lo stesso bottone si chiama "+ List": un craft
+    -- da fare da se', il "selfmade". Stava nell'intestazione del dettaglio fino
+    -- al 23/12; accanto al proprio nome dice di chi e' la riga senza spiegarlo,
+    -- come Order accanto a quello di un compagno.
     line.orderButton = createButton(line, "Order", 44, 16)
     line.orderButton:SetPoint("RIGHT", line.actionButton, "LEFT", -4, 0)
     line.orderButton:SetScript("OnClick", function(self)
-        local memberKey = self:GetParent().memberKey
+        local parent = self:GetParent()
+        local memberKey = parent.memberKey
         local detail = UI.currentDetail
-        if not (memberKey and detail and UI.selectedRecipeKey and Addon.OrderDialog) then return end
-        -- La ricetta entra in lista se non c'e': e' li' che si vede cosa resta da
-        -- procurarsi, e quando l'ordine parte la lista scende da sola.
         local shopping = Addon.ShoppingList
-        local inList = shopping and shopping:CountCrafts(UI.selectedRecipeKey) or 0
-        if shopping and inList == 0 and shopping:Add(UI.selectedRecipeKey, 1, detail.professionName) then
-            inList = 1
+        if not (memberKey and detail and UI.selectedRecipeKey and shopping) then return end
+        -- Nessun dialogo: la riga di questo artigiano in lista, e la lista
+        -- aperta per vederla. Maiuscole+clic cinque craft.
+        local entry = shopping:OrderFrom(UI.selectedRecipeKey, detail.professionName, memberKey,
+            IsShiftKeyDown() and 5 or 1)
+        if not entry then return end
+        local window = Addon.ShoppingListFrame
+        if window then
+            window:Show("mine")
+            if parent.isSelf then
+                window:SetStatus(string.format("%d craft(s) for you in your list: Craft on the row starts them "
+                    .. "once you have the materials.", entry.qty))
+            else
+                window:SetStatus(string.format("%d craft(s) for %s in your list: the order leaves when you click Send at a mailbox.",
+                    entry.qty, Addon.Style.MemberName(memberKey)))
+            end
         end
-        Addon.OrderDialog:Open({
-            lines = { { recipeKey = UI.selectedRecipeKey, qty = inList > 0 and inList or 1,
-                        profession = detail.professionName } },
-            crafter = memberKey,
-        })
     end)
     line.orderButton:SetScript("OnEnter", function(self)
         GameTooltip:SetOwner(self, "ANCHOR_LEFT")
-        GameTooltip:AddLine("Order by mail")
-        GameTooltip:AddLine("Adds the recipe to your shopping list and opens the order: choose quantities and materials. "
-            .. "The request and your materials leave from the next mailbox you open, and then the list goes down by what you ordered.",
-            0.8, 0.8, 0.8, true)
+        local shopping = Addon.ShoppingList
+        local inList = shopping and UI.selectedRecipeKey and shopping:CountCrafts(UI.selectedRecipeKey) or 0
+        if self:GetParent().isSelf then
+            GameTooltip:AddLine("Add to your craft list")
+            GameTooltip:AddLine("A craft for you to make: the list counts the materials you still need "
+                .. "and finds them at the auction house.", 0.8, 0.8, 0.8, true)
+        else
+            GameTooltip:AddLine("Order by mail")
+            GameTooltip:AddLine("Adds a craft for this crafter to your craft list. When you click Send at a mailbox, "
+                .. "your rows for each crafter leave as one order, with your materials.", 0.8, 0.8, 0.8, true)
+        end
+        if inList > 0 then
+            GameTooltip:AddLine(string.format("In the list: %d craft(s)", inList), 1, 0.82, 0)
+        end
+        GameTooltip:AddLine("Click: one craft. Shift-click: five.", 0.8, 0.8, 0.8)
         GameTooltip:Show()
     end)
     line.orderButton:SetScript("OnLeave", function() GameTooltip:Hide() end)
@@ -6198,6 +6180,7 @@ function UI:RenderDetailLines(lines, lineLinks, lineMeta)
         line.tooltipLink = nil
         line.requestTarget = nil
         line.memberKey = nil
+        line.isSelf = nil
         local meta = lineMeta and lineMeta[i] or nil
         line:ClearAllPoints()
         line:SetPoint("TOPLEFT", 0, -yOffset)
@@ -6215,10 +6198,13 @@ function UI:RenderDetailLines(lines, lineLinks, lineMeta)
                 line.requestTarget = whisperTargetFromMemberKey(meta.memberKey)
             end
             line.memberKey = meta.memberKey
+            line.isSelf = meta.isSelf == true
             local showActionButton = meta.canRequest == true
-            local showOrderButton = meta.canOrder == true and Addon.OrderDialog ~= nil
+            local showOrderButton = meta.canOrder == true and Addon.ShoppingList ~= nil
             setShownIfChanged(line.actionButton, showActionButton)
             setShownIfChanged(line.orderButton, showOrderButton)
+            local orderLabel = line.isSelf and "+ List" or "Order"
+            if line.orderButton:GetText() ~= orderLabel then line.orderButton:SetText(orderLabel) end
             setShownIfChanged(line.value, false)
             -- Order sta accanto ad Ask, o al suo posto quando Ask non c'e'.
             line.orderButton:ClearAllPoints()
@@ -6301,7 +6287,6 @@ function UI:RefreshDetailPanel()
         self.frame.detailFavoriteButton.isFavorite = false
         setFavoriteButtonState(self.frame.detailFavoriteButton, false)
         setButtonEnabledIfChanged(self.frame.detailShareButton, false)
-        setButtonEnabledIfChanged(self.frame.detailListButton, false)
         if self.frame.detailTooltip then
             self.frame.detailTooltip:Hide()
         end
@@ -6377,7 +6362,6 @@ function UI:RefreshDetailPanel()
     self.frame.detailFavoriteButton.isFavorite = isFavorite
     setFavoriteButtonState(self.frame.detailFavoriteButton, isFavorite)
     setButtonEnabledIfChanged(self.frame.detailShareButton, true)
-    setButtonEnabledIfChanged(self.frame.detailListButton, true)
 
     local subtitleParts = {}
     if detail.professionName then subtitleParts[#subtitleParts + 1] = detail.professionName end
@@ -6428,6 +6412,10 @@ function UI:RefreshDetailPanel()
                 -- canRequest stays false only for BoP and self-only
                 -- recipes that remote crafters cannot deliver.
                 lineMeta[#lines] = requestMeta
+            elseif selfKey and crafter.memberKey == selfKey then
+                -- Io: niente sussurro e niente Ask, solo "+ List". Anche per le
+                -- ricette vincolate, che non si ordinano ma si fanno da se'.
+                lineMeta[#lines] = { memberKey = selfKey, canOrder = true, isSelf = true }
             end
         end
         if #offlineCrafters > 0 then

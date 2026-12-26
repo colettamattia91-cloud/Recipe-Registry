@@ -70,7 +70,6 @@ local function sanitizeOrder(key, order)
     order.crafted = copyCounts(order.crafted)
     if not Codec.IsValidName(order.recipient) then order.recipient = nil end
     order.mode = order.mode == "trade" and "trade" or "mail"
-    order.listSettled = order.listSettled == true or nil
     return order
 end
 
@@ -352,18 +351,47 @@ function OrderStore:AdvanceAfterSending(order)
         if not job.sent then return end
     end
     self:SetStatus(order, "sent", "Everything sent to " .. tostring(order.crafter))
-    self:SettleShoppingList(order)
 end
 
--- Un ordine partito e' un craft che non devo piu' fare io: la lista della spesa
--- scende di quanto ho ordinato, una volta sola per ordine. All'invio e non alla
--- coda, perche' fino alla cassetta i materiali che mando devono essere in borsa,
--- ed e' la lista a dire quali mancano. Un ordine annullato prima non la tocca.
-function OrderStore:SettleShoppingList(order)
-    if not order or order.side ~= States.OUT or order.listSettled then return end
-    order.listSettled = true
-    local list = Addon.ShoppingList
-    if list and list.TakeOrdered then list:TakeOrdered(order.lines) end
+-- Send alla cassetta: le righe della lista pronte per un compagno diventano
+-- ordini, uno per artigiano (Planner.GroupOrders), ed escono dalla lista. Un
+-- ordine che non sta in una busta si divide a meta' finche' ci sta. Le righe
+-- che non sono pronte restano dove sono. Restituisce gli ordini creati e
+-- quelli che non si sono potuti creare, { group, reason }.
+function OrderStore:QueueFromList()
+    local list, Planner = Addon.ShoppingList, Addon.ShoppingPlanner
+    local created, failed = {}, {}
+    if not (list and Planner and list.ReadyOrderRows) then return created, failed end
+    local function create(group)
+        local order, reason = self:CreateOutgoing({
+            crafter = group.crafter, lines = group.lines, materials = group.materials,
+            crafterSupplies = group.supplies, mode = group.mode, recipient = group.recipient,
+        })
+        if order then
+            created[#created + 1] = order
+            local entries = {}
+            for index, row in ipairs(group.rows) do entries[index] = row.entry end
+            list:TakeRows(entries)
+            return
+        end
+        if reason == "too-long" and #group.rows > 1 then
+            local half = math.floor(#group.rows / 2)
+            local parts = { {}, {} }
+            for index, row in ipairs(group.rows) do
+                local part = index <= half and parts[1] or parts[2]
+                part[#part + 1] = row
+            end
+            for _, part in ipairs(parts) do
+                for _, sub in ipairs(Planner.GroupOrders(part, OrderStore.MAX_LINES)) do create(sub) end
+            end
+            return
+        end
+        failed[#failed + 1] = { group = group, reason = reason }
+    end
+    for _, group in ipairs(Planner.GroupOrders(list:ReadyOrderRows(), OrderStore.MAX_LINES)) do
+        create(group)
+    end
+    return created, failed
 end
 
 -- Annullare si puo' finche' nessun oggetto e' partito: una busta con oggetti non
@@ -391,6 +419,10 @@ function OrderStore:Cancel(orderKey)
     end
     self.db.outbox = kept
     self:SetStatus(order, "cancelled", "Cancelled")
+    -- L'ordine era nato da righe della lista: annullato, ci torna, con lo
+    -- stesso artigiano, e si puo' cambiare o togliere da li'.
+    local list = Addon.ShoppingList
+    if list and list.ReturnOrder then list:ReturnOrder(order) end
     self:Changed("cancel")
     return true
 end

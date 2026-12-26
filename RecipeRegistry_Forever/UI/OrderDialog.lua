@@ -1,8 +1,10 @@
 local Addon = _G.RecipeRegistry
 
--- Il dialogo che crea un ordine: a chi, quante, chi mette quali materiali. Non
--- spedisce niente: mette l'ordine in coda, e la coda parte dalla prossima
--- cassetta (la riga della coda in UI/OrdersFrame.lua).
+-- "Details..." di una riga della lista ordinata a un compagno: chi la fa,
+-- quante, a chi va il risultato, chi mette quali materiali. Non crea un ordine:
+-- cambia la riga, e l'ordine nasce dalla riga quando si preme Send alla
+-- cassetta (OrderStore:QueueFromList). Fino al 23/12 era il dialogo che creava
+-- l'ordine, un passo in piu' fra la lista e la cassetta.
 local OrderDialog = Addon:NewModule("OrderDialog", "AceEvent-3.0")
 Addon.OrderDialog = OrderDialog
 
@@ -147,30 +149,30 @@ end
 
 -- ---------------------------------------------------------------- apertura
 
--- spec: { lines = { { recipeKey, qty, profession } }, crafter = memberKey o nil }
-function OrderDialog:Open(spec)
-    local lines = {}
-    for _, line in ipairs(spec and spec.lines or {}) do
-        local qty = Addon.ShoppingPlanner.PositiveInteger(line.qty)
-        if line.recipeKey and qty > 0 then
-            lines[#lines + 1] = { recipeKey = line.recipeKey, qty = qty, profession = line.profession }
-        end
-    end
-    if #lines == 0 then return false end
+-- entry: la riga della lista. L'artigiano proposto e' il suo, o il primo
+-- online fra chi sa la ricetta.
+function OrderDialog:OpenDetails(entry)
+    if type(entry) ~= "table" then return false end
+    local lines = { { recipeKey = entry.recipeKey, qty = entry.qty, profession = entry.profession } }
     local ok, line = requestable(lines)
     if not ok then
         Addon:Print(string.format("%s can't be ordered by mail: what it makes is bound to whoever crafts it.",
             recipeLabel(line.recipeKey, line.profession)))
         return false
     end
-    local crafters = self:CraftersFor(lines)
-    local crafter = spec.crafter
-    if not crafter and crafters[1] then crafter = crafters[1].memberKey end
+    local crafter = entry.crafter
+    if not crafter or crafter == playerKey() then
+        local crafters = self:CraftersFor(lines)
+        crafter = crafters[1] and crafters[1].memberKey or nil
+    end
     if not crafter then
-        Addon:Print("Nobody in the registry can craft that.")
+        Addon:Print("Nobody else in the registry can craft that.")
         return false
     end
-    self.state = { lines = lines, crafter = crafter, supply = {}, recipient = nil, trade = false }
+    local supply = {}
+    for itemID in pairs(entry.supply or {}) do supply[itemID] = "crafter" end
+    self.state = { entry = entry, lines = lines, crafter = crafter, supply = supply,
+        recipient = entry.recipient, trade = entry.trade == true }
     local f = self:CreateFrame()
     f.status:SetText("")
     f:Show()
@@ -295,8 +297,8 @@ function OrderDialog:CreateFrame()
     if self.frame then return self.frame end
     local f = Style.CreateWindow({
         name = "RecipeRegistryOrderDialog", width = WIDTH, height = HEIGHT, strata = "DIALOG",
-        title = "New craft order",
-        subtitle = "Recipe Registry - it leaves by mail from the next mailbox you open",
+        title = "Order details",
+        subtitle = "Recipe Registry - the order leaves when you click Send at a mailbox",
     })
     self.frame = f
 
@@ -367,11 +369,11 @@ function OrderDialog:CreateFrame()
     f.cancel = Style.CreateButton(f, "Cancel", 80, 22)
     f.cancel:SetPoint("BOTTOMRIGHT", -12, 10)
     f.cancel:SetScript("OnClick", function() f:Hide() end)
-    f.queue = Style.CreateButton(f, "Queue order", 110, 22)
+    f.queue = Style.CreateButton(f, "Save", 110, 22)
     f.queue:SetPoint("RIGHT", f.cancel, "LEFT", -6, 0)
-    f.queue:SetScript("OnClick", function() OrderDialog:OnQueue() end)
-    Style.Tooltip(f.queue, "Queue the order",
-        "Nothing leaves yet: the request and your materials go out from the next mailbox you open, when you click Send there.")
+    f.queue:SetScript("OnClick", function() OrderDialog:OnSave() end)
+    Style.Tooltip(f.queue, "Save the row",
+        "Nothing leaves yet: the row waits in your list, and the order leaves with Send at a mailbox.")
     return f
 end
 
@@ -445,7 +447,7 @@ function OrderDialog:Refresh()
             row.icon:SetTexture(recipeIcon(line.recipeKey, line.profession) or "Interface\\Icons\\INV_Misc_QuestionMark")
             row.label:SetText(recipeLabel(line.recipeKey, line.profession))
             if not row.qty:HasFocus() then row.qty:SetText(tostring(line.qty)) end
-            setShown(row.remove, #state.lines > 1)
+            setShown(row.remove, false)
             row:Show()
         else
             row:Hide()
@@ -513,38 +515,28 @@ function OrderDialog:OnItemInfo()
     if self.frame and self.frame:IsShown() and self.state then self:Refresh() end
 end
 
-function OrderDialog:OnQueue()
+-- La riga prende quello che dice il dialogo: artigiano, craft, consegna e chi
+-- mette cosa (i vincolati restano dell'artigiano senza scriverlo).
+function OrderDialog:OnSave()
     local state = self.state
-    if not state then return end
-    local materials = self:ComputeMaterials()
-    for _, material in ipairs(materials) do
-        if not material.bindKnown then return end
-    end
-    local send, supplies = {}, {}
-    for _, material in ipairs(materials) do
-        if material.supply == "crafter" then
-            supplies[material.itemID] = true
-        else
-            send[material.itemID] = material.need
-        end
-    end
-    local lines = {}
-    for i, line in ipairs(state.lines) do lines[i] = { recipeKey = line.recipeKey, qty = line.qty } end
-    local trade = state.trade or needsTrade(state.lines)
-    local order, reason = Addon.OrderStore:CreateOutgoing({
-        crafter = state.crafter, lines = lines, materials = send,
-        crafterSupplies = supplies,
-        mode = trade and "trade" or "mail",
-        recipient = not trade and state.recipient or nil,
-    })
-    if not order then
-        self.frame.status:SetText(Style.ColorText(REASONS[reason] or tostring(reason), Style.BAD))
+    if not (state and state.entry) then return end
+    local list = shopping()
+    local entry = state.entry
+    if not state.crafter then
+        self.frame.status:SetText(Style.ColorText(REASONS["no-crafter"], Style.BAD))
         return
     end
-    self.frame:Hide()
-    Addon:Print(string.format("Order %s for %s queued: it leaves from the next mailbox you open.",
-        order.id, order.crafter))
-    if Addon.OrdersFrame and Addon.MailSend and Addon.MailSend:IsMailboxOpen() then
-        Addon.OrdersFrame:ShowForMailbox(Addon.OrderStates.OUT)
+    local supply = {}
+    for itemID, who in pairs(state.supply) do
+        if who == "crafter" and not list.IsBoundItem(itemID) then supply[itemID] = true end
     end
+    local qty = state.lines[1] and state.lines[1].qty or entry.qty
+    if qty ~= entry.qty then list:SetQuantity(entry, qty) end
+    entry = list:SetCrafter(entry, state.crafter)
+    list:SetDetails(entry, {
+        recipient = not state.trade and state.recipient or nil,
+        supply = supply,
+        trade = state.trade and not needsTrade(state.lines),
+    })
+    self.frame:Hide()
 end

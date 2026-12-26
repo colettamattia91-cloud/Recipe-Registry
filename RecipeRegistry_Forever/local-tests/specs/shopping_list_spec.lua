@@ -91,7 +91,8 @@ local function installGame(own)
       "icon" .. id, nil, nil, nil, item[3] or 0
   end
   own = own or {}
-  _G.C_Item = { GetItemCount = function(id, includeBank) return includeBank and (own[id] or 0) or 0 end }
+  -- own: quello che il personaggio ha in borsa; la banca e' vuota.
+  _G.C_Item = { GetItemCount = function(id) return own[id] or 0 end }
   _G.UnitName = function() return "Kaedros" end
   _G.GetNormalizedRealmName = function() return "CamWoWEU4" end
 end
@@ -133,20 +134,70 @@ t("niente Gromsblood per una ricetta a zero", m[8846], nil)
 t("la sconosciuta si dice, non si conta zero", #unresolved, 1)
 t("ordine di prima comparsa", materials[1].itemID, 13463)
 
-print("\n== l'inventario: tuo, degli alt, e quanto manca ==")
+print("\n== l'inventario: borsa, banca, alt, e quanto manca ==")
 Planner.ApplyInventory(materials, {
-  own = function(id) return ({ [13463] = 12, [8925] = 40 })[id] or 0 end,
+  bags = function(id) return ({ [13463] = 12, [8925] = 40 })[id] or 0 end,
+  bank = function(id) return ({ [13463] = 5 })[id] or 0 end,
   alts = function(id) return ({ [13463] = 10 })[id] or 0 end,
 })
-t("Dreamfoil: 30 - 12 - 10", m[13463].missing, 8)
+t("Dreamfoil: la banca si vede", m[13463].bank, 5)
+t("e gli alt", m[13463].alts, 10)
+t("ma conta solo la borsa: 30 - 12", m[13463].missing, 18)
 t("Crystal Vial: ne hai piu' del necessario", m[8925].missing, 0)
-Planner.ApplyInventory(materials, { own = function() return 0 end })
+Planner.ApplyInventory(materials, { bags = function() return 0 end })
 t("senza fonte per gli alt: alts e' nil, non zero", m[13463].alts, nil)
+t("e senza banca: nil", m[13463].bank, nil)
+
+print("\n== i materiali per ricetta ==")
+local groupRecipes = {
+  [1] = { reagents = { { itemID = 14256, count = 4 }, { itemID = 14047, count = 5 } } },
+  [2] = { reagents = { { itemID = 2592, count = 2 }, { itemID = 14047, count = 3 }, { itemID = 2592, count = 1 } } },
+}
+local function groupResolve(e) return groupRecipes[e.recipeKey] end
+local groups = Planner.GroupByRecipe({ { recipeKey = 1, qty = 2 }, { recipeKey = 2, qty = 1 },
+  { recipeKey = 99, qty = 1 }, { recipeKey = 1, qty = 0 } }, groupResolve, {
+  bags = function(id) return ({ [14047] = 12, [14256] = 3 })[id] or 0 end,
+  bank = function(id) return ({ [14047] = 2, [2592] = 1 })[id] or 0 end,
+})
+t("due gruppi: la sconosciuta e quella a zero no", #groups, 2)
+local g1, g2 = groups[1], groups[2]
+t("prima ricetta, prima la borsa: 3 di 8", g1.materials[1].have, 3)
+t("ne mancano 5", g1.materials[1].missing, 5)
+t("in banca niente: zero, non nil", g1.materials[1].bank, 0)
+t("senza fonte per gli alt: nil", g1.materials[1].alts, nil)
+t("la stoffa: 10 dalla borsa", g1.materials[2].have, 10)
+t("la prima non e' coperta", g1.covered, false)
+t("seconda: lo stesso oggetto due volte e' una riga", #g2.materials, 2)
+t("da 3", g2.materials[1].need, 3)
+t("in banca ce n'e' 1", g2.materials[1].bank, 1)
+t("la stoffa: alla seconda resta la borsa avanzata, 2", g2.materials[2].have, 2)
+t("ne manca 1", g2.materials[2].missing, 1)
+t("e la banca la copre", g2.materials[2].bank, 1)
+local full = Planner.GroupByRecipe({ { recipeKey = 1, qty = 1 } }, groupResolve, {
+  bags = function() return 99 end,
+  alts = function() return 5 end,
+})
+t("tutto in borsa: coperta", full[1].covered, true)
+t("e agli alt non si chiede niente", full[1].materials[1].alts, 0)
+-- Quello che mette l'artigiano: nel gruppo, a parte, senza toccare la borsa.
+local withSupplied = Planner.GroupByRecipe({ { recipeKey = 3, qty = 2 }, { recipeKey = 4, qty = 1 } }, function(e)
+  if e.recipeKey == 3 then
+    return { reagents = { { itemID = 14047, count = 1 } },
+      supplied = { { itemID = 8925, count = 2 }, { itemID = 8925, count = 1 } } }
+  end
+  return { reagents = {}, supplied = { { itemID = 99001, count = 1 } } }
+end, { bags = function() return 0 end })
+t("quello dell'artigiano sta nel gruppo, una riga per oggetto", #withSupplied[1].supplied, 1)
+t("sommato sui craft: (2+1) x 2", withSupplied[1].supplied[1].need, 6)
+t("e la borsa non lo copre", withSupplied[1].supplied[1].have, nil)
+t("i miei restano a parte", #withSupplied[1].materials, 1)
+t("una ricetta dove l'artigiano mette tutto fa gruppo lo stesso", #withSupplied, 2)
+t("e non le manca niente", withSupplied[2].covered, true)
 t("e manca tutto", m[13463].missing, 30)
 
 print("\n== la stringa per TSM ==")
 Planner.ApplyInventory(materials, {
-  own = function(id) return ({ [13463] = 2, [8925] = 15 })[id] or 0 end,
+  bags = function(id) return ({ [13463] = 2, [8925] = 15 })[id] or 0 end,
 })
 local tsm = Planner.TSMString(materials, function(x) return x.itemID ~= 13467 end)
 t("solo quello che manca e si cerca", tsm, "i:13463/x28;i:13464/x10;i:13465/x5")
@@ -204,26 +255,181 @@ SL:Clear()
 t("svuotata", #SL:GetEntries(), 0)
 t("una chiave assurda non entra", SL:Add(0), nil)
 
-print("\n== un ordine partito scala la lista ==")
-SL:Add(13444, 3)
-SL:Add(13510, 2)
+print("\n== le borse divise fra le righe, in ordine di lista ==")
+local alloc = Planner.AllocateBags({ { uses = { [1] = 5 } }, { uses = { [1] = 5, [2] = 1 } }, { uses = { [2] = 1 } } },
+  function(id) return ({ [1] = 7, [2] = 1 })[id] end)
+t("la prima riga prende per prima", alloc[1].ready, true)
+t("alla seconda ne mancano 3", alloc[2].missing[1], 3)
+t("e non prende niente", alloc[2].ready, false)
+t("cosi' alla terza basta quello che resta", alloc[3].ready, true)
+
+print("\n== chi fa la riga ==")
+local ME = "Kaedros-CamWoWEU4"
+local CRAFTERS = {
+  [13444] = { { memberKey = ME }, { memberKey = "Tizio Rossi", online = true } },
+  [13510] = { { memberKey = "Tizio Rossi" } },
+}
+local function installCrafters()
+  local d = _G.RecipeRegistry.Data
+  d.GetPlayerKey = function() return ME end
+  d.GetRecipeCrafters = function(_, key) return CRAFTERS[key] or {} end
+end
+freshAddon()
+installGame()
+installCrafters()
+SL = loadModules()
+local mine = SL:Add(13444, 2)
+t("una ricetta che conosco: la riga e' mia", mine.crafter, ME)
+t("e si fa qui", SL:CrafterKind(mine), "me")
+local open = SL:Add(13510, 1)
+t("una che non conosco: senza artigiano", open.crafter, nil)
+t("ancora da decidere", SL:CrafterKind(open), "none")
+local entry, how = SL:OrderFrom(13510, "Alchemy", "Tizio Rossi")
+t("Order su una riga senza artigiano: diventa sua", how, "assigned")
+t("la stessa riga", entry == open, true)
+t("e il mestiere arriva", open.profession, "Alchemy")
+t("e' di un compagno", SL:CrafterKind(open), "guild")
+entry, how = SL:OrderFrom(13510, "Alchemy", "Tizio Rossi")
+t("di nuovo: un craft in piu'", how, "more")
+t("2 craft", open.qty, 2)
+entry, how = SL:OrderFrom(13444, nil, "Tizio Rossi")
+t("una ricetta mia ordinata a un altro: una riga nuova", how, "new")
+t("da 1", entry.qty, 1)
+t("le righe sono tre", #SL:GetEntries(), 3)
+local kept = SL:SetCrafter(entry, ME)
+t("la riga passa a me: si unisce alla mia", kept == mine, true)
+t("3 craft", mine.qty, 3)
+t("e le righe tornano due", #SL:GetEntries(), 2)
+t("senza artigiano si puo' tornare", SL:SetCrafter(open, nil).crafter, nil)
+SL:SetCrafter(open, "Tizio Rossi")
+SL:SetDetails(open, { recipient = "Tizia Verdi", supply = { [8925] = true } })
+t("i dettagli: a chi va", open.recipient, "Tizia Verdi")
+t("e cosa mette l'artigiano", open.supply and open.supply[8925], true)
+t("OrderFrom senza artigiano: niente", SL:OrderFrom(13510, nil, nil), nil)
+-- "+ List" accanto al mio nome: OrderFrom con me, e Maiuscole+clic cinque.
+local self5, selfHow = SL:OrderFrom(13444, nil, ME, 5)
+t("+ List su una ricetta che ho gia' in lista: la mia riga sale", selfHow, "more")
+t("la stessa riga", self5 == mine, true)
+t("di 5: 8 craft", mine.qty, 8)
+SL:SetQuantity(mine, 3)
+local fresh, freshHow = SL:OrderFrom(13446, nil, ME, 5)
+t("+ List su una ricetta nuova: riga nuova", freshHow, "new")
+t("da 5", fresh.qty, 5)
+t("ed e' mia", SL:CrafterKind(fresh), "me")
+SL:Remove(fresh)
+t("zero craft: niente", SL:OrderFrom(13446, nil, ME, 0), nil)
+t("le righe restano due", #SL:GetEntries(), 2)
+
+print("\n== le righe pronte ==")
+-- In borsa, senza banca: quello che parte e quello con cui si crafta.
+local bags = { [8846] = 60, [13423] = 20, [13463] = 9, [13467] = 6, [8925] = 3 }
+_G.C_Item.GetItemCount = function(id) return bags[id] or 0 end
+local states = SL:RowStates()
+t("la mia riga: pronta da craftare", states[1].ready, true)
+t("quella di Tizio: pronta da spedire", states[2].ready, true)
+local plan = states[2].plan
+t("il vial lo mette Tizio", plan.supplies[8925], true)
+t("e non parte", plan.send[8925], nil)
+t("il Gromsblood si', 30 x 2", plan.send[8846], 60)
+t("per posta", plan.mode, "mail")
+t("a Tizia", plan.recipient, "Tizia Verdi")
+local ready = SL:ReadyOrderRows()
+t("una riga pronta per un compagno", #ready, 1)
+t("con l'artigiano", ready[1] and ready[1].crafter, "Tizio Rossi")
+t("e la sua riga, per toglierla quando parte", ready[1] and ready[1].entry == open, true)
+local need = byId(SL:GetMaterials())
+t("la spesa non conta il vial di Tizio", need[8925] and need[8925].need, 3)
+-- La colonna By: chi mette un materiale, dalla tabella per ricetta.
+local tizio
+for _, g in ipairs(SL:GetMaterialGroups()) do
+  if g.entry == open then tizio = g end
+end
+t("nel gruppo di Tizio il vial e' fra quelli che mette lui", tizio and tizio.supplied[1] and tizio.supplied[1].itemID, 8925)
+local vialMine = false
+for _, x in ipairs(tizio and tizio.materials or {}) do
+  if x.itemID == 8925 then vialMine = true end
+end
+t("e non fra i miei", vialMine, false)
+local toggled, who = SL:ToggleSupply(open, 8925)
+t("By: il vial passa a me", who, "me")
+t("si e' fatto", toggled, true)
+t("la riga non lo segna piu'", open.supply, nil)
+t("e la spesa lo conta: 3 miei + 2 di Tizio", byId(SL:GetMaterials())[8925].need, 5)
+toggled, who = SL:ToggleSupply(open, 8925)
+t("e torna a Tizio", who, "crafter")
+t("segnato di nuovo", open.supply and open.supply[8925], true)
+toggled, who = SL:ToggleSupply(open, 99001)
+t("un vincolato non si cambia", who, "bound")
+toggled, who = SL:ToggleSupply(mine, 8925)
+t("una riga mia non ha By", who, "not-guild")
+t("DescribeItem: il nome", SL:DescribeItem(8925).name, "Crystal Vial")
+t("e il vincolo", SL:DescribeItem(99001).bound, true)
+
+bags[8846] = 30
+states = SL:RowStates()
+t("30 Gromsblood su 60: non e' pronta", states[2].ready, false)
+t("ne mancano 30", states[2].missing[8846], 30)
+t("perche' mancano", states[2].reason, "missing")
+t("e non parte", #SL:ReadyOrderRows(), 0)
+bags[8846] = 60
+
+-- Una seconda riga per Tizio che usa il Dreamfoil che la mia gia' prende.
+local second = SL:OrderFrom(13446, nil, "Tizio Rossi")
+SL:SetCrafter(second, "Tizio Rossi")
+RECIPES[13446].reagents = { { itemID = 13463, count = 3 } }
+states = SL:RowStates()
+t("la riga dopo la mia: il Dreamfoil e' gia' preso", states[3].reason, "missing")
+t("ne mancano 3", states[3].missing[13463], 3)
+RECIPES[13446].reagents = { { itemID = 13464, count = 2 }, { itemID = 13465, count = 1 }, { itemID = 8925, count = 1 } }
+SL:Remove(second)
+
+local nobody = SL:Add(13446, 1)
+states = SL:RowStates()
+t("senza artigiano: da scegliere", states[3].reason, "choose-crafter")
+t("e non parte", #SL:ReadyOrderRows(), 1)
+SL:Remove(nobody)
+
+RECIPES[55556] = { label = "Strange", createdItemID = 55556, reagents = { { itemID = 99999, count = 1 } } }
+SL:OrderFrom(55556, nil, "Tizio Rossi")
+states = SL:RowStates()
+t("un materiale che il client non conosce ancora: si aspetta", states[3].reason, "checking")
+SL:Remove(states[3].entry)
+RECIPES[55556] = nil
+
+_G.RecipeRegistry.Data.GetRecipeRequestability = function(_, key)
+  if key == 13510 then return false, "bind-on-pickup" end
+  return true
+end
+states = SL:RowStates()
+t("un risultato vincolato non si ordina", states[2].reason, "not-orderable")
+_G.RecipeRegistry.Data.GetRecipeRequestability = nil
+
+RECIPES[12345] = { label = "Enchant Boots", reagents = { { itemID = 13463, count = 1 } } }
+local enchant = SL:OrderFrom(12345, nil, "Tizio Rossi")
+SL:SetDetails(enchant, { recipient = "Tizia Verdi" })
+plan = SL:OrderPlan(enchant)
+t("un incantamento si consegna di persona", plan.mode, "trade")
+t("e allora a nessun altro", plan.recipient, nil)
+SL:Remove(enchant)
+RECIPES[12345] = nil
+
+print("\n== diventano ordini, e un ordine annullato torna ==")
 local before = #sent
-t("parte un ordine di 2: la voce scende", SL:TakeOrdered({ { recipeKey = 13444, qty = 2 } }), true)
-t("da 3 a 1", SL:CountCrafts(13444), 1)
-t("un avviso solo", #sent - before, 1)
-t("che dice perche'", sent[#sent].reason, "ordered")
-SL:TakeOrdered({ { recipeKey = 13444, qty = 5 }, { recipeKey = 13510, qty = 1 } })
-t("un ordine piu' grande della voce la toglie", SL:CountCrafts(13444), 0)
-t("l'altra riga dello stesso ordine scende", SL:CountCrafts(13510), 1)
-before = #sent
-t("una ricetta che non e' in lista: niente", SL:TakeOrdered({ { recipeKey = 13446, qty = 1 } }), false)
-t("e nessun avviso", #sent - before, 0)
-SL:Clear()
-SL:Add(13444, 2, "Alchemy")
-SL:Add(13444, 3, "Mining")
-SL:TakeOrdered({ { recipeKey = "13444", qty = 4 } })
-t("due mestieri: si scala dalla prima e poi dalla seconda", SL:CountCrafts(13444), 1)
-t("la prima e' uscita", #SL:GetEntries(), 1)
+t("le righe ordinate escono", SL:TakeRows({ open }), true)
+t("resta la mia", #SL:GetEntries(), 1)
+t("un avviso, che dice perche'", sent[#sent].reason, "ordered")
+t("due volte la stessa: niente", SL:TakeRows({ open }), false)
+SL:ReturnOrder({ crafter = "Tizio Rossi", recipient = "Tizia Verdi", mode = "mail",
+  lines = { { recipeKey = 13510, qty = 2 } }, crafterSupplies = { [8925] = true, [99001] = true } })
+local back = SL:GetEntries()[2]
+t("torna la riga di Tizio", back and back.crafter, "Tizio Rossi")
+t("con i suoi craft", back and back.qty, 2)
+t("e la stessa consegna", back and back.recipient, "Tizia Verdi")
+t("il vial lo mette ancora lui", back and back.supply and back.supply[8925], true)
+t("i vincolati non si segnano: li mette comunque", back and back.supply and back.supply[99001], nil)
+SL:ReturnOrder({ crafter = "Tizio Rossi", lines = { { recipeKey = 13510, qty = 1 } } })
+t("un altro ordine uguale si somma alla riga", back and back.qty, 3)
+t("ordine senza righe: niente", SL:ReturnOrder({ crafter = "Tizio Rossi" }), false)
 SL:Clear()
 
 -- ------------------------------------------------------------ nel gioco

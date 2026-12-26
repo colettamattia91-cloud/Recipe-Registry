@@ -1,18 +1,15 @@
 local Addon = _G.RecipeRegistry
 
--- La finestra degli ordini, in due schede: quelli che ho chiesto io (Sent) e
--- quelli che mi sono arrivati per posta (Received). Ogni riga ha lo stato
--- scritto come frase e le azioni che quello stato permette.
+-- Gli ordini: la scheda "For others" della finestra della lista
+-- (UI/ShoppingListFrame.lua), con gli ordini che mi sono arrivati per posta, e
+-- lo stato e le azioni degli ordini che ho chiesto io, che stanno fra le righe
+-- di "My list". Ogni riga ha lo stato scritto come frase, le azioni che quello
+-- stato permette e, finche' c'e' da craftare, il suo bottone Craft.
 --
--- Una finestra libera come la lista della spesa, per gli stessi motivi: la
--- finestra principale e' gia' fitta, e questa serve anche alla cassetta.
---
--- E' anche la finestra della cassetta. Fino al 23/12 ce n'era una seconda,
--- "Craft orders at the mailbox", con la coda e Send: restava aperta accanto a
--- questa, le due si intrecciavano, e per passare dall'una all'altra serviva un
--- bottone. Ora questa si apre con la cassetta quando c'e' qualcosa da spedire o
--- e' arrivato un ordine, si richiude con lei se l'ha aperta lei, e in fondo ha
--- la riga della coda e Send.
+-- Fino al 23/12 era una finestra a se', "Craft orders", con le schede Sent e
+-- Received, e prima ancora c'era una terza finestrella alla cassetta: lista,
+-- dialogo e ordini erano tre posti per una sola cosa. Ora la finestra e' una,
+-- e la cassetta la apre e la chiude da li'.
 local OrdersFrame = Addon:NewModule("OrdersFrame", "AceEvent-3.0", "AceTimer-3.0")
 Addon.OrdersFrame = OrdersFrame
 
@@ -20,7 +17,6 @@ local Style = Addon.Style
 local States = Addon.OrderStates
 -- Il piede, dal basso: la fila dei bottoni (10-32: Craft next e Send), la riga
 -- della coda e degli esiti (40-52), poi la lista, che finisce a 60 dal fondo.
-local WIDTH, HEIGHT = 620, 462
 local ROW_HEIGHT = 40
 local VISIBLE_ROWS = 8
 local MAX_ACTIONS = 3
@@ -49,6 +45,7 @@ local function linesText(order)
     end
     return table.concat(parts, ", ")
 end
+OrdersFrame.LinesText = linesText
 
 local function age(at)
     if not at then return "" end
@@ -108,11 +105,21 @@ local function mailStatus()
         return reason, Style.BAD
     end
     local pending = #store():PendingJobs()
-    if pending == 0 then return "Nothing waiting to be sent.", Style.MUTED end
-    local what = pending == 1 and "1 mail job waiting" or string.format("%d mail jobs waiting", pending)
+    local list = Addon.ShoppingList
+    local ready = list and list.ReadyOrderRows and #list:ReadyOrderRows() or 0
+    if pending == 0 and ready == 0 then return "Nothing waiting to be sent.", Style.MUTED end
+    local parts = {}
+    if ready > 0 then
+        parts[#parts + 1] = ready == 1 and "1 row ready for its crafter" or string.format("%d rows ready for their crafters", ready)
+    end
+    if pending > 0 then
+        parts[#parts + 1] = pending == 1 and "1 mail job waiting" or string.format("%d mail jobs waiting", pending)
+    end
+    local what = table.concat(parts, ", ")
     if send:IsMailboxOpen() then return what .. ": click Send.", Style.GOLD end
     return what .. ": open a mailbox and click Send."
 end
+OrdersFrame.MailStatus = mailStatus
 
 local function hasUnsentJob(order)
     for _, job in ipairs(store():JobsFor(order.key)) do
@@ -166,6 +173,7 @@ end
 
 -- Lo stato, e quanto e' avanzata la spedizione: "Waiting to be sent: 1 of 2
 -- mails sent".
+function OrdersFrame.StatusText(order) return OrdersFrame.statusText(order) end
 local function statusText(order)
     if order.side ~= States.OUT then return incomingStatusText(order) end
     local label = States.Label(order.side, order.status)
@@ -182,6 +190,8 @@ local function statusText(order)
     end
     return label
 end
+
+OrdersFrame.statusText = statusText
 
 local STATUS_COLOR = {
     out = {
@@ -228,13 +238,8 @@ function OrdersFrame:ActionsFor(order)
             func = function() S:AcceptMaterials(order.key) end }
         actions[#actions + 1] = refuse
     elseif working then
+        -- Craftare non e' un'azione qui: ogni riga ha il suo bottone Craft.
         local allCrafted = S:AllCrafted(order)
-        if not allCrafted then
-            actions[#actions + 1] = { text = "Craft", width = 56,
-                tooltip = "Starts the next craft of this order you have the materials for. The profession must be open: "
-                    .. "the Craft next button at the bottom opens it.",
-                func = function() OrdersFrame:CraftFor(order) end }
-        end
         if order.mode == "trade" then
             actions[#actions + 1] = handOver
         else
@@ -280,58 +285,52 @@ local function createRow(parent, index)
     row.status:SetJustifyH("LEFT")
     if row.status.SetWordWrap then row.status:SetWordWrap(false) end
 
+    -- Il craft di questo ordine, quante volte serve, in un clic (UI/CraftButton.lua).
+    row.craft = Addon.CraftButton.Create(row, nil, 96, function(text, color)
+        OrdersFrame:SetMessage(text, color)
+    end, { compact = true, height = 20 })
+    row.craft:Hide()
+
     row:SetScript("OnEnter", function(self) OrdersFrame:ShowOrderTooltip(self) end)
     row:SetScript("OnLeave", function() GameTooltip:Hide() end)
     return row
 end
 
-function OrdersFrame:CreateFrame()
+-- Il pannello "For others", costruito dentro parent: la finestra della lista
+-- gli da' lo spazio sotto la barra del titolo, e lo mostra con la sua scheda.
+function OrdersFrame:BuildPanel(parent, width)
     if self.frame then return self.frame end
-    local f = Style.CreateWindow({
-        name = "RecipeRegistryOrdersFrame", width = WIDTH, height = HEIGHT,
-        title = "Craft orders",
-        subtitle = "Recipe Registry - craft orders by mail",
-        settings = settings,
-        onShow = function() OrdersFrame:Refresh() end,
-    })
+    local f = parent
     self.frame = f
-    self.side = self.side or States.OUT
+    self.side = States.IN
 
-    f.tabs = {}
-    local previous
-    for _, side in ipairs({ States.OUT, States.IN }) do
-        local tab = Style.CreateButton(f, "", 110, 22)
-        if previous then tab:SetPoint("LEFT", previous, "RIGHT", 6, 0) else tab:SetPoint("TOPLEFT", 12, -48) end
-        tab:SetScript("OnClick", function()
-            OrdersFrame.side = side
-            OrdersFrame.armed = nil
-            OrdersFrame:Refresh()
-        end)
-        f.tabs[side] = tab
-        previous = tab
-    end
+    local header = f:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+    header:SetPoint("TOPLEFT", 14, -54)
+    header:SetText("Orders you craft for guildmates")
 
     f.showClosed = Style.CreateCheck(f, "Show closed", function() OrdersFrame:Refresh() end)
-    f.showClosed:SetPoint("TOPRIGHT", -96, -48)
+    f.showClosed:SetPoint("TOPRIGHT", -110, -48)
 
     local listPanel = CreateFrame("Frame", nil, f, "BackdropTemplate")
     listPanel:SetPoint("TOPLEFT", 10, -74)
     listPanel:SetPoint("TOPRIGHT", -10, -74)
-    listPanel:SetHeight(VISIBLE_ROWS * ROW_HEIGHT + 8)
+    listPanel:SetPoint("BOTTOM", f, "BOTTOM", 0, 60)
     Style.Backdrop(listPanel, Style.COLOR_PANEL, Style.COLOR_BORDER)
 
     local scroll = CreateFrame("ScrollFrame", nil, listPanel, "UIPanelScrollFrameTemplate")
     scroll:SetPoint("TOPLEFT", 4, -4)
     scroll:SetPoint("BOTTOMRIGHT", -26, 4)
     local content = CreateFrame("Frame", nil, scroll)
-    content:SetSize(WIDTH - 20 - 30, VISIBLE_ROWS * ROW_HEIGHT)
+    content:SetSize((width or 760) - 20 - 30, VISIBLE_ROWS * ROW_HEIGHT)
     scroll:SetScrollChild(content)
+    -- Le righe scorrono: il gemello del bottone Craft non deve restare dov'era.
+    scroll:HookScript("OnVerticalScroll", function() Addon.CraftButton.HideTwin() end)
     f.content = content
     f.rows = {}
 
     f.empty = listPanel:CreateFontString(nil, "OVERLAY", "GameFontDisable")
     f.empty:SetPoint("CENTER")
-    f.empty:SetWidth(WIDTH - 80)
+    f.empty:SetWidth((width or 760) - 80)
 
     f.footer = f:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
     f.footer:SetPoint("BOTTOMLEFT", 14, 40)
@@ -346,22 +345,42 @@ function OrdersFrame:CreateFrame()
     footerHover:SetScript("OnEnter", function(self) OrdersFrame:ShowFooterTooltip(self) end)
     footerHover:SetScript("OnLeave", function() GameTooltip:Hide() end)
 
-    f.send = Style.CreateButton(f, "Send", 80, 22)
+    f.send = OrdersFrame.CreateSendButton(f)
     f.send:SetPoint("BOTTOMRIGHT", -12, 10)
-    f.send:SetScript("OnClick", function()
-        local send = Addon.MailSend
-        if send:IsRunning() then send:Stop("stopped") else send:Start() end
-    end)
-    Style.Tooltip(f.send, "Send the queue",
-        "With a mailbox open, sends the requests, materials and deliveries waiting to leave, one mail at a time. "
-        .. "Mail can't be recalled.")
 
-    -- Il craft degli ordini ricevuti, dal piu' vecchio; solo nella loro scheda.
+    -- Il craft degli ordini ricevuti, dal piu' vecchio.
     f.craftButton = Addon.CraftButton.Create(f, "orders", 200, function(text, color)
         OrdersFrame:SetMessage(text, color)
     end)
-    f.craftButton:SetPoint("RIGHT", f.send, "LEFT", -6, 0)
+    f.craftButton:SetPoint("BOTTOMLEFT", 12, 10)
     return f
+end
+
+-- Send, uguale nelle due schede: le righe pronte diventano ordini e parte la
+-- coda (MailSend:SendAll); durante l'invio e' Stop.
+function OrdersFrame.CreateSendButton(parent)
+    local button = Style.CreateButton(parent, "Send", 80, 22)
+    button:SetScript("OnClick", function()
+        local send = Addon.MailSend
+        if send:IsRunning() then send:Stop("stopped") else send:SendAll() end
+    end)
+    Style.Tooltip(button, "Send",
+        "With a mailbox open, the rows of your list that are ready become orders, one per crafter, and leave with "
+        .. "everything else waiting: requests, materials, deliveries. Mail can't be recalled.")
+    return button
+end
+
+-- Lo stato di Send, per i due bottoni: acceso alla cassetta con qualcosa da
+-- spedire, Stop durante l'invio.
+function OrdersFrame.UpdateSendButton(button)
+    local send = Addon.MailSend
+    if send:IsRunning() then
+        button:SetText("Stop")
+        button:Enable()
+        return
+    end
+    button:SetText("Send")
+    if send:IsMailboxOpen() and send:HasWork() then button:Enable() else button:Disable() end
 end
 
 function OrdersFrame:ShowFooterTooltip(owner)
@@ -421,19 +440,21 @@ function OrdersFrame:Deliver(order)
     end
 end
 
--- side: "out" o "in"; senza, resta la scheda di prima.
+-- side: "out" (gli ordini che ho chiesto, fra le righe di My list) o "in".
+local function tabFor(side)
+    return side == States.IN and "others" or "mine"
+end
+
 function OrdersFrame:Show(side)
-    if side then self.side = side end
-    local f = self:CreateFrame()
-    f:Show()
-    self:Refresh()
+    Addon.ShoppingListFrame:Show(tabFor(side or States.IN))
 end
 
 function OrdersFrame:Toggle()
-    local f = self:CreateFrame()
-    -- Aperta o chiusa a mano: non e' piu' della cassetta, che non la richiude.
-    self.openedByMailbox = false
-    if f:IsShown() then f:Hide() else f:Show() end
+    Addon.ShoppingListFrame:Toggle("others")
+end
+
+function OrdersFrame:ShowForMailbox(side)
+    Addon.ShoppingListFrame:ShowForMailbox(tabFor(side))
 end
 
 local function clock()
@@ -459,47 +480,61 @@ function OrdersFrame:RunAction(order, action)
     action.func()
 end
 
+function OrdersFrame.StatusColor(order)
+    local _, override = statusText(order)
+    return override or (STATUS_COLOR[order.side] or {})[order.status] or Style.MUTED
+end
+
+-- Le azioni di una riga: bottoni da destra a sinistra; restituisce dove finiscono.
+function OrdersFrame:LayoutActions(row, order, buttons, right)
+    local actions = self:ActionsFor(order)
+    for b, button in ipairs(buttons) do
+        local action = actions[b]
+        button:ClearAllPoints()
+        if action then
+            button:SetText(self:IsArmed(order, action) and "Sure?" or action.text)
+            button:SetWidth(action.width or 70)
+            button:SetPoint("RIGHT", row, "RIGHT", right, 0)
+            right = right - (action.width or 70) - 6
+            button:SetScript("OnClick", function() OrdersFrame:RunAction(order, action) end)
+            if action.tooltip then Style.Tooltip(button, action.text, action.tooltip)
+            else button:SetScript("OnEnter", nil); button:SetScript("OnLeave", nil) end
+            button:Show()
+        else
+            button:Hide()
+        end
+    end
+    return right
+end
+
 function OrdersFrame:Refresh()
     local f = self.frame
-    if not (f and f:IsShown()) then return end
+    if not (f and f:IsVisible()) then return end
     local S = store()
-    local side = self.side or States.OUT
-    for tabSide, tab in pairs(f.tabs) do
-        local open = #S:List(tabSide, true)
-        local name = tabSide == States.OUT and "Sent" or "Received"
-        tab:SetText(open > 0 and string.format("%s (%d)", name, open) or name)
-        Style.SetSelected(tab, tabSide == side)
-    end
-    local orders = S:List(side, not f.showClosed:GetChecked())
+    local orders = S:List(States.IN, not f.showClosed:GetChecked())
 
     for i, order in ipairs(orders) do
         local row = f.rows[i] or createRow(f.content, i)
         f.rows[i] = row
         row.order = order
-        local who = side == States.OUT and order.crafter or order.requester
-        if order.recipient then who = string.format("%s (for %s)", tostring(who), order.recipient) end
-        row.title:SetText(string.format("%s  %s  %s", tostring(who), Style.ColorText("·", Style.MUTED), linesText(order)))
-        local text, override = statusText(order)
-        local color = override or (STATUS_COLOR[order.side] or {})[order.status] or Style.MUTED
-        row.status:SetText(Style.ColorText(text, color) .. Style.ColorText("  ·  " .. age(order.updatedAt), Style.MUTED))
+        local who = Style.MemberName(order.requester)
+        if order.recipient then who = string.format("%s (for %s)", who, order.recipient) end
+        row.title:SetText(string.format("%s  %s  %s", who, Style.ColorText("·", Style.MUTED), linesText(order)))
+        local text = statusText(order)
+        row.status:SetText(Style.ColorText(text, OrdersFrame.StatusColor(order))
+            .. Style.ColorText("  ·  " .. age(order.updatedAt), Style.MUTED))
 
-        local actions = self:ActionsFor(order)
-        local right = -6
-        for b, button in ipairs(row.buttons) do
-            local action = actions[b]
-            button:ClearAllPoints()
-            if action then
-                button:SetText(self:IsArmed(order, action) and "Sure?" or action.text)
-                button:SetWidth(action.width or 70)
-                button:SetPoint("RIGHT", right, 0)
-                right = right - (action.width or 70) - 6
-                button:SetScript("OnClick", function() OrdersFrame:RunAction(order, action) end)
-                if action.tooltip then Style.Tooltip(button, action.text, action.tooltip)
-                else button:SetScript("OnEnter", nil); button:SetScript("OnLeave", nil) end
-                button:Show()
-            else
-                button:Hide()
-            end
+        local right = self:LayoutActions(row, order, row.buttons, -6)
+        local crafting = isWorking(order) and not order.warning and not S:AllCrafted(order)
+        row.craft:ClearAllPoints()
+        if crafting then
+            row.craft.scope = order.key
+            row.craft:SetPoint("RIGHT", row, "RIGHT", right, 0)
+            right = right - 96 - 6
+            row.craft:Show()
+            Addon.CraftButton.Update(row.craft)
+        else
+            row.craft:Hide()
         end
         row.title:SetPoint("RIGHT", row, "RIGHT", right - 6, 0)
         row.status:SetPoint("RIGHT", row, "RIGHT", right - 6, 0)
@@ -508,18 +543,13 @@ function OrdersFrame:Refresh()
     for i = #orders + 1, #f.rows do f.rows[i]:Hide() end
     f.content:SetHeight(math.max(1, #orders * ROW_HEIGHT))
     if #orders == 0 then
-        f.empty:SetText(side == States.OUT
-            and "No orders yet. Open a recipe and click Order next to a crafter."
-            or "No orders received. They show up here when you open a mailbox that has one.")
+        f.empty:SetText("No orders from guildmates. They show up here when you open a mailbox that has one.")
         f.empty:Show()
     else
         f.empty:Hide()
     end
 
-    if f.craftButton then
-        if side == States.IN then f.craftButton:Show() else f.craftButton:Hide() end
-        Addon.CraftButton.Update(f.craftButton)
-    end
+    Addon.CraftButton.Update(f.craftButton)
     local text, color
     if self.message then
         text, color = self.message.text, self.message.color
@@ -527,15 +557,7 @@ function OrdersFrame:Refresh()
         text, color = mailStatus()
     end
     f.footer:SetText(color and Style.ColorText(text, color) or text)
-
-    local send = Addon.MailSend
-    if send:IsRunning() then
-        f.send:SetText("Stop")
-        f.send:Enable()
-    else
-        f.send:SetText("Send")
-        if #store():PendingJobs() > 0 and send:IsMailboxOpen() then f.send:Enable() else f.send:Disable() end
-    end
+    OrdersFrame.UpdateSendButton(f.send)
 end
 
 function OrdersFrame:ShowOrderTooltip(row)
@@ -602,49 +624,11 @@ end
 function OrdersFrame:OnEnable()
     self:RegisterMessage(Addon.OrderStore.CHANGED_MESSAGE, "OnChanged")
     self:RegisterMessage(Addon.MailSend.CHANGED_MESSAGE, "OnChanged")
-    self:RegisterMessage(Addon.MailScan.SCANNED_MESSAGE, "OnScanned")
-    pcall(self.RegisterEvent, self, "MAIL_SHOW", "OnMailShow")
-    pcall(self.RegisterEvent, self, "MAIL_CLOSED", "OnMailClosed")
 end
 
--- ---------------------------------------------------------------- la cassetta
-
-local function opensAtMailbox()
-    return (settings() or {}).openAtMailbox ~= false
-end
-
--- Aperta per la cassetta, si richiude con lei; se era gia' aperta, resta com'e'.
-function OrdersFrame:ShowForMailbox(side)
-    if not (self.frame and self.frame:IsShown()) then self.openedByMailbox = true end
-    self:Show(side)
-end
-
--- Con qualcosa da spedire la finestra si apre da sola.
-function OrdersFrame:OnMailShow()
-    if opensAtMailbox() and #store():PendingJobs() > 0 then self:ShowForMailbox() end
-    -- La coda sa della cassetta nello stesso evento: Send si accende al giro dopo.
-    self:OnChanged()
-end
-
-function OrdersFrame:OnMailClosed()
-    if self.openedByMailbox and self.frame then self.frame:Hide() end
-    self.openedByMailbox = false
-    self:OnChanged()
-end
-
--- Un ordine arrivato: la finestra si apre sui ricevuti, o lo dice se e' gia' aperta.
-function OrdersFrame:OnScanned(_, events)
-    local incoming = 0
-    for _, event in ipairs(events or {}) do
-        if Addon.MailScan.IsIncoming(event) then incoming = incoming + 1 end
-    end
-    if incoming == 0 then return end
-    if not (self.frame and self.frame:IsShown()) then
-        if not (opensAtMailbox() and Addon.MailSend:IsMailboxOpen()) then return end
-        self:ShowForMailbox(States.IN)
-    end
-    self:SetMessage(incoming == 1 and "A mail for an order you craft arrived: see Received."
-        or string.format("%d mails for orders you craft arrived: see Received.", incoming), Style.GOLD)
+-- Quante righe hanno qualcosa da fare per me: il numero sulla scheda.
+function OrdersFrame:OpenCount()
+    return #store():List(States.IN, true)
 end
 
 function OrdersFrame:OnChanged()
@@ -652,5 +636,7 @@ function OrdersFrame:OnChanged()
     self.refreshTimer = self:ScheduleTimer(function()
         self.refreshTimer = nil
         self:Refresh()
+        local window = Addon.ShoppingListFrame
+        if window and window.OnListChanged then window:OnListChanged() end
     end, 0.05)
 end

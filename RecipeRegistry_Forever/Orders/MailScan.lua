@@ -24,6 +24,9 @@ local Codec = Addon.OrdersMailCodec
 
 local SUBJECT_PATTERN = "^Craft order (%w+)"
 local SCAN_DELAY = 0.2
+-- Lo stesso passo di Open All di Blizzard (OPEN_ALL_MAIL_MIN_DELAY).
+local TAKE_DELAY = 0.15
+MailScan.TAKEN_MESSAGE = "RR_MAIL_TAKEN"
 MailScan.SCANNED_MESSAGE = "RR_MAIL_SCANNED"
 local ATTACHMENTS_MAX_RECEIVE = 16
 
@@ -33,9 +36,28 @@ local function defaultApi()
         return _G.GetInboxNumItems and (_G.GetInboxNumItems()) or 0
     end
     function api.Header(index)
-        local _, _, sender, subject, _, _, _, itemCount, _, wasReturned = _G.GetInboxHeaderInfo(index)
-        return { sender = sender, subject = subject, itemCount = itemCount or 0, wasReturned = wasReturned == true }
+        local _, _, sender, subject, _, cod, _, itemCount, _, wasReturned, _, _, isGM = _G.GetInboxHeaderInfo(index)
+        return { sender = sender, subject = subject, itemCount = itemCount or 0, wasReturned = wasReturned == true,
+            cod = tonumber(cod) or 0, isGM = isGM == true }
     end
+    -- Il primo allegato ancora in busta, o nil.
+    function api.FirstAttachment(index)
+        for slot = 1, ATTACHMENTS_MAX_RECEIVE do
+            local has = _G.HasInboxItem and _G.HasInboxItem(index, slot)
+            if has == nil then has = (select(2, _G.GetInboxItem(index, slot))) ~= nil end
+            if has then return slot end
+        end
+        return nil
+    end
+    function api.Take(index, slot) _G.TakeInboxItem(index, slot) end
+    function api.FreeBagSlots()
+        local container = _G.C_Container
+        if container and container.CalculateTotalNumberOfFreeBagSlots then
+            return tonumber(container.CalculateTotalNumberOfFreeBagSlots()) or 0
+        end
+        return 1
+    end
+    function api.CursorHasItem() return _G.CursorHasItem and _G.CursorHasItem() or false end
     function api.Text(index)
         local body = _G.GetInboxText(index)
         return body
@@ -154,6 +176,7 @@ function MailScan:ScanAndReport()
         return
     end
     self:Report(events)
+    if not self.taking then self:StartTaking() end
 end
 
 -- Una busta sola, subito: sta per perdere un allegato.
@@ -193,6 +216,7 @@ end
 function MailScan:OnOpeningAll(on)
     self.openingAll = on and true or false
     if not on then return end
+    self:StopTaking("opening-all")
     local sender = Addon.MailSend
     if sender and sender.IsRunning and sender:IsRunning() then sender:Stop("opening-all") end
     self:ScanAndReport()
@@ -230,7 +254,101 @@ function MailScan:OnInboxUpdate()
     if self.mailboxOpen then self:ScheduleScan(SCAN_DELAY) end
 end
 
+-- ---------------------------------------------------------------- i materiali in borsa
+
+-- Gli allegati delle buste d'ordine si prendono da soli, come fa Open All di
+-- Blizzard: TakeInboxItem da un timer, uno ogni 0,15 s, senza un clic per
+-- oggetto, fermandosi a borse piene. Solo le buste d'ordine per me: i
+-- materiali di un ordine che faccio, il risultato o la restituzione di uno che
+-- ho chiesto. La posta normale resta com'e', e le buste in contrassegno o dei
+-- GM si aprono a mano anche per Blizzard. Le buste restano in cassetta, perche'
+-- hanno il testo; il loro elenco dice gia' all'archivio cosa portavano.
+local function settings()
+    local db = Addon.db
+    return db and db.profile and db.profile.orders or {}
+end
+
+function MailScan:IsTaking() return self.taking ~= nil end
+
+-- La prossima busta d'ordine con un allegato: indice e posto, o nil.
+function MailScan:NextAttachment()
+    local api = self.api
+    for index = 1, api.NumItems() do
+        local header = api.Header(index)
+        local id = type(header.subject) == "string" and header.subject:match(SUBJECT_PATTERN)
+        if id and not header.wasReturned and not header.isGM and (header.cod or 0) == 0
+            and (header.itemCount or 0) > 0 then
+            local marker = Codec.Decode(api.Text(index) or "")
+            if marker and marker.orderId == id then
+                local slot = api.FirstAttachment(index)
+                if slot then return index, slot end
+            end
+        end
+    end
+    return nil
+end
+
+-- Parte se c'e' qualcosa da prendere e nessun altro sta usando la cassetta.
+function MailScan:StartTaking()
+    if self.taking or not self.mailboxOpen or self.openingAll then return false end
+    if settings().takeMaterials == false then return false end
+    local sender = Addon.MailSend
+    if sender and sender.IsRunning and sender:IsRunning() then return false end
+    if not self:NextAttachment() then return false end
+    self.taking = { taken = 0 }
+    self:TakeNext()
+    return true
+end
+
+function MailScan:TakeNext()
+    local job = self.taking
+    if not job then return end
+    job.timer = nil
+    local sender = Addon.MailSend
+    if not self.mailboxOpen or self.openingAll or (sender and sender.IsRunning and sender:IsRunning()) then
+        return self:StopTaking("interrupted")
+    end
+    if self.api.CursorHasItem() then
+        job.timer = self:ScheduleTimer("TakeNext", TAKE_DELAY)
+        return
+    end
+    local index, slot = self:NextAttachment()
+    if not index then return self:StopTaking("done") end
+    if self.api.FreeBagSlots() <= 0 then return self:StopTaking("bags-full") end
+    -- La busta si legge prima che perda l'allegato (lo fa anche l'aggancio a
+    -- TakeInboxItem, ma una spec non ce l'ha).
+    self:ReadOne(index)
+    local ok = pcall(self.api.Take, index, slot)
+    if not ok then return self:StopTaking("failed") end
+    job.taken = job.taken + 1
+    job.timer = self:ScheduleTimer("TakeNext", TAKE_DELAY)
+end
+
+function MailScan:StopTaking(reason)
+    local job = self.taking
+    if not job then return end
+    if job.timer and self.CancelTimer then self:CancelTimer(job.timer) end
+    self.taking = nil
+    self.lastTaken = { taken = job.taken, reason = reason }
+    if job.taken > 0 then
+        Addon:Print(string.format("Took %d item(s) from craft order mails.", job.taken))
+    end
+    if reason == "bags-full" then
+        Addon:Print("Your bags are full: the rest of the order mails waits in the mailbox.")
+    end
+    if self.SendMessage then self:SendMessage(MailScan.TAKEN_MESSAGE, self.lastTaken) end
+    -- Con l'invio automatico la coda aspettava che la cassetta fosse libera.
+    local sender = Addon.MailSend
+    if reason == "done" and settings().sendOnOpen and self.mailboxOpen and sender and sender.HasWork
+        and sender:HasWork() and not sender:IsRunning() then
+        self:ScheduleTimer(function()
+            if MailScan.mailboxOpen and not MailScan.taking then sender:SendAll() end
+        end, 0.5)
+    end
+end
+
 function MailScan:OnMailClosed()
+    self:StopTaking("closed")
     self.mailboxOpen = false
     self.openingAll = false
     if self.scanTimer then

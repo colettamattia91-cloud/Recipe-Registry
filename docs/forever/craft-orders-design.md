@@ -153,9 +153,11 @@ più mancava il craft per sé seguito come un ordine. Si passa a:
   fare o farmi fare) e *For others* (gli ordini ricevuti, l'attuale Received).
   Si apre all'asta, per i materiali, e alla cassetta, per Send;
 - **ogni riga ha un artigiano**: io (il craft per sé), un compagno di gilda, o
-  nessuno (solo spesa, o ferma). "+ List" mette me se la ricetta la conosco,
-  altrimenti nessuno; "Order" accanto a un nome mette quel nome, senza
-  dialogo. L'artigiano si cambia dalla tendina della riga, dove c'è anche
+  nessuno (solo spesa, o ferma). "+ List" sta accanto al mio nome fra gli
+  artigiani e mette me; "Order" accanto a un nome mette quel nome, senza
+  dialogo. Fino al 23/12 "+ List" stava nell'intestazione del dettaglio e, se
+  la ricetta non la conoscevo, lasciava la riga senza artigiano: l'utente
+  cercava il craft per sé dove stanno Order e Ask, e lì è finito. L'artigiano si cambia dalla tendina della riga, dove c'è anche
   "Details…" per i casi rari: chi mette quali materiali e la consegna a un alt
   (il vecchio dialogo, che ora modifica la riga);
 - **lo stato della riga** dice cosa manca: materiali da comprare, pronta per la
@@ -173,6 +175,26 @@ più mancava il craft per sé seguito come un ordine. Si passa a:
 
 Questo sostituisce il paragrafo precedente (`listSettled` non serve più: le
 righe escono quando diventano ordini).
+
+**Il lato dell'artigiano, deciso lo stesso giorno.** Dalla prima busta vera
+sono venute due cose: i materiali si prendevano ancora a mano, e "Open First
+Aid" non si poteva cliccare.
+
+- **Gli allegati delle buste d'ordine si prendono da soli** alla cassetta, come
+  fa Open All di Blizzard: `TakeInboxItem` da un timer, uno ogni 0,15 s,
+  fermandosi a borse piene. Il codice di Blizzard lo fa senza un clic per
+  oggetto, quindi un addon può. Solo buste d'ordine con il marcatore giusto, non
+  in contrassegno e non dei GM: la posta normale resta com'è. Le buste restano
+  in cassetta, perché il loro testo serve. Mentre prende, Send aspetta
+  (`taking`), e con l'invio automatico parte quando ha finito. Si spegne nelle
+  opzioni (`orders.takeMaterials`, acceso di default);
+- **un Craft per riga**, sulle righe mie in *My list* e su ogni ordine in *For
+  others*, al posto del solo Craft next: mette in coda gli N craft di quella
+  riga. Aprire la professione resta un clic, perché è un'azione protetta e il
+  client non la apre da un timer, ma da lì lo stesso bottone crafta. Il bottone
+  sicuro è uno solo, condiviso: si posa sul bottone sotto il mouse quando
+  serve aprire la professione. Così non dipende da dove stava la finestra
+  quando si è aperta, che era il guasto di "Open First Aid".
 
 **Cosa cambia nella revisione del 20/12:**
 - su Forever non ci sono procs, quindi la consegna si semplifica;
@@ -292,6 +314,13 @@ nel §8.
 
 Per i conteggi degli alt ci sono quindi due fonti: Syndicator o TSM, quella che
 c'è. Senza nessuna delle due si conta solo il personaggio collegato.
+
+Dal 23/12 conta solo la borsa (borsa dei reagenti compresa): "To get" e l'"ok"
+guardano quella, come lo stato delle righe. Banca e alt si mostrano, nelle
+colonne Bank e Alts, e non si contano: quello che sta lì non si spedisce e non
+si crafta finché non arriva in borsa, e contarlo dava "ok" a righe che non lo
+erano. Le colonne servono a sapere, prima di comprare, che basta passare in
+banca o fare un trasferimento. Una riga coperta si colora tutta di verde.
 
 ### RecipeRegistry_Forever
 
@@ -558,8 +587,9 @@ fa anche da finestrella all'asta (§4.3). I motivi:
 - le sue viste sono intrecciate in un file di 6600 righe, e una quarta vista lo
   toccava in molti punti.
 
-La si apre da "+ List" (clic destro), dal bottone "Shopping list" nella barra
-del titolo, con `/rr list` e dalle opzioni. La scheda "Ordini" della finestra
+La si apre dal bottone "Craft list" nella barra del titolo (fino al 23/12
+anche dal clic destro su "+ List", che allora stava nell'intestazione del
+dettaglio), con `/rr list` e dalle opzioni. La scheda "Ordini" della finestra
 principale resta per Inviati e Ricevuti, dalla fase 2.
 
 Il bozzetto qui sotto è il disegno originale. Nella finestra vera le ricette
@@ -849,3 +879,33 @@ Ogni fase si rilascia da sola, a tre giorni dalla precedente.
    all'apertura (21/12).
 5. Per gli alt: se ci sono sia Syndicator sia TSM, quale preferire?
    **Syndicator**, com'è scritto nella fase 1.
+6. Scegliere l'artigiano quando sono tanti. **Fatto il 26/12.** Esempio
+   dell'utente: una Mana Potion la sanno fare 40 persone, e io la voglio
+   dall'amico con cui mi sono accordato o che me la fa di solito, senza
+   cercarne il nome a mano. Il menu dell'artigiano ne mostrava al massimo 12,
+   e gli altri non si potevano scegliere. Ora il bottone apre un selettore:
+   - in cima, una ricerca per nome che prende il fuoco appena si apre;
+   - sotto, tutti gli artigiani in una lista che scorre: io, poi chi è
+     online, poi gli altri in ordine alfabetico;
+   - Invio sceglie il primo della lista;
+   - in fondo, fissi, "Nobody yet" e, per una riga di un compagno,
+     "Details...".
+7. I materiali che spettano all'artigiano. **Separati** (26/12): quelli che
+   deve procurarsi per gli ordini ricevuti, cioè i `crafterSupplies` e quel che
+   non è arrivato, restano fuori dai conti dei craft personali e delle
+   richieste di My list, anche nel calcolo. Resta da decidere dove mostrarli e
+   come cercarli all'asta; oggi For others non ha né la tabella né la
+   ricerca, e l'artigiano lo scopre solo da "Consegna" ("Not in your bags
+   yet"), a craft finiti.
+8. "Chi mette i materiali" si trovava male. **Fatto il 26/12.** L'utente non
+   l'aveva più trovato: stava solo in "Details...", in fondo al menu
+   dell'artigiano, e solo quando l'artigiano della riga era un compagno. Ora
+   è nella tabella dei materiali per ricetta, nella colonna By, sotto ogni
+   ricetta di un compagno:
+   - "me" vuol dire che lo spedisco io e conta nei miei materiali;
+   - "crafter" vuol dire che lo mette lui: la riga va in fondo al gruppo, in
+     grigio, e non conta né per la spesa né per la busta;
+   - un clic passa dall'uno all'altro;
+   - un vincolato dice "crafter" e non si cambia.
+
+   Details resta, per la consegna e per chi riceve il risultato.

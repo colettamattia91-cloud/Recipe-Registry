@@ -9,6 +9,15 @@ local Addon = _G.RecipeRegistry
 -- apre con un bottone protetto che lancia lo spell del mestiere, e quello sta
 -- in UI/CraftButton.lua. Qui si dice solo quale mestiere aprire.
 --
+-- Aprire e craftare non stanno in un clic solo. CraftRecipe vuole un clic o un
+-- tasto vero: provato in gioco il 23/12, da /run parte, dallo stesso /run
+-- dentro un C_Timer.After di 2 secondi no. Quindi non si puo' lanciare il craft
+-- da solo quando il mestiere aperto dal primo clic e' pronto: il secondo clic
+-- serve, come in TSM, e cade sullo stesso bottone diventato "Craft N".
+-- E la finestra di Blizzard resta aperta finche' i craft non finiscono:
+-- chiuderla ferma la serie dopo il primo pezzo (provato lo stesso giorno),
+-- quindi l'addon non la chiude mai da se'.
+--
 -- Conta anche i craft fatti, da UNIT_SPELLCAST_SUCCEEDED: l'evento del pezzo
 -- fatto (TRADE_SKILL_ITEM_CRAFTED_RESULT) non dice la ricetta. Un craft lanciato
 -- da qui va a chi lo ha chiesto, la voce della lista o l'ordine; uno lanciato
@@ -143,12 +152,15 @@ end
 -- ---------------------------------------------------------------- cosa fare
 
 -- Le cose da craftare, in ordine: gli ordini ricevuti per primi, dal piu'
--- vecchio (qualcuno aspetta), poi la lista. scope: "list", "orders", o la
--- chiave di un ordine. Ogni voce: { kind = "order" | "list", recipeKey,
--- remaining (craft), profession, orderKey | entry }.
+-- vecchio (qualcuno aspetta), poi la lista. scope: "list", "orders", la chiave
+-- di un ordine o una riga della lista (il bottone della riga). Ogni voce:
+-- { kind = "order" | "list", recipeKey, remaining (craft), profession,
+-- orderKey | entry }. Della lista contano le righe mie e quelle ancora senza
+-- artigiano: quelle di un compagno le fa lui.
 function Crafting:Targets(scope)
     local out = {}
-    if scope ~= "list" then
+    local rowScope = type(scope) == "table"
+    if scope ~= "list" and not rowScope then
         local orders = {}
         for _, order in ipairs(store():List("in", true)) do
             if store().WORKING[order.status] and (scope == "orders" or scope == nil or scope == order.key) then
@@ -171,10 +183,13 @@ function Crafting:Targets(scope)
             end
         end
     end
-    if scope == "list" or scope == nil then
+    if scope == "list" or scope == nil or rowScope then
+        local me = self:GetApi().PlayerKey()
         for _, entry in ipairs(shopping():GetEntries()) do
-            out[#out + 1] = { kind = "list", entry = entry, recipeKey = entry.recipeKey,
-                profession = entry.profession, remaining = entry.qty }
+            if (not rowScope or scope == entry) and (entry.crafter == nil or entry.crafter == me) then
+                out[#out + 1] = { kind = "list", entry = entry, recipeKey = entry.recipeKey,
+                    profession = entry.profession, remaining = entry.qty }
+            end
         end
     end
     return out

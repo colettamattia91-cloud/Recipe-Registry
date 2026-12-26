@@ -223,7 +223,7 @@ end
 local OPTION_PAGES = {
     { key = "browsing",  label = "Browsing",  height = 300 },
     { key = "filters",   label = "Filters",   height = 540 },
-    { key = "economy",   label = "Economy",   height = 600 },
+    { key = "economy",   label = "Economy",   height = 640 },
     { key = "interface", label = "Interface", height = 360 },
     { key = "sync",      label = "Sync",      height = 320 },
     { key = "tools",     label = "Tools",     height = 240 },
@@ -480,7 +480,7 @@ local function setShoppingSetting(key, enabled)
 end
 
 -- Le preferenze degli ordini per posta, lette dal vivo da MailSend e dalla
--- finestra degli ordini (UI/OrdersFrame.lua), che e' anche quella della cassetta.
+-- finestra della lista (UI/ShoppingListFrame.lua), che e' anche quella della cassetta.
 local function setOrdersSetting(key, enabled)
     local profile = getProfile()
     if not profile then return end
@@ -542,6 +542,9 @@ function Options:RefreshControls()
     end
     if self.ordersMailboxCheck then
         self.ordersMailboxCheck:SetChecked(not (profile.orders and profile.orders.openAtMailbox == false))
+    end
+    if self.ordersTakeCheck then
+        self.ordersTakeCheck:SetChecked(not (profile.orders and profile.orders.takeMaterials == false))
     end
     if self.ordersSendOnOpenCheck then
         self.ordersSendOnOpenCheck:SetChecked(profile.orders and profile.orders.sendOnOpen == true or false)
@@ -838,58 +841,67 @@ function Options:EnsurePanel()
     end)
     priceDiagButton:SetPoint("TOPLEFT", profitFilterNote, "BOTTOMLEFT", -6, -16)
 
-    local shoppingHeader = createHeader(pageEconomy, "Shopping List", priceDiagButton, -24)
+    local shoppingHeader = createHeader(pageEconomy, "Craft List", priceDiagButton, -24)
     local shoppingHelp = createText(pageEconomy,
-        "The crafts you plan and what they still need. Add recipes with \"+ List\" in the recipe details, or open the list with /rr list.")
+        "The crafts you want, by you or by a guildmate, and the materials you still need. Add recipes with \"+ List\" next to your name or \"Order\" next to a crafter, in the recipe details; open the list with /rr list.")
     shoppingHelp:SetPoint("TOPLEFT", shoppingHeader, "BOTTOMLEFT", 0, -6)
 
-    local shoppingAuctionCheck = createCheck(pageEconomy, "Open the shopping list with the auction house", function(self)
+    local shoppingAuctionCheck = createCheck(pageEconomy, "Open the craft list with the auction house", function(self)
         setShoppingSetting("openAtAuction", self:GetChecked() and true or false)
     end)
     shoppingAuctionCheck:SetPoint("TOPLEFT", shoppingHelp, "BOTTOMLEFT", -2, -10)
-    setHoverTooltip(shoppingAuctionCheck, "Shopping list at the auction house",
+    setHoverTooltip(shoppingAuctionCheck, "Craft list at the auction house",
         "When the list is not empty it opens with the auction house and closes with it. Opened by hand, it stays open.")
     self.shoppingAuctionCheck = shoppingAuctionCheck
 
-    local shoppingTooltipCheck = createCheck(pageEconomy, "Show shopping list counts on item tooltips", function(self)
+    local shoppingTooltipCheck = createCheck(pageEconomy, "Show craft list counts on item tooltips", function(self)
         setShoppingSetting("tooltipCounts", self:GetChecked() and true or false)
     end)
     shoppingTooltipCheck:SetPoint("TOPLEFT", shoppingAuctionCheck, "BOTTOMLEFT", 0, -4)
-    setHoverTooltip(shoppingTooltipCheck, "Shopping list on tooltips",
+    setHoverTooltip(shoppingTooltipCheck, "Craft list on tooltips",
         "A line on the tooltip of every material the list needs: how many, and how many are still missing.")
     self.shoppingTooltipCheck = shoppingTooltipCheck
 
-    local openShoppingButton = createButton(pageEconomy, "Open Shopping List", 180, function()
+    local openShoppingButton = createButton(pageEconomy, "Open Craft List", 180, function()
         if Addon.ShoppingListFrame then
-            Addon.ShoppingListFrame:Show()
+            Addon.ShoppingListFrame:Show("mine")
         end
     end)
     openShoppingButton:SetPoint("TOPLEFT", shoppingTooltipCheck, "BOTTOMLEFT", -4, -14)
 
     local ordersHeader = createHeader(pageEconomy, "Craft Orders", openShoppingButton, -24)
     local ordersHelp = createText(pageEconomy,
-        "Orders to guild crafters, sent by mail. Click \"Order\" next to a crafter in the recipe details; the request and your materials leave from the next mailbox you open. Orders sent to you are read from your mailbox.")
+        "Orders to guild crafters, sent by mail. \"Order\" next to a crafter puts a row for them in your craft list; when you click Send at a mailbox, the rows for each crafter leave as one order with your materials. Orders sent to you are read from your mailbox.")
     ordersHelp:SetPoint("TOPLEFT", ordersHeader, "BOTTOMLEFT", 0, -6)
 
-    local ordersMailboxCheck = createCheck(pageEconomy, "Show the orders window when I open a mailbox", function(self)
+    local ordersMailboxCheck = createCheck(pageEconomy, "Show the craft list when I open a mailbox", function(self)
         setOrdersSetting("openAtMailbox", self:GetChecked() and true or false)
     end)
     ordersMailboxCheck:SetPoint("TOPLEFT", ordersHelp, "BOTTOMLEFT", -2, -10)
     setHoverTooltip(ordersMailboxCheck, "Orders at the mailbox",
-        "The Craft orders window opens with the mailbox when mail is waiting to be sent, with the Send button at the bottom, or when an order for you has arrived. It closes with the mailbox.")
+        "The craft list opens with the mailbox when rows are ready to leave or mail is waiting, with the Send button at the bottom, or on For others when an order for you has arrived. It closes with the mailbox.")
     self.ordersMailboxCheck = ordersMailboxCheck
+
+    local ordersTakeCheck = createCheck(pageEconomy, "Take the items from order mails by myself", function(self)
+        setOrdersSetting("takeMaterials", self:GetChecked() and true or false)
+    end)
+    ordersTakeCheck:SetPoint("TOPLEFT", ordersMailboxCheck, "BOTTOMLEFT", 0, -4)
+    setHoverTooltip(ordersTakeCheck, "Take order items",
+        "At the mailbox the addon takes the materials, deliveries and returns attached to craft order mails, one item at a time like Open All. "
+        .. "Other mail is left alone. It stops when your bags are full.")
+    self.ordersTakeCheck = ordersTakeCheck
 
     local ordersSendOnOpenCheck = createCheck(pageEconomy, "Send them as soon as I open a mailbox", function(self)
         setOrdersSetting("sendOnOpen", self:GetChecked() and true or false)
     end)
-    ordersSendOnOpenCheck:SetPoint("TOPLEFT", ordersMailboxCheck, "BOTTOMLEFT", 0, -4)
+    ordersSendOnOpenCheck:SetPoint("TOPLEFT", ordersTakeCheck, "BOTTOMLEFT", 0, -4)
     setHoverTooltip(ordersSendOnOpenCheck, "Send on open",
-        "The queue leaves without clicking Send. Mail can't be recalled, so this is off unless you turn it on.")
+        "Ready rows and the queue leave without clicking Send. Mail can't be recalled, so this is off unless you turn it on.")
     self.ordersSendOnOpenCheck = ordersSendOnOpenCheck
 
-    local openOrdersButton = createButton(pageEconomy, "Open Craft Orders", 180, function()
-        if Addon.OrdersFrame then
-            Addon.OrdersFrame:Show()
+    local openOrdersButton = createButton(pageEconomy, "Orders For Others", 180, function()
+        if Addon.ShoppingListFrame then
+            Addon.ShoppingListFrame:Show("others")
         end
     end)
     openOrdersButton:SetPoint("TOPLEFT", ordersSendOnOpenCheck, "BOTTOMLEFT", -4, -14)

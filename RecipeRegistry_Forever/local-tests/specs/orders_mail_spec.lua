@@ -496,8 +496,24 @@ local function inboxApi(name, game)
       local m = box()[i]
       local n = 0
       for _ in pairs(m.items or {}) do n = n + 1 end
-      return { sender = m.sender, subject = m.subject, itemCount = n, wasReturned = m.wasReturned == true }
+      return { sender = m.sender, subject = m.subject, itemCount = n, wasReturned = m.wasReturned == true,
+        cod = m.cod or 0, isGM = m.isGM == true }
     end,
+    -- Il "posto" di un allegato e' il suo itemID: basta a ritrovarlo.
+    FirstAttachment = function(i)
+      for id in pairs(box()[i].items or {}) do return id end
+      return nil
+    end,
+    Take = function(i, slot)
+      local m = box()[i]
+      local bag = game.bags[1] or {}
+      game.bags[1] = bag
+      bag[#bag + 1] = { itemID = slot, count = m.items[slot] }
+      m.items[slot] = nil
+      game.taken = (game.taken or 0) + 1
+    end,
+    FreeBagSlots = function() return game.freeSlots or 10 end,
+    CursorHasItem = function() return false end,
     Text = function(i) game.textReads = game.textReads + 1; return box()[i].body end,
     Items = function(i)
       local out = {}
@@ -509,9 +525,13 @@ local function inboxApi(name, game)
   }
 end
 
-local function player(name, bags)
+-- take: l'addon prende da solo gli allegati delle buste d'ordine. Le prove
+-- piu' vecchie lo spengono, e prendono a mano con takeAll come un giocatore
+-- che ha tolto l'opzione.
+local function player(name, bags, take)
   local Store, Send, game = setup(bags)
   local A = Addon
+  A.db.profile.orders.takeMaterials = take == true
   A.Data.GetPlayerKey = function() return name end
   A.Print = function(_, text) game.printed = game.printed or {}; game.printed[#game.printed + 1] = text end
   game.name, game.post = name, post
@@ -905,6 +925,54 @@ t("resta solo la restituzione", table.concat(kinds, ","), "ret")
 tizio.send:Start(); fireTimers()
 t("rimandato", incoming.status, "returned")
 t("a Caio torna il Gromsblood, non il flask", post["Caio Bianchi"][1].items[8846], 30)
+
+print("\n== le buste d'ordine si svuotano da sole ==")
+post = {}
+caio = player("Caio Bianchi", { [0] = { stack(8846, 30), stack(13423, 10) } })
+caioOrder = caio.store:CreateOutgoing({ crafter = "Tizio Rossi", lines = { { recipeKey = 13510, qty = 1 } },
+  materials = { [8846] = 30, [13423] = 10 } })
+mailbox(caio); caio.send:Start(); fireTimers()
+post["Tizio Rossi"][#post["Tizio Rossi"] + 1] =
+  { sender = "Sempronio", subject = "Ciao", body = "un regalo", items = { [2589] = 5 } }
+tizio = player("Tizio Rossi", { [0] = {} }, true)
+events = mailbox(tizio)
+incoming = tizio.store:List("in")[1]
+t("l'ordine si legge come prima", incoming and incoming.status, "materials")
+t("due pile prese", tizio.game.taken, 2)
+local bag = tizio.game.bags[1] or {}
+local inBag = {}
+for _, item in ipairs(bag) do inBag[item.itemID] = (inBag[item.itemID] or 0) + item.count end
+t("30 Gromsblood in borsa", inBag[8846], 30)
+t("e 10 Stonescale Oil", inBag[13423], 10)
+t("la busta d'ordine e' vuota", next(post["Tizio Rossi"][1].items), nil)
+t("la posta normale resta com'e'", post["Tizio Rossi"][2].items[2589], 5)
+t("finito", tizio.scan.lastTaken and tizio.scan.lastTaken.reason, "done")
+t("e lo dice", tizio.game.printed[#tizio.game.printed], "Took 2 item(s) from craft order mails.")
+t("non legge l'ordine due volte", #tizio.store:List("in"), 1)
+events = mailbox(tizio)
+t("riaprire: niente da prendere", tizio.game.taken, 2)
+
+post = {}
+caio = player("Caio Bianchi", { [0] = { stack(8846, 30) } })
+caio.store:CreateOutgoing({ crafter = "Tizio Rossi", lines = { { recipeKey = 13510, qty = 1 } }, materials = { [8846] = 30 } })
+mailbox(caio); caio.send:Start(); fireTimers()
+tizio = player("Tizio Rossi", { [0] = {} })
+mailbox(tizio)
+t("con l'opzione spenta non prende niente", tizio.game.taken, nil)
+t("ma l'ordine si legge", tizio.store:List("in")[1].status, "materials")
+
+tizio = player("Tizio Rossi", { [0] = {} }, true)
+tizio.game.freeSlots = 0
+mailbox(tizio)
+t("borse piene: si ferma", tizio.scan.lastTaken and tizio.scan.lastTaken.reason, "bags-full")
+t("e l'allegato resta in busta", post["Tizio Rossi"][1].items[8846], 30)
+t("e lo dice", tizio.game.printed[#tizio.game.printed], "Your bags are full: the rest of the order mails waits in the mailbox.")
+
+tizio.scan.taking = { taken = 0 }
+local started, why = tizio.send:Start()
+t("mentre prende, la coda non parte", started, false)
+t("e dice perche'", why, "taking")
+tizio.scan.taking = nil
 
 print("\n== il mittente senza cognome ==")
 Addon = freshAddon()

@@ -208,6 +208,15 @@ t("poi la lista", targets[3].kind, "list")
 t("solo la lista", #C:Targets("list"), 1)
 t("solo gli ordini", #C:Targets("orders"), 2)
 t("un ordine solo", C:Targets(second.key)[1].orderKey, second.key)
+entries[2] = { recipeKey = 13446, qty = 2, crafter = "Caio Bianchi" }
+entries[3] = { recipeKey = 13444, qty = 3, crafter = "Tizio Rossi" }
+t("la riga di un compagno non si crafta qui", #C:Targets("list"), 2)
+t("la mia si'", C:Targets("list")[2].entry == entries[3], true)
+local one = C:Targets(entries[3])
+t("una riga sola: solo lei", #one, 1)
+t("con i suoi craft", one[1] and one[1].remaining, 3)
+t("la riga di un compagno da sola: niente", #C:Targets(entries[2]), 0)
+entries[2], entries[3] = nil, nil
 
 print("\n== il piano ==")
 local plan = C:Plan("list")

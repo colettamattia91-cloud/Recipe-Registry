@@ -99,6 +99,8 @@ local DB_DEFAULTS = {
         shopping = {
             openAtAuction = true,
             tooltipCounts = true,
+            -- I materiali ricetta per ricetta; false: un totale per oggetto.
+            groupMaterials = true,
             frame = {
                 point = "CENTER",
                 relativePoint = "CENTER",
@@ -110,9 +112,12 @@ local DB_DEFAULTS = {
         -- ordini stanno in RecipeRegistryOrdersDB; qui solo le preferenze.
         -- sendOnOpen: la coda parte da sola appena si apre la cassetta, senza il
         -- clic su Send. Spenta in partenza: la posta non si richiama indietro.
+        -- takeMaterials: gli allegati delle buste d'ordine si prendono da soli
+        -- alla cassetta, come Open All ma solo per quelle.
         orders = {
             sendOnOpen = false,
             openAtMailbox = true,
+            takeMaterials = true,
             frame = {
                 point = "CENTER",
                 relativePoint = "CENTER",

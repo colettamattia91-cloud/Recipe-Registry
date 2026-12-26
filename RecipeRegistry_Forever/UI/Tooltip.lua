@@ -537,8 +537,8 @@ function Tooltip:OnTooltipSetItem(tooltip, itemID)
     self:AddShoppingLine(tooltip, itemID)
 end
 
--- Quanto serve di un materiale alla lista della spesa, e quanto ne manca
--- contando anche gli alt. Una riga sola: chi la vuole vedere ha la lista
+-- Quanto serve di un materiale alla lista della spesa, e quanto ne manca in
+-- borsa: banca e alt non contano, come nella lista. Una riga sola: chi la vuole vedere ha la lista
 -- aperta all'asta, e il tooltip e' il posto dove lo sguardo e' gia'.
 -- Ogni post-call segue una ricostruzione del tooltip, che ha gia' tolto le
 -- righe della volta prima: qui non serve una chiave anti-doppione.

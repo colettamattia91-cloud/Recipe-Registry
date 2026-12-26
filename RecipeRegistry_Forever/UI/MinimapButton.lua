@@ -34,7 +34,7 @@ end
 -- where players look for them. The sync status it used to print is a
 -- diagnostic, and it stays one modifier away and on /rr sync.
 --
--- Shift-left-click opens the shopping list, the window a player reaches for
+-- Shift-left-click opens the craft list, the window a player reaches for
 -- standing at the auction house or the bank, without the registry in the way.
 -- Shift and not the middle button: not every mouse has one, and the right
 -- side already uses Shift the same way.

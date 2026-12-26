@@ -47,6 +47,7 @@ local REASONS = {
     ["stopped"] = "Stopped.",
     ["busy"] = "The mailbox is busy, try again in a moment.",
     ["opening-all"] = "Open All is taking your mail: send when it has finished.",
+    ["taking"] = "The addon is taking materials from craft order mails: send when it has finished.",
     ["compose-in-use"] = "Finish or clear the mail you are writing first.",
     ["cursor-busy"] = "Something is on the cursor.",
     ["recipient"] = "The recipient is not in the guild registry.",
@@ -215,16 +216,44 @@ local function store() return Addon.OrderStore end
 
 -- ---------------------------------------------------------------- partenza
 
--- Si puo' partire adesso? Restituisce true, o false e il motivo.
-function MailSend:CanStart()
+-- Si puo' partire adesso? Restituisce true, o false e il motivo. anyWork:
+-- basta che ci sia qualcosa da mettere in coda, non serve che ci sia gia'.
+function MailSend:CanStart(anyWork)
     if self.co then return false, "running" end
     if not self.mailboxOpen then return false, "closed" end
     if Addon.MailScan and Addon.MailScan.openingAll then return false, "opening-all" end
-    if #store():PendingJobs() == 0 then return false, "nothing" end
+    if Addon.MailScan and Addon.MailScan.IsTaking and Addon.MailScan:IsTaking() then return false, "taking" end
+    if anyWork then
+        if not self:HasWork() then return false, "nothing" end
+    elseif #store():PendingJobs() == 0 then
+        return false, "nothing" end
     local _, attached = self.api.Attachments()
     if attached > 0 or (self.api.ComposeText() or "") ~= "" then return false, "compose-in-use" end
     if self.api.CursorHasItem() then return false, "cursor-busy" end
     return true
+end
+
+-- C'e' qualcosa che Send spedirebbe: lavori in coda, o righe della lista
+-- pronte per un compagno.
+function MailSend:HasWork()
+    if #store():PendingJobs() > 0 then return true end
+    local list = Addon.ShoppingList
+    return list ~= nil and list.ReadyOrderRows ~= nil and #list:ReadyOrderRows() > 0
+end
+
+-- Il clic su Send: le righe pronte della lista diventano ordini
+-- (OrderStore:QueueFromList), poi parte la coda, con loro e con quello che
+-- aspettava gia'. Se la cassetta non e' pronta, le righe restano righe.
+function MailSend:SendAll()
+    local ok, reason = self:CanStart(true)
+    if not ok then
+        self.progress = { done = true, reason = reason }
+        self:Changed()
+        return false, reason
+    end
+    local created, failed = store():QueueFromList()
+    self.lastQueued = { created = created, failed = failed }
+    return self:Start()
 end
 
 function MailSend:Start()
@@ -545,11 +574,11 @@ function MailSend:OnMailShow()
     self.mailboxOpen = true
     self.progress = nil
     self:Changed()
-    if profile().sendOnOpen and #store():PendingJobs() > 0 then
+    if profile().sendOnOpen and self:HasWork() then
         -- Un attimo: la cassetta si apre e la scheda di Blizzard (o quella di
         -- TSM) si sistema; partire nello stesso fotogramma la troverebbe a meta'.
         self:ScheduleTimer(function()
-            if self.mailboxOpen and not self.co then self:Start() end
+            if self.mailboxOpen and not self.co then self:SendAll() end
         end, 1)
     end
 end

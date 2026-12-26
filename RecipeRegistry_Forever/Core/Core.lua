@@ -363,8 +363,8 @@ local MOCK_SCENARIOS = "light, medium, heavy, burst, bootstrap, traffic, offline
 local function printMainHelp(self)
     self:Print("Commands:")
     self:Print("/rr - open or close the main window.")
-    self:Print("/rr list - open or close the shopping list.")
-    self:Print("/rr orders - open or close the craft orders you sent by mail.")
+    self:Print("/rr list - open or close the craft list.")
+    self:Print("/rr orders - open or close the orders guildmates sent you.")
     self:Print("/rr options, /rr mini, /rr debug, /rr debug log")
     self:Print("/rr rescan - queue a profession scan and scan active profession API data.")
     self:Print("/rr version, /rr versions, /rr adoption, /rr dump, /rr self [profession], /rr sync [debug, diag, peers, sessions, log], /rr offline, /rr pull")
@@ -1480,14 +1480,14 @@ function Addon:SlashHandler(input)
 
     if cmd == "list" or cmd == "shopping" then
         if self.ShoppingListFrame then
-            self.ShoppingListFrame:Toggle()
+            self.ShoppingListFrame:Toggle("mine")
         end
         return
     end
 
     if cmd == "orders" or cmd == "order" then
-        if self.OrdersFrame then
-            self.OrdersFrame:Toggle()
+        if self.ShoppingListFrame then
+            self.ShoppingListFrame:Toggle("others")
         end
         return
     end
