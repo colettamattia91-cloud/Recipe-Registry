@@ -20,12 +20,26 @@ local function greetingName(memberKey)
     return memberKey:match("^(%S+)") or memberKey
 end
 
-local function linesText(lines, recipeName)
+-- Le righe "part" sono i reagenti che l'artigiano fa per le altre righe: non
+-- sono cio' che si ordina ne' cio' che si consegna, quindi il testo le dice a
+-- parte (wantParts) e le altre volte le salta.
+local function linesText(lines, recipeName, wantParts)
     local parts = {}
-    for i, line in ipairs(lines or {}) do
-        parts[i] = format("%dx %s", line.qty, recipeName(line.recipeKey) or ("recipe " .. tostring(line.recipeKey)))
+    for _, line in ipairs(lines or {}) do
+        if (line.part == true) == (wantParts == true) then
+            parts[#parts + 1] = format("%dx %s", line.qty,
+                recipeName(line.recipeKey) or ("recipe " .. tostring(line.recipeKey)))
+        end
     end
     return concat(parts, ", ")
+end
+
+local function orderedLines(lines)
+    local n = 0
+    for _, line in ipairs(lines or {}) do
+        if not line.part then n = n + 1 end
+    end
+    return n
 end
 
 local function sortedIds(map)
@@ -53,10 +67,10 @@ end
 
 local function subjectFor(order, lines, recipeName, batch, of)
     local what
-    if #lines == 1 then
+    if orderedLines(lines) == 1 then
         what = linesText(lines, recipeName)
     else
-        what = format("%d recipes", #lines)
+        what = format("%d recipes", orderedLines(lines))
     end
     local part = (of and of > 1) and format(" (%d/%d)", batch, of) or ""
     return Codec.FitSubject(format("Craft order %s%s: %s", order.id, part, what))
@@ -88,6 +102,10 @@ function Compose.Build(order, job, batch, of, items, names)
     if kind == Codec.KIND_REQUEST or kind == Codec.KIND_MATERIALS then
         text[#text + 1] = hi
         text[#text + 1] = format("could you craft %s for me?", linesText(lines, recipeName))
+        local reagents = linesText(lines, recipeName, true)
+        if reagents ~= "" then
+            text[#text + 1] = format("Please craft the reagents for it too: %s.", reagents)
+        end
         if kind == Codec.KIND_MATERIALS then
             text[#text + 1] = format("In this mail (%d of %d): %s.", batch, of, itemsText(items, itemName))
         end

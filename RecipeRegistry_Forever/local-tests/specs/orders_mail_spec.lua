@@ -104,6 +104,25 @@ t("due ricette: l'oggetto le conta", subject, "Craft order ab34: 2 recipes")
 subject, body = Compose.Build(order, { kind = "req", to = "Tizio Rossi" }, nil, nil, {}, {})
 t("senza nomi: la chiave, non un errore", body:find("2x recipe 13510", 1, true) ~= nil, true)
 
+-- Un reagente che fa l'artigiano (riga part): la richiesta lo chiede a parte,
+-- la consegna e il rifiuto non lo nominano, e l'oggetto non lo conta.
+local withPart = { id = "pp11", requester = "Caio Bianchi",
+  lines = { { recipeKey = 13444, qty = 3, part = true }, { recipeKey = 13510, qty = 2 } },
+  materials = { [8846] = 30 }, crafterSupplies = {} }
+subject, body = Compose.Build(withPart, { kind = "mat", to = "Tizio Rossi" }, 1, 1, { [8846] = 30 }, NAMES)
+t("part: l'oggetto conta solo cio' che si ordina", subject, "Craft order pp11: 2x Flask of the Titans")
+t("part: chiede di craftare", body:find("could you craft 2x Flask of the Titans for me?", 1, true) ~= nil, true)
+t("part: chiede il reagente a parte",
+  body:find("Please craft the reagents for it too: 3x Major Mana Potion.", 1, true) ~= nil, true)
+t("part: il marcatore lo porta", Codec.Decode(body).lines[1].part, true)
+subject, body = Compose.Build(withPart, { kind = "dlv", to = "Caio Bianchi" }, 1, 1, { [13510] = 2 }, NAMES)
+t("part: la consegna non lo nomina", body:find("Major Mana Potion", 1, true), nil)
+t("part: la consegna dice l'ordine", body:find("here is your order: 2x Flask of the Titans.", 1, true) ~= nil, true)
+subject, body = Compose.Build(withPart, { kind = "ret", to = "Caio Bianchi" }, 1, 1, { [8846] = 30 }, NAMES)
+t("part: il rifiuto non lo nomina", body:find("Major Mana Potion", 1, true), nil)
+subject, body = Compose.Build(order, { kind = "req", to = "Tizio Rossi" }, nil, nil, {}, NAMES)
+t("senza part: nessuna riga di reagenti", body:find("reagents for it", 1, true), nil)
+
 -- ------------------------------------------------------------ borse e cassetta finte
 
 local function fakeGame(bags)

@@ -194,7 +194,9 @@ Aid" non si poteva cliccare.
   client non la apre da un timer, ma da lì lo stesso bottone crafta. Il bottone
   sicuro è uno solo, condiviso: si posa sul bottone sotto il mouse quando
   serve aprire la professione. Così non dipende da dove stava la finestra
-  quando si è aperta, che era il guasto di "Open First Aid".
+  quando si è aperta, che era il guasto di "Open First Aid". Il gemello sta
+  uno strato sopra il bottone su cui si posa: provato in gioco il 26/12, apre
+  First Aid.
 
 **Cosa cambia nella revisione del 20/12:**
 - su Forever non ci sono procs, quindi la consegna si semplifica;
