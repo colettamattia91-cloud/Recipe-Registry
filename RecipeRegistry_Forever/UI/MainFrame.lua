@@ -222,14 +222,16 @@ local function colorText(text, r, g, b)
     return string.format("|cff%02x%02x%02x%s|r", r * 255, g * 255, b * 255, tostring(text))
 end
 
--- Il pulsante del sort gira sulle tre modalita' in quest'ordine.
-local NEXT_SORT_MODE = { alpha = "rarity", rarity = "skill", skill = "skilldesc", skilldesc = "alpha" }
-local SORT_LABELS = {
-    alpha = "Sort: Alphabetical",
-    rarity = "Sort: Rarity",
-    skill = "Sort: Skill (low)",
-    skilldesc = "Sort: Skill (high)",
+-- Le modalita' del sort, nell'ordine del menu a tendina del pulsante.
+local SORT_MODES = {
+    { key = "alpha", name = "Alphabetical" },
+    { key = "rarity", name = "Rarity" },
+    { key = "skill", name = "Skill (low)" },
+    { key = "skilldesc", name = "Skill (high)" },
+    { key = "profit", name = "Profit" },
 }
+local SORT_LABELS = {}
+for _, mode in ipairs(SORT_MODES) do SORT_LABELS[mode.key] = "Sort: " .. mode.name end
 
 local function lowerSafe(v)
     if v == nil then return "" end
@@ -406,6 +408,26 @@ local function getClassColorizedName(memberKey)
     return colorText(Addon.Data:GetMemberKeyName(memberKey), getClassColor(memberKey))
 end
 
+-- I bordi da 1 unita' non si allineano ai pixel dello schermo. Con la scala
+-- dell'interfaccia un'unita' non e' un pixel intero, e l'allineamento a volte
+-- riduce a zero un lato intero, angoli compresi: visto in gioco il 23/12, il
+-- bordo superiore di Ask spariva. Senza allineamento il bordo c'e' sempre, al
+-- piu' un filo meno netto. Blizzard fa lo stesso (NineSliceUtil.DisableSharpening).
+local BACKDROP_PIECES = {
+    "TopLeftCorner", "TopRightCorner", "BottomLeftCorner", "BottomRightCorner",
+    "TopEdge", "BottomEdge", "LeftEdge", "RightEdge", "Center",
+}
+
+local function crispEdges(frame)
+    for _, name in ipairs(BACKDROP_PIECES) do
+        local piece = frame[name]
+        if type(piece) == "table" and piece.SetSnapToPixelGrid then
+            piece:SetTexelSnappingBias(0)
+            piece:SetSnapToPixelGrid(false)
+        end
+    end
+end
+
 local function createBackdrop(frame, bgR, bgG, bgB, bgA, borderR, borderG, borderB, borderA)
     frame:SetBackdrop({
         bgFile = "Interface\\Buttons\\WHITE8x8",
@@ -414,6 +436,7 @@ local function createBackdrop(frame, bgR, bgG, bgB, bgA, borderR, borderG, borde
     })
     frame:SetBackdropColor(bgR or COLOR_BG[1], bgG or COLOR_BG[2], bgB or COLOR_BG[3], bgA or COLOR_BG[4])
     frame:SetBackdropBorderColor(borderR or COLOR_BORDER[1], borderG or COLOR_BORDER[2], borderB or COLOR_BORDER[3], borderA or COLOR_BORDER[4])
+    crispEdges(frame)
 end
 
 local function releaseSearchFocus()
@@ -494,17 +517,33 @@ local function createCardStyleButton(parent, width, height)
             self.icon:Show()
             self.label:ClearAllPoints()
             self.label:SetPoint("LEFT", self.icon, "RIGHT", 8, 0)
-            self.label:SetPoint("RIGHT", -8, 0)
+            self.label:SetPoint("RIGHT", self.menuArrow and -22 or -8, 0)
         else
             self.icon:Hide()
             self.label:ClearAllPoints()
             self.label:SetPoint("LEFT", 12, 0)
-            self.label:SetPoint("RIGHT", -8, 0)
+            self.label:SetPoint("RIGHT", self.menuArrow and -22 or -8, 0)
         end
         self.label:SetText(text or "")
     end
     b:SetSelected(false)
     return b
+end
+
+-- The arrow of a button that opens a menu: the one the column headers and
+-- Share already have. Without it the sort button read like the switch it used
+-- to be, cycling on each click (user, 2026-12-26).
+local MENU_ARROW_TEXTURE = "Interface\\ChatFrame\\UI-ChatIcon-ScrollDown-Up"
+
+local function addMenuArrow(button)
+    local arrow = button:CreateTexture(nil, "ARTWORK")
+    arrow:SetSize(12, 12)
+    arrow:SetPoint("RIGHT", -6, 0)
+    arrow:SetTexture(MENU_ARROW_TEXTURE)
+    if arrow.SetVertexColor then arrow:SetVertexColor(1.0, 0.82, 0, 1) end
+    button.menuArrow = arrow
+    button.label:SetPoint("RIGHT", -22, 0)
+    return arrow
 end
 
 local function ageText(ts)
@@ -1216,46 +1255,6 @@ function UI:SetCollectionSortOrder(columnKey, dir)
     self:RefreshRecipeList()
 end
 
--- The browser's only filter besides the search box.
-function UI:OpenRecipeFilterMenu(anchor)
-    local profitable = self:IsProfitableOnly()
-    self:OpenDropdown(anchor, {
-        { text = "Prices", isTitle = true },
-        {
-            text = "Every craft",
-            checked = not profitable,
-            func = function() UI:SetProfitableOnly(false) end,
-        },
-        {
-            text = "Profitable crafts only",
-            checked = profitable,
-            func = function() UI:SetProfitableOnly(true) end,
-        },
-    }, 210)
-end
-
-function UI:IsProfitableOnly()
-    local filters = Addon.RecipeUiFilters
-    return (filters and filters.IsProfitableOnly and filters:IsProfitableOnly()) == true
-end
-
-function UI:SetProfitableOnly(value)
-    local filters = Addon.RecipeUiFilters
-    if not (filters and filters.SetProfitableOnly) then return end
-    filters:SetProfitableOnly(value == true)
-    self:ResetRecipeScroll()
-    self:RefreshFilterControls()
-    self:RefreshRecipeList()
-end
-
-function UI:ShowRecipeFilterTooltip(owner)
-    GameTooltip:SetOwner(owner, "ANCHOR_TOP")
-    GameTooltip:AddLine("What this list is showing")
-    GameTooltip:AddLine("Whether to keep only the crafts worth more than their materials. The same setting as the options panel, and it applies to every tab.",
-        0.75, 0.75, 0.75, true)
-    GameTooltip:Show()
-end
-
 function UI:ShowCollectionFilterTooltip(owner)
     GameTooltip:SetOwner(owner, "ANCHOR_TOP")
     GameTooltip:AddLine("What this table is showing")
@@ -1956,19 +1955,6 @@ end
 -- only place that can explain an empty list, so it has to know whether the
 -- character has been scanned at all, and whether the filter is the reason
 -- nothing is showing.
--- The sidebar control carries one axis and its label says which way that axis
--- is set, always -- a filter you cannot see is a filter you forget you set.
-function UI:RefreshFilterControls()
-    if not self.frame then return end
-    local button = self.frame.recipeFilterButton
-    if not (button and button.SetLabel) then return end
-    local profitable = self:IsProfitableOnly()
-    button:SetLabel(profitable and "Profitable crafts only" or "Every craft")
-    if button.SetSelected then
-        button:SetSelected(profitable)
-    end
-end
-
 function UI:RefreshCollectionControls()
     if not self.frame then return end
     local f = self.frame
@@ -1987,7 +1973,6 @@ function UI:RefreshCollectionControls()
                 or self:HasCollectionColumnFilter())
         end
     end
-    self:RefreshFilterControls()
     local narrowed = self:HasCollectionColumnFilter()
     if not f.collectionHelp then return end
     local helpText
@@ -2049,7 +2034,6 @@ function UI:ApplyMainLayout()
         end
     end
     self:RefreshAddonStatusControls()
-    self:RefreshFilterControls()
     self:InvalidateRecipeWindowCache()
 end
 
@@ -2399,28 +2383,10 @@ function UI:CreateMainFrame()
     end)
     f.searchMaterials = searchMaterials
 
-    -- The one prefilter that belongs to the browser. It is here rather than
-    -- only in the options panel because it changes what this list shows, and
-    -- a filter you cannot see is a filter you forget you set.
-    local recipeFilterLabel = left:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-    recipeFilterLabel:SetPoint("TOPLEFT", searchRecipes, "BOTTOMLEFT", 2, -14)
-    recipeFilterLabel:SetText("Recipe filter")
-    f.recipeFilterLabel = recipeFilterLabel
-
-    local recipeFilterButton = createCardStyleButton(left, 216, 22)
-    recipeFilterButton:SetPoint("TOPLEFT", recipeFilterLabel, "BOTTOMLEFT", -2, -6)
-    recipeFilterButton:SetLabel("Every craft")
-    recipeFilterButton:SetScript("OnClick", function(self)
-        UI:OpenRecipeFilterMenu(self)
-    end)
-    recipeFilterButton:SetScript("OnEnter", function(self)
-        UI:ShowRecipeFilterTooltip(self)
-    end)
-    recipeFilterButton:SetScript("OnLeave", function() GameTooltip:Hide() end)
-    f.recipeFilterButton = recipeFilterButton
-
+    -- The "Recipe filter" control (profitable crafts only) sat here until
+    -- 2026-12-26: the profit sort replaced it, and the professions got its room.
     local profLabel = left:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-    profLabel:SetPoint("TOPLEFT", recipeFilterButton, "BOTTOMLEFT", 2, -14)
+    profLabel:SetPoint("TOPLEFT", searchRecipes, "BOTTOMLEFT", 2, -14)
     profLabel:SetText("Profession filter")
     f.profLabel = profLabel
 
@@ -2480,13 +2446,13 @@ function UI:CreateMainFrame()
     -- the header string grew (e.g., "Status only while Recipe Registry
     -- stabilizes"). The switch is narrower and the header is now bounded
     -- on its right edge so the two never collide.
-    local sortSwitch = createCardStyleButton(center, 130, 24)
+    -- 146, not 130: the arrow takes the room "Sort: Alphabetical" had.
+    local sortSwitch = createCardStyleButton(center, 146, 24)
+    addMenuArrow(sortSwitch)
     sortSwitch:SetPoint("TOPRIGHT", -8, -8)
     sortSwitch:SetLabel("Sort: Alphabetical")
-    sortSwitch:SetScript("OnClick", function()
-        UI.sortMode = NEXT_SORT_MODE[UI.sortMode] or "alpha"
-        if Addon.db and Addon.db.profile then Addon.db.profile.sortMode = UI.sortMode end
-        UI:Refresh()
+    sortSwitch:SetScript("OnClick", function(self)
+        UI:ShowSortMenu(self)
     end)
     f.sortSwitch = sortSwitch
 
@@ -2583,6 +2549,7 @@ function UI:CreateMainFrame()
     -- uses: it says what is narrowing the table, and it is the one place that
     -- drops all of it at once.
     local addonStatusFilterButton = createCardStyleButton(addonStatusControls, 200, 22)
+    addMenuArrow(addonStatusFilterButton)
     addonStatusFilterButton:SetPoint("RIGHT", -8, 0)
     addonStatusFilterButton:SetLabel("Everyone")
     addonStatusFilterButton:SetScript("OnClick", function(self)
@@ -2681,6 +2648,7 @@ function UI:CreateMainFrame()
     -- three axes competing for the same corner, and the one that happened to
     -- be hidden still left its gap.
     local collectionFilterButton = createCardStyleButton(collectionControls, 200, 22)
+    addMenuArrow(collectionFilterButton)
     collectionFilterButton:SetPoint("RIGHT", -8, 0)
     collectionFilterButton:SetLabel(COLLECTION_FILTER_LABELS.all)
     collectionFilterButton:SetScript("OnClick", function(self)
@@ -2817,17 +2785,12 @@ function UI:CreateMainFrame()
     end
     detailShareButton.label = detailShareButton:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
     detailShareButton.label:SetPoint("LEFT", 6, 0)
-    detailShareButton.label:SetPoint("RIGHT", -18, 0)
     detailShareButton.label:SetJustifyH("CENTER")
     detailShareButton.label:SetText("Share")
     detailShareButton.label:SetTextColor(1.0, 0.92, 0.75)
-    detailShareButton.menuArrow = detailShareButton:CreateTexture(nil, "ARTWORK")
-    detailShareButton.menuArrow:SetSize(12, 12)
-    detailShareButton.menuArrow:SetPoint("RIGHT", -6, 0)
-    detailShareButton.menuArrow:SetTexture("Interface\\ChatFrame\\UI-ChatIcon-ScrollDown-Up")
-    if detailShareButton.menuArrow.SetVertexColor then
-        detailShareButton.menuArrow:SetVertexColor(1.0, 0.82, 0, 1)
-    end
+    addMenuArrow(detailShareButton)
+    -- Share's label is centred, and keeps the inset it always had.
+    detailShareButton.label:SetPoint("RIGHT", -18, 0)
     detailShareButton:SetHighlightTexture("Interface\\Buttons\\WHITE8x8", "ADD")
     local shareHi = detailShareButton:GetHighlightTexture()
     if shareHi and shareHi.SetVertexColor then
@@ -3261,6 +3224,7 @@ function UI:EnsureDetailLine(index)
         })
         line.actionButton:SetBackdropColor(0.13, 0.11, 0.08, 0.95)
         line.actionButton:SetBackdropBorderColor(1, 0.82, 0, 0.75)
+        crispEdges(line.actionButton)
     end
     line.actionButton.label = line.actionButton:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
     line.actionButton.label:SetPoint("LEFT", 2, 0)
@@ -3325,6 +3289,27 @@ function UI:EnsureDetailLine(index)
     end)
     self.frame.detailLines[index] = line
     return line
+end
+
+-- Il sort si sceglie da un menu: a giro, con cinque modalita', per arrivare a
+-- quella che serve bisognava passare da tutte le altre.
+function UI:ShowSortMenu(anchor)
+    local items = {}
+    local current = self.sortMode or "alpha"
+    for _, mode in ipairs(SORT_MODES) do
+        local key = mode.key
+        items[#items + 1] = {
+            text = mode.name,
+            checked = key == current,
+            func = function()
+                if UI.sortMode == key then return end
+                UI.sortMode = key
+                if Addon.db and Addon.db.profile then Addon.db.profile.sortMode = key end
+                UI:Refresh()
+            end,
+        }
+    end
+    self:OpenDropdown(anchor, items, anchor:GetWidth() or 130)
 end
 
 function UI:IsFavorite(recipeKey)
@@ -3856,14 +3841,9 @@ function UI:RefreshProfessionButtons(opts)
         setShownIfChanged(self.frame.profScroll, true)
         setShownIfChanged(self.frame.sidebarHint, true)
         -- Re-anchored here as well as at build time, and it has to name the
-        -- same neighbour: anchoring it back to the search buttons put it on
-        -- top of the filter control below them, and dragged the profession
-        -- scroll up over that control with it.
-        local above = self.frame.recipeFilterButton or self.frame.searchRecipes
-        setShownIfChanged(self.frame.recipeFilterLabel, true)
-        setShownIfChanged(self.frame.recipeFilterButton, true)
+        -- same neighbour as the build does: the search buttons.
         self.frame.profLabel:ClearAllPoints()
-        self.frame.profLabel:SetPoint("TOPLEFT", above, "BOTTOMLEFT", 2, -14)
+        self.frame.profLabel:SetPoint("TOPLEFT", self.frame.searchRecipes, "BOTTOMLEFT", 2, -14)
         self.frame.profLabel:SetText("Profession filter")
     end
 
@@ -4207,7 +4187,6 @@ end
 -- it turns gold while its column is narrowing the list: a table showing fewer
 -- rows than expected says why without anyone opening anything. Every sortable
 -- column has one, since every column's menu holds at least its sort orders.
-local HEADER_MENU_ARROW_TEXTURE = "Interface\\ChatFrame\\UI-ChatIcon-ScrollDown-Up"
 local HEADER_MENU_ARROW_SIZE = 14
 
 -- describe(columnKey) returns the column's title, whether it has a filter, and
@@ -4219,8 +4198,8 @@ local function createHeaderMenuArrow(header, columnKey, openMenu, describe)
     arrow:RegisterForClicks("LeftButtonUp", "RightButtonUp")
     arrow.icon = arrow:CreateTexture(nil, "ARTWORK")
     arrow.icon:SetAllPoints()
-    arrow.icon:SetTexture(HEADER_MENU_ARROW_TEXTURE)
-    arrow:SetHighlightTexture(HEADER_MENU_ARROW_TEXTURE, "ADD")
+    arrow.icon:SetTexture(MENU_ARROW_TEXTURE)
+    arrow:SetHighlightTexture(MENU_ARROW_TEXTURE, "ADD")
     -- The menu hangs from the header, not from the arrow: it lines up with
     -- the column it belongs to, and a right-click on the header and a click on
     -- the arrow are the same control, so either one closes what the other
@@ -5257,19 +5236,6 @@ function UI:BindRecipeRow(row, recipeIdx, rowData)
     if (rowData.onlineCount or 0) > 0 then
         statsParts[#statsParts + 1] = string.format("|cff55d66b%d online|r", rowData.onlineCount or 0)
     end
-    -- Only ever set while the profitable-only filter is on: the row survived
-    -- the filter without being judged profitable, and saying which of the two
-    -- reasons keeps the filtered list honest.
-    --
-    -- "No price data" used to cover both, which read as though the addon knew
-    -- nothing about a craft it had costed to the silver. It is kept for the
-    -- case it describes -- nothing priced at all -- and a craft missing one
-    -- reagent says what its figure actually is.
-    if rowData.visibilityReason == "visible-partial-price" then
-        statsParts[#statsParts + 1] = "|cff8f949cbest case|r"
-    elseif rowData.visibilityReason == "visible-unpriced" then
-        statsParts[#statsParts + 1] = "|cff8f949cno price data|r"
-    end
     -- One line, not one per fact. The row is 70 pixels and holds three lines:
     -- title, stats, profession. Stacking the crafter count above the online
     -- count made stats two lines on its own, which pushed the profession out
@@ -6006,6 +5972,7 @@ function UI:BuildFavoriteRecipeRows(filterContext)
     end
 
     local sortMode = self.sortMode
+    Addon.Data:PrepareRecipeRowsForSort(out, sortMode)
     table.sort(out, function(a, b) return Addon.Data:CompareRecipeRows(a, b, sortMode) end)
 
     return out

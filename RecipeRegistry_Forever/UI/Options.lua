@@ -88,9 +88,6 @@ local function ensureRecipePrefilters(profile)
     if filters.showRemoteBopOutputRecipes == nil then
         filters.showRemoteBopOutputRecipes = false
     end
-    if filters.showOnlyProfitableRecipes == nil then
-        filters.showOnlyProfitableRecipes = false
-    end
     return filters
 end
 
@@ -98,7 +95,6 @@ local function resetRecipePrefilters(profile)
     if not profile then return end
     profile.recipePrefilters = {
         showRemoteBopOutputRecipes = false,
-        showOnlyProfitableRecipes = false,
     }
 end
 
