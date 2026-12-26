@@ -143,7 +143,9 @@ Planner.ApplyInventory(materials, {
 t("Dreamfoil: la banca si vede", m[13463].bank, 5)
 t("e gli alt", m[13463].alts, 10)
 t("ma conta solo la borsa: 30 - 12", m[13463].missing, 18)
+t("da comprare: 18 - 5 in banca - 10 sugli alt", m[13463].buy, 3)
 t("Crystal Vial: ne hai piu' del necessario", m[8925].missing, 0)
+t("e niente da comprare", m[8925].buy, 0)
 Planner.ApplyInventory(materials, { bags = function() return 0 end })
 t("senza fonte per gli alt: alts e' nil, non zero", m[13463].alts, nil)
 t("e senza banca: nil", m[13463].bank, nil)
@@ -173,6 +175,8 @@ t("in banca ce n'e' 1", g2.materials[1].bank, 1)
 t("la stoffa: alla seconda resta la borsa avanzata, 2", g2.materials[2].have, 2)
 t("ne manca 1", g2.materials[2].missing, 1)
 t("e la banca la copre", g2.materials[2].bank, 1)
+t("quindi non si compra", g2.materials[2].buy, 0)
+t("la prima ne compra 5: la banca e' vuota", g1.materials[1].buy, 5)
 local full = Planner.GroupByRecipe({ { recipeKey = 1, qty = 1 } }, groupResolve, {
   bags = function() return 99 end,
   alts = function() return 5 end,
@@ -201,6 +205,19 @@ Planner.ApplyInventory(materials, {
 })
 local tsm = Planner.TSMString(materials, function(x) return x.itemID ~= 13467 end)
 t("solo quello che manca e si cerca", tsm, "i:13463/x28;i:13464/x10;i:13465/x5")
+-- Quello in banca o sugli alt non si cerca: si va a prenderlo (l'utente, 26/12).
+Planner.ApplyInventory(materials, {
+  bags = function(id) return ({ [13463] = 2, [8925] = 15 })[id] or 0 end,
+  bank = function(id) return ({ [13463] = 20, [13464] = 10 })[id] or 0 end,
+  alts = function(id) return ({ [13463] = 3 })[id] or 0 end,
+})
+t("con banca e alt: solo il resto, e chi e' coperto sparisce",
+  Planner.TSMString(materials, function(x) return x.itemID ~= 13467 end), "i:13463/x5;i:13465/x5")
+t("il costo pure: 5 x 100",
+  (Planner.MissingCost(materials, function(x) return x.itemID == 13463 and 100 or nil end)), 500)
+Planner.ApplyInventory(materials, {
+  bags = function(id) return ({ [13463] = 2, [8925] = 15 })[id] or 0 end,
+})
 
 print("\n== i termini per Auctionator ==")
 local names = { [13463] = "Dreamfoil", [13464] = "Golden Sansam", [13465] = "Bad;Name" }
@@ -302,9 +319,16 @@ t("3 craft", mine.qty, 3)
 t("e le righe tornano due", #SL:GetEntries(), 2)
 t("senza artigiano si puo' tornare", SL:SetCrafter(open, nil).crafter, nil)
 SL:SetCrafter(open, "Tizio Rossi")
-SL:SetDetails(open, { recipient = "Tizia Verdi", supply = { [8925] = true } })
-t("i dettagli: a chi va", open.recipient, "Tizia Verdi")
+SL:SetDelivery(open, "Tizia Verdi")
+SL:SetReagentSource(open, 8925, "crafter")
+t("la consegna: a chi va", open.recipient, "Tizia Verdi")
 t("e cosa mette l'artigiano", open.supply and open.supply[8925], true)
+SL:SetDelivery(open, "Tizia Verdi", true)
+t("di persona: a nessun alt", open.recipient, nil)
+t("e lo dice", open.trade, true)
+t("la consegna non tocca chi mette cosa", open.supply and open.supply[8925], true)
+SL:SetDelivery(open, "Tizia Verdi")
+t("di nuovo per posta", open.trade, nil)
 t("OrderFrom senza artigiano: niente", SL:OrderFrom(13510, nil, nil), nil)
 -- "+ List" accanto al mio nome: OrderFrom con me, e Maiuscole+clic cinque.
 local self5, selfHow = SL:OrderFrom(13444, nil, ME, 5)
@@ -406,7 +430,7 @@ _G.RecipeRegistry.Data.GetRecipeRequestability = nil
 
 RECIPES[12345] = { label = "Enchant Boots", reagents = { { itemID = 13463, count = 1 } } }
 local enchant = SL:OrderFrom(12345, nil, "Tizio Rossi")
-SL:SetDetails(enchant, { recipient = "Tizia Verdi" })
+SL:SetDelivery(enchant, "Tizia Verdi")
 plan = SL:OrderPlan(enchant)
 t("un incantamento si consegna di persona", plan.mode, "trade")
 t("e allora a nessun altro", plan.recipient, nil)

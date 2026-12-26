@@ -183,6 +183,16 @@ t("di persona: niente posta", why, "trade")
 t("consegnato a mano", Store:HandOver(trade.key), true)
 t("spedito", trade.status, "shipped")
 
+print("\n== per la storia ==")
+t("quello che e' partito resta sull'ordine", inc.shipped and inc.shipped[15997], 10)
+t("tutto", inc.shipped and inc.shipped[13446], 3)
+t("a mano: lo dice", trade.handedOver, true)
+t("niente partito, niente elenco", next(trade.shipped or {}), nil)
+Store:Close(inc.key)
+t("chiuso da spedito", inc.closedFrom, "shipped")
+t("e' nella storia", Store:History()[1] == inc, true)
+t("un aperto no", (function() for _, o in ipairs(Store:History()) do if o == direct then return true end end return false end)(), false)
+
 -- ------------------------------------------------------------ il bottone
 
 local function freshCrafting()

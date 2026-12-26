@@ -15,7 +15,7 @@ per TSM funzionano.
    coda (`Orders/OrderStore.lua`), con lo spec `orders_spec.lua`. **Fatta.**
 2. la spedizione automatica e la finestrella alla cassetta: testo delle buste
    (`Orders/MailCompose.lua`), coda (`Orders/MailSend.lua`), dialogo del nuovo
-   ordine (`UI/OrderDialog.lua`), finestrella alla cassetta (era
+   ordine (`UI/OrderDialog.lua`, tolto il 26/12, punto 11), finestrella alla cassetta (era
    `UI/OrdersMailWindow.lua`, dal 23/12 dentro `UI/OrdersFrame.lua`, §4.4),
    finestra degli ordini (`UI/OrdersFrame.lua`),
    con lo spec `orders_mail_spec.lua`. **Fatta**, da provare in gioco;
@@ -157,9 +157,10 @@ più mancava il craft per sé seguito come un ordine. Si passa a:
   artigiani e mette me; "Order" accanto a un nome mette quel nome, senza
   dialogo. Fino al 23/12 "+ List" stava nell'intestazione del dettaglio e, se
   la ricetta non la conoscevo, lasciava la riga senza artigiano: l'utente
-  cercava il craft per sé dove stanno Order e Ask, e lì è finito. L'artigiano si cambia dalla tendina della riga, dove c'è anche
-  "Details…" per i casi rari: chi mette quali materiali e la consegna a un alt
-  (il vecchio dialogo, che ora modifica la riga);
+  cercava il craft per sé dove stanno Order e Ask, e lì è finito. L'artigiano si cambia dalla tendina della riga. Fino al 26/12 c'era anche
+  "Details…", il vecchio dialogo, per chi mette quali materiali e la consegna
+  a un alt: ora i materiali si scelgono nella colonna By e la consegna
+  dall'intestazione della ricetta (punto 11);
 - **lo stato della riga** dice cosa manca: materiali da comprare, pronta per la
   cassetta, scegliere l'artigiano;
 - **l'ordine nasce al Send**, non prima. Alla cassetta Send prende le righe con
@@ -387,8 +388,9 @@ Il modulo vive in `RecipeRegistry_Forever/Orders/` (logica) e
 | `UI/CraftButton.lua` (fatto) | il bottone "Craft next" e il suo gemello protetto che apre il mestiere | `SecureActionButtonTemplate` |
 | `Orders/Notify.lua` | (fase 4) avvisi diretti fra due giocatori online | AceComm, prefisso proprio |
 | `UI/ShoppingListFrame.lua` (fatto) | la lista della spesa: finestra libera, che si apre anche con l'asta | |
-| `UI/OrdersFrame.lua` (fatto) | finestra "Craft orders", schede Sent e Received, e in fondo la coda delle buste con Send: si apre anche con la cassetta (§4.4); era una scheda della finestra principale nel disegno | |
-| `UI/OrderDialog.lua` (fatto) | dialogo del nuovo ordine: artigiano, craft, chi mette quali materiali | `ShoppingPlanner` |
+| `UI/OrdersFrame.lua` (fatto) | la scheda For others della finestra "Craft list", e in fondo la coda delle buste con Send: si apre anche con la cassetta (§4.4); era una finestra a sé fino al 23/12 | |
+| `UI/OrderHistory.lua` (fatto) | la scheda History: gli ultimi 50 ordini chiusi o annullati, in sola lettura (punto 11) | `OrderStore` |
+| `UI/OrderDialog.lua` (tolto il 26/12) | era il dialogo del nuovo ordine, poi "Details…"; quello che faceva sta nella colonna By e nel menu della consegna | |
 
 La lista e la finestra degli ordini si aprono con gli eventi dell'asta e della posta, e non si
 agganciano ai frame di Blizzard. Così si vedono anche quando TSM ha sostituito
@@ -478,6 +480,22 @@ RR1|o=k3f9|k=mat|r=17635x2|b=1/2|i=13464x60,13465x20,13468x2|h=5c1e
 ```
 
 Chi non ha l'addon legge il testo e ignora l'ultima riga.
+
+**Cambiato il 26/12:** a chi non è tecnico quella riga in fondo sembrava un
+errore. Una busta di WoW ha solo oggetto e testo, e il gioco mostra il testo
+così com'è (`OpenMailBodyText:SetText(testo, true)`, senza markup), quindi i
+dati non si possono nascondere nella busta. Allora:
+
+- fra la lettera e il marcatore ci sono una riga vuota e un'etichetta, sempre
+  la stessa: "(Recipe Registry reads the line below. You can ignore it.)"
+  (`Codec.FOOTER`);
+- chi ha l'addon non vede né l'una né l'altro: dopo `OpenMailFrame:Update()`
+  l'addon riscrive il testo della busta aperta senza le due righe
+  (`MailScan:CleanOpenMail`, `Codec.HumanText`). La busta vera resta com'è;
+- l'id è un codice di sei lettere e cifre maiuscole, senza I, L, O, 0 e 1, e
+  le persone lo leggono con il cancelletto: "Craft order #K7Q2MD: 2x Flask of
+  the Titans". Gli id di prima, quattro minuscole, restano validi, e
+  l'oggetto si riconosce con o senza cancelletto.
 
 **Controlli alla lettura** (dal vecchio §7.4, ridotti a tre):
 - il mittente è quello atteso;
@@ -664,7 +682,9 @@ Received); in fondo ha la riga della coda, con il dettaglio delle buste nel
 tooltip, e il bottone Send, che durante l'invio diventa Stop. Se era stata la
 cassetta ad aprirla, si richiude con lei; aperta a mano, resta. Le finestre
 libere, poi, salgono tutte intere sopra le altre quando si aprono o si
-cliccano (`Style.KeepOnTop`).
+cliccano. Dal 26/12 la regola è una sola, `Style.SetupWindow`, per la finestra
+principale e per "Craft list": strato MEDIUM, dentro lo schermo, in primo piano
+al clic, chiusa da Esc (punto 11).
 
 Il disegno originale, per memoria. Si apriva con la cassetta, sia con quella di
 Blizzard sia con quella di TSM:
@@ -897,7 +917,7 @@ Ogni fase si rilascia da sola, a tre giorni dalla precedente.
      online, poi gli altri in ordine alfabetico;
    - Invio sceglie il primo della lista;
    - in fondo, fissi, "Nobody yet" e, per una riga di un compagno,
-     "Details...".
+     "Deliver to..." (era "Details...", fino al 26/12).
 7. I materiali che spettano all'artigiano. **Separati, nella scheda For
    others. Fatto il 26/12.** Prima l'artigiano lo scopriva solo da Deliver
    ("Not in your bags yet"), a craft finiti. Ora For others ha, sotto gli
@@ -927,7 +947,8 @@ Ogni fase si rilascia da sola, a tre giorni dalla precedente.
    - un clic passa dall'uno all'altro;
    - un vincolato dice "crafter" e non si cambia.
 
-   Details resta, per la consegna e per chi riceve il risultato.
+   Details restava per la consegna e per chi riceve il risultato; tolto il
+   26/12 (punto 11).
 9. I reagenti craftabili (F13). **Proposta del 26/12, da confermare.**
    Esempio dell'utente: una ricetta vuole X Bolt of Runecloth, e il sarto a
    cui la chiedo sa fare anche i bolt. Forse conviene mandargli la Runecloth
@@ -989,3 +1010,31 @@ Ogni fase si rilascia da sola, a tre giorni dalla precedente.
 10. CHANGELOG, README e screenshot della pagina dell'addon. **Alla fine**,
     quando si è pronti a rilasciare (26/12): vanno riscritti tutti e tre,
     perché descrivano il comportamento finale.
+11. Rifinitura dell'interfaccia, chiesta dall'utente il 26/12. **Fatta, da
+    provare in gioco:**
+    - **colori dei materiali in My list.** Giallo quando quello che manca è
+      tutto in banca o sugli alt: si va a prendere, non si compra, e la riga
+      non ha prezzo. Arancione quando c'è solo in parte. Verde come prima,
+      quando in borsa basta. Il costo, la spesa e le ricerche contano solo
+      quello da comprare (`Planner.ToBuy`), e il tooltip dice quanto prendere
+      dalla banca, quanto dagli alt e quanto comprare;
+    - **Details tolto.** La consegna sta nell'intestazione della ricetta di un
+      compagno ("made by Tizio, to Caio Alt" o "in person"), e un clic lì apre
+      il menu: io, i miei alt, di persona con uno scambio. Lo stesso menu si
+      apre da "Deliver to..." nel selettore dell'artigiano;
+    - **"You" dappertutto**, non più a volte "Me";
+    - **una regola sola per le finestre** (`Style.SetupWindow`, §4.4);
+    - **niente Craft in fondo** a My list e a For others: ogni riga ha il suo,
+      e due bottoni con la stessa scritta confondevano;
+    - **la busta per le persone** (§3.4): etichetta fra lettera e dati, i
+      dati nascosti a chi ha l'addon, l'id come `#K7Q2MD`;
+    - **la scheda History**, terza della finestra: gli ultimi 50 ordini chiusi
+      o annullati, miei e per gli altri, in sola lettura. Ogni riga dice chi,
+      cosa, com'è finita ("Delivered", "Returned by the crafter", "Handed over
+      in a trade"...), cosa è partito e cosa è arrivato; il tooltip ha la
+      storia dell'ordine. Prende il posto della casella "Show closed" di For
+      others. L'archivio ne tiene 50 (`OrderStore.MAX_CLOSED`): chiuderne uno
+      toglie il più vecchio, mai uno aperto o con una busta ancora in coda.
+      Per dire com'è finita l'ordine si segna da dove si è chiuso
+      (`closedFrom`), cosa ha spedito l'artigiano (`shipped`) e se l'ha dato
+      a mano (`handedOver`); gli ordini chiusi prima dicono solo "Closed".

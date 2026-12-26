@@ -22,7 +22,8 @@ Addon.MailScan = MailScan
 -- Ogni chiamata al gioco passa da self.api, che la spec sostituisce.
 local Codec = Addon.OrdersMailCodec
 
-local SUBJECT_PATTERN = "^Craft order (%w+)"
+-- "Craft order #K7Q2MD: ...", e senza il cancelletto quelle di prima del 26/12.
+local SUBJECT_PATTERN = "^Craft order #?(%w+)"
 local SCAN_DELAY = 0.2
 -- Lo stesso passo di Open All di Blizzard (OPEN_ALL_MAIL_MIN_DELAY).
 local TAKE_DELAY = 0.15
@@ -234,6 +235,34 @@ function MailScan:InstallHooks()
             pcall(_G.hooksecurefunc, name, function(index) MailScan:ReadOne(index) end)
         end
     end
+    self:HookOpenMail()
+end
+
+-- La busta aperta: OpenMailFrame:Update() la scrive, e dopo si toglie la riga
+-- per l'addon (CleanOpenMail). Blizzard la chiama sempre sulla finestra
+-- (MailFrame.lua di Forever, OpenMailMixin:Update). La finestra della posta non
+-- si carica a richiesta, ma se all'avvio mancasse si riprova alla cassetta.
+function MailScan:HookOpenMail()
+    if self.openHooked or type(_G.hooksecurefunc) ~= "function" then return end
+    local open = _G.OpenMailFrame
+    if type(open) ~= "table" or type(open.Update) ~= "function" then return end
+    self.openHooked = pcall(_G.hooksecurefunc, open, "Update", function() MailScan:CleanOpenMail() end)
+end
+
+-- Chi ha l'addon legge solo la lettera: l'etichetta e il marcatore in fondo a
+-- una busta d'ordine non si mostrano (l'utente, 26/12: per chi non e' tecnico
+-- quella riga sembrava un errore). Il testo vero resta com'e', per l'addon che
+-- lo rilegge e per chi non ha l'addon. La finestra mostra il testo senza markup
+-- (SetText con ignoreMarkup), e cosi' si riscrive.
+function MailScan:CleanOpenMail()
+    local inbox, text = _G.InboxFrame, _G.OpenMailBodyText
+    -- Chiusa, la busta aperta e' 0 o nil.
+    local index = type(inbox) == "table" and tonumber(inbox.openMailID) or 0
+    if index < 1 or type(text) ~= "table" or type(text.SetText) ~= "function" then return end
+    local ok, body = pcall(self.api.Text, index)
+    if not ok or type(body) ~= "string" then return end
+    local clean, found = Codec.HumanText(body)
+    if found then pcall(text.SetText, text, clean, true) end
 end
 
 function MailScan:OnEnable()
@@ -245,6 +274,7 @@ end
 
 function MailScan:OnMailShow()
     self.mailboxOpen = true
+    self:HookOpenMail()
     self:ScheduleScan(SCAN_DELAY)
 end
 

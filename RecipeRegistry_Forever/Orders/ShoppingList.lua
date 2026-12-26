@@ -244,15 +244,33 @@ function ShoppingList:SetCrafter(entry, crafter)
     return entry
 end
 
--- I dettagli di una riga ordinata: a chi va il risultato (nil: a me) e quali
--- materiali mette l'artigiano oltre ai vincolati.
-function ShoppingList:SetDetails(entry, details)
-    if not entry or type(details) ~= "table" then return false end
-    entry.recipient = nonEmptyString(details.recipient)
-    entry.supply = sanitizeSupply(details.supply)
-    entry.trade = details.trade == true or nil
+-- Dove va il risultato di una riga ordinata: recipient nil e' a me, un nome e'
+-- un mio alt; trade e' la consegna di persona, con lo scambio, e allora non va
+-- a nessun alt. Chi mette quali materiali e' SetReagentSource. Fino al 26/12
+-- faceva tutte e due le cose la finestra Details, tolta perche' la lista aveva
+-- gia' tutto il resto.
+function ShoppingList:SetDelivery(entry, recipient, trade)
+    if not entry then return false end
+    trade = trade == true
+    entry.trade = trade or nil
+    entry.recipient = not trade and nonEmptyString(recipient) or nil
     self:Changed("details")
     return true
+end
+
+-- I miei alt a cui puo' andare il risultato di una riga: stesso reame e
+-- fazione, gia' entrati in gioco con l'addon, e non l'artigiano stesso.
+function ShoppingList:DeliveryAlts(entry)
+    local Store, Data = Addon.OrderStore, Addon.Data
+    if not (Store and Store.Alts) then return {} end
+    local me = Data and Data.GetPlayerKey and Data:GetPlayerKey() or nil
+    local realm = _G.GetRealmName and _G.GetRealmName() or ""
+    local faction = _G.UnitFactionGroup and _G.UnitFactionGroup("player") or ""
+    local out = {}
+    for _, key in ipairs(Store:Alts(me, realm, faction)) do
+        if not (entry and key == entry.crafter) then out[#out + 1] = key end
+    end
+    return out
 end
 
 -- Le righe diventate ordini escono dalla lista.

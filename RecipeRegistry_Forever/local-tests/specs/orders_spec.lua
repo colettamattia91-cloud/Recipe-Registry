@@ -94,18 +94,32 @@ t("il marcatore resta intero", fitted:sub(-#line), line)
 t("e si rilegge", (Codec.Decode(fitted)) ~= nil, true)
 local accented = string.rep("\195\168", 300)   -- "è" ripetuto: due byte l'uno
 local cut = Codec.FitBody(accented, line)
-local textPart = cut:sub(1, #cut - #line - 1 - 3)
+-- il testo, poi "...", una riga vuota, l'etichetta e il marcatore
+local textPart = cut:sub(1, #cut - #line - 1 - #Codec.FOOTER - 2 - 3)
 t("il taglio non lascia mezzo carattere", #textPart % 2, 0)
 t("una barra nel testo diventa /", Codec.FitBody("a|b", line):sub(1, 3), "a/b")
+local body = Codec.FitBody("Hi Tizio,\ncould you craft it?", line)
+t("fra il testo e il marcatore l'etichetta", body, "Hi Tizio,\ncould you craft it?\n\n" .. Codec.FOOTER .. "\n" .. line)
+t("e si rilegge lo stesso", (Codec.Decode(body)) ~= nil, true)
+local human, found = Codec.HumanText(body)
+t("per le persone: solo la lettera", human, "Hi Tizio,\ncould you craft it?")
+t("e dice che c'era il marcatore", found, true)
+human, found = Codec.HumanText("Hi,\nsee you tonight.")
+t("una lettera normale resta com'e'", human, "Hi,\nsee you tonight.")
+t("senza marcatore", found, false)
+t("una busta di prima, senza etichetta: via il marcatore", (Codec.HumanText("Hi\n" .. line)), "Hi")
 t("oggetto: 64 caratteri", #Codec.FitSubject(string.rep("x", 100)), 64)
 t("oggetto corto: com'e'", Codec.FitSubject("Craft order ab12"), "Craft order ab12")
 
 print("\n== gli id ==")
-local id = Codec.NewId({}, sequence({ 1, 2, 3, 4 }))
-t("quattro caratteri", id, "abcd")
-id = Codec.NewId({ abcd = true }, sequence({ 1, 2, 3, 4, 5, 6, 7, 8 }))
-t("se e' preso ne sceglie un altro", id, "efgh")
-t("l'alfabeto non ha l, o, 0, 1", ("abcdefghijkmnpqrstuvwxyz23456789"):find("[lo01]"), nil)
+local id = Codec.NewId({}, sequence({ 1, 2, 3, 4, 5, 6 }))
+t("sei caratteri maiuscoli", id, "ABCDEF")
+id = Codec.NewId({ ABCDEF = true }, sequence({ 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12 }))
+t("se e' preso ne sceglie un altro", id, "GHJKMN")
+t("l'alfabeto non ha I, L, O, 0, 1", Codec.ID_ALPHABET:find("[ILO01]"), nil)
+t("ne' minuscole", Codec.ID_ALPHABET:find("%l"), nil)
+t("un id di prima vale ancora", Codec.IsValidId("efgh"), true)
+t("per le persone con il cancelletto", Codec.DisplayId("K7Q2MD"), "#K7Q2MD")
 
 print("\n== gli stati ==")
 t("out: dalla coda a spedito", States.CanMove("out", "queued", "sent"), true)
@@ -163,8 +177,8 @@ local order, err = Store:CreateOutgoing({
   lines = { { recipeKey = 13510, qty = 2 } },
   materials = { [8846] = 60, [13423] = 20, [8925] = 2 },
   crafterSupplies = { [8925] = true },
-}, sequence({ 5, 6, 7, 8 }))
-t("creato", order and order.key, "out:efgh")
+}, sequence({ 5, 6, 7, 8, 9, 10 }))
+t("creato", order and order.key, "out:EFGHJK")
 t("in coda", order and order.status, "queued")
 t("il committente sono io", order and order.requester, "Caio Bianchi")
 t("i reagenti dell'artigiano non si spediscono", order and order.materials[8925], nil)
@@ -189,7 +203,7 @@ t("niente piu' in coda", #Store:PendingJobs(), 0)
 t("la storia lo dice", order.history[#order.history].what, "Everything sent to Tizio Rossi")
 
 print("\n== senza materiali, annullare, i limiti ==")
-local bare = Store:CreateOutgoing({ crafter = "Sempronio", lines = { { recipeKey = 10, qty = 1 } } }, sequence({ 13, 14, 15, 16 }))
+local bare = Store:CreateOutgoing({ crafter = "Sempronio", lines = { { recipeKey = 10, qty = 1 } } }, sequence({ 13, 14, 15, 16, 17, 18 }))
 jobs = Store:JobsFor(bare.key)
 t("nessun materiale: una richiesta", jobs[1].kind, "req")
 t("una sola", #jobs, 1)
@@ -222,6 +236,33 @@ Store:PruneOutbox()
 t("chiuso: i suoi lavori partiti escono dalla coda", #Store:JobsFor(order.key), 0)
 t("aperti in uscita: nessuno", #Store:List("out", true), 0)
 t("tutti in uscita: il chiuso e l'annullato", #Store:List("out"), 2)
+
+print("\n== la storia: cinquanta chiusi al massimo ==")
+t("la storia: il chiuso e l'annullato", #Store:History(), 2)
+t("chiuso da spedito", order.closedFrom, "sent")
+t("annullato dalla coda", bare.closedFrom, "queued")
+for i = 1, 52 do
+  db.orders["out:old" .. i] = { id = "old" .. i, side = "out", status = "closed", closedAt = i,
+    lines = { { recipeKey = 1, qty = 1 } }, history = {} }
+end
+db.orders["out:wait"] = { id = "wait", side = "out", status = "closed", closedAt = 0,
+  lines = { { recipeKey = 1, qty = 1 } }, history = {} }
+db.outbox[#db.outbox + 1] = { orderKey = "out:wait", kind = "req", to = "Tizio Rossi", items = {} }
+db.orders["out:open"] = { id = "open", side = "out", status = "queued", updatedAt = 0,
+  lines = { { recipeKey = 1, qty = 1 } }, history = {} }
+Store:Load()
+t("se ne vanno i quattro piu' vecchi", Store:GetOrder("out:old4"), nil)
+t("il quinto resta", Store:GetOrder("out:old5") ~= nil, true)
+t("uno con una busta in coda resta", Store:GetOrder("out:wait") ~= nil, true)
+t("un aperto non si tocca", Store:GetOrder("out:open") ~= nil, true)
+t("i chiusi di adesso restano", Store:GetOrder(order.key) ~= nil, true)
+t("cinquanta, piu' quello in coda", #Store:History(), Store.MAX_CLOSED + 1)
+t("i piu' recenti per primi", Store:History()[3].key, "out:old52")
+Store:SetStatus(Store:GetOrder("out:open"), "cancelled", "Cancelled")
+t("chiuderne uno ne toglie un altro", Store:GetOrder("out:old5"), nil)
+t("e la storia resta a cinquanta", #Store:History(), Store.MAX_CLOSED + 1)
+db.orders["out:open"], db.orders["out:wait"] = nil, nil
+for i = 1, 52 do db.orders["out:old" .. i] = nil end
 
 print("\n== dalla lista agli ordini ==")
 Addon = freshAddon()

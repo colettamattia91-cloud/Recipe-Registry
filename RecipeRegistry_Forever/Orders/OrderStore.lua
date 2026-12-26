@@ -20,6 +20,10 @@ local CHANGED_MESSAGE = "RR_ORDERS_CHANGED"
 OrderStore.CHANGED_MESSAGE = CHANGED_MESSAGE
 OrderStore.MAX_LINES = 8          -- ricette in un ordine: il marcatore deve stare in una busta
 OrderStore.MAX_HISTORY = 30
+-- Gli ordini chiusi o annullati che restano, sui due lati insieme: sono la
+-- scheda History, in sola lettura (l'utente, 26/12: "massimo 50"). Quelli aperti
+-- non si toccano mai.
+OrderStore.MAX_CLOSED = 50
 
 local floor = math.floor
 
@@ -41,6 +45,12 @@ local function copyCounts(items)
         if id and n > 0 then out[id] = n end
     end
     return out
+end
+
+local function addCounts(into, items)
+    for itemID, count in pairs(items or {}) do
+        into[itemID] = (into[itemID] or 0) + count
+    end
 end
 
 local function copySet(set)
@@ -68,6 +78,7 @@ local function sanitizeOrder(key, order)
     order.batches = type(order.batches) == "table" and order.batches or {}
     order.deliveries = type(order.deliveries) == "table" and order.deliveries or {}
     order.crafted = copyCounts(order.crafted)
+    order.shipped = copyCounts(order.shipped)
     if not Codec.IsValidName(order.recipient) then order.recipient = nil end
     order.mode = order.mode == "trade" and "trade" or "mail"
     return order
@@ -100,6 +111,7 @@ function OrderStore:Load()
         if sane then outbox[#outbox + 1] = sane end
     end
     db.outbox = outbox
+    OrderStore.PruneClosed(db)
     local characters = {}
     for key, info in pairs(type(db.characters) == "table" and db.characters or {}) do
         if Codec.IsValidName(key) and type(info) == "table" then
@@ -178,6 +190,51 @@ function OrderStore:List(side, openOnly)
     return out
 end
 
+-- Gli ordini finiti, dei due lati, gli ultimi chiusi per primi: la scheda History.
+function OrderStore:History()
+    local out = {}
+    for _, order in pairs(self.db and self.db.orders or {}) do
+        if States.IsFinal(order.side, order.status) then out[#out + 1] = order end
+    end
+    table.sort(out, function(a, b)
+        local ta, tb = a.closedAt or a.updatedAt or 0, b.closedAt or b.updatedAt or 0
+        if ta ~= tb then return ta > tb end
+        return a.key < b.key
+    end)
+    return out
+end
+
+-- Oltre MAX_CLOSED, i finiti piu' vecchi se ne vanno, con i loro lavori gia'
+-- partiti. Uno con una busta ancora in coda resta: la busta deve poter partire.
+function OrderStore.PruneClosed(db)
+    if type(db) ~= "table" or type(db.orders) ~= "table" then return 0 end
+    local pending = {}
+    for _, job in ipairs(db.outbox or {}) do
+        if not job.sent then pending[job.orderKey] = true end
+    end
+    local finished = {}
+    for key, order in pairs(db.orders) do
+        if States.IsFinal(order.side, order.status) and not pending[key] then finished[#finished + 1] = order end
+    end
+    if #finished <= OrderStore.MAX_CLOSED then return 0 end
+    table.sort(finished, function(a, b)
+        local ta, tb = a.closedAt or a.updatedAt or 0, b.closedAt or b.updatedAt or 0
+        if ta ~= tb then return ta > tb end
+        return a.key < b.key
+    end)
+    local gone = {}
+    for i = OrderStore.MAX_CLOSED + 1, #finished do
+        gone[finished[i].key] = true
+        db.orders[finished[i].key] = nil
+    end
+    local kept = {}
+    for _, job in ipairs(db.outbox or {}) do
+        if not gone[job.orderKey] then kept[#kept + 1] = job end
+    end
+    db.outbox = kept
+    return #finished - OrderStore.MAX_CLOSED
+end
+
 function OrderStore:JobsFor(orderKey)
     local out = {}
     for _, job in ipairs(self.db and self.db.outbox or {}) do
@@ -207,11 +264,16 @@ end
 function OrderStore:SetStatus(order, status, what)
     local ok, reason = States.CanMove(order.side, order.status, status)
     if not ok then return false, reason end
+    local final = order.status ~= status and States.IsFinal(order.side, status)
     if order.status ~= status then
+        -- Da dove si e' chiuso dice com'e' finito: consegnato, rimandato,
+        -- ricevuto a mano (la scheda History).
+        if final then order.closedFrom = order.status end
         order.status = status
-        if States.IsFinal(order.side, status) then order.closedAt = now() end
+        if final then order.closedAt = now() end
     end
     self:Note(order, what or States.Label(order.side, status))
+    if final and self.db then OrderStore.PruneClosed(self.db) end
     return true
 end
 
@@ -337,9 +399,14 @@ end
 
 function OrderStore:AdvanceAfterSending(order)
     if order.side == States.IN then
+        local shipped = {}
         for _, job in ipairs(self:JobsFor(order.key)) do
             if not job.sent then return end
+            if job.kind == Codec.KIND_DELIVERY or job.kind == Codec.KIND_RETURN then addCounts(shipped, job.items) end
         end
+        -- Quello che e' partito verso chi ha ordinato: i lavori se ne vanno con
+        -- l'ordine chiuso (PruneOutbox), la History lo legge da qui.
+        if next(shipped) then order.shipped = shipped end
         if order.status == "refused" then
             self:SetStatus(order, "returned", "Materials returned to " .. tostring(order.requester))
         elseif order.delivering and States.CanMove(order.side, order.status, "shipped") then
@@ -459,12 +526,6 @@ function OrderStore.SameName(a, b)
     if a == b then return true end
     if a:find(" ", 1, true) and b:find(" ", 1, true) then return false end
     return a:match("^(%S+)") == b:match("^(%S+)")
-end
-
-local function addCounts(into, items)
-    for itemID, count in pairs(items or {}) do
-        into[itemID] = (into[itemID] or 0) + count
-    end
 end
 
 -- Tutte le buste di materiali promesse sono arrivate, e tutte come promesso?
@@ -706,6 +767,7 @@ function OrderStore:HandOver(orderKey)
     local order = self:GetOrder(orderKey)
     if not order or order.side ~= States.IN then return false, "no-order" end
     if not WORKING[order.status] then return false, "not-allowed" end
+    order.handedOver = true
     self:SetStatus(order, "shipped", "Handed over in a trade")
     self:Changed("handover")
     return true

@@ -164,83 +164,31 @@ function Style.CreateCheck(parent, label, onClick)
     return check
 end
 
--- Le finestre libere stanno nello strato MEDIUM, con quelle del gioco, e due
--- aperte insieme si intrecciavano: i pezzi di una passavano sopra l'altra,
--- perche' i livelli dei loro figli si mescolano (visto in gioco il 23/12).
--- Portata davanti quando si apre o si clicca, una finestra sta tutta sopra le
--- altre. Va chiamata dopo il SetScript di OnShow, che sostituirebbe l'aggancio.
-function Style.KeepOnTop(frame)
+-- La regola delle finestre dell'addon, una per tutte, e lo strato non si
+-- sceglie (l'utente, 26/12: ogni finestra decideva da se', e Order details in
+-- DIALOG restava sopra tutto anche cliccando altro).
+--
+-- Strato MEDIUM, quello di borse, asta (anche di TSM) e posta: allo stesso
+-- strato va davanti la finestra cliccata, mentre in HIGH la Craft list stava
+-- sempre sopra di loro (visto in gioco il 26/12). Menu e popup stanno sopra,
+-- in DIALOG e oltre; le finestre no.
+--
+-- Toplevel e Raise all'apertura: due finestre aperte insieme si intrecciavano,
+-- i pezzi di una sopra l'altra, perche' i livelli dei figli si mescolano
+-- (visto in gioco il 23/12). Dentro lo schermo, ed Esc la chiude come le
+-- finestre del gioco, se ha un nome. Va chiamata dopo il SetScript di OnShow,
+-- che sostituirebbe l'aggancio.
+function Style.SetupWindow(frame)
+    frame:SetFrameStrata("MEDIUM")
+    frame:SetClampedToScreen(true)
     if frame.SetToplevel then frame:SetToplevel(true) end
     frame:HookScript("OnShow", function(self)
         if self.Raise then self:Raise() end
     end)
-end
-
--- spec: { name, width, height, title, subtitle, settings = fn -> tabella con
--- .frame (point, relativePoint, x, y), onShow, onHide, strata }
-function Style.CreateWindow(spec)
-    local f = CreateFrame("Frame", spec.name, UIParent, "BackdropTemplate")
-    f:SetSize(spec.width, spec.height)
-    f:SetFrameStrata(spec.strata or "MEDIUM")
-    f:SetClampedToScreen(true)
-    f:SetMovable(true)
-    f:EnableMouse(true)
-    f:RegisterForDrag("LeftButton")
-    Style.Backdrop(f, Style.COLOR_BG, Style.COLOR_BORDER)
-    f:Hide()
-
-    local function position()
-        local settings = spec.settings and spec.settings()
-        if not settings then return nil end
-        settings.frame = type(settings.frame) == "table" and settings.frame or {}
-        return settings.frame
+    local name = frame.GetName and frame:GetName()
+    if name and type(UISpecialFrames) == "table" then
+        table.insert(UISpecialFrames, name)
     end
-    f:SetScript("OnDragStart", function() f:StartMoving() end)
-    f:SetScript("OnDragStop", function()
-        f:StopMovingOrSizing()
-        local saved = position()
-        if not saved then return end
-        local point, _, relativePoint, x, y = f:GetPoint(1)
-        saved.point, saved.relativePoint = point or "CENTER", relativePoint or "CENTER"
-        saved.x, saved.y = math.floor((x or 0) + 0.5), math.floor((y or 0) + 0.5)
-    end)
-    function f:RestorePosition()
-        local saved = position() or {}
-        self:ClearAllPoints()
-        self:SetPoint(saved.point or "CENTER", UIParent, saved.relativePoint or "CENTER", saved.x or 0, saved.y or 0)
-    end
-    f:RestorePosition()
-    if spec.onShow then f:SetScript("OnShow", spec.onShow) end
-    if spec.onHide then f:SetScript("OnHide", spec.onHide) end
-    Style.KeepOnTop(f)
-    if spec.name and type(UISpecialFrames) == "table" then
-        table.insert(UISpecialFrames, spec.name)
-    end
-
-    local titleBar = CreateFrame("Frame", nil, f, "BackdropTemplate")
-    titleBar:SetPoint("TOPLEFT", 1, -1)
-    titleBar:SetPoint("TOPRIGHT", -1, -1)
-    titleBar:SetHeight(spec.subtitle and 40 or 28)
-    Style.Backdrop(titleBar, Style.COLOR_TITLE_BG, Style.COLOR_BORDER)
-    f.titleBar = titleBar
-
-    local title = titleBar:CreateFontString(nil, "OVERLAY", spec.subtitle and "GameFontNormalLarge" or "GameFontNormal")
-    title:SetPoint("TOPLEFT", 12, spec.subtitle and -6 or -7)
-    title:SetText(spec.title or "")
-    title:SetTextColor(Style.GOLD[1], Style.GOLD[2], Style.GOLD[3])
-    f.title = title
-    if spec.subtitle then
-        local subtitle = titleBar:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
-        subtitle:SetPoint("TOPLEFT", title, "BOTTOMLEFT", 0, -1)
-        subtitle:SetText(spec.subtitle)
-        f.subtitle = subtitle
-    end
-
-    local close = CreateFrame("Button", nil, titleBar, "UIPanelCloseButton")
-    close:SetPoint("RIGHT", -2, 0)
-    close:SetScript("OnClick", function() f:Hide() end)
-    f.closeButton = close
-    return f
 end
 
 -- ---------------------------------------------------------------- menu

@@ -15,7 +15,7 @@ Addon.OrdersFrame = OrdersFrame
 
 local Style = Addon.Style
 local States = Addon.OrderStates
--- Il piede, dal basso: la fila dei bottoni (10-32: Craft next e Send), la riga
+-- Il piede, dal basso: la fila dei bottoni (10-32: Send), la riga
 -- della coda e degli esiti (40-52), poi la lista, che finisce a 60 dal fondo.
 local ROW_HEIGHT = 40
 local VISIBLE_ROWS = 8
@@ -311,9 +311,7 @@ function OrdersFrame:BuildPanel(parent, width, opts)
     local header = f:CreateFontString(nil, "OVERLAY", "GameFontNormal")
     header:SetPoint("TOPLEFT", 14, -54)
     header:SetText("Orders you craft for guildmates")
-
-    f.showClosed = Style.CreateCheck(f, "Show closed", function() OrdersFrame:Refresh() end)
-    f.showClosed:SetPoint("TOPRIGHT", -110, -48)
+    -- Quelli chiusi stanno nella scheda History (UI/OrderHistory.lua).
 
     local listPanel = CreateFrame("Frame", nil, f, "BackdropTemplate")
     listPanel:SetPoint("TOPLEFT", 10, -74)
@@ -351,12 +349,7 @@ function OrdersFrame:BuildPanel(parent, width, opts)
 
     f.send = OrdersFrame.CreateSendButton(f)
     f.send:SetPoint("BOTTOMRIGHT", -12, 10)
-
-    -- Il craft degli ordini ricevuti, dal piu' vecchio.
-    f.craftButton = Addon.CraftButton.Create(f, "orders", 200, function(text, color)
-        OrdersFrame:SetMessage(text, color)
-    end)
-    f.craftButton:SetPoint("BOTTOMLEFT", 12, 10)
+    -- Niente Craft in fondo: ogni ordine ha il suo (l'utente, 26/12).
     return f
 end
 
@@ -515,7 +508,7 @@ function OrdersFrame:Refresh()
     local f = self.frame
     if not (f and f:IsVisible()) then return end
     local S = store()
-    local orders = S:List(States.IN, not f.showClosed:GetChecked())
+    local orders = S:List(States.IN, true)
 
     for i, order in ipairs(orders) do
         local row = f.rows[i] or createRow(f.content, i)
@@ -553,7 +546,6 @@ function OrdersFrame:Refresh()
         f.empty:Hide()
     end
 
-    Addon.CraftButton.Update(f.craftButton)
     local text, color
     if self.message then
         text, color = self.message.text, self.message.color
@@ -568,7 +560,7 @@ function OrdersFrame:ShowOrderTooltip(row)
     local order = row.order
     if not order then return end
     GameTooltip:SetOwner(row, "ANCHOR_CURSOR")
-    GameTooltip:AddLine(string.format("Order %s", order.id))
+    GameTooltip:AddLine("Order " .. Addon.OrdersMailCodec.DisplayId(order.id))
     GameTooltip:AddLine(linesText(order), 1, 1, 1, true)
     local delivery = deliveryText(order)
     if delivery then GameTooltip:AddLine("Delivery: " .. delivery, 0.85, 0.85, 0.85, true) end

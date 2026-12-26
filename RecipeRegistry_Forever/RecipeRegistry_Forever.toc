@@ -77,5 +77,5 @@ UI\Options.lua
 UI\MainFrame.lua
 UI\CraftButton.lua
 UI\ShoppingListFrame.lua
-UI\OrderDialog.lua
 UI\OrdersFrame.lua
+UI\OrderHistory.lua

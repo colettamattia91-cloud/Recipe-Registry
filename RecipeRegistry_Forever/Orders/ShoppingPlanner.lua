@@ -97,7 +97,7 @@ end
 -- delle righe (AllocateBags): a ogni ricetta tocca quello che le prime hanno
 -- lasciato. have e' quanto le copre la borsa, missing quanto manca in borsa;
 -- bank e alts dicono quanto di quel missing si prende da li' senza comprarlo,
--- e sono nil se la fonte non c'e'. Sommati sulle ricette, need e missing danno
+-- e sono nil se la fonte non c'e'; buy e' quello che resta da comprare. Sommati sulle ricette, need e missing danno
 -- quelli di ApplyInventory.
 --
 -- resolve(entry) da' { reagents, supplied }: supplied sono i materiali che
@@ -154,6 +154,7 @@ function Planner.GroupByRecipe(entries, resolve, counts)
                 material.missing = material.need - material.have
                 material.bank = take("bank", material.itemID, material.missing)
                 material.alts = take("alts", material.itemID, material.missing - (material.bank or 0))
+                material.buy = material.missing - (material.bank or 0) - (material.alts or 0)
                 if material.missing > 0 then group.covered = false end
             end
             if #group.materials > 0 or #group.supplied > 0 or #group.parts > 0 then
@@ -191,17 +192,26 @@ function Planner.ApplyInventory(materials, counts)
         material.bank = counts.bank and max(0, positiveInteger(counts.bank(material.itemID) or 0)) or nil
         material.alts = counts.alts and max(0, positiveInteger(counts.alts(material.itemID) or 0)) or nil
         material.missing = max(0, material.need - material.have)
+        material.buy = max(0, material.missing - (material.bank or 0) - (material.alts or 0))
     end
     return materials
 end
 
--- Gli oggetti da cercare all'asta: quelli che mancano e che all'asta si
--- trovano. searchable(material) dice no per i vincolati e per quelli che il
+-- Quanto va comprato davvero: quello che manca in borsa e che banca e alt non
+-- coprono (l'utente, 26/12: quello che ho in banca non va cercato all'asta ne'
+-- pagato nel conto). Un materiale fatto a mano, senza buy, vale missing.
+local function toBuy(material)
+    return material.buy or material.missing or 0
+end
+Planner.ToBuy = toBuy
+
+-- Gli oggetti da cercare all'asta: quelli da comprare (toBuy) e che all'asta
+-- si trovano. searchable(material) dice no per i vincolati e per quelli che il
 -- venditore vende a meno.
 local function searchableMissing(materials, searchable)
     local out = {}
     for _, material in ipairs(materials or {}) do
-        if (material.missing or 0) > 0 and (not searchable or searchable(material)) then
+        if toBuy(material) > 0 and (not searchable or searchable(material)) then
             out[#out + 1] = material
         end
     end
@@ -216,7 +226,7 @@ Planner.SearchableMissing = searchableMissing
 function Planner.TSMString(materials, searchable)
     local parts = {}
     for _, material in ipairs(searchableMissing(materials, searchable)) do
-        parts[#parts + 1] = string.format("i:%d/x%d", material.itemID, material.missing)
+        parts[#parts + 1] = string.format("i:%d/x%d", material.itemID, toBuy(material))
     end
     return table.concat(parts, ";")
 end
@@ -235,22 +245,22 @@ function Planner.AuctionatorTerms(materials, nameOf, searchable)
         if type(name) ~= "string" or name == "" or name:find("[;^\"]") then
             skipped[#skipped + 1] = material
         else
-            terms[#terms + 1] = { searchString = name, isExact = true, quantity = material.missing }
+            terms[#terms + 1] = { searchString = name, isExact = true, quantity = toBuy(material) }
         end
     end
     return terms, skipped
 end
 
--- Il costo di quello che manca: unitCost(material) e' il prezzo di un pezzo,
+-- Il costo di quello da comprare: unitCost(material) e' il prezzo di un pezzo,
 -- o nil. Un oggetto senza prezzo non rende il totale ignoto: si somma il resto
 -- e si dice quanti mancano, come fa Market per il costo di una ricetta.
 function Planner.MissingCost(materials, unitCost)
     local total, unpriced = 0, 0
     for _, material in ipairs(materials or {}) do
-        if (material.missing or 0) > 0 then
+        if toBuy(material) > 0 then
             local price = unitCost(material)
             if price then
-                total = total + price * material.missing
+                total = total + price * toBuy(material)
             else
                 unpriced = unpriced + 1
             end

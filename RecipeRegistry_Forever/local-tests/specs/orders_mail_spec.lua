@@ -80,7 +80,7 @@ local order = {
   materials = { [8846] = 60, [13423] = 20 }, crafterSupplies = { [8925] = true },
 }
 local subject, body = Compose.Build(order, { kind = "mat", to = "Tizio Rossi" }, 1, 2, { [8846] = 60 }, NAMES)
-t("oggetto", subject, "Craft order efgh (1/2): 2x Flask of the Titans")
+t("oggetto", subject, "Craft order #efgh (1/2): 2x Flask of the Titans")
 t("saluta per nome", body:match("^[^\n]*"), "Hi Tizio,")
 t("dice cosa c'e' nella busta", body:find("In this mail (1 of 2): 60 Gromsblood.", 1, true) ~= nil, true)
 t("dice cosa mette l'artigiano", body:find("From your side: Crystal Vial.", 1, true) ~= nil, true)
@@ -92,7 +92,7 @@ t("entro 500 caratteri", #body <= 500, true)
 local all = { id = "zz22", requester = "Caio Bianchi", lines = { { recipeKey = 13444, qty = 5 } },
   materials = {}, crafterSupplies = { [13463] = true, [13467] = true } }
 subject, body = Compose.Build(all, { kind = "req", to = "Tizio Rossi" }, nil, nil, {}, NAMES)
-t("richiesta: una busta, senza (n/N)", subject, "Craft order zz22: 5x Major Mana Potion")
+t("richiesta: una busta, senza (n/N)", subject, "Craft order #zz22: 5x Major Mana Potion")
 t("tutto dell'artigiano: lo dice", body:find("You provide all the materials.", 1, true) ~= nil, true)
 t("e non promette materiali", body:find("In this mail", 1, true), nil)
 t("il marcatore e' una richiesta", Codec.Decode(body).kind, "req")
@@ -100,7 +100,7 @@ t("il marcatore e' una richiesta", Codec.Decode(body).kind, "req")
 local two = { id = "ab34", requester = "Caio Bianchi",
   lines = { { recipeKey = 13510, qty = 1 }, { recipeKey = 13444, qty = 10 } }, materials = { [8846] = 30 }, crafterSupplies = {} }
 subject = Compose.Build(two, { kind = "mat", to = "Tizio Rossi" }, 1, 1, { [8846] = 30 }, NAMES)
-t("due ricette: l'oggetto le conta", subject, "Craft order ab34: 2 recipes")
+t("due ricette: l'oggetto le conta", subject, "Craft order #ab34: 2 recipes")
 subject, body = Compose.Build(order, { kind = "req", to = "Tizio Rossi" }, nil, nil, {}, {})
 t("senza nomi: la chiave, non un errore", body:find("2x recipe 13510", 1, true) ~= nil, true)
 
@@ -110,7 +110,7 @@ local withPart = { id = "pp11", requester = "Caio Bianchi",
   lines = { { recipeKey = 13444, qty = 3, part = true }, { recipeKey = 13510, qty = 2 } },
   materials = { [8846] = 30 }, crafterSupplies = {} }
 subject, body = Compose.Build(withPart, { kind = "mat", to = "Tizio Rossi" }, 1, 1, { [8846] = 30 }, NAMES)
-t("part: l'oggetto conta solo cio' che si ordina", subject, "Craft order pp11: 2x Flask of the Titans")
+t("part: l'oggetto conta solo cio' che si ordina", subject, "Craft order #pp11: 2x Flask of the Titans")
 t("part: chiede di craftare", body:find("could you craft 2x Flask of the Titans for me?", 1, true) ~= nil, true)
 t("part: chiede il reagente a parte",
   body:find("Please craft the reagents for it too: 3x Major Mana Potion.", 1, true) ~= nil, true)
@@ -122,6 +122,22 @@ subject, body = Compose.Build(withPart, { kind = "ret", to = "Caio Bianchi" }, 1
 t("part: il rifiuto non lo nomina", body:find("Major Mana Potion", 1, true), nil)
 subject, body = Compose.Build(order, { kind = "req", to = "Tizio Rossi" }, nil, nil, {}, NAMES)
 t("senza part: nessuna riga di reagenti", body:find("reagents for it", 1, true), nil)
+
+-- La busta aperta: chi ha l'addon non vede l'etichetta ne' il marcatore.
+local shown = {}
+_G.InboxFrame = { openMailID = 1 }
+_G.OpenMailBodyText = { SetText = function(self, text, ignoreMarkup) shown.text, shown.raw = text, ignoreMarkup end }
+Addon.MailScan:SetApi({ Text = function() return body end })
+Addon.MailScan:CleanOpenMail()
+t("busta aperta: niente marcatore", shown.text and shown.text:find("RR1;", 1, true), nil)
+t("ne' etichetta", shown.text and shown.text:find(Codec.FOOTER, 1, true), nil)
+t("la lettera resta", shown.text and shown.text:find("^Hi Tizio,") ~= nil, true)
+t("scritta senza markup, come fa il gioco", shown.raw, true)
+shown.text = nil
+Addon.MailScan:SetApi({ Text = function() return "Hi,\nsee you tonight." end })
+Addon.MailScan:CleanOpenMail()
+t("una lettera normale non si tocca", shown.text, nil)
+_G.InboxFrame, _G.OpenMailBodyText = nil, nil
 
 -- ------------------------------------------------------------ borse e cassetta finte
 
@@ -318,7 +334,7 @@ t("due buste", #game.sent, 2)
 t("la prima con dodici allegati", game.sent[1].count, 12)
 t("la seconda con quattro", game.sent[2].count, 4)
 t("e dice 2 di 2", Codec.Decode(game.sent[2].body).batch .. "/" .. Codec.Decode(game.sent[2].body).of, "2/2")
-t("l'oggetto dice (2/2)", game.sent[2].subject, "Craft order " .. o.id .. " (2/2): 8x Major Mana Potion")
+t("l'oggetto dice (2/2)", game.sent[2].subject, "Craft order #" .. o.id .. " (2/2): 8x Major Mana Potion")
 t("tutto spedito", o.status, "sent")
 
 print("\n== la cassetta si chiude a meta' ==")

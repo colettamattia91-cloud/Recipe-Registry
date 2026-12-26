@@ -73,7 +73,7 @@ local function subjectFor(order, lines, recipeName, batch, of)
         what = format("%d recipes", orderedLines(lines))
     end
     local part = (of and of > 1) and format(" (%d/%d)", batch, of) or ""
-    return Codec.FitSubject(format("Craft order %s%s: %s", order.id, part, what))
+    return Codec.FitSubject(format("Craft order %s%s: %s", Codec.DisplayId(order.id), part, what))
 end
 
 -- order: l'ordine; job: il lavoro in coda (kind, items); batch e of per una

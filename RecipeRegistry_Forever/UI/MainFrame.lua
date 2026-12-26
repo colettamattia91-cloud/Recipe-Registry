@@ -2060,9 +2060,6 @@ function UI:CreateMainFrame()
     elseif f.SetMinResize then
         f:SetMinResize(1000, 620)
     end
-    f:SetClampedToScreen(true)
-    f:SetFrameStrata("MEDIUM")
-    if f.SetToplevel then f:SetToplevel(true) end
     createBackdrop(f, COLOR_BG[1], COLOR_BG[2], COLOR_BG[3], COLOR_BG[4], COLOR_BORDER[1], COLOR_BORDER[2], COLOR_BORDER[3], COLOR_BORDER[4])
 
     local shareMenuClickCatcher = CreateFrame("Frame", nil, UIParent)
@@ -2086,7 +2083,8 @@ function UI:CreateMainFrame()
     f:SetScript("OnHide", function()
         UI:HandleFrameHidden()
     end)
-    table.insert(UISpecialFrames, "RecipeRegistryFrame")
+    -- Strato, primo piano, Esc: la regola di tutte le finestre dell'addon.
+    Addon.Style.SetupWindow(f)
 
     local function clearSearchFocus()
         if f.searchBox and f.searchBox.HasFocus and f.searchBox:HasFocus() then

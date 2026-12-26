@@ -6,7 +6,12 @@ local Addon = _G.RecipeRegistry
 --   RR1;o=k3f9;k=mat;r=13510x2;b=1/2;i=8846x60,13423x20;c=8925;h=5c1e
 --
 -- Una riga sola e corta perche' il testo di una busta ha 500 caratteri, e sopra
--- ci va quello che leggono le persone. Si legge con find e gmatch, mai con
+-- ci va quello che leggono le persone. Fra le due un'etichetta (FOOTER) dice
+-- cos'e' quella riga: una busta non ha campi nascosti, e il gioco ne mostra il
+-- testo cosi' com'e' (OpenMailBodyText:SetText(testo, true), senza markup), quindi
+-- chi non ha l'addon la vede; chi ce l'ha no, la toglie MailScan:CleanOpenMail.
+-- Prima del 26/12 la riga stava sotto il testo e basta, e a chi non sa cos'e'
+-- sembrava un errore (l'utente). Si legge con find e gmatch, mai con
 -- loadstring: arriva da chiunque possa mandare una lettera.
 --
 -- Il separatore e' il punto e virgola e non la barra verticale: nei testi di WoW
@@ -15,7 +20,8 @@ local Addon = _G.RecipeRegistry
 -- malformato. Nessun campo puo' contenere una barra.
 --
 --   RR1   versione del formato
---   o     id dell'ordine, corto, scelto da chi lo crea
+--   o     id dell'ordine, corto, scelto da chi lo crea: sei lettere e cifre
+--         maiuscole, che le persone leggono come #K7Q2MD (DisplayId)
 --   k     req richiesta, mat materiali, dlv consegna, ret restituzione
 --   r     ricette e quantita' (chiave del registro x craft); chi riceve ricava i
 --         reagenti dal proprio database
@@ -33,7 +39,10 @@ Addon.OrdersMailCodec = Codec
 Codec.VERSION = 1
 Codec.BODY_MAX = 500      -- caratteri del testo di una busta
 Codec.SUBJECT_MAX = 64    -- caratteri dell'oggetto
-Codec.ID_LENGTH = 4
+Codec.ID_LENGTH = 6
+-- L'etichetta fra il testo e il marcatore: una riga sola, sempre uguale, perche'
+-- HumanText la riconosca e la tolga.
+Codec.FOOTER = "(Recipe Registry reads the line below. You can ignore it.)"
 
 Codec.KIND_REQUEST = "req"
 Codec.KIND_MATERIALS = "mat"
@@ -62,13 +71,23 @@ local function checksum(text)
 end
 Codec.Checksum = checksum
 
+-- Lettere e cifre, fino a otto. Valgono anche gli id di prima, quattro
+-- minuscole: un ordine gia' salvato non si perde.
 function Codec.IsValidId(id)
     return type(id) == "string" and #id >= 1 and #id <= 8 and id:find("^%w+$") ~= nil
 end
 
+-- Come le persone leggono un id, nell'oggetto della busta e nella finestra.
+function Codec.DisplayId(id)
+    return "#" .. tostring(id or "?")
+end
+
 -- Un id nuovo che non collide con quelli in `taken` (una tabella id -> qualcosa).
 -- random(n) restituisce un intero da 1 a n; nel gioco e' math.random.
-local ALPHABET = "abcdefghijkmnpqrstuvwxyz23456789"   -- niente l, o, 0, 1: si leggono male
+-- Maiuscole e cifre senza I, L, O, 0 e 1, che si leggono male: 31^6, quasi
+-- novecento milioni di id.
+local ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"
+Codec.ID_ALPHABET = ALPHABET
 function Codec.NewId(taken, random)
     random = random or math.random
     taken = taken or {}
@@ -278,17 +297,39 @@ local function shorten(text, bytes)
     return cut .. "..."
 end
 
--- Il testo intero: le righe per le persone, poi il marcatore. Se non ci sta,
--- si accorcia il testo, mai il marcatore. nil se il marcatore da solo e' troppo
--- lungo: l'ordine ha troppe righe per una busta.
+-- Il testo intero: le righe per le persone, una riga vuota, l'etichetta e il
+-- marcatore. Se non ci sta, si accorcia il testo, mai il marcatore; se non ci
+-- sta nemmeno l'etichetta, resta il marcatore da solo. nil se il marcatore da
+-- solo e' troppo lungo: l'ordine ha troppe righe per una busta.
 function Codec.FitBody(text, marker)
     if type(marker) ~= "string" or #marker > Codec.BODY_MAX then return nil end
     text = type(text) == "string" and text:gsub("|", "/") or ""
-    local room = Codec.BODY_MAX - #marker - 1
-    if room < 4 then return marker end
+    local tail = Codec.FOOTER .. "\n" .. marker
+    if #tail > Codec.BODY_MAX then return marker end
+    local room = Codec.BODY_MAX - #tail - 2
+    if room < 4 then return tail end
     text = shorten(text, room)
-    if text == "" then return marker end
-    return text .. "\n" .. marker
+    if text == "" then return tail end
+    return text .. "\n\n" .. tail
+end
+
+-- Il testo per le persone: la busta senza l'etichetta e senza il marcatore,
+-- per mostrarla a chi ha l'addon. found dice se c'erano; una lettera normale
+-- torna com'e'.
+function Codec.HumanText(body)
+    if type(body) ~= "string" then return "", false end
+    local kept, found = {}, false
+    for line in (body .. "\n"):gmatch("([^\n]*)\n") do
+        local bare = line:gsub("\r", ""):gsub("^%s+", ""):gsub("%s+$", "")
+        if bare:find("^RR%d+;") or bare == Codec.FOOTER then
+            found = true
+        else
+            kept[#kept + 1] = line
+        end
+    end
+    if not found then return body, false end
+    while #kept > 0 and kept[#kept]:find("^%s*$") do kept[#kept] = nil end
+    return concat(kept, "\n"), true
 end
 
 function Codec.FitSubject(subject)

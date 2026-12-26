@@ -38,6 +38,12 @@ local CRAFTER_WIDTH = 130
 local GOLD = { 1, 0.82, 0 }
 local MUTED = { 0.62, 0.62, 0.62 }
 local GOOD = { 0.45, 0.85, 0.45 }
+-- Le righe di un materiale che manca in borsa ma che si prende senza comprarlo:
+-- giallo se banca e alt bastano, arancione se ne coprono solo una parte. La
+-- scala dei colori delle ricette di WoW, verde, giallo, arancione: piu' si e'
+-- lontani dal verde, piu' c'e' da fare (l'utente, 26/12).
+local FETCH = { 1, 1, 0 }
+local PARTIAL = { 1, 0.5, 0.25 }
 local COLOR_BG = { 0.05, 0.05, 0.05, 0.95 }
 local COLOR_TITLE_BG = { 0.12, 0.12, 0.12, 1 }
 local COLOR_PANEL = { 0.065, 0.065, 0.065, 0.96 }
@@ -251,11 +257,10 @@ local function createMaterialRow(content, index)
     row.highlight = row:CreateTexture(nil, "HIGHLIGHT")
     row.highlight:SetAllPoints()
     row.highlight:SetColorTexture(1, 1, 1, 0.05)
-    -- Tutta la riga verde quando il materiale c'e': "ok" in fondo a destra non
-    -- si vedeva a colpo d'occhio.
+    -- Tutta la riga colorata secondo dove sta il materiale (stockState): "ok"
+    -- in fondo a destra non si vedeva a colpo d'occhio.
     row.okFill = row:CreateTexture(nil, "BACKGROUND")
     row.okFill:SetAllPoints()
-    row.okFill:SetColorTexture(GOOD[1], GOOD[2], GOOD[3], 0.14)
     row.okFill:Hide()
     -- La riga che apre il gruppo di una ricetta, quando i materiali sono divisi
     -- per ricetta.
@@ -411,11 +416,6 @@ function ShoppingListFrame:CreateFrame()
     self.frame = f
     self.tab = self.tab or "mine"
     f:SetSize(WIDTH, HEIGHT)
-    -- Lo strato delle finestre del gioco: borse, asta (anche quella di TSM),
-    -- posta. In HIGH stava sempre sopra di loro anche cliccandole (visto in
-    -- gioco il 26/12); allo stesso strato va davanti quella cliccata.
-    f:SetFrameStrata("MEDIUM")
-    f:SetClampedToScreen(true)
     f:SetMovable(true)
     f:EnableMouse(true)
     f:RegisterForDrag("LeftButton")
@@ -434,13 +434,10 @@ function ShoppingListFrame:CreateFrame()
         ShoppingListFrame.openedByAuction = false
         ShoppingListFrame.openedByMailbox = false
     end)
-    Addon.Style.KeepOnTop(f)
+    -- Strato, primo piano, Esc: la regola di tutte le finestre.
+    Addon.Style.SetupWindow(f)
     createBackdrop(f, COLOR_BG, COLOR_BORDER)
     f:Hide()
-    -- Esc chiude la finestra come le finestre del gioco.
-    if type(UISpecialFrames) == "table" then
-        table.insert(UISpecialFrames, "RecipeRegistryShoppingListFrame")
-    end
     self:RestorePosition()
 
     local titleBar = CreateFrame("Frame", nil, f, "BackdropTemplate")
@@ -462,8 +459,10 @@ function ShoppingListFrame:CreateFrame()
     close:SetScript("OnClick", function() f:Hide() end)
 
     f.tabs = {}
+    f.tabs.history = createButton(titleBar, "History", 80, 22)
+    f.tabs.history:SetPoint("RIGHT", close, "LEFT", -8, 0)
     f.tabs.others = createButton(titleBar, "For others", 120, 22)
-    f.tabs.others:SetPoint("RIGHT", close, "LEFT", -8, 0)
+    f.tabs.others:SetPoint("RIGHT", f.tabs.history, "LEFT", -6, 0)
     f.tabs.mine = createButton(titleBar, "My list", 100, 22)
     f.tabs.mine:SetPoint("RIGHT", f.tabs.others, "LEFT", -6, 0)
     for key, tab in pairs(f.tabs) do
@@ -471,6 +470,9 @@ function ShoppingListFrame:CreateFrame()
     end
     setTooltip(f.tabs.mine, "My list", "What you want crafted: by you, or by a guildmate with an order.")
     setTooltip(f.tabs.others, "For others", "The orders guildmates sent you by mail.")
+    setTooltip(f.tabs.history, "History", string.format(
+        "The last %d orders that were closed or cancelled: the ones you asked for and the ones you crafted, "
+        .. "with what was sent and what arrived. Read only.", Addon.OrderStore.MAX_CLOSED))
 
     -- My list
     local mine = CreateFrame("Frame", nil, f)
@@ -634,12 +636,9 @@ function ShoppingListFrame:CreateFrame()
         "A search with every missing material and its quantity, to paste into TSM's Shopping tab.")
     f.copyTSMButton = copyTSM
 
-    -- Il craft delle righe mie, una ricetta per clic.
-    local craft = Addon.CraftButton.Create(mine, "list", 200, function(text, color)
-        ShoppingListFrame:SetStatus(color and Addon.Style.ColorText(text, color) or text)
-    end)
-    craft:SetPoint("BOTTOMLEFT", 12, 10)
-    f.craftButton = craft
+    -- Il Craft in fondo ("Craft next") non c'e' piu': ogni riga ha il suo, e due
+    -- bottoni con la stessa scritta, "Open Tailoring", confondevano (l'utente,
+    -- 26/12).
 
     -- For others
     local others = CreateFrame("Frame", nil, f)
@@ -647,6 +646,12 @@ function ShoppingListFrame:CreateFrame()
     f.others = others
     Addon.OrdersFrame:BuildPanel(others, WIDTH, { listBottom = CRAFTER_LIST_BOTTOM })
     self:BuildCrafterMaterials(others)
+
+    -- History
+    local history = CreateFrame("Frame", nil, f)
+    history:SetAllPoints()
+    f.history = history
+    Addon.OrderHistory:BuildPanel(history, WIDTH)
 
     f.copyPopup = createCopyPopup(f)
     self:SetTab(self.tab)
@@ -677,15 +682,16 @@ end
 
 -- ---------------------------------------------------------------- apertura
 
--- tab: "mine" o "others".
+-- tab: "mine", "others" o "history".
 function ShoppingListFrame:SetTab(tab)
-    if tab ~= "others" then tab = "mine" end
+    if tab ~= "others" and tab ~= "history" then tab = "mine" end
     self.tab = tab
     local f = self.frame
     if not f then return end
     Addon.CraftButton.HideTwin()
     setShown(f.mine, tab == "mine")
     setShown(f.others, tab == "others")
+    setShown(f.history, tab == "history")
     self:Refresh()
 end
 
@@ -850,14 +856,22 @@ local function itemName(itemID)
     return list().ItemName(itemID) or ("item " .. tostring(itemID))
 end
 
--- Il bottone dell'artigiano: "Me", il nome nel colore della classe, o la
--- richiesta di sceglierlo.
+-- Il bottone dell'artigiano: "You", il nome nel colore della classe, o la
+-- richiesta di sceglierlo. "You" ovunque, mai "me" (l'utente, 26/12).
 local function crafterLabel(entry)
     local SL = list()
     local kind = SL:CrafterKind(entry)
-    if kind == "me" then return "Me" end
+    if kind == "me" then return "You" end
     if kind == "none" then return Style.ColorText("Choose...", Style.MUTED) end
     return Style.MemberName(entry.crafter)
+end
+
+-- Dove va il risultato di una riga di un compagno, se non a me per posta:
+-- "to <alt>" o "in person"; nil per la posta a me.
+local function deliveryText(entry)
+    if entry.trade or list():NeedsTrade(entry) then return "in person" end
+    if entry.recipient then return "to " .. Style.MemberName(entry.recipient) end
+    return nil
 end
 
 -- Lo stato di una riga della lista in poche parole; il tooltip dice il resto.
@@ -891,7 +905,7 @@ local function renderBy(row, by)
         row.by:Hide()
         row.cells.by:SetText(colorText("crafter", MUTED))
     else
-        local text = by.converted and colorText("crafts", GOLD) or by.crafter and colorText("crafter", GOLD) or "me"
+        local text = by.converted and colorText("crafts", GOLD) or by.crafter and colorText("crafter", GOLD) or "you"
         row.by:SetText(text)
         setShown(row.by.arrow, by.choices == true)
         if row.by.label then row.by.label:SetPoint("RIGHT", by.choices and -12 or -4, 0) end
@@ -909,8 +923,27 @@ end
 -- o la parte di una ricetta; material: l'oggetto, per nome, prezzo, tooltip e
 -- ricerca (che cerca sempre quanto manca a tutta la lista). indent: sotto
 -- l'intestazione di una ricetta. by: la colonna By (renderBy).
+-- Dove sta quello che serve: "ok" in borsa, "fetch" in banca o sugli alt,
+-- "partial" in parte li' e il resto da comprare, nil da comprare tutto.
+local STOCK_COLORS = { ok = GOOD, fetch = FETCH, partial = PARTIAL }
+
+local function stockState(share)
+    local missing = share.missing or 0
+    if missing == 0 then return "ok" end
+    local buy = Addon.ShoppingPlanner.ToBuy(share)
+    if buy == 0 then return "fetch" end
+    if buy < missing then return "partial" end
+    return nil
+end
+
+local function setStockFill(row, state)
+    local color = state and STOCK_COLORS[state]
+    if color then row.okFill:SetColorTexture(color[1], color[2], color[3], 0.14) end
+    setShown(row.okFill, color ~= nil)
+end
+
 local function renderMaterialRow(row, material, share, indent, by)
-    row.material, row.share, row.group, row.supplied = material, share, nil, false
+    row.material, row.share, row.group, row.supplied = material, share, false, false
     setShown(row.headerFill, false)
     anchorName(row, false)
     renderBy(row, by)
@@ -926,15 +959,24 @@ local function renderMaterialRow(row, material, share, indent, by)
     row.cells.bank:SetText(share.bank and share.bank > 0 and tostring(share.bank) or "")
     row.cells.alts:SetText(share.alts and share.alts > 0 and tostring(share.alts) or "")
     local missing = share.missing or 0
-    row.cells.missing:SetText(missing > 0 and tostring(missing) or colorText("ok", GOOD))
-    setShown(row.okFill, missing == 0)
+    local buy = Addon.ShoppingPlanner.ToBuy(share)
+    local state = stockState(share)
+    if state == "ok" then
+        row.cells.missing:SetText(colorText("ok", GOOD))
+    elseif state then
+        row.cells.missing:SetText(colorText(tostring(missing), STOCK_COLORS[state]))
+    else
+        row.cells.missing:SetText(tostring(missing))
+    end
+    setStockFill(row, state)
+    -- Il costo e' di quello da comprare: quello in banca o sugli alt c'e' gia'.
     local cost
     if material.bound then
         cost = colorText("bound", MUTED)
-    elseif missing == 0 then
+    elseif buy == 0 then
         cost = ""
     elseif material.unitCost then
-        cost = formatMoney(material.unitCost * missing)
+        cost = formatMoney(material.unitCost * buy)
         if material.vendor then cost = colorText("vendor ", MUTED) .. cost end
     else
         cost = colorText("no price", MUTED)
@@ -946,7 +988,7 @@ end
 -- destra "ok" o quanto costa quello che le manca.
 local function renderGroupRow(row, group, cost)
     row.material, row.share, row.group, row.supplied = nil, nil, group, false
-    setShown(row.okFill, false)
+    setStockFill(row, nil)
     setShown(row.headerFill, true)
     local SL = list()
     local info = SL:ResolveRecipe(group.entry)
@@ -958,6 +1000,10 @@ local function renderGroupRow(row, group, cost)
     local text = colorText(label, GOLD)
     if SL:CrafterKind(group.entry) ~= "me" and group.entry.crafter then
         text = text .. colorText("  made by ", MUTED) .. Style.MemberName(group.entry.crafter)
+        -- Dove va il risultato, se non a me per posta: un clic lo cambia
+        -- (ShowDeliveryMenu).
+        local where = deliveryText(group.entry)
+        if where then text = text .. colorText(", " .. where, MUTED) end
     end
     row.name:SetText(text)
     for key, cell in pairs(row.cells) do
@@ -973,9 +1019,9 @@ end
 -- serve e chi lo mette. Non conta per me e non si cerca all'asta.
 local function renderSuppliedRow(row, item)
     local info, share = item.supplied, item.share
-    row.material, row.share, row.group, row.supplied = nil, nil, nil, item
+    row.material, row.share, row.group, row.supplied = nil, nil, false, item
     setShown(row.headerFill, false)
-    setShown(row.okFill, false)
+    setStockFill(row, nil)
     anchorName(row, false)
     row.icon:ClearAllPoints()
     row.icon:SetPoint("LEFT", 22, 0)
@@ -1038,8 +1084,9 @@ function ShoppingListFrame:MaterialDisplayRows(materials, grouped)
                     missing = share.missing, name = material.name, itemID = share.itemID,
                     by = guild and { entry = group.entry, itemID = share.itemID, locked = material.bound,
                         choices = not material.bound and choices(share.itemID) } or nil }
-                if share.missing > 0 and material.unitCost and not material.bound then
-                    cost = cost + material.unitCost * share.missing
+                local buy = Addon.ShoppingPlanner.ToBuy(share)
+                if buy > 0 and material.unitCost and not material.bound then
+                    cost = cost + material.unitCost * buy
                 end
             end
         end
@@ -1076,6 +1123,11 @@ function ShoppingListFrame:Refresh()
     f.tabs.others:SetText(open > 0 and string.format("For others (%d)", open) or "For others")
     Style.SetSelected(f.tabs.mine, self.tab == "mine")
     Style.SetSelected(f.tabs.others, self.tab == "others")
+    Style.SetSelected(f.tabs.history, self.tab == "history")
+    if self.tab == "history" then
+        Addon.OrderHistory:Refresh()
+        return
+    end
     if self.tab == "others" then
         Addon.OrdersFrame:Refresh()
         self:RefreshCrafterMaterials()
@@ -1186,14 +1238,20 @@ function ShoppingListFrame:Refresh()
     mscroll.content:SetHeight(math.max(1, #display) * ROW_HEIGHT)
 
     -- Riepilogo
-    local toGet = 0
+    local toGet, toFetch, toBuy = 0, 0, 0
     for _, material in ipairs(materials) do
         if (material.missing or 0) > 0 then toGet = toGet + 1 end
+        local buy = Addon.ShoppingPlanner.ToBuy(material)
+        if buy > 0 then toBuy = toBuy + 1 end
+        if (material.missing or 0) > buy then toFetch = toFetch + 1 end
     end
     local summary = {}
     if #materials > 0 then
         summary[#summary + 1] = toGet > 0 and string.format("%d of %d still to get", toGet, #materials)
             or "everything is in hand"
+    end
+    if toFetch > 0 then
+        summary[#summary + 1] = colorText(string.format("%d in your bank or on alts", toFetch), FETCH)
     end
     summary[#summary + 1] = "only your bags count"
     summary[#summary + 1] = altSource and ("alts from " .. altSource) or "alts not shown (needs Syndicator or TSM)"
@@ -1205,6 +1263,8 @@ function ShoppingListFrame:Refresh()
     local missingCost, unpriced = SL:GetMissingCost(materials)
     if toGet == 0 then
         f.totalText:SetText(#materials > 0 and colorText("Nothing left to buy.", GOOD) or "")
+    elseif toBuy == 0 then
+        f.totalText:SetText(colorText("Nothing to buy: the rest is in your bank or on alts.", FETCH))
     else
         local text = "Still to buy: " .. formatMoney(missingCost)
         if unpriced > 0 then
@@ -1217,14 +1277,13 @@ function ShoppingListFrame:Refresh()
     setShown(f.saveListButton, SL:HasAuctionator())
     setShown(f.copyTSMButton, SL:HasTSM())
     setShown(f.importTSMButton, type(_G.TSM_API) == "table" and type(_G.TSM_API.CraftingQueueIterator) == "function")
-    setEnabled(f.searchAllButton, toGet > 0)
-    setEnabled(f.saveListButton, toGet > 0)
-    setEnabled(f.copyTSMButton, toGet > 0)
+    setEnabled(f.searchAllButton, toBuy > 0)
+    setEnabled(f.saveListButton, toBuy > 0)
+    setEnabled(f.copyTSMButton, toBuy > 0)
     setEnabled(f.clearButton, #entries > 0)
     self._materials = materials
 
     Addon.OrdersFrame.UpdateSendButton(f.send)
-    Addon.CraftButton.Update(f.craftButton)
     -- Senza un esito da leggere, la riga in fondo dice cosa aspetta la cassetta.
     if not self._statusTimer then
         local send = Addon.MailSend
@@ -1338,6 +1397,18 @@ end
 
 function ShoppingListFrame:ShowMaterialTooltip(row)
     if row.supplied then return self:ShowSuppliedTooltip(row) end
+    if row.group then
+        local entry = row.group.entry
+        if list():CrafterKind(entry) ~= "guild" then return end
+        GameTooltip:SetOwner(row, "ANCHOR_RIGHT")
+        GameTooltip:AddLine("Made by " .. Style.MemberName(entry.crafter), GOLD[1], GOLD[2], GOLD[3])
+        local where = deliveryText(entry)
+        GameTooltip:AddLine(where == "in person" and "You get the result in person, with a trade."
+            or ("The result comes by mail " .. (where or "to you") .. "."), 0.85, 0.85, 0.85, true)
+        GameTooltip:AddLine("Click: change where it goes.", 0.6, 0.6, 0.6, true)
+        GameTooltip:Show()
+        return
+    end
     local material = row.material
     if not material then return end
     local share = row.share
@@ -1357,7 +1428,26 @@ function ShoppingListFrame:ShowMaterialTooltip(row)
             GameTooltip:AddDoubleLine("On your alts", tostring(material.alts), 0.85, 0.85, 0.85, 1, 1, 1)
         end
         GameTooltip:AddDoubleLine("To get", tostring(material.missing or 0), 0.85, 0.85, 0.85, 1, 1, 1)
+        GameTooltip:AddDoubleLine("To buy", tostring(Addon.ShoppingPlanner.ToBuy(material)), 0.85, 0.85, 0.85, 1, 1, 1)
         GameTooltip:AddLine(" ")
+    end
+    -- Dove prenderlo senza comprarlo: la riga gialla o arancione lo dice qui.
+    if share and (share.missing or 0) > 0 then
+        -- Nel totale bank e alts sono tutte le scorte, non solo la parte che serve.
+        local missing = share.missing
+        local fromBank = math.min(share.bank or 0, missing)
+        local fromAlts = math.min(share.alts or 0, missing - fromBank)
+        local where = {}
+        if fromBank > 0 then where[#where + 1] = string.format("%d from your bank", fromBank) end
+        if fromAlts > 0 then where[#where + 1] = string.format("%d from your alts", fromAlts) end
+        if #where > 0 then
+            local buy = Addon.ShoppingPlanner.ToBuy(share)
+            local text = "Get " .. table.concat(where, " and ")
+                .. (buy > 0 and string.format(", buy %d.", buy) or ": nothing to buy.")
+            local color = buy > 0 and PARTIAL or FETCH
+            GameTooltip:AddLine(text, color[1], color[2], color[3], true)
+            GameTooltip:AddLine(" ")
+        end
     end
     GameTooltip:AddLine("Needed for", GOLD[1], GOLD[2], GOLD[3])
     local SL = list()
@@ -1454,7 +1544,57 @@ local function skippedNote(skipped)
     return ""
 end
 
+-- Dove va il risultato di una riga di un compagno: a me, a un mio alt, o di
+-- persona con uno scambio. Si apre dal selettore dell'artigiano e
+-- dall'intestazione della ricetta nei materiali per ricetta.
+function ShoppingListFrame:ShowDeliveryMenu(anchor, entry)
+    local SL = list()
+    if not (anchor and entry) or SL:CrafterKind(entry) ~= "guild" then return end
+    local forced = SL:NeedsTrade(entry)
+    local trade = forced or entry.trade == true
+    local function mark(text, current)
+        return current and (colorText("> ", GOLD) .. text) or text
+    end
+    local function choose(recipient, inPerson, done)
+        return function()
+            if SL:SetDelivery(entry, recipient, inPerson) then self:SetStatus(done) end
+        end
+    end
+    local crafter = Style.MemberName(entry.crafter)
+    local items = {}
+    if forced then
+        items[1] = { text = mark("You, in person, with a trade", true), disabled = true,
+            tooltip = "It makes no item to mail: " .. crafter .. " hands it over in a trade." }
+    else
+        local me = Addon.Data and Addon.Data.GetPlayerKey and Addon.Data:GetPlayerKey() or nil
+        items[#items + 1] = { text = mark("You" .. (me and (" (" .. Style.MemberName(me) .. ")") or ""),
+            not trade and entry.recipient == nil), func = choose(nil, false, "The result comes to you by mail."),
+            tooltip = crafter .. " mails the result to you." }
+        local alts = SL:DeliveryAlts(entry)
+        for _, alt in ipairs(alts) do
+            local name = Style.MemberName(alt)
+            items[#items + 1] = { text = mark(name, not trade and entry.recipient == alt),
+                func = choose(alt, false, "The result goes to " .. name .. " by mail."),
+                tooltip = crafter .. " mails the result to " .. name .. "." }
+        end
+        if #alts == 0 then
+            items[#items + 1] = { text = "Your other characters show up here", disabled = true,
+                tooltip = "A character shows up once it has logged in with the addon, on this realm and faction." }
+        end
+        items[#items + 1] = { text = mark("You, in person, with a trade", trade),
+            func = choose(nil, true, crafter .. " hands the result over in a trade."),
+            tooltip = crafter .. " hands the result over in a trade instead of mailing it." }
+    end
+    Style.ShowMenu(anchor, items, 240)
+end
+
 function ShoppingListFrame:OnMaterialClick(row)
+    -- L'intestazione della ricetta di un compagno: dove va il risultato.
+    if row.group then
+        local entry = row.group.entry
+        if list():CrafterKind(entry) == "guild" then self:ShowDeliveryMenu(row, entry) end
+        return
+    end
     -- Quello che mette l'artigiano non si cerca: si puo' solo linkare.
     if row.supplied then
         local link = row.supplied.supplied.link
@@ -1471,7 +1611,7 @@ function ShoppingListFrame:OnMaterialClick(row)
     end
     -- Una riga sola, anche se non manca niente: cercarla e' chiederne il prezzo.
     local single = { {
-        itemID = material.itemID, missing = math.max(1, material.missing or 0),
+        itemID = material.itemID, missing = math.max(1, Addon.ShoppingPlanner.ToBuy(material)),
         bound = material.bound, vendor = false,
     } }
     local ok, reason = list():SearchAtAuction(single, function(done, why, skipped)
@@ -1551,7 +1691,7 @@ function ShoppingListFrame:ShowSourceMenu(row)
         end
     end
     Style.ShowMenu(row.by, {
-        { text = mark("I send it", "me"), func = choose("me"),
+        { text = mark("You send it", "me"), func = choose("me"),
           tooltip = "It counts in your materials and goes in the order mail." },
         { text = mark(crafter .. " provides it", "crafter"), func = choose("crafter"),
           tooltip = "Out of your materials and of the order mail: the crafter uses their own." },
@@ -1717,18 +1857,19 @@ function ShoppingListFrame:CrafterPicker()
     end)
     setTooltip(picker.nobody, "Nobody yet", "The row only counts for shopping, and Send leaves it in the list.")
 
+    -- Dove va il risultato: era il bottone Details, la finestra tolta il 26/12.
     picker.details = Style.CreateMenuRow(picker, (PICKER_WIDTH - 12) / 2, PICKER_ROW_HEIGHT)
-    picker.details:SetText("Details...")
+    picker.details:SetText("Deliver to...")
     picker.details.separator:Hide()
     picker.details.label:SetJustifyH("CENTER")
     picker.details:SetPoint("BOTTOMRIGHT", -4, 4)
     picker.details:SetScript("OnClick", function()
-        local entry = picker.entry
+        local entry, anchor = picker.entry, picker.anchor
         picker:Hide()
-        if entry and Addon.OrderDialog then Addon.OrderDialog:OpenDetails(entry) end
+        if entry and anchor then ShoppingListFrame:ShowDeliveryMenu(anchor, entry) end
     end)
-    setTooltip(picker.details, "Details...", "Who gets the result, delivery in person, and who provides "
-        .. "which materials (also in the By column of the materials by recipe).")
+    setTooltip(picker.details, "Deliver to...", "Who gets the result: you, one of your characters, or you in "
+        .. "person, with a trade. Also from the recipe's line in the materials by recipe.")
 
     -- Un clic fuori lo chiude, come un menu del gioco; il clic sul bottone
     -- dell'artigiano lo chiude da se' (ShowCrafterMenu).
@@ -1793,8 +1934,9 @@ function ShoppingListFrame:FilterCrafterPicker()
         return current and (Style.ColorText("> ", Style.GOLD) .. text) or text
     end
     local items = {}
-    if picker.me and (crafterMatches(picker.me, query) or ("me"):find(query, 1, true)) then
-        items[#items + 1] = { text = mark("Me", entry.crafter == picker.me), memberKey = picker.me }
+    if picker.me and (crafterMatches(picker.me, query) or ("you"):find(query, 1, true)
+        or ("me"):find(query, 1, true)) then
+        items[#items + 1] = { text = mark("You", entry.crafter == picker.me), memberKey = picker.me }
     end
     for _, crafter in ipairs(picker.crafters or {}) do
         if crafterMatches(crafter.memberKey, query) then
@@ -1841,7 +1983,7 @@ function ShoppingListFrame:FilterCrafterPicker()
     local bar = picker.scroll.ScrollBar
     if type(bar) == "table" and bar.Show then setShown(bar, #items > PICKER_ROWS) end
 
-    local guild = list():CrafterKind(entry) == "guild" and Addon.OrderDialog ~= nil
+    local guild = list():CrafterKind(entry) == "guild"
     picker.nobody:SetText(mark("Nobody yet", entry.crafter == nil))
     picker.nobody:SetWidth(guild and (PICKER_WIDTH - 12) / 2 or PICKER_WIDTH - 8)
     setShown(picker.details, guild)
