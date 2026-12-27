@@ -76,7 +76,10 @@ non al clic.
 | 8 | Kaedros | apri la cassetta, poi la scheda **History** | il risultato arrivato, l'ordine che si chiude da solo, lo storico |
 
 **Dopo.** Dimmi dove OBS ha salvato il file. Ne faccio:
-- un MP4 tagliato;
+- un MP4 tagliato, con la **chat e le borse sfocate** e comunque l'**oro**
+  nascosto ovunque si veda: borse, Auctionator, scheda d'invio della posta
+  (l'utente, 27/12). Per questo durante la registrazione le finestre non si
+  spostano: i riquadri da sfocare restano fissi, uno schema per personaggio;
 - una GIF corta dei passi 1, 4 e 6, per il README.
 
 Per la pagina di CurseForge, per quanto ne so, un video va incorporato da
