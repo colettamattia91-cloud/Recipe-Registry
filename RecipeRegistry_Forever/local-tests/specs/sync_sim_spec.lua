@@ -329,6 +329,71 @@ scenario("riprendere un mestiere lasciato mentre un compagno era assente", funct
   healthy(sim, "mestiere ripreso")
 end)
 
+-- Il giro a vuoto visto il 27/12 nel log dell'utente: chi non gioca da piu' di
+-- 14 giorni la lettura del roster lo mette da parte, e il primo blocco ricevuto
+-- da un compagno lo riattivava, perche' la fusione guardava solo se e' in
+-- gilda. Un compagno in gioco da prima, col roster vecchio, lo offre come
+-- "mancante"; chi fa reload lo rimette da parte e se lo riprende, a ogni
+-- reload. In gioco: 41 blocchi scaricati 6-7 volte ciascuno in due ore, 203
+-- fusioni su 207 senza una ricetta nuova.
+scenario("un compagno fermo da 20 giorni non rimbalza fra i client", function()
+  local sim = Sim.New({ seed = 163 })
+  local T = sim:AddPeer("Topazz Emerald", { professions = {
+    { "First Aid", { 3275, 3276, 3277 } }, { "Cooking", { 2538, 2539 } } } })
+  for _, name in ipairs({ "Bea Rossi", "Ciro Verdi", "Dora Neri", "Elio Bianchi" }) do
+    sim:AddPeer(name, { professions = randomProfessions() })
+  end
+  t("all'inizio tutti allineati", sim:RunUntilConverged(15 * 60) ~= nil, true)
+
+  T:Logout()
+  T.offlineDays = 20
+  sim:Run(60)
+  -- Bea resta in gioco col roster di prima; gli altri fanno reload a turno
+  local reloaders = { "Ciro Verdi", "Dora Neri", "Elio Bianchi" }
+  local function status(p)
+    local st
+    p:Call(function()
+      local entry = p.Data:GetMember("Topazz Emerald")
+      st = entry and entry.guildStatus or "missing"
+    end)
+    return st
+  end
+  local pullsBefore = {}
+  for _, name in ipairs(reloaders) do pullsBefore[name] = sim.peers[name]:Count("block-pull-start") end
+  for _ = 1, 5 do
+    for _, name in ipairs(reloaders) do
+      sim.peers[name]:Reload()
+      sim:Run(120)
+    end
+  end
+  local pulls, stale = 0, 0
+  for _, name in ipairs(reloaders) do
+    local p = sim.peers[name]
+    pulls = pulls + p:Count("block-pull-start") - (pullsBefore[name] or 0)
+    if status(p) == "stale" then stale = stale + 1 end
+  end
+  t("nessuno riscarica i blocchi di Topazz", pulls, 0)
+  t("e resta da parte per chi ha riletto il roster", stale, #reloaders)
+  t("le ricette restano", sim.peers["Ciro Verdi"]:Blocks()["Topazz Emerald::First Aid"] ~= nil, true)
+
+  -- Topazz torna a giocare: per tutti e' di nuovo attivo
+  T.offlineDays = nil
+  T:Login()
+  local back
+  for second = 30, 15 * 60, 30 do
+    sim:Run(30)
+    local active = 0
+    for _, name in ipairs(reloaders) do
+      if status(sim.peers[name]) == "active" then active = active + 1 end
+    end
+    if active == #reloaders then back = second; break end
+  end
+  t("quando torna e' di nuovo attivo per tutti", back ~= nil, true)
+  print("     di nuovo attivo in " .. tostring(back) .. " s")
+  t("e la gilda converge", sim:RunUntilConverged(10 * 60) ~= nil, true)
+  healthy(sim, "compagno fermo")
+end)
+
 scenario("reload e logout a raffica durante il sync", function()
   local sim = Sim.New({ seed = 61, lossSilent = 0.02 })
   for _, name in ipairs(names(6)) do sim:AddPeer(name, { professions = randomProfessions(3, 10) }) end

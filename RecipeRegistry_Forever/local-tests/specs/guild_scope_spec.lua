@@ -38,6 +38,16 @@ dofile("Data/Data.lua")
 dofile("Data/DataGuildScope.lua")
 local Data = _G.RecipeRegistry.Data or modules["Data"]
 
+-- AceTimer, ridotto: i timer aspettano finche' lo scenario non li fa scattare
+local timers = {}
+Data.ScheduleTimer = function(_, fn) timers[#timers + 1] = fn end
+local function fireTimers()
+  local due = timers
+  timers = {}
+  for _, fn in ipairs(due) do fn() end
+  return #due
+end
+
 local fails = 0
 local function t(label, got, want)
   local ok = (got == want)
@@ -180,9 +190,28 @@ t("la voce e' tornata", members["Kaedros Davian"].professions.Alchemy.count, 2)
 t("Aria c'e' ancora", members["Aria Vento"] ~= nil, true)
 t("il cassetto vuoto se n'e' andato", db.global.unguilded, nil)
 
+print("\n== dopo un caricamento IsInGuild false per un attimo: la gilda resta ==")
+-- visto nel log del 27/12: unguilded e ritorno nello stesso secondo, quattro
+-- volte in due ore, ognuna con due ricostruzioni complete dell'indice
+client.inGuild = false
+local switched = Data:RefreshGuildScope("guild-roster-update")
+t("non cambia cassetto subito", switched, false)
+t("ancora la gilda", Data:GetGuildScope().name, "Lame d'Argento")
+t("Aria c'e' ancora", Data:GetMembersDB()["Aria Vento"] ~= nil, true)
+t("una seconda lettura non aggiunge un altro controllo",
+  (function() Data:RefreshGuildScope("guild-roster-update"); return #timers end)(), 1)
+client.inGuild = true
+Data:RefreshGuildScope("player-guild-update")
+t("il controllo scatta", fireTimers(), 1)
+t("e la gilda resta", Data:GetGuildScope().name, "Lame d'Argento")
+t("nessun cassetto senza gilda", db.global.unguilded, nil)
+
 print("\n== uscire dalla gilda a sessione aperta ==")
 login("Kaedros", "Davian", nil)
 Data:RefreshGuildScope("player-guild-update")
+t("per qualche secondo ancora la gilda", Data:GetGuildScope().kind, "guild")
+t("poi il controllo scatta", fireTimers(), 1)
+t("e si esce", Data:GetGuildScope().kind, "unguilded")
 t("vede solo se stesso", count(Data:GetMembersDB()), 1)
 t("la gilda resta alla gilda", db.global.guilds["Lame d'Argento"].members["Aria Vento"] ~= nil, true)
 t("senza Kaedros", db.global.guilds["Lame d'Argento"].members["Kaedros Davian"], nil)

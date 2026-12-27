@@ -193,7 +193,7 @@ function Data:ApplyIncomingBlockAdditive(blockKey, snapshot, opts)
     -- the roster snapshot can decide that. Consult the current roster state to
     -- decide whether to refresh `active`, preserve an existing classification,
     -- or leave a fresh entry pending until the next preflight runs.
-    local rosterState = self.GetRosterPreflightState and self:GetRosterPreflightState() or nil
+    local rosterState = self.GetRosterPreflightState and self:GetRosterPreflightState({ shareSnapshot = true }) or nil
     local rosterTrusted = type(rosterState) == "table" and rosterState.trusted == true
     local rosterSnapshot
     if rosterTrusted and type(rosterState) == "table" and type(rosterState.snapshot) == "table" then
@@ -201,6 +201,11 @@ function Data:ApplyIncomingBlockAdditive(blockKey, snapshot, opts)
     end
     local rosterHasOwnerEvidence = rosterSnapshot ~= nil
     local ownerInTrustedGuild = rosterSnapshot and rosterSnapshot[ownerCharacter] == true or false
+    -- In gilda ma fermo da piu' di 14 giorni: la lettura del roster l'ha messo
+    -- da parte, e un blocco che arriva da un compagno non lo riattiva. Se lo
+    -- manda lui stesso, e' in linea, e vale lui.
+    local ownerAway = ownerInTrustedGuild and opts.fromOwner ~= true
+        and self.IsOwnerAway and self:IsOwnerAway(ownerCharacter) or false
 
     local existingEntry = self:GetMember(ownerCharacter)
     local entry = self:GetOrCreateMember(ownerCharacter)
@@ -240,15 +245,16 @@ function Data:ApplyIncomingBlockAdditive(blockKey, snapshot, opts)
     entry.owner = ownerCharacter
     entry.sourceType = entry.sourceType or opts.sourceType or self:GetMemberSourceType(ownerCharacter)
 
-    if rosterHasOwnerEvidence and ownerInTrustedGuild then
+    if rosterHasOwnerEvidence and ownerInTrustedGuild and not ownerAway then
         -- Trusted snapshot confirms this owner is in our guild: refresh active.
         profession.guildStatus = "active"
         profession.lastSeenInGuildAt = time()
         entry.guildStatus = "active"
         entry.lastSeenInGuildAt = profession.lastSeenInGuildAt
         entry.staleAt = 0
-    elseif rosterHasOwnerEvidence and not ownerInTrustedGuild then
-        -- Trusted snapshot is positive evidence the owner is NOT in our guild:
+    elseif rosterHasOwnerEvidence then
+        -- Trusted snapshot is positive evidence the owner is NOT in our guild,
+        -- or is in it but away for more than 14 days (ownerAway):
         -- preserve persisted data but don't reactivate. New entries default to
         -- stale; pre-existing classification is left alone so a previous
         -- preflight verdict survives the merge.

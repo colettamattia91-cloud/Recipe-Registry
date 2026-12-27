@@ -637,9 +637,11 @@ function Peer:BuildEnvironment()
         if not other then return nil end
         return other.name, "Member", 1, 60, "Warrior", "Elwynn Forest", "", "", other.online == true, 0, "WARRIOR"
     end
+    -- offline da due ore, o da offlineDays giorni se il peer lo dice
     env.GetGuildRosterLastOnline = function(i)
         local other = sim.peers[sim.order[i]]
         if other and other.online then return nil end
+        if other and other.offlineDays then return 0, 0, other.offlineDays, 0 end
         return 0, 0, 0, 2
     end
     local function rosterRequest() peer:RequestRosterUpdate(1) end

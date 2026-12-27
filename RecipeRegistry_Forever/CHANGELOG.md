@@ -2,6 +2,15 @@
 
 All notable changes to this addon are documented in this file.
 
+## [Unreleased]
+
+### Changed
+
+- **Syncing with the guild uses much less memory,** which could cause short
+  stutters with many guildmates online.
+- **Guildmates who haven't played for more than 14 days stay set aside**
+  instead of being downloaded again after every reload.
+
 ## [0.3.0] - 2026-12-27
 
 ### Added

@@ -1107,7 +1107,8 @@ function Sync:EnsureRosterPreflightRequested(reason, opts)
     if not inGuild then
         return false, "not-in-guild"
     end
-    local state = data:GetRosterPreflightState() or {}
+    -- servono solo trusted e pending: il roster non si copia
+    local state = data:GetRosterPreflightState({ shareSnapshot = true }) or {}
     if state.trusted == true then
         return false, "already-trusted"
     end

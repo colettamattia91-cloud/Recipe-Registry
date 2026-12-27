@@ -682,7 +682,9 @@ local function buildLiveGuildRosterSnapshot()
     }
 end
 
-function Data:GetRosterPreflightState()
+-- opts.shareSnapshot: il roster senza copia, per chi lo legge soltanto (l'indice
+-- del sync, a ogni lettura). Chi lo vuole modificare non lo chiede.
+function Data:GetRosterPreflightState(opts)
     if type(IsInGuild) == "function" and not IsInGuild() then
         return {
             pending = false,
@@ -705,7 +707,10 @@ function Data:GetRosterPreflightState()
         pending = state.pending == true,
         trusted = state.trusted == true,
         reason = tostring(state.reason or "not-requested"),
-        snapshot = state.snapshot and cloneRosterSnapshot(state.snapshot) or nil,
+        snapshot = state.snapshot
+            and (type(opts) == "table" and opts.shareSnapshot == true and state.snapshot
+                or cloneRosterSnapshot(state.snapshot))
+            or nil,
         snapshotCount = tonumber(state.snapshotCount or 0) or 0,
         knownActive = tonumber(state.knownActive or 0) or 0,
         knownOwnersChecked = tonumber(state.knownOwnersChecked or 0) or 0,
@@ -715,6 +720,25 @@ function Data:GetRosterPreflightState()
         requestReason = state.requestReason,
         source = state.source,
     }
+end
+
+-- Fermo: l'ultimo roster letto lo dava offline da piu' di 14 giorni, e adesso
+-- non e' in linea. La lettura del roster lo mette da parte (stale); questo lo
+-- dice a chi altrimenti lo riattiverebbe, cioe' la fusione di un blocco
+-- ricevuto da un compagno e la scelta dei blocchi da chiedere. Senza, ogni
+-- reload lo rimetteva da parte e il primo compagno col roster vecchio lo
+-- ridava come "mancante": il giro a vuoto del 27/12. In linea non e' fermo,
+-- qualunque cosa dicesse il roster: e' tornato.
+function Data:IsOwnerAway(ownerKey)
+    if type(ownerKey) ~= "string" then
+        return false
+    end
+    local state = self._rosterPreflightState
+    local away = type(state) == "table" and state.trusted == true and state.away or nil
+    if not (away and away[ownerKey]) then
+        return false
+    end
+    return not (self._onlineCache and self._onlineCache[ownerKey] == true)
 end
 
 function Data:IsRosterSnapshotPending()
@@ -780,6 +804,20 @@ function Data:ProcessPendingRosterSnapshot(reason, opts)
     local seenBlocks = {}
     local membershipFallbackUsed = false
     local selfKey = self:GetPlayerKey()
+
+    -- Chi non gioca da piu' di 14 giorni, fra tutti quelli del roster e non
+    -- solo fra i proprietari gia' noti: la fusione e la scelta dei blocchi da
+    -- chiedere devono saperlo anche per chi non abbiamo ancora (IsOwnerAway).
+    local away = {}
+    if usable then
+        for memberKey, detail in pairs(details) do
+            if memberKey ~= selfKey and detail.offlineKnown == true
+                and (detail.offlineDays or 0) > KNOWN_OWNER_OFFLINE_STALE_DAYS
+            then
+                away[memberKey] = true
+            end
+        end
+    end
 
     for index = 1, #knownOwnerKeys do
         local ownerKey = knownOwnerKeys[index]
@@ -854,6 +892,7 @@ function Data:ProcessPendingRosterSnapshot(reason, opts)
         trusted = true,
         reason = usable and "trusted" or "fallback-membership-only",
         snapshot = usable and cloneRosterSnapshot(snapshot) or nil,
+        away = usable and away or nil,
         snapshotCount = usable and snapshotCount or 0,
         knownActive = knownActive,
         knownOwnersChecked = #knownOwnerKeys,

@@ -182,19 +182,26 @@ function Sync:BuildWantedBlockOrder(offeredBlocks, peerKey)
     local rows = {}
     local skipped = 0
     local dropped = 0
+    local away = 0
     -- Un blocco che il proprietario ha detto di non avere piu' non si chiede:
     -- chi lo offre non ha ancora sentito la dichiarazione. Se il seed e' il
     -- proprietario stesso, lo offre perche' l'ha ripreso, e lo si prende.
     local data = Addon.Data
+    -- Nemmeno quello di chi non gioca da piu' di 14 giorni: lo teniamo da parte,
+    -- e chi lo offre come "mancante" ha solo letto il roster prima di noi.
     local canCheckDropped = data and data.IsSyncBlockDroppedByOwner and data.ParseSyncBlockKey
+    local canCheckAway = data and data.IsOwnerAway and data.ParseSyncBlockKey
     for index = 1, #(offeredBlocks or {}) do
         local row = offeredBlocks[index]
         if type(row) == "table" and type(row.blockKey) == "string" and row.blockKey ~= "" then
+            local owner = (canCheckDropped or canCheckAway) and data:ParseSyncBlockKey(row.blockKey) or nil
             if canCheckDropped
-                and data:ParseSyncBlockKey(row.blockKey) ~= peerKey
+                and owner ~= peerKey
                 and data:IsSyncBlockDroppedByOwner(row.blockKey)
             then
                 dropped = dropped + 1
+            elseif canCheckAway and owner ~= peerKey and data:IsOwnerAway(owner) then
+                away = away + 1
             elseif self:IsBlockFingerprintSaturated(row.blockKey, row.fingerprint) then
                 skipped = skipped + 1
             else
@@ -223,6 +230,14 @@ function Sync:BuildWantedBlockOrder(offeredBlocks, peerKey)
             #rows
         )
     end
+    if away > 0 then
+        Addon:Tracef("sync",
+            "block-owner-away-skip peer=%s skipped=%d kept=%d",
+            tostring(peerKey or "unknown"),
+            away,
+            #rows
+        )
+    end
     table.sort(rows, function(left, right)
         if (left.count or 0) ~= (right.count or 0) then
             return (left.count or 0) > (right.count or 0)
@@ -232,8 +247,10 @@ function Sync:BuildWantedBlockOrder(offeredBlocks, peerKey)
     -- Il secondo valore dice perche' un blocco offerto non si chiede. Conta per
     -- le coppie sterili: un blocco segnato resta rifiutato finche' le
     -- impronte non cambiano, uno saturo torna dopo il suo cooldown, e quindi
-    -- un "niente da chiedere" dovuto alla saturazione non e' sterile.
-    return rows, { ownerDropped = dropped, saturated = skipped }
+    -- un "niente da chiedere" dovuto alla saturazione non e' sterile. Uno di
+    -- chi e' fermo resta rifiutato finche' non torna, e la coppia sterile
+    -- scade comunque da sola (STERILE_PAIR_TTL_SECONDS).
+    return rows, { ownerDropped = dropped, ownerAway = away, saturated = skipped }
 end
 
 function Sync:RequestIndexDiff(seedKey)
@@ -477,8 +494,9 @@ function Sync:HandleReceivedIndexDiffResponse(payload)
         -- queste due impronte non verra' mai niente, vedi le coppie sterili
         if (orderStats and orderStats.saturated or 0) == 0 and self.RecordSterilePair then
             local offeredCount = #(payload.offeredBlocks or {})
-            self:RecordSterilePair("pull", payload.sender, session.seedFingerprint, session.localFingerprint,
-                offeredCount == 0 and "no-offer" or "owner-dropped")
+            local why = offeredCount == 0 and "no-offer"
+                or ((orderStats and orderStats.ownerDropped or 0) > 0 and "owner-dropped" or "owner-away")
+            self:RecordSterilePair("pull", payload.sender, session.seedFingerprint, session.localFingerprint, why)
         end
         if self.CompleteOutboundSeedSession then
             self:CompleteOutboundSeedSession("index-diff-empty")
