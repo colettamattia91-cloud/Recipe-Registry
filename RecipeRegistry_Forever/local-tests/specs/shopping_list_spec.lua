@@ -683,6 +683,22 @@ t("niente dall'ordine gia' consegnato ne' da quello del committente", cm[13463],
 t("il vial dice per quali ordini", cm[8925] and #cm[8925].uses, 2)
 t("con l'ordine dentro", cm[8925] and cm[8925].uses[1].entry.order.requester, "Caio Bianchi")
 t("la ricetta sconosciuta si conta a parte", #crafterUnresolved, 1)
+-- La borsa meno quello che e' arrivato per gli altri ordini (Crafting:FreeCount):
+-- la fiala mandata per un ordine non e' mia per un altro (27/12).
+_G.RecipeRegistry.Crafting = {
+  Reserved = function() return { ["in:C"] = { [8925] = 1 } } end,
+  FreeCount = function(_, itemID, exceptKey, reserved)
+    local taken = 0
+    for key, items in pairs(reserved) do
+      if key ~= exceptKey then taken = taken + (items[itemID] or 0) end
+    end
+    return math.max(0, (itemID == 8925 and 1 or 0) - taken)
+  end,
+}
+cm = byId((SL:GetCrafterMaterials()))
+t("la fiala in borsa e' di un altro ordine: per me zero", cm[8925] and cm[8925].have, 0)
+t("e ne mancano 4", cm[8925] and cm[8925].missing, 4)
+_G.RecipeRegistry.Crafting = nil
 t("ci sono ordini da craftare", SL:HasWorkingOrders(), true)
 local beforeInventory = #sent
 SL:OnInventoryChanged()

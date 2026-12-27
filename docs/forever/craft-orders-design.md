@@ -1254,3 +1254,22 @@ Ogni fase si rilascia da sola, a tre giorni dalla precedente.
       messaggio lo dice;
     - al massimo 12 liste, nomi fino a 32 caratteri, senza distinguere
       maiuscole: lo stesso nome aggiorna (`ShoppingList:SaveList`).
+19. Ancora il 27/12, dal video della prova: **i materiali arrivati sono del
+    loro ordine.** L'artigiano aveva una fiala sola, arrivata per una Minor
+    Mana Potion; un secondo ordine, Blackmouth Oil, aveva le fiale a carico
+    suo. "Materials you provide" la contava sua, Craft diceva 1 sull'olio
+    (`GetCraftableCount` guarda tutta la borsa) e il craft se l'è presa. La
+    pozione è rimasta ferma: Craft spento, Refuse spento con un tooltip che
+    parlava di cassetta, e nessun perché.
+    - `Crafting:Reserved` tiene da parte, per ogni ordine aperto, quello che è
+      arrivato fino a quanto serve ai craft che mancano. Le cose a carico
+      dell'artigiano non si tengono: sono sue;
+    - Craft si ferma a quanto basta la borsa **meno** quello degli altri
+      ordini. Se si ferma a zero lo dice: "the Empty Vial in your bags is for
+      another order", e Craft next passa all'ordine giusto;
+    - "Materials you provide" conta in borsa solo quello libero;
+    - la riga dell'ordine dice cosa mette l'artigiano ("you add 2 Empty
+      Vial"), e in oro quante ne mancano. Era l'altra metà del problema:
+      all'arrivo non si vedeva cosa toccava a lui (l'utente);
+    - se un materiale arrivato non c'è più (usato fuori dall'addon), la riga lo
+      dice in rosso, e così il tooltip di Refuse: riprenderlo, poi rifiutare.

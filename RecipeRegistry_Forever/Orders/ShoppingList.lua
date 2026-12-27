@@ -1191,8 +1191,10 @@ end
 -- resto lo manda lui, e arriva per posta.
 --
 -- Stanno nella scheda For others, separati da My list anche nel conto
--- (l'utente, 26/12): qui non entrano le righe della lista, e la borsa la
--- contano per intero tutte e due le schede. Sono per lo piu' vincolati o da
+-- (l'utente, 26/12): qui non entrano le righe della lista. La borsa pero' qui
+-- non conta per intero: quello che i committenti hanno mandato per i loro
+-- craft e' loro (Crafting:Reserved). Prima la fiala arrivata per un ordine
+-- contava come fiala mia per un altro (27/12). Sono per lo piu' vincolati o da
 -- venditore: la tabella dice quanti ne servono, quanti ce ne sono in borsa e
 -- da dove vengono. Ogni materiale ha uses = { { entry = { recipeKey, qty,
 -- order }, amount } }, per il tooltip.
@@ -1208,7 +1210,13 @@ function ShoppingList:GetCrafterMaterials()
         end
         return { reagents = reagents }
     end)
-    Planner.ApplyInventory(materials, { bags = bagCount, bank = bankCount })
+    local crafting = Addon.Crafting
+    local bags = bagCount
+    if crafting and crafting.FreeCount then
+        local reserved = crafting:Reserved()
+        bags = function(itemID) return crafting:FreeCount(itemID, nil, reserved) end
+    end
+    Planner.ApplyInventory(materials, { bags = bags, bank = bankCount })
     describeMaterials(materials)
     return materials, unresolved
 end

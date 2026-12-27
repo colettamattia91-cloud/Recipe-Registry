@@ -741,6 +741,68 @@ t("il bolt fatto e non usato torna", plan.back[777], 1)
 t("e la Runecloth avanzata", plan.back[666], 4)
 t("i craft per riga, la part prima", plan.done[1] .. "," .. plan.done[2], "3,1")
 
+-- ------------------------------------------------------------ di chi sono i materiali
+
+-- La prova del 27/12: le fiale del Blackmouth Oil le mette l'artigiano, la
+-- fiala della Minor Mana Potion la manda il committente. In borsa ce n'e' una,
+-- quella arrivata: il gioco diceva Craft 1 sull'olio, e la pozione restava
+-- ferma senza materiali e senza un perche'.
+print("\n== i materiali arrivati sono del loro ordine ==")
+RECIPES[6370] = { label = "Blackmouth Oil", spellID = 7836, createdItemID = 6370, numCreated = 1,
+  professionName = "Alchemy" }
+RECIPES[2455] = { label = "Minor Mana Potion", spellID = 2331, createdItemID = 2455, numCreated = 1,
+  professionName = "Alchemy" }
+REAGENTS[6370] = { { itemID = 6358, count = 2 }, { itemID = 3371, count = 1 } }
+REAGENTS[2455] = { { itemID = 785, count = 1 }, { itemID = 2447, count = 1 }, { itemID = 3371, count = 1 } }
+C, game = freshCrafting()
+Addon.ShoppingList.ResolveRecipe = function(_, entry)
+  local reagents = REAGENTS[entry.recipeKey]
+  return reagents and { reagents = reagents } or nil
+end
+local oil = receive("bo01", { { recipeKey = 6370, qty = 2 } }, { crafterSupplies = { [3371] = true } })
+oil.arrived = { [6358] = 4 }
+Store:SetStatus(oil, "materials", "All materials arrived")
+local potion = receive("mp01", { { recipeKey = 2455, qty = 1 } })
+potion.arrived = { [785] = 1, [2447] = 1, [3371] = 1 }
+Store:SetStatus(potion, "materials", "All materials arrived")
+game.bags = { [6358] = 4, [3371] = 1, [785] = 1, [2447] = 1 }
+local reserved = C:Reserved()
+t("la fiala e' della pozione", reserved[potion.key] and reserved[potion.key][3371], 1)
+t("l'olio tiene i suoi Oily Blackmouth", reserved[oil.key] and reserved[oil.key][6358], 4)
+t("e nessuna fiala: la mette l'artigiano", reserved[oil.key][3371], nil)
+t("per l'olio, fiale libere: nessuna", C:FreeCount(3371, oil.key), 0)
+t("per la pozione, la sua", C:FreeCount(3371, potion.key), 1)
+local state = C:SupplyState(oil)
+t("l'olio vuole 2 fiale dell'artigiano", state.supplies and state.supplies[3371], 2)
+t("e le deve trovare tutte e due", state.short and state.short[3371], 2)
+t("niente sparito", state.missing, nil)
+t("la pozione non chiede niente all'artigiano", C:SupplyState(potion).supplies, nil)
+
+game.open = "Alchemy"
+game.learned[7836], game.learned[2331] = true, true
+game.known[6370], game.known[2455] = { "Alchemy" }, { "Alchemy" }
+game.craftable[7836], game.craftable[2331] = 1, 1
+local oilPlan = C:Plan(oil.key)
+t("il gioco direbbe 1, ma la fiala non e' dell'olio", oilPlan.state, C.MATERIALS)
+t("e il piano dice quale", oilPlan.held, 3371)
+local potionPlan = C:Plan(potion.key)
+t("la pozione si fa", potionPlan.state, C.READY)
+t("una volta", potionPlan.count, 1)
+t("Craft next sceglie la pozione, non l'olio", C:Plan("orders").target.orderKey, potion.key)
+
+-- l'olio fatto lo stesso, dalla finestra di Blizzard: la fiala non c'e' piu'
+Store:RecordCraft(oil.key, 6370, 1)
+game.bags = { [6358] = 2, [3371] = 0, [785] = 1, [2447] = 1, [6370] = 1 }
+state = C:SupplyState(potion)
+t("la pozione lo dice: la sua fiala non e' in borsa", state.missing and state.missing[3371], 1)
+t("per l'olio ne manca una sola, ora", C:SupplyState(oil).short[3371], 1)
+t("l'olio tiene solo gli Oily Blackmouth che gli servono", C:Reserved()[oil.key][6358], 2)
+game.bags[3371] = 3
+t("ricomprate: la pozione e' a posto", C:SupplyState(potion).missing, nil)
+t("e l'olio ha la sua", C:SupplyState(oil).short, nil)
+game.craftable[7836] = 3
+t("l'olio ne fa una, quella che manca", C:Plan(oil.key).count, 1)
+
 -- il marcatore: s= solo su una consegna, e lungo quanto le righe
 local lines2 = { { recipeKey = 13446, qty = 3 }, { recipeKey = 15997, qty = 2 } }
 t("craft per riga sbagliati: no", select(2, Codec.Encode({ orderId = "ab12", kind = "dlv", lines = lines2,

@@ -56,6 +56,9 @@ function CraftButton.Describe(ok, reason, plan)
             tostring(plan.profession)), Style.BAD
     end
     if reason == C.MATERIALS and plan then
+        if plan.held then
+            return string.format("Not enough materials for %s: %s", plan.label, CraftButton.HeldText(plan)), Style.BAD
+        end
         return string.format("Not enough materials for %s.", plan.label), Style.BAD
     end
     if reason == C.REQUIRES and plan then
@@ -91,6 +94,12 @@ local function setFitting(button, texts)
         end)
         if not ok or fits then return end
     end
+end
+
+-- Il materiale c'e', ma e' arrivato per un altro ordine (Crafting:Plan).
+function CraftButton.HeldText(plan)
+    local name = Addon.ShoppingList and Addon.ShoppingList.ItemName(plan.held) or "it"
+    return string.format("the %s in your bags is for another order.", name)
 end
 
 -- Cosa manca oltre ai materiali, in chiaro: per il tooltip e la riga.
@@ -206,6 +215,12 @@ function CraftButton.Create(parent, scope, width, onMessage, opts)
         if plan and plan.state == crafting().REQUIRES and GameTooltip.IsOwned and GameTooltip:IsOwned(self) then
             GameTooltip:AddLine(CraftButton.RequiresText(plan) .. ": the game crafts it only there. The button turns on "
                 .. "by itself when you get close.", Style.BAD[1], Style.BAD[2], Style.BAD[3], true)
+            GameTooltip:Show()
+        elseif plan and plan.state == crafting().MATERIALS and plan.held and GameTooltip.IsOwned
+            and GameTooltip:IsOwned(self) then
+            local text = CraftButton.HeldText(plan)
+            GameTooltip:AddLine(text:sub(1, 1):upper() .. text:sub(2) .. " Get more to craft this one.",
+                Style.BAD[1], Style.BAD[2], Style.BAD[3], true)
             GameTooltip:Show()
         end
     end)

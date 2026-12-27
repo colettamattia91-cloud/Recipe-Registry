@@ -154,6 +154,30 @@ local function countsText(counts)
     return table.concat(parts, ", ")
 end
 
+-- "2 Empty Vial": quanti, senza la x, per le frasi della riga.
+local function amountsText(counts)
+    local parts = {}
+    for itemID, count in pairs(counts or {}) do parts[#parts + 1] = string.format("%d %s", count, itemName(itemID)) end
+    table.sort(parts)
+    return table.concat(parts, ", ")
+end
+
+local function total(counts)
+    local n = 0
+    for _, count in pairs(counts or {}) do n = n + count end
+    return n
+end
+
+-- I materiali che mette l'artigiano, in coda allo stato: chi riceve l'ordine
+-- deve vederlo subito, non solo nel tooltip (l'utente, 27/12: "non si nota
+-- bene quanta roba e' in carico al crafter"). Testo e, se ne mancano, colore.
+local function suppliesSuffix(state)
+    if not state.supplies then return "" end
+    local text = ", you add " .. amountsText(state.supplies)
+    if state.short then return text .. ": " .. total(state.short) .. " to get", Style.GOLD end
+    return text
+end
+
 -- Il lato dell'artigiano: a che punto sono i materiali. Il secondo valore, se
 -- c'e', e' il colore che prende il posto di quello dello stato.
 local function incomingStatusText(order)
@@ -164,26 +188,37 @@ local function incomingStatusText(order)
     if order.delivering and isWorking(order) and hasUnsentJob(order) then
         return label .. ": the result leaves " .. leavesText()
     end
+    local crafting = Addon.Crafting
+    local state = isWorking(order) and crafting and crafting.SupplyState and crafting:SupplyState(order) or {}
+    if state.missing then
+        -- Arrivati, e poi usati da un altro craft o spariti dalla borsa: senza,
+        -- Craft e Refuse restano spenti, e prima non lo diceva niente (27/12).
+        return label .. ", but no longer in your bags: " .. amountsText(state.missing), Style.BAD
+    end
+    local suffix, color = suppliesSuffix(state)
     if order.status == "received" then
         local of, seen = tonumber(order.of) or 0, 0
         for n = 1, of do
             if order.batches[n] then seen = seen + 1 end
         end
-        if of > 0 then return string.format("%s: %d of %d mails with materials", label, seen, of) end
+        if of > 0 then return string.format("%s: %d of %d mails with materials", label, seen, of) .. suffix, color end
+        if state.short then
+            return label .. ": you provide all the materials, " .. total(state.short) .. " to get", Style.GOLD
+        end
         return label .. ": you provide all the materials"
     end
     if order.status == "refused" and hasUnsentJob(order) then
         return label .. ": it goes back " .. leavesText()
     end
     if order.status == "crafting" then
-        local done, total = 0, 0
+        local done, all = 0, 0
         for _, line in ipairs(order.lines) do
-            total = total + line.qty
+            all = all + line.qty
             done = done + (line.qty - store():Remaining(order, line.recipeKey))
         end
-        return string.format("%s: %d of %d crafted", label, math.max(0, done), total)
+        return string.format("%s: %d of %d crafted", label, math.max(0, done), all) .. suffix, color
     end
-    return label
+    return label .. suffix, color
 end
 
 -- Come arriva il risultato, se non e' la busta a chi ha ordinato.
@@ -320,8 +355,8 @@ function OrdersFrame:ActionsFor(order)
             tooltip = canRefuse
                 and ("Mails back what arrived, with a line saying you can't craft it. At a mailbox it leaves now, "
                     .. "otherwise " .. leavesText() .. ".")
-                or ("Take the materials from the mailbox first: they go back from your bags. Not there yet: "
-                    .. countsText(missing) .. "."),
+                or ("What arrived goes back from your bags, and some of it is not there: " .. countsText(missing)
+                    .. ". Still in the mailbox? Take it. Used for another craft? Get it again, then Refuse."),
             func = function()
                 if S:Refuse(order.key) then Addon.MailSend:SendOrderNow(order.key) end
             end }
@@ -721,6 +756,21 @@ function OrdersFrame:ShowOrderTooltip(row)
         table.sort(supplies)
         local who = order.side == States.OUT and "The crafter provides: " or "You provide: "
         GameTooltip:AddLine(who .. table.concat(supplies, ", "), 0.85, 0.85, 0.85, true)
+    end
+    local crafting = Addon.Crafting
+    if order.side == States.IN and isWorking(order) and crafting and crafting.SupplyState then
+        local state = crafting:SupplyState(order)
+        if state.supplies then
+            GameTooltip:AddLine("For the crafts left you add " .. amountsText(state.supplies)
+                .. (state.short and (": " .. amountsText(state.short) .. " to get") or ", and you have them") .. ".",
+                state.short and Style.GOLD[1] or 0.85, state.short and Style.GOLD[2] or 0.85,
+                state.short and Style.GOLD[3] or 0.85, true)
+        end
+        if state.missing then
+            GameTooltip:AddLine("Arrived for this order and no longer in your bags: " .. amountsText(state.missing)
+                .. ". Another craft may have used it: get it again to craft this one.",
+                Style.BAD[1], Style.BAD[2], Style.BAD[3], true)
+        end
     end
     if order.side == States.IN and next(order.arrived or {}) then
         local arrived = {}

@@ -256,6 +256,128 @@ function Crafting:Targets(scope)
     return out
 end
 
+-- ---------------------------------------------------------------- di chi sono i materiali
+
+-- I materiali arrivati per un ordine e non ancora usati sono di quell'ordine.
+-- Il gioco conta la borsa intera (GetCraftableCount), e senza questo il Craft
+-- di un ordine usava i materiali di un altro, che poi restava fermo senza un
+-- motivo scritto: la fiala mandata per una Minor Mana Potion e' finita in un
+-- Blackmouth Oil la cui fiala doveva metterla l'artigiano (prova del 27/12).
+--
+-- Per ogni ordine al lavoro: quanti ne servono ancora ai suoi craft, fino a
+-- quanti ne sono arrivati. { [orderKey] = { [itemID] = n } }. Quelli che mette
+-- l'artigiano (crafterSupplies) non sono di nessun ordine: sono suoi.
+function Crafting:Reserved()
+    local out = {}
+    local S, SL = store(), shopping()
+    if not (S and SL and SL.ResolveRecipe) then return out end
+    for _, order in ipairs(S:List("in", true)) do
+        if S.WORKING[order.status] then
+            local need, seen = {}, {}
+            local supplies = order.crafterSupplies or {}
+            for _, line in ipairs(order.lines) do
+                local key = line.recipeKey
+                if not seen[key] then
+                    seen[key] = true
+                    local left = S:Remaining(order, key)
+                    local recipe = left > 0 and SL:ResolveRecipe({ recipeKey = key }) or nil
+                    for _, reagent in ipairs(recipe and recipe.reagents or {}) do
+                        local id = tonumber(reagent.itemID)
+                        if id and not supplies[id] then
+                            need[id] = (need[id] or 0) + left * math.max(1, tonumber(reagent.count) or 1)
+                        end
+                    end
+                end
+            end
+            local mine = {}
+            for id, n in pairs(need) do
+                local held = math.min(n, tonumber(order.arrived and order.arrived[id]) or 0)
+                if held > 0 then mine[id] = held end
+            end
+            if next(mine) then out[order.key] = mine end
+        end
+    end
+    return out
+end
+
+-- Quanti itemID restano in borsa per chi non e' l'ordine exceptKey (nil: per
+-- tutti gli altri usi): la borsa meno quello che e' degli altri ordini.
+function Crafting:FreeCount(itemID, exceptKey, reserved)
+    reserved = reserved or self:Reserved()
+    local taken = 0
+    for key, items in pairs(reserved) do
+        if key ~= exceptKey then taken = taken + (items[itemID] or 0) end
+    end
+    return math.max(0, self:GetApi().BagCount(itemID) - taken)
+end
+
+-- Quante volte si fa la ricetta di target senza toccare i materiali degli
+-- altri ordini, e il materiale che ferma; nil se la ricetta non si conosce
+-- (allora decide il gioco da solo).
+function Crafting:AllowedCrafts(target, reserved)
+    local SL = shopping()
+    local recipe = SL and SL.ResolveRecipe and SL:ResolveRecipe({ recipeKey = target.recipeKey,
+        profession = target.profession })
+    if not recipe then return nil end
+    local exceptKey = target.kind == "order" and target.orderKey or nil
+    local best, stop
+    for _, reagent in ipairs(recipe.reagents or {}) do
+        local id = tonumber(reagent.itemID)
+        if id then
+            local n = math.floor(self:FreeCount(id, exceptKey, reserved) / math.max(1, tonumber(reagent.count) or 1))
+            if best == nil or n < best then best, stop = n, id end
+        end
+    end
+    return best, stop
+end
+
+-- I materiali di un ordine ricevuto, dal lato di chi crafta, per la riga:
+--   missing   arrivati per lui e non piu' in borsa (usati da un altro craft,
+--             venduti...): senza, non si crafta e non si rifiuta
+--   supplies  quelli che mette l'artigiano per i craft che mancano
+--   short     quanti di quelli non ha, fuori da quelli degli altri ordini
+-- Ognuno { [itemID] = n } o nil.
+function Crafting:SupplyState(order, reserved)
+    local S, SL = store(), shopping()
+    if not (order and S and SL and SL.ResolveRecipe) then return {} end
+    reserved = reserved or self:Reserved()
+    local out = {}
+    for id, held in pairs(reserved[order.key] or {}) do
+        local free = self:FreeCount(id, order.key, reserved)
+        if free < held then
+            out.missing = out.missing or {}
+            out.missing[id] = held - free
+        end
+    end
+    local supplies = order.crafterSupplies or {}
+    if next(supplies) then
+        local seen = {}
+        for _, line in ipairs(order.lines) do
+            local key = line.recipeKey
+            if not seen[key] then
+                seen[key] = true
+                local left = S:Remaining(order, key)
+                local recipe = left > 0 and SL:ResolveRecipe({ recipeKey = key }) or nil
+                for _, reagent in ipairs(recipe and recipe.reagents or {}) do
+                    local id = tonumber(reagent.itemID)
+                    if id and supplies[id] then
+                        out.supplies = out.supplies or {}
+                        out.supplies[id] = (out.supplies[id] or 0) + left * math.max(1, tonumber(reagent.count) or 1)
+                    end
+                end
+            end
+        end
+        for id, need in pairs(out.supplies or {}) do
+            local free = self:FreeCount(id, order.key, reserved)
+            if free < need then
+                out.short = out.short or {}
+                out.short[id] = need - free
+            end
+        end
+    end
+    return out
+end
+
 -- Cosa puo' fare il bottone adesso: { state, target, count, profession, label }.
 -- Il primo craft pronto vince; senza, il primo mestiere da aprire; senza
 -- nemmeno quello, cosa manca.
@@ -265,7 +387,7 @@ function Crafting:Plan(scope)
     if #targets == 0 then return { state = Crafting.EMPTY } end
     local open = api.OpenProfession()
     local me = api.PlayerKey()
-    local toOpen, short, unknownSpell
+    local toOpen, short, unknownSpell, reserved
     for _, target in ipairs(targets) do
         local info = api.RecipeInfo(target.recipeKey, target.profession)
         local spellID = info and tonumber(info.spellID)
@@ -289,6 +411,16 @@ function Crafting:Plan(scope)
                 else
                     local craftable = api.CraftableCount(spellID)
                     if craftable > 0 then
+                        -- Il gioco conta la borsa intera: i materiali degli altri
+                        -- ordini restano a loro.
+                        reserved = reserved or self:Reserved()
+                        local allowed, stop = self:AllowedCrafts(target, reserved)
+                        if allowed and allowed < craftable then
+                            craftable = allowed
+                            if allowed == 0 then target.held = stop end
+                        end
+                    end
+                    if craftable > 0 then
                         return { state = Crafting.READY, target = target, count = math.min(target.remaining, craftable),
                             profession = profession, label = target.label }
                     end
@@ -308,7 +440,8 @@ function Crafting:Plan(scope)
             requires = short.unmet }
     end
     if short then
-        return { state = Crafting.MATERIALS, target = short, profession = short.profession, label = short.label }
+        return { state = Crafting.MATERIALS, target = short, profession = short.profession, label = short.label,
+            held = short.held }
     end
     return { state = Crafting.NOTHING, target = unknownSpell or targets[1] }
 end
