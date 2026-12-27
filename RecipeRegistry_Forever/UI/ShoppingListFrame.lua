@@ -399,9 +399,19 @@ function ShoppingListFrame:BuildCrafterMaterials(parent)
     local title = parent:CreateFontString(nil, "OVERLAY", "GameFontNormal")
     title:SetPoint("BOTTOMLEFT", panel, "TOPLEFT", 4, 9)
     title:SetText("Materials you provide")
+    -- Tutti insieme all'asta, come Search all di My list (l'utente, 27/12).
+    local searchAll = createButton(parent, "Search all", 90, 18)
+    searchAll:SetPoint("BOTTOMRIGHT", panel, "TOPRIGHT", 0, 4)
+    searchAll:SetScript("OnClick", function() ShoppingListFrame:OnSearchCrafterMaterials() end)
+    setTooltip(searchAll, "Search everything you still need",
+        "With the auction house open, searches every material you provide that is still missing, with the quantity. "
+        .. "Bound items, and items a vendor sells for less, are left out. With TSM's auction window it gives you "
+        .. "the string to paste into its Shopping search.")
+    f.crafterSearchButton = searchAll
+
     local summary = parent:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
     summary:SetPoint("LEFT", title, "RIGHT", 10, 0)
-    summary:SetPoint("RIGHT", panel, "RIGHT", -4, 0)
+    summary:SetPoint("RIGHT", searchAll, "LEFT", -6, 0)
     summary:SetJustifyH("LEFT")
     if summary.SetWordWrap then summary:SetWordWrap(false) end
     f.crafterSummary = summary
@@ -1400,6 +1410,7 @@ function ShoppingListFrame:RefreshCrafterMaterials()
     local SL = list()
     local materials, unresolved = SL:GetCrafterMaterials()
     table.sort(materials, materialSort)
+    self._crafterMaterials = materials
     local scroll = f.crafterScroll
     for index, material in ipairs(materials) do
         local row = scroll.rows[index] or createMaterialRow(scroll.content, index)
@@ -1425,6 +1436,7 @@ function ShoppingListFrame:RefreshCrafterMaterials()
         summary[#summary + 1] = string.format("%d recipe(s) without known materials", #unresolved)
     end
     f.crafterSummary:SetText(table.concat(summary, "  -  "))
+    if toGet > 0 then f.crafterSearchButton:Enable() else f.crafterSearchButton:Disable() end
     if #materials > 0 then
         f.crafterEmpty:Hide()
     else
@@ -1926,6 +1938,32 @@ function ShoppingListFrame:OnCopyForTSM()
         return
     end
     self.frame.copyPopup:Open(text)
+end
+
+-- Search all di For others: i materiali che metto io. L'esito va in fondo alla
+-- scheda (OrdersFrame), perche' la riga di stato di My list qui non si vede.
+-- Con l'asta di TSM, che una lista non la cerca, apre subito la stringa: in
+-- For others non c'e' un "Copy for TSM" a cui rimandare.
+function ShoppingListFrame:OnSearchCrafterMaterials()
+    local materials = self._crafterMaterials or {}
+    local function say(text) Addon.OrdersFrame:SetMessage(text) end
+    local ok, reason = list():SearchAtAuction(materials, function(done, why, skipped)
+        if done then
+            say("Searching in Auctionator." .. skippedNote(skipped))
+        else
+            say((SEARCH_REASONS[why] or SEARCH_REASONS.failed) .. skippedNote(skipped))
+        end
+    end)
+    if ok then return end
+    if reason == "tsm-ui" then
+        local text = list():GetTSMString(materials)
+        if text ~= "" then
+            self.frame.copyPopup:Open(text)
+            return
+        end
+        reason = "nothing"
+    end
+    say(SEARCH_REASONS[reason] or SEARCH_REASONS.failed)
 end
 
 function ShoppingListFrame:OnImportTracked()
