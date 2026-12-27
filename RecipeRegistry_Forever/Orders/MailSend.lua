@@ -46,6 +46,9 @@ local ATTACHMENTS_MAX = 12
 local SEND_TIMEOUT = 20
 -- Quanto si aspetta il giocatore quando il server chiede di confermare la busta.
 local CONFIRM_TIMEOUT = 60
+-- Il server risponde di solito nello stesso secondo: dopo questo la finestrella
+-- dice che si sta aspettando lui, invece di restare su "Sending..." muta.
+local SLOW_AFTER = 3
 local SPLIT_TIMEOUT = 3
 
 -- Le ragioni di uno stop, come si leggono.
@@ -154,6 +157,21 @@ local function defaultApi()
 
     function api.ClearSendMail() if _G.ClearSendMail then _G.ClearSendMail() end end
     function api.SetSendMailShowing(shown) if _G.SetSendMailShowing then _G.SetSendMailShowing(shown) end end
+    -- La finestra della posta a schermo. Un'altra finestra a sinistra (un
+    -- mestiere) la chiude, e MAIL_CLOSED in quel caso non e' arrivato (27/12):
+    -- senza questo la coda credeva la cassetta aperta e spediva nel vuoto. TSM
+    -- la sposta fuori dallo schermo ma la lascia aperta, e per lui vale.
+    function api.IsMailFrameShown()
+        local frame = _G.MailFrame
+        if not (frame and frame.IsShown) then return true end
+        return frame:IsShown() == true
+    end
+    function api.HookMailFrameHide(callback)
+        local frame = _G.MailFrame
+        if not (frame and frame.HookScript) then return false end
+        frame:HookScript("OnHide", callback)
+        return true
+    end
     function api.IsSendTabShown()
         local frame = _G.MailFrame
         return frame ~= nil and frame.activeSubFrame ~= nil and frame.activeSubFrame == _G.SendMailFrame
@@ -208,7 +226,12 @@ function MailSend:SetApi(api)
     self.api = api
 end
 
-function MailSend:IsMailboxOpen() return self.mailboxOpen == true end
+-- Aperta per l'evento e a schermo: MAIL_SHOW da solo non basta (api.IsMailFrameShown).
+function MailSend:IsMailboxOpen()
+    if not self.mailboxOpen then return false end
+    if self.api.IsMailFrameShown and not self.api.IsMailFrameShown() then return false end
+    return true
+end
 function MailSend:IsRunning() return self.co ~= nil end
 
 -- Quello che la finestrella mostra: in corso, quale busta, perche' si e' fermata.
@@ -239,7 +262,7 @@ end
 -- mette dopo). only: contano solo i lavori di quegli ordini.
 function MailSend:CanStart(anyWork, only)
     if self.co then return false, "running" end
-    if not self.mailboxOpen then return false, "closed" end
+    if not self:IsMailboxOpen() then return false, "closed" end
     if Addon.MailScan and Addon.MailScan.openingAll then return false, "opening-all" end
     if Addon.MailScan and Addon.MailScan.IsTaking and Addon.MailScan:IsTaking() then return false, "taking" end
     if not anyWork and #pendingFor(only) == 0 then return false, "nothing" end
@@ -275,8 +298,17 @@ end
 -- Il bottone di un ordine (Mail result, Refuse) alla cassetta: parte subito
 -- lui solo, come il Send di una riga. Lontano dalla cassetta resta in coda
 -- per il Send. true se e' partito.
+--
+-- Con la coda gia' in moto parte nello stesso giro: prima restava in coda fino
+-- a un altro clic, e sembrava non partire (27/12).
 function MailSend:SendOrderNow(orderKey)
-    if not (orderKey and self.mailboxOpen) or self.co then return false end
+    if not (orderKey and self:IsMailboxOpen()) then return false end
+    if self.co then
+        if self.stopRequested then return false end
+        if self.only then self.only[orderKey] = true end
+        self:Changed()
+        return true
+    end
     local only = { [orderKey] = true }
     if not self:CanStart(false, only) then return false end
     return self:Start(only) == true
@@ -355,6 +387,7 @@ function MailSend:Finish(reason, detail)
     self.waiting = nil
     self.awaitingResult = false
     if self.waitTimer then self:CancelTimer(self.waitTimer); self.waitTimer = nil end
+    self:StopSlowTimer()
     if reason and reason ~= "done" then
         -- Quello che era gia' allegato torna nelle borse: una busta a meta' non
         -- deve restare nella scheda pronta a partire con un clic del giocatore.
@@ -611,6 +644,28 @@ function MailSend:AwaitResultOf(items)
     local api = self.api
     local hasItems = next(items) ~= nil
     local remaining = SEND_TIMEOUT
+    -- Gli allegati spariti valgono "partita" solo se la cassetta e' rimasta la
+    -- stessa: chiusa o riaperta, il client li rimette in borsa da solo, e la
+    -- busta sembrava partita senza esserlo (27/12, la Minor Mana Potion).
+    -- Niente pcall qui (dentro c'e' lo yield): il timer lo spegne anche Finish.
+    local session = self.mailSession
+    self.slowTimer = self:ScheduleTimer(function()
+        self.slowTimer = nil
+        if self.progress and self.progress.running then
+            self.progress.slow = true
+            self:Changed()
+        end
+    end, SLOW_AFTER)
+    self:AwaitLoop(api, hasItems, remaining, session)
+    self:StopSlowTimer()
+end
+
+function MailSend:StopSlowTimer()
+    if self.slowTimer then self:CancelTimer(self.slowTimer); self.slowTimer = nil end
+    if self.progress then self.progress.slow = nil end
+end
+
+function MailSend:AwaitLoop(api, hasItems, remaining, session)
     local events = {
         MAIL_SEND_SUCCESS = true, MAIL_SUCCESS = true, MAIL_FAILED = true,
         SECURE_TRANSFER_CONFIRM_SEND_MAIL = true, SECURE_TRANSFER_CANCEL = true,
@@ -625,7 +680,8 @@ function MailSend:AwaitResultOf(items)
             remaining = CONFIRM_TIMEOUT
         elseif result == "timeout" then
             local _, still = api.Attachments()
-            if hasItems and still == 0 then return end
+            local sameBox = session == self.mailSession and not self.stopRequested and self:IsMailboxOpen()
+            if hasItems and still == 0 and sameBox then return end
             if self.progress.confirming then fail("confirm-declined") end
             -- Senza risposta la busta resta da spedire. Se nel frattempo e'
             -- arrivato uno stop (la cassetta chiusa), al giocatore serve quello.
@@ -705,6 +761,10 @@ end
 
 function MailSend:OnMailShow()
     self.mailboxOpen = true
+    self.mailSession = (self.mailSession or 0) + 1
+    if not self.hookedHide and self.api.HookMailFrameHide then
+        self.hookedHide = self.api.HookMailFrameHide(function() self:OnMailClosed() end)
+    end
     -- Una coda ancora viva tiene il suo progress: azzerato, la busta che
     -- aspettava l'esito si rompeva su "progress" (27/12, cassetta riaperta).
     if not self.co then self.progress = nil end
@@ -722,7 +782,9 @@ function MailSend:OnMailShow()
     end
 end
 
+-- Da MAIL_CLOSED e dall'OnHide della finestra: puo' arrivare due volte.
 function MailSend:OnMailClosed()
+    if self.mailboxOpen then self.mailSession = (self.mailSession or 0) + 1 end
     self.mailboxOpen = false
     if self.co then
         self:Stop("closed")

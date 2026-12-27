@@ -1179,10 +1179,30 @@ end
 
 -- Alla cassetta si apre se c'e' qualcosa da spedire: righe pronte o buste in
 -- coda.
+--
+-- Su quale scheda: My list per gli ordini miei e le righe pronte, For others
+-- quando in coda ci sono solo consegne e restituzioni. Gia' aperta su For
+-- others con una consegna in coda ci resta: prima saltava su My list, e chi
+-- consegnava non vedeva piu' cosa stava partendo (27/12).
+local function mailboxTab(current, ready)
+    local mine, others = ready, false
+    local store = Addon.OrderStore
+    for _, job in ipairs(store:PendingJobs()) do
+        local order = store:GetOrder(job.orderKey)
+        if order and order.side == Addon.OrderStates.IN then others = true else mine = true end
+    end
+    if others and (not mine or current == "others") then return "others" end
+    return "mine"
+end
+ShoppingListFrame.MailboxTab = mailboxTab
+
 function ShoppingListFrame:OnMailShow()
     -- Anche per le righe pronte: il loro Send e' sulla riga.
     local ready = list().ReadyOrderRows and #list():ReadyOrderRows() > 0
-    if opensAtMailbox() and (Addon.MailSend:HasWork() or ready) then self:ShowForMailbox("mine") end
+    if opensAtMailbox() and (Addon.MailSend:HasWork() or ready) then
+        local shown = self.frame and self.frame:IsShown()
+        self:ShowForMailbox(mailboxTab(shown and self.tab or nil, ready))
+    end
     -- La coda sa della cassetta nello stesso evento: Send si accende al giro dopo.
     self:OnListChanged()
 end
@@ -2285,10 +2305,29 @@ function ShoppingListFrame:OnSupplyClick(row)
     end
 end
 
+-- Quello che Search all lascia fuori perche' e' in banca o sugli alt
+-- (Planner.ToBuy): detto, se no "x2" quando ne servono 4 sembra un errore
+-- (27/12, due Oily Blackmouth tornati a un alt).
+local function elsewhereNote(materials)
+    local parts = {}
+    for _, material in ipairs(materials or {}) do
+        local held = math.min(material.missing or 0, (material.bank or 0) + (material.alts or 0))
+        if held > 0 then
+            local name = material.name or list().ItemName(material.itemID) or ("item " .. tostring(material.itemID))
+            parts[#parts + 1] = string.format("%d %s", held, name)
+        end
+    end
+    if #parts == 0 then return "" end
+    table.sort(parts)
+    return " Not searched, in your bank or on alts: " .. table.concat(parts, ", ") .. "."
+end
+ShoppingListFrame.ElsewhereNote = elsewhereNote
+
 function ShoppingListFrame:OnSearchAll()
-    local ok, reason = list():SearchAtAuction(self._materials or {}, function(done, why, skipped)
+    local materials = self._materials or {}
+    local ok, reason = list():SearchAtAuction(materials, function(done, why, skipped)
         if done then
-            self:SetStatus("Searching in Auctionator." .. skippedNote(skipped))
+            self:SetStatus("Searching in Auctionator." .. elsewhereNote(materials) .. skippedNote(skipped))
         else
             self:SetStatus((SEARCH_REASONS[why] or SEARCH_REASONS.failed) .. skippedNote(skipped))
         end
@@ -2326,7 +2365,7 @@ function ShoppingListFrame:OnSearchCrafterMaterials()
     local function say(text) Addon.OrdersFrame:SetMessage(text) end
     local ok, reason = list():SearchAtAuction(materials, function(done, why, skipped)
         if done then
-            say("Searching in Auctionator." .. skippedNote(skipped))
+            say("Searching in Auctionator." .. elsewhereNote(materials) .. skippedNote(skipped))
         else
             say((SEARCH_REASONS[why] or SEARCH_REASONS.failed) .. skippedNote(skipped))
         end

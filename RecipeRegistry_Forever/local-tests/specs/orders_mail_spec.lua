@@ -37,12 +37,12 @@ local function freshAddon()
         RegisterEvent = function() end,
         SendMessage = function() messages = messages + 1 end,
         -- AceTimer accetta una funzione o il nome di un metodo del modulo
-        ScheduleTimer = function(self, fn)
+        ScheduleTimer = function(self, fn, delay)
           if type(fn) == "string" then
             local method = fn
             fn = function() self[method](self) end
           end
-          local timer = { fn = fn }; timers[#timers + 1] = timer; return timer
+          local timer = { fn = fn, delay = delay }; timers[#timers + 1] = timer; return timer
         end,
         CancelTimer = function(_, timer) if timer then timer.cancelled = true end end,
       }
@@ -968,6 +968,77 @@ fireTimers()
 t("il suo ordine e' partito", second.status, "sent")
 t("l'altro aspetta il Send", first.status, "queued")
 t("niente da spedire: no", Send:SendOrderNow(second.key), false)
+
+-- Il 27/12 un mestiere aperto alla cassetta ha chiuso la finestra della posta
+-- senza MAIL_CLOSED: Mail result e' partito nel vuoto, 20 secondi muti, poi la
+-- cassetta riaperta ha svuotato la scheda e la busta e' risultata spedita.
+print("\n== la finestra della posta chiusa senza MAIL_CLOSED ==")
+Store, Send, game = setup({ [0] = { stack(13463, 15) } })
+o = Store:CreateOutgoing({ crafter = "Tizio Rossi", lines = { { recipeKey = 13444, qty = 5 } }, materials = { [13463] = 15 } })
+game.frameShown = true
+local hooked
+Send.api.IsMailFrameShown = function() return game.frameShown end
+Send.api.HookMailFrameHide = function(fn) hooked = fn; return true end
+Send:OnMailShow()
+t("si aggancia alla finestra della posta", type(hooked), "function")
+game.frameShown = false
+t("finestra chiusa: la cassetta non e' aperta", Send:IsMailboxOpen(), false)
+t("Mail result resta in coda", Send:SendOrderNow(o.key), false)
+t("Send dice perche'", select(2, Send:CanStart()), "closed")
+t("nessuna busta nel vuoto", #game.sent, 0)
+game.frameShown = true
+Send:OnMailShow()
+t("riaperta: si'", Send:IsMailboxOpen(), true)
+hooked()
+t("l'OnHide della finestra la chiude", Send.mailboxOpen, false)
+hooked()
+t("e due volte non rompe niente", Send.mailboxOpen, false)
+
+print("\n== allegati spariti con la cassetta riaperta: non e' partita ==")
+Store, Send, game = setup({ [0] = { stack(8846, 30) } })
+o = Store:CreateOutgoing({ crafter = "Tizio Rossi", lines = { { recipeKey = 13510, qty = 1 } }, materials = { [8846] = 30 } })
+game.mailResult = nil
+local realSend = Send.api.SendMail
+Send.api.SendMail = function(...)
+  realSend(...)
+  -- la cassetta si chiude e si riapre: il client rimette gli allegati in borsa
+  timers[#timers + 1] = { fn = function() Send.api.ClearSendMail(); Send:OnMailShow() end, delay = 2 }
+end
+Send:OnMailShow()
+Send:Start()
+for _ = 1, 100 do
+  if game.sent[1] then break end
+  fireTimers(1)
+end
+t("la busta e' stata chiesta", #game.sent, 1)
+local slowSeen
+local due = timers
+timers = {}
+for _, timer in ipairs(due) do
+  if not timer.cancelled and (timer.delay or 0) <= 3 then timer.fn() else timers[#timers + 1] = timer end
+end
+slowSeen = Send:GetProgress().slow
+t("dopo 3 secondi senza risposta lo dice", slowSeen, true)
+fireTimers()
+progress = Send:GetProgress()
+t("al timeout non la da' per partita", progress.reason, "timeout")
+t("l'ordine resta da spedire", o.status, "queued")
+t("e il segno del server lento se ne va", progress.slow, nil)
+t("il materiale torna libero in borsa", game.bags[0][1] and game.bags[0][1].locked, nil)
+
+print("\n== Mail result durante un invio: parte nello stesso giro ==")
+Store, Send, game = setup({ [0] = { stack(13463, 15), stack(8846, 30) } })
+first = Store:CreateOutgoing({ crafter = "Tizio Rossi", lines = { { recipeKey = 13444, qty = 5 } }, materials = { [13463] = 15 } })
+second = Store:CreateOutgoing({ crafter = "Tizio Rossi", lines = { { recipeKey = 13510, qty = 1 } }, materials = { [8846] = 30 } })
+local third = Store:CreateOutgoing({ crafter = "Tizio Rossi", lines = { { recipeKey = 13510, qty = 1 } }, materials = {} })
+Send:OnMailShow()
+t("parte il primo", Send:SendOrderNow(first.key), true)
+t("in moto", Send:IsRunning(), true)
+t("il secondo si aggiunge", Send:SendOrderNow(second.key), true)
+fireTimers()
+t("partiti tutti e due", first.status .. "," .. second.status, "sent,sent")
+t("in un giro solo", Send:GetProgress().sent, 2)
+t("quello non cliccato aspetta il Send", third.status, "queued")
 
 print("\n== rifiutato quando non c'e' niente da rimandare ==")
 post = {}

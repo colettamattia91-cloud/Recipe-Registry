@@ -94,10 +94,18 @@ local function mailStatus()
     if progress.running and progress.confirming then
         return "The game asks you to confirm this mail: answer its window.", Style.GOLD
     elseif progress.running then
+        local text
         if progress.batch and progress.of then
-            return string.format("Sending to %s: mail %d of %d...", tostring(progress.to), progress.batch, progress.of)
+            text = string.format("Sending to %s: mail %d of %d", tostring(progress.to), progress.batch, progress.of)
+        else
+            text = string.format("Sending to %s", tostring(progress.to or "?"))
         end
-        return string.format("Sending to %s...", tostring(progress.to or "?"))
+        -- Di solito parte nello stesso secondo: se no, chi guarda deve sapere
+        -- cosa si aspetta (27/12, "sembrava bloccato").
+        if progress.slow then
+            return text .. ": waiting for the mail server. Keep the mailbox open.", Style.GOLD
+        end
+        return text .. "..."
     elseif progress.done and progress.reason == "done" then
         return string.format("Sent %d mail(s).", progress.sent or 0), Style.GOOD
     elseif progress.done and progress.reason and progress.reason ~= "nothing" then

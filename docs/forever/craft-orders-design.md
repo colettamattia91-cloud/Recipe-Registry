@@ -1273,3 +1273,28 @@ Ogni fase si rilascia da sola, a tre giorni dalla precedente.
       all'arrivo non si vedeva cosa toccava a lui (l'utente);
     - se un materiale arrivato non c'è più (usato fuori dall'addon), la riga lo
       dice in rosso, e così il tooltip di Refuse: riprenderlo, poi rifiutare.
+20. Sempre il 27/12, dallo stesso giro: **una busta partita nel vuoto.**
+    L'artigiano aveva la cassetta aperta, poi un mestiere ha chiuso la finestra
+    della posta, e MAIL_CLOSED non è arrivato. Mail result l'ha spedita lo
+    stesso: il server non ha risposto, la finestra è rimasta 20 secondi su
+    "Sending..." senza dire niente, e intanto la cassetta riaperta ha rimesso
+    in borsa la Minor Mana Potion allegata. Allegati spariti voleva dire
+    "partita": l'ordine si è chiuso, la pozione è rimasta in borsa.
+    - la cassetta è aperta solo se la finestra della posta è a schermo
+      (`MailSend:IsMailboxOpen`), e il suo OnHide conta come chiusura. TSM la
+      sposta fuori dallo schermo ma la lascia aperta;
+    - allegati spariti valgono "partita" solo se nel frattempo la cassetta non
+      si è chiusa né riaperta (`mailSession`): se no l'invio si ferma e la
+      busta resta da spedire;
+    - dopo 3 secondi senza risposta la riga dice che si aspetta il server;
+    - un Mail result cliccato mentre la coda lavora parte nello stesso giro,
+      invece di aspettare un altro clic;
+    - alla cassetta la finestra resta su For others se in coda ci sono
+      consegne: prima saltava su My list, e chi consegnava non vedeva cosa
+      partiva;
+    - non c'entrava la velocità: le due buste dopo sono partite nello stesso
+      secondo. La posta non ha bisogno di pause come i sussurri addon.
+    Dallo stesso video, "Search all" cercava 2 Oily Blackmouth su 4: le altre
+    2 erano su un alt, tornate con la consegna in parte. È la regola del 26/12
+    (banca e alt non si cercano), confermata dall'utente; ora la riga dopo
+    Search all dice cosa ha lasciato fuori e perché.
