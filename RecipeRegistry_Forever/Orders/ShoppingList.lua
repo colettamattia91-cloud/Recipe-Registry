@@ -76,6 +76,9 @@ local function sanitizeEntry(entry)
         -- portare (ToggleSelfCraft): senza, la parte che manca la si crafta.
         buy = sanitizeSupply(entry.buy),
         trade = entry.trade == true or nil,
+        -- Nella tabella per ricetta i suoi materiali sono chiusi sotto
+        -- l'intestazione, che dice solo lo stato (ToggleCollapsed).
+        collapsed = entry.collapsed == true or nil,
     }
 end
 
@@ -705,6 +708,16 @@ function ShoppingList:ToggleSelfCraft(entry, itemID)
     entry.buy = next(buy) and buy or nil
     self:Changed("details")
     return true, buy[itemID] and "buy" or "craft"
+end
+
+-- Chiude o riapre i materiali di una riga nella tabella per ricetta: con
+-- tante ricette in lista la tabella diventa lunga (l'utente, 27/12). true se
+-- ora e' chiusa.
+function ShoppingList:ToggleCollapsed(entry)
+    if type(entry) ~= "table" then return nil end
+    entry.collapsed = not entry.collapsed or nil
+    self:Changed("details")
+    return entry.collapsed == true
 end
 
 -- Quello che serve per mandare la riga al suo artigiano: { send, supplies,

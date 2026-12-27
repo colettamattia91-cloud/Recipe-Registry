@@ -25,6 +25,8 @@ Addon.ShoppingListFrame = ShoppingListFrame
 -- il totale sotto i materiali.
 local WIDTH, HEIGHT = 820, 600
 local ROW_HEIGHT = 20
+-- Il rientro dei materiali sotto l'intestazione di una ricetta, che ha + / - e icona.
+local GROUP_INDENT = 30
 local RECIPE_ROWS = 8
 local MATERIAL_ROWS = 8
 local SCROLLBAR_LANE = 22
@@ -269,7 +271,7 @@ local function createMaterialRow(content, index)
     row:SetHeight(ROW_HEIGHT)
     row:SetPoint("TOPLEFT", 0, -(index - 1) * ROW_HEIGHT)
     row:SetPoint("TOPRIGHT", 0, -(index - 1) * ROW_HEIGHT)
-    row:RegisterForClicks("LeftButtonUp")
+    row:RegisterForClicks("LeftButtonUp", "RightButtonUp")
     row.highlight = row:CreateTexture(nil, "HIGHLIGHT")
     row.highlight:SetAllPoints()
     row.highlight:SetColorTexture(1, 1, 1, 0.05)
@@ -288,6 +290,11 @@ local function createMaterialRow(content, index)
     row.icon = row:CreateTexture(nil, "ARTWORK")
     row.icon:SetSize(16, 16)
     row.icon:SetPoint("LEFT", 4, 0)
+    -- Il + / - dell'intestazione di una ricetta: i suoi materiali chiusi o aperti.
+    row.toggle = row:CreateTexture(nil, "ARTWORK")
+    row.toggle:SetSize(12, 12)
+    row.toggle:SetPoint("LEFT", 4, 0)
+    row.toggle:Hide()
 
     row.cells = {}
     local right = -4
@@ -324,7 +331,7 @@ local function createMaterialRow(content, index)
     row.by:SetScript("OnLeave", function() GameTooltip:Hide() end)
     row.by:Hide()
 
-    row:SetScript("OnClick", function(self) ShoppingListFrame:OnMaterialClick(self) end)
+    row:SetScript("OnClick", function(self, button) ShoppingListFrame:OnMaterialClick(self, button) end)
     row:SetScript("OnEnter", function(self) ShoppingListFrame:ShowMaterialTooltip(self) end)
     row:SetScript("OnLeave", function() GameTooltip:Hide() end)
     return row
@@ -1004,10 +1011,11 @@ end
 local function renderMaterialRow(row, material, share, indent, by)
     row.material, row.share, row.group, row.supplied = material, share, false, false
     setShown(row.headerFill, false)
+    setShown(row.toggle, false)
     anchorName(row, false)
     renderBy(row, by)
     row.icon:ClearAllPoints()
-    row.icon:SetPoint("LEFT", indent and 22 or 4, 0)
+    row.icon:SetPoint("LEFT", indent and GROUP_INDENT or 4, 0)
     row.icon:SetTexture(material.icon or "Interface\\Icons\\INV_Misc_QuestionMark")
     local name = material.name or ("item:" .. material.itemID)
     local quality = material.quality and _G.ITEM_QUALITY_COLORS and _G.ITEM_QUALITY_COLORS[material.quality]
@@ -1043,16 +1051,20 @@ local function renderMaterialRow(row, material, share, indent, by)
     row.cells.cost:SetText(cost)
 end
 
--- L'intestazione di una ricetta: icona, nome, quanti craft e per chi, e a
--- destra "ok" o quanto costa quello che le manca.
-local function renderGroupRow(row, group, cost)
+-- L'intestazione di una ricetta: + o -, icona, nome, quanti craft e per chi,
+-- e a destra "ok" o quanto costa quello che le manca. Chiusa, dice anche lo
+-- stato della riga (status: testo e colore, come nella tabella delle ricette).
+local function renderGroupRow(row, group, cost, status)
     row.material, row.share, row.group, row.supplied = nil, nil, group, false
     setStockFill(row, nil)
     setShown(row.headerFill, true)
+    local collapsed = group.entry.collapsed == true
+    row.toggle:SetTexture(collapsed and "Interface\\Buttons\\UI-PlusButton-Up" or "Interface\\Buttons\\UI-MinusButton-Up")
+    row.toggle:Show()
     local SL = list()
     local info = SL:ResolveRecipe(group.entry)
     row.icon:ClearAllPoints()
-    row.icon:SetPoint("LEFT", 4, 0)
+    row.icon:SetPoint("LEFT", 20, 0)
     row.icon:SetTexture(recipeIcon(info))
     local label = string.format("%s x%d", info and info.label or ("Recipe " .. tostring(group.entry.recipeKey)),
         group.entry.qty or 1)
@@ -1064,6 +1076,7 @@ local function renderGroupRow(row, group, cost)
         local where = deliveryText(group.entry)
         if where then text = text .. colorText(", " .. where, MUTED) end
     end
+    if collapsed and status then text = text .. "   " .. Style.ColorText(status.text, status.color) end
     row.name:SetText(text)
     for key, cell in pairs(row.cells) do
         if key ~= "missing" and key ~= "cost" then cell:SetText("") end
@@ -1080,10 +1093,11 @@ local function renderSuppliedRow(row, item)
     local info, share = item.supplied, item.share
     row.material, row.share, row.group, row.supplied = nil, nil, false, item
     setShown(row.headerFill, false)
+    setShown(row.toggle, false)
     setStockFill(row, nil)
     anchorName(row, false)
     row.icon:ClearAllPoints()
-    row.icon:SetPoint("LEFT", 22, 0)
+    row.icon:SetPoint("LEFT", GROUP_INDENT, 0)
     row.icon:SetTexture(info.icon or "Interface\\Icons\\INV_Misc_QuestionMark")
     row.name:SetText(colorText(info.name or ("item:" .. info.itemID), MUTED))
     for _, cell in pairs(row.cells) do cell:SetText("") end
@@ -1178,8 +1192,10 @@ function ShoppingListFrame:MaterialDisplayRows(materials, grouped)
                     or { entry = group.entry, itemID = part.itemID, converted = true, choices = true } }
         end
         display[#display + 1] = { group = group, cost = cost }
-        for _, row in ipairs(rows) do display[#display + 1] = row end
-        for _, row in ipairs(supplied) do display[#display + 1] = row end
+        if not group.entry.collapsed then
+            for _, row in ipairs(rows) do display[#display + 1] = row end
+            for _, row in ipairs(supplied) do display[#display + 1] = row end
+        end
     end
     return display
 end
@@ -1213,6 +1229,7 @@ function ShoppingListFrame:Refresh()
     local scroll = f.recipeScroll
     local Market = Addon.Market
     local count = 0
+    local statusByEntry = {}
     for _, state in ipairs(SL:RowStates()) do
         local entry = state.entry
         count = count + 1
@@ -1247,6 +1264,7 @@ function ShoppingListFrame:Refresh()
         row.requires = requires or false
         local text, color = rowStatus(state, requires)
         row.status:SetText(Style.ColorText(text, color))
+        statusByEntry[entry] = { text = text, color = color }
         if state.kind == "me" then
             row.craft.scope = entry
             row.craft:Show()
@@ -1301,7 +1319,7 @@ function ShoppingListFrame:Refresh()
         local row = mscroll.rows[index] or createMaterialRow(mscroll.content, index)
         mscroll.rows[index] = row
         if item.group then
-            renderGroupRow(row, item.group, item.cost)
+            renderGroupRow(row, item.group, item.cost, statusByEntry[item.group.entry])
         elseif item.supplied then
             renderSuppliedRow(row, item)
         else
@@ -1483,13 +1501,17 @@ function ShoppingListFrame:ShowMaterialTooltip(row)
     if row.supplied then return self:ShowSuppliedTooltip(row) end
     if row.group then
         local entry = row.group.entry
-        if list():CrafterKind(entry) ~= "guild" then return end
         GameTooltip:SetOwner(row, "ANCHOR_RIGHT")
-        GameTooltip:AddLine("Made by " .. Style.MemberName(entry.crafter), GOLD[1], GOLD[2], GOLD[3])
-        local where = deliveryText(entry)
-        GameTooltip:AddLine(where == "in person" and "You get the result in person, with a trade."
-            or ("The result comes by mail " .. (where or "to you") .. "."), 0.85, 0.85, 0.85, true)
-        GameTooltip:AddLine("Click: change where it goes.", 0.6, 0.6, 0.6, true)
+        local guild = list():CrafterKind(entry) == "guild"
+        if guild then
+            GameTooltip:AddLine("Made by " .. Style.MemberName(entry.crafter), GOLD[1], GOLD[2], GOLD[3])
+            local where = deliveryText(entry)
+            GameTooltip:AddLine(where == "in person" and "You get the result in person, with a trade."
+                or ("The result comes by mail " .. (where or "to you") .. "."), 0.85, 0.85, 0.85, true)
+        end
+        GameTooltip:AddLine(entry.collapsed and "Click: show its materials." or "Click: hide its materials.",
+            0.6, 0.6, 0.6, true)
+        if guild then GameTooltip:AddLine("Right-click: change where the result goes.", 0.6, 0.6, 0.6, true) end
         GameTooltip:Show()
         return
     end
@@ -1728,13 +1750,20 @@ function ShoppingListFrame:LinkItem(link, itemID)
     return (pcall(open, link))
 end
 
-function ShoppingListFrame:OnMaterialClick(row)
-    -- L'intestazione della ricetta di un compagno: dove va il risultato.
+function ShoppingListFrame:OnMaterialClick(row, button)
+    -- L'intestazione di una ricetta: un clic chiude o riapre i suoi
+    -- materiali; il destro, su quella di un compagno, dove va il risultato.
     if row.group then
         local entry = row.group.entry
-        if list():CrafterKind(entry) == "guild" then self:ShowDeliveryMenu(row, entry) end
+        GameTooltip:Hide()
+        if button == "RightButton" then
+            if list():CrafterKind(entry) == "guild" then self:ShowDeliveryMenu(row, entry) end
+            return
+        end
+        list():ToggleCollapsed(entry)
         return
     end
+    if button == "RightButton" then return end
     -- Quello che mette l'artigiano non si cerca: si puo' solo linkare.
     if row.supplied then
         local info = row.supplied.supplied

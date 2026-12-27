@@ -1171,3 +1171,10 @@ Ogni fase si rilascia da sola, a tre giorni dalla precedente.
       chiude mentre la mano aspetta) e conta quando va a segno, anche lanciato
       dalla finestra; il registro dice `targeting=` alla chiusura e al
       controllo dell'avvio.
+15. Sempre il 27/12: con tante ricette la tabella dei materiali per ricetta
+    diventa lunga. Un clic sull'intestazione di una ricetta chiude i suoi
+    materiali (segno + / -), e chiusa l'intestazione dice lo stato della riga,
+    lo stesso della tabella delle ricette. Resta chiusa nel salvataggio
+    (`entry.collapsed`). Il menu della consegna di una ricetta di un compagno,
+    che stava sul clic, passa al clic destro (resta anche in "Deliver to..."
+    del selettore dell'artigiano).

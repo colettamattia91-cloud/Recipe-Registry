@@ -820,5 +820,14 @@ CRAFTERS[14048] = { { memberKey = "Tizio Rossi" } }
 t("se i bolt li sa fare solo un altro, niente", #SL:SelfParts(myRobe), 0)
 CRAFTERS[14048] = { { memberKey = ME } }
 
+print("\n== i materiali di una riga si chiudono sotto la sua intestazione ==")
+t("un clic la chiude", SL:ToggleCollapsed(myRobe), true)
+SL:LoadStore()
+local reloaded = SL:Find(myRobe.recipeKey, myRobe.profession)
+t("e resta chiusa dopo un reload", reloaded and reloaded.collapsed, true)
+t("un altro clic la riapre", SL:ToggleCollapsed(reloaded), false)
+t("aperta non porta il campo", reloaded.collapsed, nil)
+t("senza riga niente", SL:ToggleCollapsed(nil), nil)
+
 print(fails == 0 and "\nTUTTO OK" or ("\n" .. fails .. " FALLITI"))
 os.exit(fails == 0 and 0 or 1)

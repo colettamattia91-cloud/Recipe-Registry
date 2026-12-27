@@ -781,6 +781,15 @@ function Data:ScanTradeSkill(opts)
         end
     end)
 
+    if ok then
+        local learned = 0
+        for _ in pairs(recipes) do learned = learned + 1 end
+        if Addon.Tracef then
+            pcall(Addon.Tracef, Addon, "scan", "read %s catalog=%d keys=%d reason=%s", tostring(canonical),
+                #recipeIDs, learned, tostring(context.reason))
+        end
+    end
+
     if not ok then
         self:RecordScanTelemetry("scansFailed")
         self._scanTelemetry.lastScanReason = context.reason
@@ -830,6 +839,22 @@ function Data:ApplyScanResult(profession, recipeKeys, opts)
     local oldSpecialization = prof.specialization
 
     if previousCount > 0 and count < previousCount then
+        -- Quali chiavi salvate la lettura non ha, e quali ha in piu': senza,
+        -- una scansione scartata non dice perche' (Bolt of Runecloth mai
+        -- registrato, Tailoring fermo dal 18/11, 27/12).
+        if Addon.Tracef then
+            local lost, gained = {}, {}
+            for key in pairs(prof.recipes or {}) do
+                if not (recipeKeys and recipeKeys[key]) then lost[#lost + 1] = key end
+            end
+            for key in pairs(recipeKeys or {}) do
+                if not (prof.recipes and prof.recipes[key]) then gained[#gained + 1] = key end
+            end
+            table.sort(lost)
+            table.sort(gained)
+            pcall(Addon.Tracef, Addon, "scan", "partial %s old=%d new=%d lost=%s gained=%s", tostring(profession),
+                previousCount, count, table.concat(lost, ","), table.concat(gained, ","))
+        end
         self:RecordScanTelemetry("suspectedPartial")
         prof.lastScanAttempt = time()
         prof.lastScanSkipReason = "suspected-partial"
