@@ -1228,8 +1228,14 @@ Ogni fase si rilascia da sola, a tre giorni dalla precedente.
     rimesse a mano. I preferiti restano una stella, per personaggio; le liste
     salvate sono dell'account, come la Craft list, e non toccano `MainFrame`.
     - "Lists" in My list apre la finestrella "Saved lists": un nome e Save in
-      cima, sotto una riga per lista con Add, Update e Delete. Update e Delete
-      vogliono due clic, come Clear;
+      cima, sotto una riga per lista con Add e Delete. Delete vuole due clic,
+      come Clear. Un clic sul nome di una lista lo mette nella casella, e Save
+      la aggiorna: sopra un nome salvato chiede un secondo clic ("Replace?").
+      C'era anche Update, tolto lo stesso giorno: faceva quello che fa Save con
+      lo stesso nome (l'utente). Il contenuto di una lista sta nel tooltip
+      della riga, e la riga in cima lo dice;
+    - i testi dicono "Craft list", il nome della finestra: "My list" è solo la
+      sua scheda, e nella finestrella confondeva (l'utente);
     - si salvano le righe con le scelte, non quanto manca: quello si ricalcola
       ogni volta da borse, banca e alt;
     - Add **aggiunge**: una ricetta già in lista con lo stesso artigiano sale di
