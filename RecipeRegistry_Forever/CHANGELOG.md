@@ -32,6 +32,36 @@ All notable changes to this addon are documented in this file.
 - **Reagents sold by vendors are priced at what the vendor charges** once you
   have opened a vendor that sells them.
 
+## [0.2.10] - 2026-12-27
+
+### Fixed
+
+- **Recipes you learned no longer go missing.** If some are, opening the
+  profession once adds them.
+- **Recipes bought together at a trainer are all recorded,** not only the last
+  one.
+
+## [0.2.9] - 2026-12-26
+
+### Added
+
+- **Sort recipes by profit.** The sort button opens a menu, and Profit puts
+  the crafts that earn the most first. Crafts with no price go last.
+
+### Changed
+
+- **50 recipes show updated information on where to get them.**
+- **A recipe found in a container names it.** It used to say only "Found in
+  an instance".
+
+### Removed
+
+- **The "Profitable crafts only" filter.** Sorting by profit replaces it.
+
+### Fixed
+
+- **Window borders no longer lose a side at some interface scales.**
+
 ## [0.2.8] - 2026-12-19
 
 ### Added
