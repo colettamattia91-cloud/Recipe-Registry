@@ -24,6 +24,12 @@ OrderStore.MAX_HISTORY = 30
 -- scheda History, in sola lettura (l'utente, 26/12: "massimo 50"). Quelli aperti
 -- non si toccano mai.
 OrderStore.MAX_CLOSED = 50
+-- Un ordine ricevuto che esce dalla History lascia la sua chiave in db.gone per
+-- piu' di quanto vive una busta (30 giorni): la busta svuotata resta in
+-- cassetta, e a ogni apertura tornerebbe un ordine nuovo con "tutti i materiali
+-- arrivati" (successo il 27/12 con gli ordini della notte, dopo che la memoria
+-- era andata persa).
+OrderStore.GONE_SECONDS = 31 * 24 * 3600
 
 local floor = math.floor
 
@@ -147,6 +153,12 @@ function OrderStore:Load()
     for _, order in pairs(orders) do
         if closeEnded(order) then order.closedAt = order.updatedAt or order.closedAt end
     end
+    local gone = {}
+    for key, at in pairs(type(db.gone) == "table" and db.gone or {}) do
+        local t = tonumber(at)
+        if type(key) == "string" and t and now() - t < OrderStore.GONE_SECONDS then gone[key] = t end
+    end
+    db.gone = gone
     OrderStore.PruneClosed(db)
     local characters = {}
     for key, info in pairs(type(db.characters) == "table" and db.characters or {}) do
@@ -279,9 +291,13 @@ function OrderStore.PruneClosed(db)
         return a.key < b.key
     end)
     local gone = {}
+    db.gone = type(db.gone) == "table" and db.gone or {}
     for i = OrderStore.MAX_CLOSED + 1, #finished do
-        gone[finished[i].key] = true
-        db.orders[finished[i].key] = nil
+        local order = finished[i]
+        gone[order.key] = true
+        db.orders[order.key] = nil
+        -- La busta e' arrivata prima che l'addon la leggesse: si conta da li'.
+        if order.side == States.IN then db.gone[order.key] = order.createdAt or order.closedAt or now() end
     end
     local kept = {}
     for _, job in ipairs(db.outbox or {}) do
@@ -616,6 +632,7 @@ function OrderStore:RecordMail(mail)
     if kind == Codec.KIND_REQUEST or kind == Codec.KIND_MATERIALS then
         local key = "in:" .. mail.sender .. ":" .. marker.orderId
         local order = db.orders[key]
+        if order == nil and db.gone and db.gone[key] then return nil end
         local isNew = order == nil
         if isNew then
             local lines = {}

@@ -263,6 +263,36 @@ t("chiuderne uno ne toglie un altro", Store:GetOrder("out:old5"), nil)
 t("e la storia resta a cinquanta", #Store:History(), Store.MAX_CLOSED + 1)
 db.orders["out:open"], db.orders["out:wait"] = nil, nil
 for i = 1, 52 do db.orders["out:old" .. i] = nil end
+t("chi ordina non lascia tracce", next(db.gone), nil)
+
+print("\n== un ricevuto tolto dalla storia non torna dalla sua busta ==")
+local stamp = os.time()
+for i = 1, 51 do
+  db.orders["in:Tizio Rossi:ri" .. i] = { id = "ri" .. i, side = "in", status = "closed", closedAt = stamp + i,
+    createdAt = stamp - 100 + i, requester = "Tizio Rossi", lines = { { recipeKey = 1, qty = 1 } }, history = {} }
+end
+Store:Load()
+t("il piu' vecchio se ne va", Store:GetOrder("in:Tizio Rossi:ri1"), nil)
+t("e lascia la sua chiave, con l'ora d'arrivo", db.gone["in:Tizio Rossi:ri1"], stamp - 99)
+local stale = Codec.Decode(Codec.Encode({ orderId = "ri1", kind = "mat", lines = { { recipeKey = 1, qty = 1 } },
+  batch = 1, of = 1, items = { [2589] = 2 } }))
+t("la sua busta svuotata non fa un ordine nuovo",
+  Store:RecordMail({ sender = "Tizio Rossi", marker = stale, attachments = {} }), nil)
+t("niente ordine", Store:GetOrder("in:Tizio Rossi:ri1"), nil)
+local other = Codec.Decode(Codec.Encode({ orderId = "ri1", kind = "mat", lines = { { recipeKey = 1, qty = 1 } },
+  batch = 1, of = 1, items = { [2589] = 2 } }))
+t("lo stesso id da un altro committente si'",
+  (Store:RecordMail({ sender = "Sempronio Verdi", marker = other, attachments = { [2589] = 2 } }) or {}).what, "new-order")
+db.gone["in:Tizio Rossi:vecchio"] = stamp - Store.GONE_SECONDS - 1
+db.gone["in:Tizio Rossi:fresco"] = stamp - 10
+db.gone[7] = stamp
+Store:Load()
+t("passati 31 giorni la chiave se ne va", db.gone["in:Tizio Rossi:vecchio"], nil)
+t("prima resta", db.gone["in:Tizio Rossi:fresco"], stamp - 10)
+t("una chiave rovinata se ne va", db.gone[7], nil)
+for i = 1, 51 do db.orders["in:Tizio Rossi:ri" .. i] = nil end
+db.orders["in:Sempronio Verdi:ri1"] = nil
+db.gone = {}
 
 print("\n== consegnato, spedito, rimandato: si chiudono da soli ==")
 db.orders["out:dlv1"] = { id = "dlv1", side = "out", status = "delivered", updatedAt = 77,

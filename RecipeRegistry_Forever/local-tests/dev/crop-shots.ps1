@@ -26,7 +26,11 @@ Add-Type -AssemblyName System.Drawing
 $addonRoot = Resolve-Path (Join-Path $PSScriptRoot "..\..")
 if (-not $OutDir) { $OutDir = Join-Path $addonRoot "..\build\shots" }
 
+# Solo il file dell'account (Account\<nome>\SavedVariables): sotto i reami ci
+# sono quelli per personaggio, con lo stesso nome e scritti nello stesso istante,
+# ma il registro degli scatti non sta li'.
 $sv = Get-ChildItem -Path (Join-Path $ClientPath "WTF\Account") -Recurse -File -Filter "RecipeRegistry_Forever.lua" -ErrorAction SilentlyContinue |
+    Where-Object { $_.FullName -match '\\Account\\[^\\]+\\SavedVariables\\[^\\]+$' } |
     Sort-Object LastWriteTime -Descending | Select-Object -First 1
 if (-not $sv) { throw "SavedVariables di RecipeRegistry_Forever non trovate sotto $ClientPath\WTF\Account" }
 

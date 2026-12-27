@@ -1083,7 +1083,11 @@ Ogni fase si rilascia da sola, a tre giorni dalla precedente.
       storia dell'ordine. Prende il posto della casella "Show closed" di For
       others. L'archivio ne tiene 50 (`OrderStore.MAX_CLOSED`): chiuderne uno
       toglie il più vecchio, mai uno aperto o con una busta ancora in coda.
-      Per dire com'è finita l'ordine si segna da dove si è chiuso
+      Un ordine ricevuto che se ne va lascia la sua chiave in `db.gone` per
+      31 giorni, più di quanto vive una busta: la busta svuotata resta in
+      cassetta, e senza quella chiave tornerebbe un ordine nuovo con "tutti i
+      materiali arrivati" (visto il 27/12, dopo che CurseForge aveva cancellato
+      la memoria degli ordini). Per dire com'è finita l'ordine si segna da dove si è chiuso
       (`closedFrom`), cosa ha spedito l'artigiano (`shipped`) e se l'ha dato
       a mano (`handedOver`); gli ordini chiusi prima dicono solo "Closed".
 12. Seconda prova in gioco, 27/12, con due personaggi dello stesso account.

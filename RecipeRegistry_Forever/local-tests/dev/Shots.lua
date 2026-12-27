@@ -74,11 +74,21 @@ local function showCraftList(tab)
     return craftFrame()
 end
 
-local function firstListLabel()
+-- La ricetta della scena recipe: il testo dato, se c'e'; se no la prima della
+-- Craft list, o della prima lista salvata quando la Craft list e' vuota (dopo
+-- un giro di ordini lo e', 27/12).
+local function sceneRecipe(text)
+    if text then return { label = text } end
     local SL = shopping()
-    local first = SL and SL:GetEntries()[1]
-    local info = first and SL:ResolveRecipe(first)
-    return info and info.label
+    if not SL then return nil end
+    local entry = SL:GetEntries()[1]
+    if not entry then
+        local saved = SL:GetSavedLists()[1]
+        entry = saved and saved.entries and saved.entries[1]
+    end
+    local info = entry and SL:ResolveRecipe(entry)
+    if not (info and info.label) then return nil end
+    return { label = info.label, recipeKey = entry.recipeKey }
 end
 
 -- La prima riga della lista che ha qualcuno a cui chiederla.
@@ -98,18 +108,30 @@ local SCENES = {
         about = "a recipe with its crafters: Order and + List",
         ready = function()
             if not Addon.UI then return "no main window" end
+            if not sceneRecipe() then return "no recipe in the Craft list or in a saved list" end
             return true
         end,
         setup = function(text)
+            local pick = sceneRecipe(text)
+            if not pick then return nil, nil, "no recipe to show" end
+            -- La Craft list starebbe sopra il dettaglio della ricetta.
+            local f = craftFrame()
+            if f and f:IsShown() then f:Hide() end
             local UI = Addon.UI
             UI:CreateMainFrame()
             if not UI.frame:IsShown() then UI:Toggle() end
             if UI.GetMainView and UI:GetMainView() ~= "recipes" then UI:SetMainView("recipes") end
-            text = text or firstListLabel()
-            if text and UI.frame.searchBox then
-                UI.frame.searchBox:SetText(text)
+            -- Tutti i mestieri: con un filtro sul mestiere sbagliato la ricerca
+            -- non trova niente. finish() rimette quello di prima.
+            UI.selectedProfession = nil
+            if UI.frame.searchBox then
+                UI.frame.searchBox:SetText(pick.label)
                 UI.frame.searchBox:ClearFocus()
             end
+            if pick.recipeKey then UI.selectedRecipeKey = pick.recipeKey end
+            if UI.RefreshProfessionButtons then UI:RefreshProfessionButtons() end
+            if UI.RefreshRecipeList then UI:RefreshRecipeList() end
+            if UI.RefreshDetailPanel then UI:RefreshDetailPanel() end
             return { main = UI.frame }, 2.5
         end,
     },
@@ -255,7 +277,9 @@ local function finish()
     setCVar("screenshotQuality", before.quality)
     local UI = Addon.UI
     if UI and UI.frame then
+        UI.selectedProfession = before.profession
         if UI.frame.searchBox and before.search ~= nil then UI.frame.searchBox:SetText(before.search) end
+        if UI.RefreshProfessionButtons and UI.frame:IsShown() then UI:RefreshProfessionButtons() end
         if before.mainShown then
             if not UI.frame:IsShown() then UI:Toggle() end
         elseif UI.frame:IsShown() then
@@ -360,6 +384,7 @@ local function start(scenes, arg)
             format = cvar("screenshotFormat"), quality = cvar("screenshotQuality"),
             mainShown = UI and UI.frame and UI.frame:IsShown() or false,
             search = UI and (UI.recipeSearchText or ""),
+            profession = UI and UI.selectedProfession,
             craftShown = craftFrame():IsShown(), tab = window().tab,
         },
     }
