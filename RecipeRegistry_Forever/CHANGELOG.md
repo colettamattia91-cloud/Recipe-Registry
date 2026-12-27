@@ -6,33 +6,31 @@ All notable changes to this addon are documented in this file.
 
 ### Added
 
-- **Shopping list.** Add recipes with "+ List" next to your name among the
-  crafters in the recipe details, as many crafts as you plan: the list adds up their materials, counts what is in
-  your bags, shows what is in your bank and on your alts, and searches what is missing at the auction house with
-  Auctionator, or as a search string for TSM. Open it with Shift-click on the
-  minimap button, or with /rr list.
-- **Craft orders by mail.** Click "Order" next to a crafter in the recipe
-  details, or on a recipe in the shopping list: choose how many crafts and who
-  provides each material. The request and your materials leave from the next
-  mailbox you open, split over as many mails as they need. Orders sent to you
-  are read from your mailbox: accept them, or refuse them and the materials go
-  back. /rr orders shows where each order stands.
-- **Delivery of orders.** The crafter mails the result with one click, or marks
-  it handed over in a trade. The result can go to one of your other characters,
-  or be traded in person; enchantments are always traded.
-- **Craft next.** In the shopping list and among the orders you received, one
-  click starts the next craft you have the materials for, without looking for
-  the recipe in the profession window. The button opens the profession when it
-  is closed, and counts the crafts as they finish.
+- **Craft orders by mail.** "Order" next to a crafter puts the craft in your
+  Craft list; Send at a mailbox mails the request with your materials. Choose
+  who provides each material, and who gets the result.
+- **Orders guildmates send you** wait under For others, with their materials
+  already taken from the mail. Craft, then Mail result or Mark as traded, or
+  Refuse and the materials go back.
+- **Craft list.** It adds up the materials of the crafts you plan, counts your
+  bags, bank and alts, and searches what is missing at the auction house. Open
+  it with Shift-click on the minimap button or /rr list.
+- **Craft button.** One click makes the next craft you have the materials for,
+  opening the profession if needed, and counts the crafts as they finish.
+- **Saved lists.** Save a Craft list with a name and add it back in one click.
+- **Import tracked recipes and TSM's crafting queue** into the Craft list.
+- **History** of the last 50 finished orders, sent and received.
+- **A reminder at login** of the orders waiting for you, and their count on the
+  Craft list button.
 
 ### Changed
 
-- Every button in the addon windows has the same dark style.
+- **Every button in the addon windows has the same dark style.**
 
 ### Fixed
 
-- Reagents sold by vendors, such as vials and thread, are priced at what the
-  vendor charges once you have opened a vendor that sells them.
+- **Reagents sold by vendors are priced at what the vendor charges** once you
+  have opened a vendor that sells them.
 
 ## [0.2.8] - 2026-12-19
 
