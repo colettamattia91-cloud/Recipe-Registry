@@ -8,8 +8,14 @@ Addon.MailScan = MailScan
 -- Si legge il testo solo delle buste il cui oggetto comincia con "Craft order":
 -- la posta normale non si tocca. Leggere il testo segna la busta come letta,
 -- come aprirla; per le buste d'ordine va bene, e' l'addon che le sta aprendo.
--- Le buste rimandate indietro (scadute o respinte) sono le mie che tornano, e
--- non sono ordini nuovi: si saltano.
+-- Le buste rimandate indietro (scadute o respinte con Return) sono le mie che
+-- tornano: non sono ordini nuovi, dicono che un mio ordine non e' arrivato
+-- (OrderStore:RecordBounce), e i loro oggetti si riprendono come gli altri.
+--
+-- Le buste lette restano in cassetta finche' qualcuno non le cancella, e molti
+-- non lo fanno: a ogni apertura si rileggono, e ognuna conta una volta sola
+-- (OrderStore:RecordMail); quelle di un ordine uscito dalla History le ferma
+-- db.gone.
 --
 -- Open All di Blizzard prende gli allegati di tutte le buste, uno ogni 0,15 s, e
 -- le lascia in cassetta vuote. Per leggere le buste d'ordine prima che si
@@ -105,16 +111,24 @@ function MailScan:SetApi(api)
     self.api = api
 end
 
-local function readMail(api, store, index)
+-- Una busta d'ordine: l'intestazione e il marcatore, o nil.
+local function orderMail(api, index)
     local header = api.Header(index)
     local id = type(header.subject) == "string" and header.subject:match(SUBJECT_PATTERN)
-    if not id or header.wasReturned or not header.sender then return nil end
+    if not id or not header.sender then return nil end
     local marker = Codec.Decode(api.Text(index) or "")
     if not marker or marker.orderId ~= id then return nil end
+    return header, marker
+end
+
+local function readMail(api, store, index)
+    local header, marker = orderMail(api, index)
+    if not header then return nil end
     return store:RecordMail({
         sender = api.ResolveMember(header.sender),
         marker = marker,
         attachments = (header.itemCount or 0) > 0 and api.Items(index) or {},
+        returned = header.wasReturned,
     })
 end
 
@@ -161,6 +175,15 @@ function MailScan:Describe(event)
         return string.format("%s can't craft your order (%s) and sent it back.", order.crafter, what)
     elseif event.what == "request" then
         return string.format("Craft order request from %s: %s.", order.requester, what)
+    elseif event.what == "bounced" then
+        if order.side == "out" then
+            return string.format("Your craft order #%s to %s (%s) came back unopened, with its materials.",
+                order.id, order.crafter, what)
+        elseif event.kind == Codec.KIND_DELIVERY then
+            return string.format("The result of %s's order (%s) came back unopened.", order.requester, what)
+        end
+        return string.format("The materials of %s's order (%s) you sent back came back unopened.",
+            order.requester, what)
     end
     return nil
 end
@@ -201,9 +224,11 @@ function MailScan:Report(events)
 end
 
 -- Le novita' della cassetta aperta che toccano l'artigiano: ordini nuovi,
--- materiali arrivati, buste diverse da come promesse.
+-- materiali arrivati, buste diverse da come promesse. Non una consegna sua che
+-- torna indietro: quell'ordine e' finito.
 function MailScan.IsIncoming(event)
-    return event and event.order and event.order.side == "in"
+    return event and event.order and event.order.side == "in" and event.what ~= "bounced"
+        and event.what ~= "sent-back" or false
 end
 
 function MailScan:ScheduleScan(delay)
@@ -235,7 +260,27 @@ function MailScan:InstallHooks()
             pcall(_G.hooksecurefunc, name, function(index) MailScan:ReadOne(index) end)
         end
     end
+    if type(_G.ReturnInboxItem) == "function" then
+        pcall(_G.hooksecurefunc, "ReturnInboxItem", function(index) MailScan:OnReturnMail(index) end)
+    end
     self:HookOpenMail()
+end
+
+-- Return su una busta: la richiesta arriva al server, la busta e' ancora qui.
+-- Per l'artigiano che rimanda i materiali di un ordine e' un rifiuto
+-- (OrderStore:RecordSentBack). La busta si legge prima, se non lo era ancora.
+function MailScan:OnReturnMail(index)
+    if not self.mailboxOpen or type(index) ~= "number" then return end
+    local ok, err = pcall(function()
+        local api, store = self.api, Addon.OrderStore
+        local header, marker = orderMail(api, index)
+        if not header or header.wasReturned then return end
+        local read = readMail(api, store, index)
+        if read then self:Report({ read }) end
+        local event = store:RecordSentBack({ sender = api.ResolveMember(header.sender), marker = marker })
+        if event then self:Report({ event }) end
+    end)
+    if not ok and Addon.Trace then Addon:Trace("orders", "mail", index, "return unreadable", tostring(err)) end
 end
 
 -- La busta aperta: OpenMailFrame:Update() la scrive, e dopo si toglie la riga
@@ -290,7 +335,7 @@ end
 -- Blizzard: TakeInboxItem da un timer, uno ogni 0,15 s, senza un clic per
 -- oggetto, fermandosi a borse piene. Solo le buste d'ordine per me: i
 -- materiali di un ordine che faccio, il risultato o la restituzione di uno che
--- ho chiesto. La posta normale resta com'e', e le buste in contrassegno o dei
+-- ho chiesto, e le mie buste d'ordine tornate indietro. La posta normale resta com'e', e le buste in contrassegno o dei
 -- GM si aprono a mano anche per Blizzard. Le buste restano in cassetta, perche'
 -- hanno il testo; il loro elenco dice gia' all'archivio cosa portavano.
 local function settings()
@@ -306,10 +351,11 @@ function MailScan:NextAttachment()
     for index = 1, api.NumItems() do
         local header = api.Header(index)
         local id = type(header.subject) == "string" and header.subject:match(SUBJECT_PATTERN)
-        if id and not header.wasReturned and not header.isGM and (header.cod or 0) == 0
-            and (header.itemCount or 0) > 0 then
+        if id and not header.isGM and (header.cod or 0) == 0 and (header.itemCount or 0) > 0 then
             local marker = Codec.Decode(api.Text(index) or "")
-            if marker and marker.orderId == id then
+            -- Una tornata indietro solo se e' di un mio ordine: gli oggetti sono miei.
+            if marker and marker.orderId == id and (not header.wasReturned
+                or Addon.OrderStore:BouncedOrder(marker, api.ResolveMember(header.sender))) then
                 local slot = api.FirstAttachment(index)
                 if slot then return index, slot end
             end

@@ -55,6 +55,8 @@ end
 -- ordini chiusi prima che ci fosse dicono solo "Closed".
 function History.Outcome(order)
     if order.status == "cancelled" then return "Cancelled", Style.MUTED end
+    -- Una busta tornata indietro senza che nessuno la aprisse (OrderStore:RecordBounce).
+    if type(order.bounced) == "table" and next(order.bounced) then return "Came back unopened", Style.BAD end
     local from = order.closedFrom
     if order.side == States.OUT then
         if from == "delivered" then return order.partial and "Delivered in part" or "Delivered", Style.GOOD end

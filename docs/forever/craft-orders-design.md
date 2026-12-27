@@ -1298,3 +1298,32 @@ Ogni fase si rilascia da sola, a tre giorni dalla precedente.
     2 erano su un alt, tornate con la consegna in parte. È la regola del 26/12
     (banca e alt non si cercano), confermata dall'utente; ora la riga dopo
     Search all dice cosa ha lasciato fuori e perché.
+21. Il 27/12 sera, dopo il video: **le buste che restano e quelle che
+    tornano.** L'utente: "è più rilevante il caso di buste aperte e ordini
+    gestiti che rimangono nella cassetta perché molti non le cancellano, poi
+    più avanti metteremo noi l'autodelete".
+    - Buste lette che restano: il codice le gestiva già (ogni busta conta una
+      volta, `db.gone` per gli ordini usciti dalla History). Ora le prove lo
+      dicono: tre aperture per parte su un ordine consegnato, un ordine uscito
+      dalla History, un ordine segnato come ricevuto prima che arrivi la
+      consegna. Niente ordini rifatti, niente righe in chat, niente da
+      prendere, storia e stato uguali.
+    - Buste tornate indietro (`wasReturned`): prima si saltavano. Blizzard
+      offre Return solo finché dentro c'è qualcosa (`InboxItemCanDelete`), e
+      rimanda da sé dopo 30 giorni una busta con gli oggetti ancora dentro. Ora
+      (`OrderStore:RecordBounce`):
+      - i materiali di un mio ordine tornati indietro: l'ordine si chiude come
+        "Came back unopened", quello che doveva ancora partire non parte, e i
+        materiali si riprendono da soli;
+      - il risultato (o i materiali rimandati) di un ordine che ho fatto:
+        l'ordine resta chiuso, la storia e la chat lo dicono, il pezzo torna in
+        borsa da solo;
+      - una busta tornata che non è di un ordine che conosco resta com'è.
+    - Return a mano dell'artigiano (aggancio a `ReturnInboxItem`): è un
+      rifiuto. Se tornano indietro tutte le buste di materiali l'ordine si
+      chiude come rifiutato e rimandato; se ne torna solo una, lo dice la
+      storia e l'ordine resta aperto (`OrderStore:RecordSentBack`).
+    - Da provare in gioco: chi risulta mittente di una busta tornata. Si
+      cerca l'ordine per id, e il nome serve solo a scegliere fra due ordini
+      con lo stesso id.
+    - Resta per dopo: la cancellazione automatica delle buste finite.

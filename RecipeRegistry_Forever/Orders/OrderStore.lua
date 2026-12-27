@@ -100,6 +100,8 @@ local function sanitizeOrder(key, order)
     order.crafted = copyCounts(order.crafted)
     order.shipped = copyCounts(order.shipped)
     order.partial = doneList(order.partial, #order.lines)
+    if type(order.bounced) ~= "table" then order.bounced = nil end
+    if type(order.sentBack) ~= "table" then order.sentBack = nil end
     if not Codec.IsValidName(order.recipient) then order.recipient = nil end
     order.mode = order.mode == "trade" and "trade" or "mail"
     return order
@@ -625,6 +627,7 @@ end
 function OrderStore:RecordMail(mail)
     local marker = mail and mail.marker
     if type(marker) ~= "table" or type(mail.sender) ~= "string" or mail.sender == "" then return nil end
+    if mail.returned then return self:RecordBounce(mail) end
     local db = self.db or self:Load()
     local kind = marker.kind
     local attachments = copyCounts(mail.attachments)
@@ -733,6 +736,109 @@ function OrderStore:RecordMail(mail)
         return { what = target, order = order, batch = n }
     end
     return nil
+end
+
+-- ---------------------------------------------------------------- le buste che tornano
+
+-- Un ordine ricevuto da un id e da chi ha mandato la busta: chi l'ha chiesto, o
+-- l'alt a cui andava il risultato. Con un nome che non torna, l'unico con
+-- quell'id.
+local function findIncoming(db, orderId, sender)
+    local only, count = nil, 0
+    for _, order in pairs(db.orders) do
+        if order.side == States.IN and order.id == orderId then
+            if OrderStore.SameName(order.requester, sender) or OrderStore.SameName(order.recipient, sender) then
+                return order
+            end
+            only, count = order, count + 1
+        end
+    end
+    return count == 1 and only or nil
+end
+
+local function dropUnsent(db, orderKey)
+    local kept = {}
+    for _, job in ipairs(db.outbox) do
+        if job.orderKey ~= orderKey or job.sent then kept[#kept + 1] = job end
+    end
+    db.outbox = kept
+end
+
+-- L'ordine mio a cui appartiene una busta tornata indietro (wasReturned): un
+-- ordine che ho chiesto (richiesta, materiali) o uno che ho fatto (consegna,
+-- restituzione). nil se non e' di un ordine che conosco.
+function OrderStore:BouncedOrder(marker, sender)
+    if type(marker) ~= "table" then return nil end
+    local db = self.db or self:Load()
+    local kind = marker.kind
+    if kind == Codec.KIND_REQUEST or kind == Codec.KIND_MATERIALS then
+        return db.orders["out:" .. tostring(marker.orderId)]
+    elseif kind == Codec.KIND_DELIVERY or kind == Codec.KIND_RETURN then
+        return findIncoming(db, marker.orderId, sender)
+    end
+    return nil
+end
+
+-- Una busta mia tornata indietro senza che nessuno ne prendesse gli oggetti:
+-- dopo 30 giorni in una cassetta, o con Return, che Blizzard offre finche'
+-- dentro c'e' qualcosa. Conta una volta sola, come le altre.
+--   chiesto da me: l'artigiano non l'ha mai avuto, l'ordine e' tornato, e il
+--     resto che doveva partire non parte piu';
+--   fatto da me: il risultato (o i materiali rimandati) non e' stato preso, e
+--     la storia lo dice. L'ordine resta chiuso: il pezzo e' di nuovo mio.
+function OrderStore:RecordBounce(mail)
+    local marker = mail.marker
+    local order = self:BouncedOrder(marker, mail.sender)
+    if not order then return nil end
+    order.bounced = order.bounced or {}
+    local slot = tostring(marker.kind) .. ":" .. tostring(marker.batch or 0)
+    if order.bounced[slot] then return nil end
+    order.bounced[slot] = now()
+    if order.side == States.OUT then
+        dropUnsent(self.db, order.key)
+        if States.CanMove(order.side, order.status, "returned") then
+            self:SetStatus(order, "returned", "Came back unopened")
+        else
+            self:Note(order, "A mail came back unopened")
+        end
+    elseif marker.kind == Codec.KIND_DELIVERY then
+        self:Note(order, "The result came back unopened")
+    else
+        self:Note(order, "The materials sent back came back unopened")
+    end
+    self:Changed("mail")
+    return { what = "bounced", order = order, kind = marker.kind, batch = marker.batch }
+end
+
+-- L'artigiano ha rimandato con Return una busta di materiali, senza prenderne
+-- niente (Return c'e' solo finche' dentro c'e' qualcosa): e' un rifiuto. Se sono
+-- tornate indietro tutte le buste dell'ordine, l'ordine si chiude come rifiutato
+-- e rimandato; altrimenti una parte e' gia' in borsa, e lo dice la storia.
+function OrderStore:RecordSentBack(mail)
+    local marker = mail and mail.marker
+    if type(marker) ~= "table" or type(mail.sender) ~= "string" then return nil end
+    if marker.kind ~= Codec.KIND_REQUEST and marker.kind ~= Codec.KIND_MATERIALS then return nil end
+    local db = self.db or self:Load()
+    local order = db.orders["in:" .. mail.sender .. ":" .. tostring(marker.orderId)]
+    if not order then return nil end
+    order.sentBack = order.sentBack or {}
+    local n = marker.batch or 0
+    if order.sentBack[n] then return nil end
+    order.sentBack[n] = now()
+    local all = true
+    for i = 1, tonumber(order.of) or 0 do
+        if not order.sentBack[i] then all = false end
+    end
+    if all and self:CanRefuse(order) then
+        dropUnsent(db, order.key)
+        order.delivering = nil
+        self:SetStatus(order, "refused", "Sent back from the mailbox")
+        self:SetStatus(order, "returned", "Sent back from the mailbox")
+    else
+        self:Note(order, string.format("Mail %d sent back from the mailbox", n))
+    end
+    self:Changed("mail")
+    return { what = "sent-back", order = order, batch = n }
 end
 
 -- L'artigiano lo vede lo stesso: i materiali arrivati diversi da come promessi

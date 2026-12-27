@@ -1101,7 +1101,7 @@ post["Tizio Rossi"] = {
 }
 events = mailbox(tizio)
 t("nessuna novita'", #events, 0)
-t("il testo di una lettera normale non si legge", tizio.game.textReads, 1)
+t("il testo di una lettera normale non si legge", tizio.game.textReads, 2)
 t("nessun ordine creato", #tizio.store:List("in"), 0)
 
 print("\n== consegna a un alt fuori dal registro ==")
@@ -1247,6 +1247,191 @@ Addon.Data.GetSortedMemberKeys = function() return { "Tizio Rossi", "Tizio Bianc
 t("due con lo stesso nome: non si indovina", resolve("Tizio"), "Tizio")
 t("SameName: nome e chiave", Addon.OrderStore.SameName("Tizio", "Tizio Rossi"), true)
 t("SameName: due chiavi diverse", Addon.OrderStore.SameName("Tizio Rossi", "Tizio Bianchi"), false)
+
+-- ------------------------------------------------------------ le buste che restano e quelle che tornano
+
+-- Caio ordina un flask a Tizio, Tizio lo fa e lo consegna. Le buste restano
+-- nelle due cassette, vuote, come le lascia chi non le cancella.
+local function deliveredOrder(take)
+  post = {}
+  caio = player("Caio Bianchi", { [0] = { stack(8846, 30) } }, take)
+  caioOrder = caio.store:CreateOutgoing({ crafter = "Tizio Rossi", lines = { { recipeKey = 13510, qty = 1 } },
+    materials = { [8846] = 30 } })
+  mailbox(caio); caio.send:Start(); fireTimers()
+  tizio = player("Tizio Rossi", { [0] = {} }, take)
+  mailbox(tizio)
+  if not take then takeAll(tizio) end
+  incoming = tizio.store:List("in")[1]
+  tizio.store:RecordCraft(incoming.key, 13510, 1)
+  tizio.game.bags[0][1] = stack(13510, 1)
+  tizio.store:Deliver(incoming.key, { [13510] = 1 })
+  tizio.send:Start(); fireTimers()
+end
+
+local function printed(p) return #(p.game.printed or {}) end
+local function said(p, text)
+  for _, line in ipairs(p.game.printed or {}) do if line == text then return true end end
+  return false
+end
+
+print("\n== le buste lette restano in cassetta ==")
+deliveredOrder(true)
+t("Tizio: consegnato, chiuso", incoming.status, "closed")
+mailbox(caio)
+t("Caio: consegnato, chiuso", caioOrder.status, "closed")
+t("Caio: il flask preso dalla busta", caio.game.taken, 1)
+local before = { tizio = #incoming.history, caio = #caioOrder.history, said = printed(tizio) + printed(caio),
+  taken = (tizio.game.taken or 0) + (caio.game.taken or 0), messages = messages }
+local news = 0
+for _ = 1, 3 do news = news + #mailbox(tizio) + #mailbox(caio) end
+t("tre aperture per parte: nessuna novita'", news, 0)
+t("Tizio: storia uguale", #incoming.history, before.tizio)
+t("Caio: storia uguale", #caioOrder.history, before.caio)
+t("stati uguali", incoming.status .. "/" .. caioOrder.status, "closed/closed")
+t("niente in chat", printed(tizio) + printed(caio), before.said)
+t("niente da prendere", (tizio.game.taken or 0) + (caio.game.taken or 0), before.taken)
+t("le buste sono ancora li'", #post["Tizio Rossi"] + #post["Caio Bianchi"], 2)
+t("un ordine per parte", #tizio.store:List("in") + #caio.store:List("out"), 2)
+
+print("\n== buste di ordini usciti dalla History ==")
+tizio.store.MAX_CLOSED, caio.store.MAX_CLOSED = 0, 0
+t("Tizio: l'ordine esce dalla History", tizio.store.PruneClosed(tizio.store.db), 1)
+t("Caio: anche il suo", caio.store.PruneClosed(caio.store.db), 1)
+tizio.store.MAX_CLOSED, caio.store.MAX_CLOSED = 50, 50
+t("Tizio: ne resta la chiave", tizio.store.db.gone[incoming.key] ~= nil, true)
+news = #mailbox(tizio) + #mailbox(caio)
+t("riaprire: nessuna novita'", news, 0)
+t("Tizio: l'ordine non torna", tizio.store:GetOrder(incoming.key), nil)
+t("Caio: nemmeno il suo", caio.store:GetOrder(caioOrder.key), nil)
+
+print("\n== segnato come ricevuto, poi arriva la busta ==")
+post = {}
+caio = player("Caio Bianchi", { [0] = { stack(8846, 30) } })
+caioOrder = caio.store:CreateOutgoing({ crafter = "Tizio Rossi", lines = { { recipeKey = 13510, qty = 1 } },
+  materials = { [8846] = 30 } })
+mailbox(caio); caio.send:Start(); fireTimers()
+t("Caio lo segna come ricevuto", caio.store:Close(caioOrder.key, "Marked as received"), true)
+tizio = player("Tizio Rossi", { [0] = {} })
+mailbox(tizio); takeAll(tizio)
+incoming = tizio.store:List("in")[1]
+tizio.store:RecordCraft(incoming.key, 13510, 1)
+tizio.game.bags[0][1] = stack(13510, 1)
+tizio.store:Deliver(incoming.key, { [13510] = 1 }); tizio.send:Start(); fireTimers()
+events = mailbox(caio)
+t("la busta si vede una volta", events[1] and events[1].what, "delivered")
+t("l'ordine resta chiuso", caioOrder.status, "closed")
+t("com'era stato chiuso", caioOrder.closedFrom, "sent")
+t("riaprire: niente", #mailbox(caio), 0)
+
+-- La busta torna al mittente: dopo 30 giorni con gli oggetti dentro, o con
+-- Return. Il server la rimette nella cassetta di chi l'ha spedita, a nome di
+-- chi la rimanda.
+local function bounce(from, index)
+  local m = table.remove(post[from], index or 1)
+  post[m.sender] = post[m.sender] or {}
+  table.insert(post[m.sender], { sender = from, subject = m.subject, body = m.body, items = m.items,
+    wasReturned = true })
+end
+
+print("\n== i materiali tornano indietro ==")
+post = {}
+caio = player("Caio Bianchi", { [0] = { stack(8846, 30), stack(13463, 15) } }, true)
+caioOrder = caio.store:CreateOutgoing({ crafter = "Tizio Rossi", lines = { { recipeKey = 13510, qty = 1 } },
+  materials = { [8846] = 30 } })
+mailbox(caio); caio.send:Start(); fireTimers()
+local other = caio.store:CreateOutgoing({ crafter = "Tizio Rossi", lines = { { recipeKey = 13444, qty = 5 } },
+  materials = { [13463] = 15 } })
+bounce("Tizio Rossi")
+events = mailbox(caio)
+t("Caio: la busta tornata si vede", events[1] and events[1].what, "bounced")
+t("l'ordine e' tornato: chiuso", caioOrder.status, "closed")
+t("da tornato", caioOrder.closedFrom, "returned")
+t("e lo dice in chat", said(caio, "Your craft order #" .. caioOrder.id
+  .. " to Tizio Rossi (1x Flask of the Titans) came back unopened, with its materials."), true)
+t("i Gromsblood si riprendono da soli", caio.game.taken, 1)
+t("e sono in borsa", caio.game.bags[1] and caio.game.bags[1][1] and caio.game.bags[1][1].count, 30)
+t("l'altro ordine non si tocca", other.status, "queued")
+t("e la sua busta aspetta ancora", #caio.store:PendingJobs(), 1)
+t("non e' un ordine da fare", Addon.MailScan.IsIncoming(events[1]), false)
+t("riaprire: niente", #mailbox(caio), 0)
+
+print("\n== il risultato torna indietro ==")
+deliveredOrder(true)
+t("Tizio: consegnato", incoming.closedFrom, "shipped")
+bounce("Caio Bianchi")
+events = mailbox(tizio)
+t("Tizio: la busta tornata si vede", events[1] and events[1].what, "bounced")
+t("l'ordine resta chiuso", incoming.status, "closed")
+t("e lo dice la storia", incoming.history[#incoming.history].what, "The result came back unopened")
+t("e la chat", said(tizio, "The result of Caio Bianchi's order (1x Flask of the Titans) came back unopened."), true)
+t("il flask torna in borsa da solo", tizio.game.taken, 2)
+t("non e' un ordine da fare", Addon.MailScan.IsIncoming(events[1]), false)
+t("riaprire: niente", #mailbox(tizio), 0)
+
+print("\n== tornata dall'alt, o da un nome che non torna ==")
+incoming.recipient = "Caio Alt"
+local event = tizio.store:RecordMail({ sender = "Caio Alt", returned = true,
+  marker = { kind = "dlv", orderId = incoming.id, batch = 2 } })
+t("dall'alt a cui andava", event and event.order, incoming)
+event = tizio.store:RecordMail({ sender = "Qualcuno", returned = true,
+  marker = { kind = "dlv", orderId = incoming.id, batch = 3 } })
+t("un nome diverso, un solo ordine con quell'id", event and event.order, incoming)
+event = tizio.store:RecordMail({ sender = "Tizio Rossi", returned = true,
+  marker = { kind = "req", orderId = "NOPE22", batch = 0 } })
+t("un ordine che non conosco: niente", event, nil)
+
+print("\n== una busta tornata che non e' di un mio ordine ==")
+post = {}
+tizio = player("Tizio Rossi", { [0] = {} }, true)
+post["Tizio Rossi"] = {
+  { sender = "Caio Bianchi", subject = "Craft order #ZZZZ22: 1x Flask", wasReturned = true, items = { [8846] = 5 },
+    body = Codec.Encode({ orderId = "ZZZZ22", kind = "mat", batch = 1, of = 1, items = { [8846] = 5 },
+      lines = { { recipeKey = 13510, qty = 1 } } }) },
+}
+events = mailbox(tizio)
+t("nessuna novita'", #events, 0)
+t("e gli oggetti restano dove sono", tizio.game.taken, nil)
+
+print("\n== l'artigiano rimanda i materiali con Return ==")
+post = {}
+caio = player("Caio Bianchi", { [0] = { stack(8846, 30) } })
+caioOrder = caio.store:CreateOutgoing({ crafter = "Tizio Rossi", lines = { { recipeKey = 13510, qty = 1 } },
+  materials = { [8846] = 30 } })
+mailbox(caio); caio.send:Start(); fireTimers()
+tizio = player("Tizio Rossi", { [0] = {} })          -- senza presa automatica: Return c'e'
+mailbox(tizio)
+incoming = tizio.store:List("in")[1]
+t("Tizio: materiali arrivati", incoming.status, "materials")
+tizio.scan:OnReturnMail(1)                           -- l'aggancio dopo ReturnInboxItem(1)
+bounce("Tizio Rossi", 1)
+t("Tizio: e' un rifiuto, chiuso", incoming.status, "closed")
+t("da rifiutato e rimandato", incoming.closedFrom, "returned")
+t("non resta niente da spedire", #tizio.store:PendingJobs(), 0)
+t("e non e' un ordine da fare", Addon.MailScan.IsIncoming(tizio.scan.lastEvents[1]), false)
+local notes = #incoming.history
+post["Tizio Rossi"] = { { sender = "Caio Bianchi", subject = "Craft order #" .. caioOrder.id .. ": 1x Flask",
+  items = {}, body = post["Caio Bianchi"][#post["Caio Bianchi"]].body } }
+tizio.scan:OnReturnMail(1)
+t("due volte conta una", #incoming.history, notes)
+events = mailbox(caio)
+t("Caio: tornato", caioOrder.closedFrom, "returned")
+
+print("\n== Return di una busta su piu' buste ==")
+post = {}
+tizio = player("Tizio Rossi", { [0] = {} })
+local twoBody = function(n)
+  return Codec.Encode({ orderId = "TWO222", kind = "mat", batch = n, of = 2, items = { [8846] = 10 },
+    lines = { { recipeKey = 13510, qty = 1 } } })
+end
+post["Tizio Rossi"] = {
+  { sender = "Caio Bianchi", subject = "Craft order #TWO222: 1x Flask", items = { [8846] = 10 }, body = twoBody(1) },
+  { sender = "Caio Bianchi", subject = "Craft order #TWO222: 1x Flask", items = { [8846] = 10 }, body = twoBody(2) },
+}
+mailbox(tizio)
+incoming = tizio.store:List("in")[1]
+tizio.scan:OnReturnMail(2)
+t("una sola rimandata: l'ordine resta aperto", incoming.status, "materials")
+t("e la storia lo dice", incoming.history[#incoming.history].what, "Mail 2 sent back from the mailbox")
 
 print(fails == 0 and "\nTUTTO OK" or ("\nFALLITI: " .. fails))
 os.exit(fails == 0 and 0 or 1)
