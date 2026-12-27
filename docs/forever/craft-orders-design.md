@@ -540,6 +540,9 @@ richiesta ricevuta ─► materiali arrivati (n/N) ─► in lavorazione (k/qty)
     `mat`.
 - **Con lo scambio:** gli stessi passaggi li segna il giocatore a mano. L'addon
   non legge la finestra di scambio.
+- **Chiusura da sola (27/12):** "consegnato", "spedito" e "restituito" non si
+  fermano. Dicono com'è finito (`closedFrom`) e l'ordine passa subito a
+  "chiuso", e quindi alla History. Prima ci voleva Close a mano, sui due lati.
 
 ### 3.7 Spedizione automatica
 
@@ -721,15 +724,30 @@ Durante l'invio la riga mostra "3 di 4" e, se la coda si ferma, il motivo.
   - in quel mestiere non resta altro di pronto;
   - è passato un secondo dall'ultimo pezzo, perché le borse si aggiornino.
 
-  Una finestra aperta a mano resta aperta.
+  Una finestra aperta a mano resta aperta. "Aperto dal bottone" si segna in
+  `PreClick` del gemello, prima che lo spell parta: segnato in `PostClick`,
+  arrivava dopo `TRADE_SKILL_SHOW` e la finestra restava aperta (prova del
+  27/12). Si chiude anche quando l'ultimo pezzo lo fa la finestra di Blizzard.
+  `/dump RecipeRegistry.Crafting.closeNote` dice perché l'ultima volta è
+  rimasta aperta.
 - **Conteggio:** sale con `UNIT_SPELLCAST_SUCCEEDED` dello spell della ricetta
   (l'evento del pezzo fatto non dice la ricetta).
-- **"Consegna":** mette in coda una busta con la quantità ordinata, cioè le
-  copie per la resa della ricetta, e nient'altro. Senza procs non c'è niente da
-  decidere: se in borsa c'è di più, il resto è dell'artigiano e resta lì. Se ce
-  n'è meno, il bottone dice quanti ne mancano.
-- **"Rifiuta e rimanda":** mette in coda una busta `ret` con quello che era
-  arrivato.
+- **"Mail result"** (era "Deliver"): mette in coda una busta con la quantità
+  ordinata, cioè le copie per la resa della ricetta, e nient'altro. Senza procs
+  non c'è niente da decidere: se in borsa c'è di più, il resto è
+  dell'artigiano e resta lì. Se ce n'è meno, il bottone dice quanti ne
+  mancano. Compare a craft finiti, o se il risultato è già tutto in borsa.
+- **"Mark as traded"** (era "Handed over"): l'ho dato con uno scambio,
+  l'ordine si chiude. Stesse condizioni.
+- **"Refuse":** mette in coda una busta `ret` con quello che era arrivato. Non
+  c'è più dopo il primo craft, perché i materiali sono diventati i pezzi fatti.
+  Resta spento finché quello che è arrivato non è nelle borse, cioè preso
+  dalla cassetta: la busta parte dalle borse.
+- **Ordine dei bottoni (27/12):** Craft a destra, poi il passo dopo, Refuse
+  per ultimo a sinistra. Finiti i craft, al posto di Craft compare il passo
+  dopo. Per non prendere il secondo clic di Craft, i bottoni di una riga che
+  cambiano mentre è a schermo restano spenti per 0,8 s. Prima, a craft finito,
+  Refuse scivolava sotto il mouse dove c'era Craft.
 
 ### 4.6 Inviati (lato committente)
 
@@ -1038,3 +1056,52 @@ Ogni fase si rilascia da sola, a tre giorni dalla precedente.
       Per dire com'è finita l'ordine si segna da dove si è chiuso
       (`closedFrom`), cosa ha spedito l'artigiano (`shipped`) e se l'ha dato
       a mano (`handedOver`); gli ordini chiusi prima dicono solo "Closed".
+12. Seconda prova in gioco, 27/12, con due personaggi dello stesso account.
+    Riprovate e a posto la mattina dopo, anche con l'interfaccia di TSM: la
+    finestra del mestiere si chiude con uno e con due mestieri (il registro
+    "orders" lo conferma: `close closed` dopo First Aid e dopo Alchemy).
+    **Fatte:**
+    - **chiusura da sola** degli ordini consegnati, spediti e restituiti, sui
+      due lati (§3.6);
+    - **bottoni dell'artigiano** con nomi che dicono cosa fanno, Refuse solo
+      prima di craftare e coi materiali in borsa, ordine fisso e mezzo
+      secondo di pausa quando cambiano (§4.5);
+    - **la finestra del mestiere** segnata prima del clic e chiusa anche dopo
+      i craft fatti dalla finestra di Blizzard (§4.5);
+    - **materiali linkabili:** lo shift-clic passa da `HandleModifiedItemClick`
+      come i bottoni di Blizzard, quindi va nella chat aperta, nella ricerca
+      dell'asta o in quella di TSM; se nessuno lo prende apre la chat col link.
+      Prima chiamava `ChatEdit_InsertLink`, che su Forever c'è solo con
+      `loadDeprecationFallbacks` acceso. All'asta la chat non si apre da sola:
+      Auctionator cerca con un `hooksecurefunc` su `ChatFrameUtil.InsertLink`,
+      che resta `false`, e il ripiego apriva la chat sopra una ricerca già
+      fatta;
+    - **un materiale solo all'asta di TSM:** il clic lo cerca nella scheda
+      Shopping di TSM, che si aggancia a `HandleModifiedItemClick` e fa
+      partire la ricerca. Una lista intera resta "Copy for TSM";
+    - **bug degli alt con Syndicator:** su Forever i nomi sono unici nella
+      regione, e Syndicator salva "Nome Cognome" con il regolamento ("PvE") al
+      posto del reame. Il confronto col solo nome non riconosceva il
+      personaggio corrente, e la sua banca contava anche fra gli alt (6
+      Mooncloth in banca, 2 "sugli alt" che erano da comprare). Corretto solo
+      nel conto degli alt (`ShoppingList`, `playerIdentity`): le chiavi del
+      registro e del sync non cambiano;
+    - **promemoria degli ordini ricevuti** ("altrimenti l'artigiano non si
+      accorge o non ricorda che ha roba da fare"): una riga in chat 8 s dopo
+      il login o un /reload, non ai cambi di zona ("2 craft orders for
+      guildmates: 1 to craft, 1 ready to deliver (from Tizio). Type /rr orders
+      to see them."); un numero rosso sul bottone Craft list della finestra
+      principale, con il dettaglio nel tooltip; le stesse righe nel tooltip
+      della minimappa. Conta per tipo (`OrderStore:PendingKind`: da
+      controllare, da craftare, da consegnare, in attesa di Send, in attesa
+      dei materiali). Il salvataggio è dell'account: gli ordini di un altro
+      mio personaggio non entrano nel numero, il promemoria li nomina a parte.
+    - **le buste spedite in chat** ("spesso è talmente veloce che neanche ci
+      si accorge di averli inviati"): a coda finita "Sent 3 mails: order
+      #K7Q2MD to Tizio (2 mails), the result of order #ABC234 to Caio.";
+      fermata a metà dice cosa è partito e perché si è fermata
+      (`MailSend:Report`). I no di Send prima di partire restano nella
+      finestrella;
+    - **Refuse a craft iniziato:** chi ha craftato una parte e non può finire
+      resta senza uscita (niente Refuse, niente Mail result). Rimandato, se ne
+      riparla se serve (l'utente, 27/12).

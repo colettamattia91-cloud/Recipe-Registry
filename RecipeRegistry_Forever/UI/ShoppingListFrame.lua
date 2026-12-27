@@ -1588,6 +1588,46 @@ function ShoppingListFrame:ShowDeliveryMenu(anchor, entry)
     Style.ShowMenu(anchor, items, 240)
 end
 
+local function isLinkClick()
+    if type(IsModifiedClick) ~= "function" then return false end
+    local ok, down = pcall(IsModifiedClick, "CHATLINK")
+    return ok and down == true
+end
+
+-- Lo shift-clic su un oggetto, come sui bottoni di Blizzard:
+-- HandleModifiedItemClick lo mette nella chat aperta o nella ricerca
+-- dell'asta, e TSM vi si aggancia per la sua. Se nessuno lo prende, apre la
+-- chat con il link dentro, cosi' per linkarlo in gilda non serve aprirla
+-- prima. Non ChatEdit_InsertLink: su Forever e' un alias di
+-- ChatFrameUtil.InsertLink che c'e' solo con loadDeprecationFallbacks acceso.
+--
+-- All'asta la chat non si apre da sola: Auctionator cerca con un
+-- hooksecurefunc su InsertLink, che non cambia il risultato, e il clic che ha
+-- gia' fatto la ricerca sembrava non preso da nessuno (l'utente, 27/12). Per
+-- linkarlo all'asta si apre prima la chat, come sui bottoni di Blizzard.
+local function auctionOpen()
+    if list():IsAuctionHouseOpen() then return true end
+    local frame = _G.AuctionHouseFrame
+    return type(frame) == "table" and frame.IsShown ~= nil and frame:IsShown() == true
+end
+
+function ShoppingListFrame:LinkItem(link, itemID)
+    if not link and itemID then link = list():DescribeItem(itemID).link end
+    if not link then
+        self:SetStatus("The item is not loaded yet: try again in a moment.")
+        return false
+    end
+    if type(HandleModifiedItemClick) == "function" then
+        local ok, done = pcall(HandleModifiedItemClick, link)
+        if ok and done then return true end
+    end
+    if auctionOpen() then return false end
+    local util = _G.ChatFrameUtil
+    local open = type(util) == "table" and util.OpenChat or _G.ChatFrame_OpenChat
+    if type(open) ~= "function" then return false end
+    return (pcall(open, link))
+end
+
 function ShoppingListFrame:OnMaterialClick(row)
     -- L'intestazione della ricetta di un compagno: dove va il risultato.
     if row.group then
@@ -1597,16 +1637,14 @@ function ShoppingListFrame:OnMaterialClick(row)
     end
     -- Quello che mette l'artigiano non si cerca: si puo' solo linkare.
     if row.supplied then
-        local link = row.supplied.supplied.link
-        if link and IsModifiedClick and IsModifiedClick("CHATLINK") and ChatEdit_InsertLink then
-            ChatEdit_InsertLink(link)
-        end
+        local info = row.supplied.supplied
+        if isLinkClick() then self:LinkItem(info.link, info.itemID) end
         return
     end
     local material = row.material
     if not material then return end
-    if IsModifiedClick and IsModifiedClick("CHATLINK") then
-        if material.link and ChatEdit_InsertLink then ChatEdit_InsertLink(material.link) end
+    if isLinkClick() then
+        self:LinkItem(material.link, material.itemID)
         return
     end
     -- Una riga sola, anche se non manca niente: cercarla e' chiederne il prezzo.

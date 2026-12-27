@@ -24,6 +24,9 @@ local Addon = _G.RecipeRegistry
 --       │           │            │
 --       └───────────┴────────────┴─► refused ─► returned ─► closed
 --
+-- delivered, shipped e returned non si fermano: dicono com'e' finito, e
+-- l'ordine passa subito a closed (OrderStore, closeEnded).
+--
 -- Da received, materials e crafting si chiude anche a mano: un ordine fatto e
 -- consegnato con uno scambio non passa dalla posta. Da received si spedisce
 -- anche senza passare da crafting: quello che si consegna puo' essere stato

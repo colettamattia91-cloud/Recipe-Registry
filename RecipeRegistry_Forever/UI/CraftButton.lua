@@ -85,11 +85,16 @@ local function twin()
         GameTooltip:Hide()
         CraftButton.HideTwin()
     end)
-    secure:HookScript("PostClick", function()
-        -- Aperto da qui: a serie finita il mestiere si richiude (Orders/Crafting.lua).
+    -- Aperto da qui: a serie finita il mestiere si richiude (Orders/Crafting.lua).
+    -- Prima del clic, non dopo: il mestiere si apre dentro il lancio dello
+    -- spell, e TRADE_SKILL_SHOW puo' arrivare prima di PostClick. Segnato li',
+    -- arrivava tardi e la finestra restava aperta (prova del 27/12).
+    secure:HookScript("PreClick", function()
         local owner = CraftButton.twinOwner
         local plan = owner and owner.plan
         if plan and plan.profession and crafting() then crafting():NoteOpening(plan.profession) end
+    end)
+    secure:HookScript("PostClick", function()
         CraftButton.HideTwin()
         -- Il mestiere si apre fra un attimo: i bottoni passano a "Craft".
         CraftButton:ScheduleTimer("UpdateAll", 0.3)
@@ -200,7 +205,15 @@ function CraftButton.Update(button)
         button:SetText(button.compact and "Craft" or "Craft next")
         button:Disable()
     end
-    if CraftButton.twinOwner == button and plan.state ~= C.OPEN then CraftButton.HideTwin() end
+    if plan.state == C.OPEN then
+        -- Il bottone diventa "Open" sotto il mouse: finita una serie, la ricetta
+        -- dopo e' di un altro mestiere. Il gemello compare subito, senza
+        -- aspettare che il mouse esca e rientri; prima il primo clic andava al
+        -- bottone, che rispondeva col messaggio, e apriva solo il secondo (27/12).
+        if button.IsMouseOver and button:IsMouseOver() then CraftButton.ShowTwin(button) end
+    elseif CraftButton.twinOwner == button then
+        CraftButton.HideTwin()
+    end
 end
 
 function CraftButton:UpdateAll()

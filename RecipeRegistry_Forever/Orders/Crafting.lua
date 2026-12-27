@@ -54,6 +54,13 @@ local OPENING_SECONDS = 10
 local function store() return Addon.OrderStore end
 local function shopping() return Addon.ShoppingList end
 
+-- Le tappe della sessione e della chiusura nel registro di debug, scope
+-- "orders": in gioco la finestra del mestiere e' rimasta aperta con un ordine
+-- di due mestieri (27/12), e closeNote da solo non sopravvive al /reload.
+local function trace(fmt, ...)
+    if Addon.Tracef then pcall(Addon.Tracef, Addon, "orders", fmt, ...) end
+end
+
 local function pcallValue(fn, ...)
     if type(fn) ~= "function" then return nil end
     local ok, value = pcall(fn, ...)
@@ -275,6 +282,8 @@ function Crafting:CraftNext(scope)
     if plan.state ~= Crafting.READY then return false, plan.state, plan end
     local target = plan.target
     self.session = { spellID = target.spellID, target = target, left = plan.count }
+    trace("craft-start spell=%s count=%s profession=%s openedHere=%s", tostring(target.spellID),
+        tostring(plan.count), tostring(plan.profession), tostring(self.openedHere))
     if target.info and target.info.directEnchant then
         -- Un incantamento va su un oggetto: lo si sceglie nella finestra del
         -- mestiere, e da li' lo si lancia. Il conto parte lo stesso.
@@ -325,6 +334,7 @@ function Crafting:OnCrafted(spellID)
     if not spellID then return end
     local session = self.session
     if session and session.spellID == spellID then
+        trace("crafted spell=%d left=%d", spellID, session.left - 1)
         session.left = session.left - 1
         if session.left <= 0 then self.session = nil end
         local counted = self:CountSessionCraft(session.target)
@@ -339,8 +349,14 @@ function Crafting:OnCrafted(spellID)
     for _, target in ipairs(self:Targets("orders")) do
         local info = self:GetApi().RecipeInfo(target.recipeKey, nil)
         if info and tonumber(info.spellID) == spellID then
+            trace("crafted-outside-session spell=%d order=%s", spellID, tostring(target.orderKey))
             store():RecordCraft(target.orderKey, target.recipeKey, 1)
             self:Changed("crafted")
+            -- Anche finito cosi' (la serie del bottone interrotta e ripresa
+            -- dalla finestra di Blizzard) il mestiere aperto dal gemello si
+            -- richiude: CloseIfDone non lo fa se c'e' altro di pronto.
+            target.info = info
+            if not self.session then self:ScheduleClose({ target = target }) end
             return
         end
     end
@@ -370,7 +386,14 @@ end
 -- Il clic sul gemello che apre profession (UI/CraftButton.lua).
 function Crafting:NoteOpening(profession)
     local api = self:GetApi()
-    self.opening = { profession = profession, at = api.Now and api.Now() or 0 }
+    local now = api.Now and api.Now() or 0
+    self.opening = { profession = profession, at = now }
+    trace("note-opening profession=%s", tostring(profession))
+    -- Se TRADE_SKILL_SHOW e' arrivato appena prima del segno, vale lo stesso.
+    if self.shownAt and now - self.shownAt <= 1 and api.OpenProfession() == profession then
+        self.opening = nil
+        self.openedHere = profession
+    end
 end
 
 -- Il mestiere si apre: e' quello appena chiesto dal gemello? Un mestiere
@@ -380,21 +403,32 @@ function Crafting:OnTradeSkillShow()
     local opening = self.opening
     self.opening = nil
     local now = api.Now and api.Now() or 0
+    self.shownAt = now
     if opening and now - opening.at <= OPENING_SECONDS then
         self.openedHere = opening.profession
     else
         local open = api.OpenProfession()
         if open and open ~= self.openedHere then self.openedHere = nil end
     end
+    trace("trade-skill-show open=%s openedHere=%s", tostring(api.OpenProfession()), tostring(self.openedHere))
     self:Changed("trade-skill")
 end
 
 -- Finita una serie, fra un attimo si guarda se chiudere. Un incantamento no:
 -- si lancia dalla finestra, sull'oggetto scelto li'.
+-- Perche' l'ultima volta il mestiere e' rimasto aperto, o e' stato chiuso:
+-- in gioco si legge con /dump RecipeRegistry.Crafting.closeNote.
+function Crafting:NoteClose(result, detail)
+    local api = self:GetApi()
+    self.closeNote = { result = result, detail = detail, at = api.Now and api.Now() or 0 }
+    trace("close %s%s", result, detail and (" (" .. detail .. ")") or "")
+    return result == "closed"
+end
+
 function Crafting:ScheduleClose(session)
-    if not self.openedHere then return end
+    if not self.openedHere then return self:NoteClose("not opened by the addon") end
     local target = session and session.target
-    if target and target.info and target.info.directEnchant then return end
+    if target and target.info and target.info.directEnchant then return self:NoteClose("enchant") end
     local api = self:GetApi()
     if api.After then api.After(CLOSE_DELAY, function() self:CloseIfDone() end) end
 end
@@ -404,20 +438,25 @@ end
 function Crafting:CloseIfDone()
     local api = self:GetApi()
     local here = self.openedHere
-    if not here or self.session then return false end
+    if not here then return self:NoteClose("not opened by the addon") end
+    if self.session then return self:NoteClose("a series is running") end
     if api.OpenProfession() ~= here then
         self.openedHere = nil
-        return false
+        return self:NoteClose("another profession is open")
     end
-    if api.InCombat() or api.IsCasting() then return false end
-    if self:Plan(nil).state == Crafting.READY then return false end
+    if api.InCombat() or api.IsCasting() then return self:NoteClose("casting or in combat") end
+    local plan = self:Plan(nil)
+    if plan.state == Crafting.READY then
+        return self:NoteClose("something else is ready", tostring(plan.label) .. " x" .. tostring(plan.count))
+    end
     self.openedHere = nil
     if api.CloseProfession then api.CloseProfession() end
-    return true
+    return self:NoteClose("closed")
 end
 
-function Crafting:EndSession(spellID)
+function Crafting:EndSession(spellID, why)
     if self.session and (spellID == nil or self.session.spellID == tonumber(spellID)) then
+        trace("session-end spell=%s why=%s left=%s", tostring(spellID), tostring(why), tostring(self.session.left))
         self.session = nil
         self:Changed("stopped")
     end
@@ -444,6 +483,37 @@ function Crafting:DeliveryItems(order)
     return items
 end
 
+-- Quanto manca nelle borse di items (id -> n): { id = quanti mancano }, o nil
+-- se c'e' tutto.
+function Crafting:MissingFromBags(items)
+    local missing = {}
+    for itemID, need in pairs(items or {}) do
+        local have = self:GetApi().BagCount(itemID)
+        if have < need then missing[itemID] = need - have end
+    end
+    return next(missing) and missing or nil
+end
+
+-- Il risultato dell'ordine e' gia' tutto nelle borse: si puo' spedire o dare,
+-- anche se i craft li ha fatti prima, o altrove.
+function Crafting:ResultInBags(order)
+    local items = order and self:DeliveryItems(order)
+    return items ~= nil and next(items) ~= nil and self:MissingFromBags(items) == nil
+end
+
+-- Rifiutare rimanda dalle borse quello che e' arrivato. Si puo' finche' non si
+-- e' craftato niente (dopo, i materiali sono nei pezzi fatti) e quando quello
+-- che e' arrivato e' nelle borse, cioe' preso dalla cassetta. Restituisce
+-- true, o false e il motivo: "crafted", "in-mailbox" con { id = quanti
+-- mancano }, o quelli di OrderStates.
+function Crafting:CanRefuse(order)
+    local ok, reason = store():CanRefuse(order)
+    if not ok then return false, reason end
+    local missing = self:MissingFromBags(order.arrived)
+    if missing then return false, "in-mailbox", missing end
+    return true
+end
+
 -- Mette in coda la consegna, se nelle borse c'e' tutto. Restituisce true, o
 -- false e il motivo ("missing" con { itemID = quanti mancano }, "no-item", e
 -- quelli di OrderStore:Deliver).
@@ -452,12 +522,8 @@ function Crafting:Deliver(orderKey)
     if not order then return false, "no-order" end
     local items, recipeKey = self:DeliveryItems(order)
     if not items then return false, "no-item", recipeKey end
-    local missing = {}
-    for itemID, need in pairs(items) do
-        local have = self:GetApi().BagCount(itemID)
-        if have < need then missing[itemID] = need - have end
-    end
-    if next(missing) then return false, "missing", missing end
+    local missing = self:MissingFromBags(items)
+    if missing then return false, "missing", missing end
     return store():Deliver(orderKey, items)
 end
 
@@ -484,13 +550,13 @@ function Crafting:OnSpellSucceeded(_, unit, _, spellID)
     self:OnCrafted(spellID)
 end
 
-function Crafting:OnSpellStopped(_, unit, _, spellID)
+function Crafting:OnSpellStopped(event, unit, _, spellID)
     if unit ~= "player" then return end
     -- Un incantamento scelto e non ancora lanciato non si ferma qui: lo si
     -- lancia dalla finestra del mestiere, magari dopo un primo tentativo fallito.
     local session = self.session
     if session and session.target and session.target.info and session.target.info.directEnchant then return end
-    self:EndSession(spellID)
+    self:EndSession(spellID, event)
 end
 
 function Crafting:OnTradeSkillChanged()
@@ -498,7 +564,8 @@ function Crafting:OnTradeSkillChanged()
 end
 
 function Crafting:OnTradeSkillClosed()
+    trace("trade-skill-close openedHere=%s session=%s", tostring(self.openedHere), tostring(self.session ~= nil))
     self.openedHere = nil
-    self:EndSession(nil)
+    self:EndSession(nil, "trade-skill-close")
     self:Changed("trade-skill")
 end

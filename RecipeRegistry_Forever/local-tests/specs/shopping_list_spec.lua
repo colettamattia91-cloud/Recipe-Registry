@@ -507,6 +507,26 @@ _G.Syndicator = { API = {
 } }
 t("Syndicator e' la fonte", SL:GetAltSource(), "Syndicator")
 t("borse + banca + posta degli altri, non le mie", SL:GetAltCount(13463), 6)
+-- Forever: nomi unici nella regione, nome e cognome in due valori, il
+-- regolamento al posto del reame (come li salva Syndicator).
+local savedUnitName = _G.UnitName
+_G.RegionalUniqueNamesEnabled = function() return true end
+_G.UnitName = function() return "Kaedros", "Davian" end
+_G.Syndicator.API.GetInventoryInfoByItemID = function()
+  return { characters = {
+    { character = "Kaedros Davian", realmNormalized = "PvE", bags = 0, bank = 6, mail = 0 },
+    { character = "Rhazelyn Davian", realmNormalized = "PvE", bags = 0, bank = 0, mail = 0 },
+  } }
+end
+t("con nome e cognome: la mia banca non conta fra gli alt", SL:GetAltCount(13463), 0)
+_G.Syndicator.API.GetInventoryInfoByItemID = function()
+  return { characters = {
+    { character = "Kaedros Davian", realmNormalized = "PvE", bags = 0, bank = 6, mail = 0 },
+    { character = "Rhazelyn Davian", realmNormalized = "PvE", bags = 1, bank = 0, mail = 2 },
+  } }
+end
+t("quella dell'altro si'", SL:GetAltCount(13463), 3)
+_G.RegionalUniqueNamesEnabled, _G.UnitName = nil, savedUnitName
 _G.Syndicator.API.IsReady = function() return false end
 _G.TSM_API = { GetPlayerTotals = function(itemString)
   if itemString == "i:13463" then return 5, 7, 0, 0 end
@@ -575,6 +595,22 @@ SL.auctionHouseOpen = true
 _G.TSM_API = { IsUIVisible = function(ui) return ui == "AUCTION" end }
 ok, why = SL:SearchAtAuction(mats)
 t("con l'asta di TSM a schermo: la stringa per TSM", why, "tsm-ui")
+-- Un oggetto solo lo cerca TSM, che si aggancia a HandleModifiedItemClick.
+local linked = {}
+_G.HandleModifiedItemClick = function(link) linked[#linked + 1] = link return true end
+ok, why = SL:SearchAtAuction(mats)
+t("piu' oggetti: a TSM non arriva niente", #linked, 0)
+local one = { { itemID = 13463, missing = 1, vendor = false } }
+ok, why = SL:SearchAtAuction(one)
+t("un oggetto solo: lo cerca TSM", ok, true)
+t("con il suo link", linked[1], "|Hitem:13463|h[Dreamfoil]|h")
+_G.HandleModifiedItemClick = function() return false end
+ok, why = SL:SearchAtAuction(one)
+t("se TSM non la prende, la stringa", why, "tsm-ui")
+_G.HandleModifiedItemClick = function() error("rotto") end
+ok, why = SL:SearchAtAuction(one)
+t("e anche se si rompe", why, "tsm-ui")
+_G.HandleModifiedItemClick = nil
 _G.TSM_API = nil
 ok, why = SL:SearchAtAuction(mats)
 t("senza Auctionator, piu' oggetti: uno alla volta", why, "no-auctionator")

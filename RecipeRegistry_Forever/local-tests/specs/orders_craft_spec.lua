@@ -169,7 +169,8 @@ local ok
 ok, why = Store:Deliver(inc.key, { [13446] = 3 })
 t("due volte no", why, "queued")
 Store:MarkSent(job, nil)
-t("partita: spedito", inc.status, "shipped")
+t("partita: spedito: chiuso da solo", inc.status, "closed")
+t("partita: spedito", inc.closedFrom, "shipped")
 ok, why = Store:Deliver(inc.key, { [13446] = 3 })
 t("spedito non si rispedisce", why, "not-allowed")
 local direct = receive("cr02", { { recipeKey = 13446, qty = 1 } })
@@ -181,7 +182,8 @@ local trade = receive("cr03", { { recipeKey = -20015, qty = 1 } }, { mode = "tra
 ok, why = Store:Deliver(trade.key, { [1] = 1 })
 t("di persona: niente posta", why, "trade")
 t("consegnato a mano", Store:HandOver(trade.key), true)
-t("spedito", trade.status, "shipped")
+t("spedito: chiuso da solo", trade.status, "closed")
+t("spedito", trade.closedFrom, "shipped")
 
 print("\n== per la storia ==")
 t("quello che e' partito resta sull'ordine", inc.shipped and inc.shipped[15997], 10)
@@ -430,6 +432,110 @@ t("non il reagente", partItems and partItems[15997], nil)
 local partTargets = C:Targets(withPart.key)
 t("il reagente si crafta per primo", partTargets[1] and partTargets[1].recipeKey, 15997)
 t("poi le pozioni", partTargets[2] and partTargets[2].recipeKey, 13446)
+
+print("\n== rifiutare: prima di craftare, con i materiali in borsa ==")
+C, game = freshCrafting()
+local refusing = receive("rf01", { { recipeKey = 13446, qty = 2 } })
+t("niente arrivato: si puo'", C:CanRefuse(refusing), true)
+Store:RecordMail({ sender = "Caio Bianchi", attachments = { [13467] = 4 },
+  marker = Codec.Decode(Codec.Encode({ orderId = "rf01", kind = "mat", lines = { { recipeKey = 13446, qty = 2 } },
+    batch = 1, of = 1, items = { [13467] = 4 } })) })
+t("arrivati i materiali", refusing.arrived[13467], 4)
+local can, whyNot, missing = C:CanRefuse(refusing)
+t("ancora in cassetta: no", whyNot, "in-mailbox")
+t("e dice cosa manca", missing and missing[13467], 4)
+game.bags[13467] = 4
+t("presi dalla cassetta: si'", C:CanRefuse(refusing), true)
+Store:RecordCraft(refusing.key, 13446, 1)
+can, whyNot = C:CanRefuse(refusing)
+t("dopo un craft: no", whyNot, "crafted")
+ok, why = Store:Refuse(refusing.key)
+t("e neanche dall'archivio", why, "crafted")
+t("lo stato non cambia", refusing.status, "crafting")
+
+print("\n== il risultato gia' in borsa ==")
+local stocked = receive("rb01", { { recipeKey = 13446, qty = 2 } })
+t("borse vuote: no", C:ResultInBags(stocked), false)
+game.bags[13446] = 2
+t("le pozioni ci sono: si'", C:ResultInBags(stocked), true)
+t("un incantamento non si guarda in borsa", C:ResultInBags(receive("rb02", { { recipeKey = -20015, qty = 1 } })), false)
+
+print("\n== il mestiere si richiude anche dopo i craft fatti dalla finestra ==")
+C, game = freshCrafting()
+capi = C:GetApi()
+game.now, game.timers, game.closed = 100, {}, 0
+capi.Now = function() return game.now end
+capi.After = function(_, fn) game.timers[#game.timers + 1] = fn end
+capi.CloseProfession = function() game.closed = game.closed + 1 end
+local function blizzardCraft() C:OnSpellSucceeded("UNIT_SPELLCAST_SUCCEEDED", "player", "guid", 17556) end
+local byWindow = receive("bw01", { { recipeKey = 13446, qty = 2 } })
+game.known[13446] = { "Alchemy" }
+game.learned[17556], game.craftable[17556] = true, 5
+game.open = "Alchemy"
+C:OnTradeSkillShow()
+blizzardCraft(); blizzardCraft()
+t("contati all'ordine", Store:Remaining(byWindow, 13446), 0)
+runTimers()
+t("aperto a mano: resta aperto", game.closed, 0)
+t("e lo dice", C.closeNote and C.closeNote.result, "not opened by the addon")
+C:OnTradeSkillClosed()
+local again = receive("bw02", { { recipeKey = 13446, qty = 2 } })
+game.open = nil
+C:NoteOpening("Alchemy")
+game.open = "Alchemy"
+C:OnTradeSkillShow()
+blizzardCraft()
+runTimers()
+t("a meta' no: c'e' ancora da fare", game.closed, 0)
+t("e lo dice", C.closeNote and C.closeNote.result, "something else is ready")
+blizzardCraft()
+runTimers()
+t("finito dalla finestra: si chiude", game.closed, 1)
+t("e lo dice", C.closeNote and C.closeNote.result, "closed")
+t("l'ordine e' fatto", Store:Remaining(again, 13446), 0)
+
+print("\n== il promemoria: cosa resta da fare ==")
+C, game = freshCrafting()
+local p1 = receive("pw01", { { recipeKey = 13446, qty = 2 } })
+t("solo la richiesta: da craftare", Store:PendingKind(p1), "craft")
+Store:RecordMail({ sender = "Sempronio", attachments = { [13467] = 2 },
+  marker = Codec.Decode(Codec.Encode({ orderId = "pw02", kind = "mat", lines = { { recipeKey = 13446, qty = 1 } },
+    batch = 1, of = 2, items = { [13467] = 2 } })) })
+local p2 = Store:GetOrder("in:Sempronio:pw02")
+t("una busta di due: aspetta i materiali", Store:PendingKind(p2), "materials")
+Store:RecordCraft(p1.key, 13446, 2)
+t("tutto fatto: da consegnare", Store:PendingKind(p1), "deliver")
+Store:Deliver(p1.key, { [13446] = 2 })
+t("in coda: aspetta Send", Store:PendingKind(p1), "send")
+local work = Store:PendingWork()
+t("due miei", work.mine, 2)
+t("uno aspetta Send", work.kinds.send, 1)
+t("uno i materiali", work.kinds.materials, 1)
+t("chi li ha chiesti, in ordine", work.requesters[1] .. "," .. work.requesters[2], "Caio Bianchi,Sempronio")
+local onAlt = receive("pw03", { { recipeKey = 13446, qty = 1 } })
+onAlt.crafter = "Rhazelyn Davian"
+work = Store:PendingWork()
+t("quello di un altro mio personaggio sta a parte", work.others[1] and work.others[1].crafter, "Rhazelyn Davian")
+t("e non fra i miei", work.mine, 2)
+Store:MarkSent(Store:JobsFor(p1.key)[1])
+t("spedito: chiuso, niente da fare", Store:PendingKind(p1), nil)
+t("ne resta uno mio", Store:PendingWork().mine, 1)
+
+print("\n== il gemello segna anche se il mestiere si apre durante il clic ==")
+C, game = freshCrafting()
+capi = C:GetApi()
+game.now = 100
+capi.Now = function() return game.now end
+game.open = "Alchemy"
+C:OnTradeSkillShow()
+t("aperto prima del segno: ancora niente", C.openedHere, nil)
+C:NoteOpening("Alchemy")
+t("il segno subito dopo vale", C.openedHere, "Alchemy")
+C:OnTradeSkillClosed()
+C:OnTradeSkillShow()
+game.now = game.now + 5
+C:NoteOpening("Alchemy")
+t("un segno di cinque secondi dopo no", C.openedHere, nil)
 
 print(fails == 0 and "\nTUTTO OK" or ("\nFALLITI: " .. fails))
 os.exit(fails == 0 and 0 or 1)

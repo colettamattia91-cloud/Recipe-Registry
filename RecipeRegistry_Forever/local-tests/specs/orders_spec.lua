@@ -264,6 +264,27 @@ t("e la storia resta a cinquanta", #Store:History(), Store.MAX_CLOSED + 1)
 db.orders["out:open"], db.orders["out:wait"] = nil, nil
 for i = 1, 52 do db.orders["out:old" .. i] = nil end
 
+print("\n== consegnato, spedito, rimandato: si chiudono da soli ==")
+db.orders["out:dlv1"] = { id = "dlv1", side = "out", status = "delivered", updatedAt = 77,
+  lines = { { recipeKey = 1, qty = 1 } }, history = {} }
+db.orders["in:Tizio Rossi:shp1"] = { id = "shp1", side = "in", status = "shipped", updatedAt = 78,
+  requester = "Tizio Rossi", lines = { { recipeKey = 1, qty = 1 } }, history = {} }
+db.orders["out:snt1"] = { id = "snt1", side = "out", status = "sent", updatedAt = 79,
+  lines = { { recipeKey = 1, qty = 1 } }, history = {} }
+Store:Load()
+local loaded = Store:GetOrder("out:dlv1")
+t("salvato su Delivered: chiuso al caricamento", loaded and loaded.status, "closed")
+t("e ricorda com'e' finito", loaded and loaded.closedFrom, "delivered")
+t("chiuso quando e' arrivato", loaded and loaded.closedAt, 77)
+t("anche lo Shipped dell'artigiano", Store:GetOrder("in:Tizio Rossi:shp1").status, "closed")
+local waiting = Store:GetOrder("out:snt1")
+t("un Sent aspetta ancora", waiting.status, "sent")
+Store:SetStatus(waiting, "delivered", "Delivered")
+t("consegnato: chiuso subito", waiting.status, "closed")
+t("da Delivered", waiting.closedFrom, "delivered")
+t("la storia dice Delivered", waiting.history[#waiting.history].what, "Delivered")
+db.orders["out:dlv1"], db.orders["in:Tizio Rossi:shp1"], db.orders["out:snt1"] = nil, nil, nil
+
 print("\n== dalla lista agli ordini ==")
 Addon = freshAddon()
 Store = Addon.OrderStore

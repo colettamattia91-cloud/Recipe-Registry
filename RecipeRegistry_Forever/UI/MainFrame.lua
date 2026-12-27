@@ -2174,6 +2174,7 @@ function UI:CreateMainFrame()
         if Addon.ShoppingListFrame then Addon.ShoppingListFrame:Toggle() end
     end)
     f.shoppingButton = shoppingButton
+    UI:CreateOrdersBadge(shoppingButton)
 
     local syncDot = titleBar:CreateTexture(nil, "OVERLAY")
     syncDot:SetSize(10, 10)
@@ -6539,6 +6540,48 @@ function UI:RefreshDetailPanel()
     self:RenderDetailLines(lines, lineLinks, lineMeta)
 end
 
+-- Gli ordini ricevuti ancora da seguire, sul bottone Craft list: un numero
+-- nell'angolo e il dettaglio nel tooltip (OrderStore:PendingWork). Si
+-- aggiorna quando cambiano gli ordini (OrdersFrame:OnChanged) e quando la
+-- finestra si apre.
+function UI:CreateOrdersBadge(button)
+    local Style = Addon.Style
+    local badge = CreateFrame("Frame", nil, button, "BackdropTemplate")
+    badge:SetSize(16, 14)
+    badge:SetPoint("CENTER", button, "TOPRIGHT", -3, -2)
+    badge:SetFrameLevel(button:GetFrameLevel() + 3)
+    Style.Backdrop(badge, { 0.78, 0.18, 0.12, 1 }, { 0, 0, 0, 0.9 })
+    badge.text = badge:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+    badge.text:SetPoint("CENTER", 0, 0)
+    badge:Hide()
+    button.ordersBadge = badge
+    button:HookScript("OnEnter", function(self)
+        local work = Addon.OrderStore and Addon.OrderStore:PendingWork()
+        local lines = work and Addon.OrdersFrame and Addon.OrdersFrame.ReminderLines(work)
+        if not lines then return end
+        GameTooltip:SetOwner(self, "ANCHOR_BOTTOM")
+        GameTooltip:AddLine("Craft list")
+        for _, line in ipairs(lines) do GameTooltip:AddLine(line, 1, 0.82, 0, true) end
+        GameTooltip:Show()
+    end)
+    button:HookScript("OnLeave", function() GameTooltip:Hide() end)
+end
+
+function UI:UpdateOrdersBadge()
+    local button = self.frame and self.frame.shoppingButton
+    local badge = button and button.ordersBadge
+    if not badge then return end
+    local work = Addon.OrderStore and Addon.OrderStore:PendingWork()
+    local count = work and work.mine or 0
+    if count <= 0 then
+        badge:Hide()
+        return
+    end
+    badge.text:SetText(count > 9 and "9+" or tostring(count))
+    badge:SetWidth(math.max(16, badge.text:GetStringWidth() + 8))
+    badge:Show()
+end
+
 function UI:Toggle()
     self:CreateMainFrame()
     if self.frame:IsShown() then
@@ -6547,6 +6590,7 @@ function UI:Toggle()
         self:RestoreFramePlacement()
         self.frame:Show()
         self:RefreshDebugVisibility()
+        self:UpdateOrdersBadge()
         local degradedReason = self:GetDegradedModeReason()
         if degradedReason and not self:IsAddonStatusView() then
             self:RefreshStatusBar()

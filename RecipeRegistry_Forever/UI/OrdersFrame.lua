@@ -21,6 +21,9 @@ local ROW_HEIGHT = 40
 local VISIBLE_ROWS = 8
 local MAX_ACTIONS = 3
 local CONFIRM_SECONDS = 4
+-- Un bottone appena comparso sotto il mouse non prende clic per un attimo: a
+-- craft finito, il secondo clic su Craft cadeva su Refuse (prova del 27/12).
+local SETTLE_SECONDS = 0.8
 
 local function store() return Addon.OrderStore end
 
@@ -134,6 +137,22 @@ local function isWorking(order)
     return order.status == "received" or order.status == "materials" or order.status == "crafting"
 end
 
+-- Quando parte quello che e' in coda: da solo alla cassetta con l'opzione
+-- accesa, altrimenti con Send.
+local function leavesText()
+    local db = Addon.db
+    local options = db and db.profile and db.profile.orders
+    if options and options.sendOnOpen then return "at the next mailbox you open" end
+    return "with Send, at a mailbox"
+end
+
+local function countsText(counts)
+    local parts = {}
+    for itemID, count in pairs(counts or {}) do parts[#parts + 1] = string.format("%dx %s", count, itemName(itemID)) end
+    table.sort(parts)
+    return table.concat(parts, ", ")
+end
+
 -- Il lato dell'artigiano: a che punto sono i materiali. Il secondo valore, se
 -- c'e', e' il colore che prende il posto di quello dello stato.
 local function incomingStatusText(order)
@@ -142,7 +161,7 @@ local function incomingStatusText(order)
         return label .. ": a mail held items it did not promise", Style.BAD
     end
     if order.delivering and isWorking(order) and hasUnsentJob(order) then
-        return label .. ": the delivery leaves from the next mailbox you open"
+        return label .. ": the result leaves " .. leavesText()
     end
     if order.status == "received" then
         local of, seen = tonumber(order.of) or 0, 0
@@ -153,7 +172,7 @@ local function incomingStatusText(order)
         return label .. ": you provide all the materials"
     end
     if order.status == "refused" and hasUnsentJob(order) then
-        return label .. ": it goes back from the next mailbox you open"
+        return label .. ": it goes back " .. leavesText()
     end
     if order.status == "crafting" then
         local done, total = 0, 0
@@ -216,44 +235,47 @@ function OrdersFrame:ActionsFor(order)
                 tooltip = "Nothing with items has left yet: the order is dropped from the queue.",
                 func = function() S:Cancel(order.key) end }
         end
+        -- Delivered e Returned si chiudono da soli (OrderStore, closeEnded).
         if order.status == "sent" then
             actions[#actions + 1] = { text = "Received", width = 76,
                 tooltip = "Mark it done yourself, for example after a trade.",
                 func = function() S:Close(order.key, "Marked as received") end }
-        elseif order.status == "delivered" or order.status == "returned" then
-            actions[#actions + 1] = { text = "Close", width = 64, func = function() S:Close(order.key) end }
         end
         return actions
     end
 
-    local working = isWorking(order)
-    local refuse = { text = "Refuse", width = 64, confirm = true,
-        tooltip = "Mails back what arrived, with a line saying you can't craft it. Take the materials from the mailbox first: they leave from your bags.",
-        func = function() S:Refuse(order.key) end }
-    local handOver = { text = "Handed over", width = 86,
-        tooltip = "You gave it in a trade: the order is done on your side.",
+    -- Da destra: il Craft della riga (Refresh), poi il passo dopo, e Refuse
+    -- per ultimo, lontano da tutti e due.
+    if not isWorking(order) then return actions end
+    local crafting = Addon.Crafting
+    local to = tostring(order.recipient or order.requester)
+    local handOver = { text = "Mark as traded", width = 100,
+        tooltip = "You gave the result to " .. to .. " in a trade: the order closes on your side.",
         func = function() S:HandOver(order.key) end }
-    if order.warning and working then
+    if order.warning then
         -- Prima si decide cosa fare di quello che e' arrivato in piu'.
         actions[#actions + 1] = { text = "Accept", width = 64,
             tooltip = "Go ahead with what arrived. The tooltip of the row says what was extra.",
             func = function() S:AcceptMaterials(order.key) end }
-        actions[#actions + 1] = refuse
-    elseif working then
-        -- Craftare non e' un'azione qui: ogni riga ha il suo bottone Craft.
-        local allCrafted = S:AllCrafted(order)
-        if order.mode == "trade" then
-            actions[#actions + 1] = handOver
-        else
-            actions[#actions + 1] = { text = "Deliver", width = 64,
-                tooltip = string.format("Queues a mail with what was ordered to %s. It leaves from the next mailbox you open, "
-                    .. "from your bags.", tostring(order.recipient or order.requester)),
+    elseif S:AllCrafted(order) or crafting:ResultInBags(order) then
+        -- Il risultato c'e': fatto qui, o gia' nelle borse.
+        if order.mode ~= "trade" then
+            actions[#actions + 1] = { text = "Mail result", width = 84,
+                tooltip = string.format("Puts what was ordered in a mail to %s, from your bags. It leaves %s, "
+                    .. "and the order closes once it is sent.", to, leavesText()),
                 func = function() OrdersFrame:Deliver(order) end }
-            if allCrafted then actions[#actions + 1] = handOver end
         end
-        actions[#actions + 1] = refuse
-    elseif order.status == "returned" or order.status == "shipped" then
-        actions[#actions + 1] = { text = "Close", width = 64, func = function() S:Close(order.key) end }
+        actions[#actions + 1] = handOver
+    end
+    -- Dopo un craft non c'e' piu': i materiali sono diventati i pezzi fatti.
+    local canRefuse, why, missing = crafting:CanRefuse(order)
+    if canRefuse or why == "in-mailbox" then
+        actions[#actions + 1] = { text = "Refuse", width = 64, confirm = true, disabled = not canRefuse,
+            tooltip = canRefuse
+                and ("Mails back what arrived, with a line saying you can't craft it. It leaves " .. leavesText() .. ".")
+                or ("Take the materials from the mailbox first: they go back from your bags. Not there yet: "
+                    .. countsText(missing) .. "."),
+            func = function() S:Refuse(order.key) end }
     end
     return actions
 end
@@ -420,14 +442,11 @@ end
 function OrdersFrame:Deliver(order)
     local ok, reason, detail = Addon.Crafting:Deliver(order.key)
     if ok then
-        self:SetMessage("Delivery queued: it leaves from your bags at the next mailbox you open.")
+        self:SetMessage("The result is in the queue: it leaves from your bags " .. leavesText() .. ".")
         return
     end
     if reason == "missing" then
-        local parts = {}
-        for itemID, count in pairs(detail) do parts[#parts + 1] = string.format("%dx %s", count, itemName(itemID)) end
-        table.sort(parts)
-        self:SetMessage("Not in your bags yet: " .. table.concat(parts, ", ") .. ".", Style.BAD)
+        self:SetMessage("Not in your bags yet: " .. countsText(detail) .. ".", Style.BAD)
     elseif reason == "no-item" then
         self:SetMessage(string.format("%s makes no item to mail: hand it over with a trade.", recipeLabel(detail)), Style.BAD)
     elseif reason == "queued" then
@@ -465,6 +484,7 @@ function OrdersFrame:IsArmed(order, action)
 end
 
 function OrdersFrame:RunAction(order, action)
+    if action.disabled or self:IsSettling(order) then return end
     if action.confirm and not self:IsArmed(order, action) then
         self.armed = { key = order.key, text = action.text, at = clock() }
         if self.ScheduleTimer then
@@ -482,9 +502,39 @@ function OrdersFrame.StatusColor(order)
     return override or (STATUS_COLOR[order.side] or {})[order.status] or Style.MUTED
 end
 
--- Le azioni di una riga: bottoni da destra a sinistra; restituisce dove finiscono.
-function OrdersFrame:LayoutActions(row, order, buttons, right)
+function OrdersFrame:IsSettling(order)
+    local untilAt = self.settling and self.settling[order.key]
+    return untilAt ~= nil and clock() < untilAt
+end
+
+-- I bottoni di un ordine sono cambiati mentre era a schermo: per un attimo non
+-- prendono clic, e poi si riaccendono. La prima volta che l'ordine si vede no.
+function OrdersFrame:NoteActions(order, signature)
+    self.signatures = self.signatures or {}
+    self.settling = self.settling or {}
+    local before = self.signatures[order.key]
+    self.signatures[order.key] = signature
+    if before == nil or before == signature then return end
+    self.settling[order.key] = clock() + SETTLE_SECONDS
+    if self.ScheduleTimer then
+        self:ScheduleTimer(function()
+            local frame = Addon.ShoppingListFrame
+            if frame and frame.Refresh then frame:Refresh() else self:Refresh() end
+        end, SETTLE_SECONDS + 0.05)
+    end
+end
+
+-- Le azioni di una riga: bottoni da destra a sinistra; restituisce dove
+-- finiscono. extra: quello che sta a destra delle azioni e conta per il
+-- cambio (il Craft della riga).
+function OrdersFrame:LayoutActions(row, order, buttons, right, extra)
     local actions = self:ActionsFor(order)
+    local texts = { tostring(extra or "") }
+    -- Conta cosa c'e' e dove, non se e' acceso: un bottone che si accende al
+    -- suo posto non sorprende nessuno.
+    for _, action in ipairs(actions) do texts[#texts + 1] = action.text end
+    self:NoteActions(order, table.concat(texts, "|"))
+    local settling = self:IsSettling(order)
     for b, button in ipairs(buttons) do
         local action = actions[b]
         button:ClearAllPoints()
@@ -493,6 +543,7 @@ function OrdersFrame:LayoutActions(row, order, buttons, right)
             button:SetWidth(action.width or 70)
             button:SetPoint("RIGHT", row, "RIGHT", right, 0)
             right = right - (action.width or 70) - 6
+            if action.disabled or settling then button:Disable() else button:Enable() end
             button:SetScript("OnClick", function() OrdersFrame:RunAction(order, action) end)
             if action.tooltip then Style.Tooltip(button, action.text, action.tooltip)
             else button:SetScript("OnEnter", nil); button:SetScript("OnLeave", nil) end
@@ -521,7 +572,8 @@ function OrdersFrame:Refresh()
         row.status:SetText(Style.ColorText(text, OrdersFrame.StatusColor(order))
             .. Style.ColorText("  ·  " .. age(order.updatedAt), Style.MUTED))
 
-        local right = self:LayoutActions(row, order, row.buttons, -6)
+        -- Il Craft a destra: finiti i craft, al suo posto c'e' il passo dopo.
+        local right = -6
         local crafting = isWorking(order) and not order.warning and not S:AllCrafted(order)
         row.craft:ClearAllPoints()
         if crafting then
@@ -533,6 +585,7 @@ function OrdersFrame:Refresh()
         else
             row.craft:Hide()
         end
+        right = self:LayoutActions(row, order, row.buttons, right, crafting and "craft" or nil)
         row.title:SetPoint("RIGHT", row, "RIGHT", right - 6, 0)
         row.status:SetPoint("RIGHT", row, "RIGHT", right - 6, 0)
         row:Show()
@@ -620,6 +673,66 @@ end
 function OrdersFrame:OnEnable()
     self:RegisterMessage(Addon.OrderStore.CHANGED_MESSAGE, "OnChanged")
     self:RegisterMessage(Addon.MailSend.CHANGED_MESSAGE, "OnChanged")
+    self:RegisterEvent("PLAYER_ENTERING_WORLD", "OnEnteringWorld")
+end
+
+-- ---------------------------------------------------------------- il promemoria
+
+-- Il promemoria in chat dopo il login e dopo un /reload, non a ogni cambio di
+-- zona: qualche secondo dopo, quando la chat ha finito con i messaggi
+-- dell'ingresso.
+local REMIND_DELAY = 8
+
+local KIND_ORDER = { "check", "craft", "deliver", "send", "materials" }
+local KIND_TEXT = {
+    check = "to check",
+    craft = "to craft",
+    deliver = "ready to deliver",
+    send = "waiting for Send at a mailbox",
+    materials = "waiting for materials",
+}
+
+-- "1 to craft, 1 ready to deliver"
+function OrdersFrame.PendingText(work)
+    local parts = {}
+    for _, kind in ipairs(KIND_ORDER) do
+        local count = work and work.kinds[kind]
+        if count and count > 0 then parts[#parts + 1] = string.format("%d %s", count, KIND_TEXT[kind]) end
+    end
+    return table.concat(parts, ", ")
+end
+
+-- Le righe del promemoria, o nil se non c'e' niente da fare. chat: con il
+-- comando per aprire la finestra (nei tooltip basta il clic).
+function OrdersFrame.ReminderLines(work, chat)
+    if not work or (work.mine == 0 and #work.others == 0) then return nil end
+    local lines = {}
+    if work.mine > 0 then
+        local names = {}
+        for i, name in ipairs(work.requesters) do
+            if i > 3 then names[#names + 1] = "..." break end
+            names[#names + 1] = Style.MemberName(name)
+        end
+        lines[#lines + 1] = string.format("%s for guildmates: %s (from %s).%s",
+            work.mine == 1 and "1 craft order" or (work.mine .. " craft orders"), OrdersFrame.PendingText(work),
+            table.concat(names, ", "),
+            chat and (" Type /rr orders to see " .. (work.mine == 1 and "it." or "them.")) or "")
+    end
+    for _, other in ipairs(work.others) do
+        lines[#lines + 1] = string.format("%s has %s.", Style.MemberName(other.crafter),
+            other.count == 1 and "1 craft order to follow" or (other.count .. " craft orders to follow"))
+    end
+    return lines
+end
+
+function OrdersFrame:OnEnteringWorld(_, isInitialLogin, isReloadingUi)
+    if not (isInitialLogin or isReloadingUi) then return end
+    self:ScheduleTimer("RemindPending", REMIND_DELAY)
+end
+
+function OrdersFrame:RemindPending()
+    local lines = OrdersFrame.ReminderLines(store():PendingWork(), true)
+    for _, line in ipairs(lines or {}) do Addon:Print(line) end
 end
 
 -- Quante righe hanno qualcosa da fare per me: il numero sulla scheda.
@@ -634,5 +747,8 @@ function OrdersFrame:OnChanged()
         self:Refresh()
         local window = Addon.ShoppingListFrame
         if window and window.OnListChanged then window:OnListChanged() end
+        -- Il numero sul bottone Craft list della finestra principale.
+        local ui = Addon.UI
+        if ui and ui.UpdateOrdersBadge then ui:UpdateOrdersBadge() end
     end, 0.05)
 end

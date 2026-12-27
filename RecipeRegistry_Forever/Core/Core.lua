@@ -27,6 +27,7 @@ local DEBUG_LOG_DEFAULTS = {
         offline = true,
         version = true,
         filters = true,
+        orders = true,
     },
     entries = {},
     nextSequence = 0,
@@ -39,6 +40,7 @@ local DEBUG_LOG_SCOPE_NAMES = {
     offline = true,
     version = true,
     filters = true,
+    orders = true,
 }
 
 local function cloneShallow(src)

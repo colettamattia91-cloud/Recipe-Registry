@@ -92,6 +92,20 @@ local function sanitizeJob(job, orders)
     return job
 end
 
+-- Gli stati in cui un ordine e' finito ma non ancora chiuso: consegnato,
+-- spedito, rimandato. Non resta niente da fare, quindi si chiudono da soli e
+-- vanno nella History, che da closedFrom sa com'e' finito (l'utente, 27/12:
+-- prima ci voleva Close a mano).
+local ENDED = { out = { delivered = true, returned = true }, ["in"] = { shipped = true, returned = true } }
+
+local function closeEnded(order)
+    if not (ENDED[order.side] or {})[order.status] then return false end
+    order.closedFrom = order.status
+    order.status = "closed"
+    order.closedAt = now()
+    return true
+end
+
 function OrderStore:Load()
     local db = _G.RecipeRegistryOrdersDB
     if type(db) ~= "table" then
@@ -111,6 +125,11 @@ function OrderStore:Load()
         if sane then outbox[#outbox + 1] = sane end
     end
     db.outbox = outbox
+    -- Gli ordini rimasti fermi su Delivered, Shipped o Returned prima che si
+    -- chiudessero da soli.
+    for _, order in pairs(orders) do
+        if closeEnded(order) then order.closedAt = order.updatedAt or order.closedAt end
+    end
     OrderStore.PruneClosed(db)
     local characters = {}
     for key, info in pairs(type(db.characters) == "table" and db.characters or {}) do
@@ -273,6 +292,7 @@ function OrderStore:SetStatus(order, status, what)
         if final then order.closedAt = now() end
     end
     self:Note(order, what or States.Label(order.side, status))
+    if closeEnded(order) then final = true end
     if final and self.db then OrderStore.PruneClosed(self.db) end
     return true
 end
@@ -669,12 +689,24 @@ function OrderStore:AcceptMaterials(orderKey)
     return true
 end
 
+-- Si rifiuta finche' non si e' craftato niente: dopo, i materiali da
+-- rimandare sono diventati i pezzi fatti. Restituisce true, o false e il
+-- motivo ("crafted", o quelli di OrderStates).
+function OrderStore:CanRefuse(order)
+    if not order or order.side ~= States.IN then return false, "no-order" end
+    local ok, reason = States.CanMove(order.side, order.status, "refused")
+    if not ok then return false, reason end
+    for _, count in pairs(order.crafted or {}) do
+        if count > 0 then return false, "crafted" end
+    end
+    return true
+end
+
 -- Rifiuta e rimanda quello che e' arrivato. Con niente arrivato parte lo stesso
 -- una busta di solo testo: chi ha ordinato deve saperlo.
 function OrderStore:Refuse(orderKey)
     local order = self:GetOrder(orderKey)
-    if not order or order.side ~= States.IN then return false, "no-order" end
-    local ok, reason = States.CanMove(order.side, order.status, "refused")
+    local ok, reason = self:CanRefuse(order)
     if not ok then return false, reason end
     self:SetStatus(order, "refused", "Refused")
     local db = self.db
@@ -771,4 +803,59 @@ function OrderStore:HandOver(orderKey)
     self:SetStatus(order, "shipped", "Handed over in a trade")
     self:Changed("handover")
     return true
+end
+
+-- ---------------------------------------------------------------- il promemoria
+
+-- Cosa resta da fare su un ordine ricevuto, o nil se niente: "check" (una
+-- busta portava altro), "send" (una busta aspetta Send), "deliver" (tutto
+-- fatto, da consegnare), "materials" (mancano buste di materiali), "craft".
+function OrderStore:PendingKind(order)
+    if not order or order.side ~= States.IN then return nil end
+    local unsent = false
+    for _, job in ipairs(self:JobsFor(order.key)) do
+        if not job.sent then unsent = true end
+    end
+    if order.status == "refused" then return unsent and "send" or nil end
+    if not WORKING[order.status] then return nil end
+    if order.warning then return "check" end
+    if order.delivering and unsent then return "send" end
+    if self:AllCrafted(order) then return "deliver" end
+    if order.status == "received" and (tonumber(order.of) or 0) > 0 and not allMaterialsIn(order) then
+        return "materials"
+    end
+    return "craft"
+end
+
+-- Gli ordini ricevuti ancora da seguire, per il promemoria al login e il
+-- numero sul bottone della Craft list (l'utente, 27/12: "altrimenti
+-- l'artigiano non si accorge o non ricorda che ha roba da fare"). Il
+-- salvataggio e' dell'account: i miei si contano per tipo, quelli degli altri
+-- miei personaggi per nome.
+--   { mine = n, kinds = { craft = n, ... }, requesters = { nomi },
+--     others = { { crafter, count } } }
+function OrderStore:PendingWork()
+    local me = playerKey()
+    local out = { mine = 0, kinds = {}, requesters = {}, others = {} }
+    local seen, otherCount = {}, {}
+    for _, order in ipairs(self:List(States.IN, true)) do
+        local kind = self:PendingKind(order)
+        if kind then
+            local crafter = order.crafter
+            if crafter == nil or crafter == me then
+                out.mine = out.mine + 1
+                out.kinds[kind] = (out.kinds[kind] or 0) + 1
+                if order.requester and not seen[order.requester] then
+                    seen[order.requester] = true
+                    out.requesters[#out.requesters + 1] = order.requester
+                end
+            else
+                otherCount[crafter] = (otherCount[crafter] or 0) + 1
+            end
+        end
+    end
+    table.sort(out.requesters)
+    for crafter, count in pairs(otherCount) do out.others[#out.others + 1] = { crafter = crafter, count = count } end
+    table.sort(out.others, function(a, b) return a.crafter < b.crafter end)
+    return out
 end

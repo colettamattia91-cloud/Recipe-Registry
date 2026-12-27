@@ -264,7 +264,7 @@ function MailSend:Start()
         return false, reason
     end
     self.stopRequested = false
-    self.progress = { running = true, sent = 0 }
+    self.progress = { running = true, sent = 0, mails = {} }
     self.sendTabWasShown = self.api.IsSendTabShown()
     self.api.SetSendMailShowing(true)
     self.co = coroutine.create(function() return self:RunQueue() end)
@@ -320,7 +320,53 @@ function MailSend:Finish(reason, detail)
     if reason and reason ~= "done" and Addon.Trace then
         Addon:Trace("orders", "mail queue stopped", reason, tostring(detail))
     end
+    self:Report(progress)
     self:Changed()
+end
+
+-- ---------------------------------------------------------------- l'esito in chat
+
+-- Le buste partono in un attimo, e la finestrella lo dice solo finche' resta
+-- aperta: l'esito va anche in chat (l'utente, 27/12: "spesso e' talmente veloce
+-- che neanche ci si accorge di averli inviati").
+local function shortName(name)
+    local Style = Addon.Style
+    return Style and Style.MemberName and Style.MemberName(name) or tostring(name)
+end
+
+-- "Sent 3 mails: order #K7Q2MD to Tizio (2 mails), the result of order
+-- #ABC234 to Caio." mails: { { kind, to, orderId, count } }; nil se nessuna.
+function MailSend.SentText(mails)
+    local Codec = Addon.OrdersMailCodec
+    local parts, total = {}, 0
+    for _, mail in ipairs(mails or {}) do
+        total = total + mail.count
+        local id, who = Codec.DisplayId(mail.orderId), shortName(mail.to)
+        local text
+        if mail.kind == Codec.KIND_DELIVERY then
+            text = string.format("the result of order %s to %s", id, who)
+        elseif mail.kind == Codec.KIND_RETURN then
+            text = string.format("the materials of order %s back to %s", id, who)
+        else
+            text = string.format("order %s to %s", id, who)
+        end
+        if mail.count > 1 then text = text .. string.format(" (%d mails)", mail.count) end
+        parts[#parts + 1] = text
+    end
+    if total == 0 then return nil end
+    return string.format("Sent %s: %s.", total == 1 and "1 mail" or (total .. " mails"), table.concat(parts, ", "))
+end
+
+function MailSend:Report(progress)
+    if not Addon.Print then return end
+    local sent = MailSend.SentText(progress.mails)
+    local reason = progress.reason
+    if reason == nil or reason == "done" then
+        if sent then Addon:Print(sent) end
+        return
+    end
+    local why = REASONS[reason] or tostring(reason)
+    Addon:Print(sent and (sent .. " Then sending stopped: " .. why) or ("Craft order mails not sent: " .. why))
 end
 
 -- ---------------------------------------------------------------- attese
@@ -547,6 +593,16 @@ function MailSend:SendEnvelope(order, job, batch, of, items)
     api.SendMail(job.to, subject, body)
     self:AwaitResult(items)
     self.progress.sent = (self.progress.sent or 0) + 1
+    -- Per l'esito in chat: le buste di uno stesso lavoro contano insieme.
+    local mails = self.progress.mails
+    if mails then
+        local last = mails[#mails]
+        if last and last.job == job then
+            last.count = last.count + 1
+        else
+            mails[#mails + 1] = { job = job, kind = job.kind, to = job.to, orderId = order.id, count = 1 }
+        end
+    end
 end
 
 -- ---------------------------------------------------------------- eventi

@@ -55,8 +55,12 @@ end
 
 local function showTooltip(tooltip)
     tooltip:AddLine("Recipe Registry")
+    -- Gli ordini ricevuti ancora da seguire (OrderStore:PendingWork).
+    local work = Addon.OrderStore and Addon.OrderStore.PendingWork and Addon.OrderStore:PendingWork()
+    local lines = work and Addon.OrdersFrame and Addon.OrdersFrame.ReminderLines(work)
+    for _, line in ipairs(lines or {}) do tooltip:AddLine(line, 1, 0.82, 0, true) end
     tooltip:AddLine("|cffffffffLeft-click|r to toggle window", 0.8, 0.8, 0.8)
-    tooltip:AddLine("|cffffffffShift-left-click|r to toggle the shopping list", 0.8, 0.8, 0.8)
+    tooltip:AddLine("|cffffffffShift-left-click|r to toggle the craft list", 0.8, 0.8, 0.8)
     tooltip:AddLine("|cffffffffRight-click|r for options", 0.8, 0.8, 0.8)
     tooltip:AddLine("|cffffffffShift-right-click|r to show sync status", 0.8, 0.8, 0.8)
     tooltip:AddLine("|cffffffffDrag|r to reposition", 0.8, 0.8, 0.8)

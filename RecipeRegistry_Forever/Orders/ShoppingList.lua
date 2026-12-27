@@ -437,10 +437,33 @@ function ShoppingList:GetAltSource()
     return nil
 end
 
+-- Come mi chiama Syndicator (Core/Utilities.lua e Tracking/Initialize.lua).
+-- Con i nomi unici nella regione, come su Forever, UnitName da' nome e cognome
+-- come due valori: Syndicator li unisce ("Kaedros Davian") e al posto del
+-- reame mette il regolamento ("PvE"). Il solo nome ("Kaedros") non combaciava
+-- con nessuna riga, e la banca del personaggio contava anche fra gli alt
+-- (l'utente, 27/12: 6 Mooncloth in banca, 2 "sugli alt" che erano da comprare).
+local function regionalNames()
+    local enabled = _G.RegionalUniqueNamesEnabled
+    if type(enabled) ~= "function" then return false end
+    local ok, on = pcall(enabled)
+    return ok and on == true
+end
+
 local function playerIdentity()
-    local name = _G.UnitName and _G.UnitName("player") or nil
-    local realm = _G.GetNormalizedRealmName and _G.GetNormalizedRealmName() or nil
-    return name, realm
+    if not regionalNames() then
+        local name = _G.UnitName and _G.UnitName("player") or nil
+        local realm = _G.GetNormalizedRealmName and _G.GetNormalizedRealmName() or nil
+        return name, realm
+    end
+    local name, surname = _G.UnitName("player")
+    local consts = _G.Constants and _G.Constants.CharacterNameSeparatorConsts
+    local separator = consts and consts.CHARACTERNAME_SURNAME_SEPARATOR or " "
+    if type(name) == "string" and type(surname) == "string" and surname ~= "" then
+        name = name .. separator .. surname
+    end
+    -- Il nome basta: e' unico nella regione, e la riga non ha il reame vero.
+    return name, nil
 end
 
 -- Borse, banca e posta degli ALTRI personaggi, dello stesso reame e della
@@ -1020,17 +1043,33 @@ local function blizzardSearch(name)
     return false
 end
 
+-- TSM non ha una funzione pubblica per cercare, ma si aggancia a
+-- HandleModifiedItemClick: un link che gli arriva senza tasti premuti, che
+-- Blizzard lascia passare, apre nella sua asta la ricerca di quell'oggetto.
+-- Dice true solo se TSM l'ha presa.
+local function tsmSearch(itemID)
+    local _, link = itemInfo(itemID)
+    if not link or type(_G.HandleModifiedItemClick) ~= "function" then return false end
+    local ok, handled = pcall(_G.HandleModifiedItemClick, link)
+    return ok and handled == true
+end
+
 -- Cerca all'asta gli oggetti dati, con le quantita' che mancano.
 -- Restituisce true, o false e il motivo: "closed" (asta chiusa), "tsm-ui"
--- (a schermo c'e' l'asta di TSM), "nothing" (niente da cercare),
+-- (a schermo c'e' l'asta di TSM e gli oggetti sono piu' di uno, o TSM non
+-- ha preso la ricerca), "nothing" (niente da cercare),
 -- "no-auctionator" (senza Auctionator si cerca un oggetto alla volta),
 -- "failed" (Auctionator ha rifiutato).
 function ShoppingList:SearchAtAuction(materials, onDone)
     onDone = onDone or function() end
     if not self:IsAuctionHouseOpen() then return false, "closed" end
-    if self:IsTSMAuctionShown() then return false, "tsm-ui" end
     local wanted = Planner.SearchableMissing(materials, searchable)
     if #wanted == 0 then return false, "nothing" end
+    if self:IsTSMAuctionShown() then
+        -- Un oggetto solo lo cerca TSM; una lista no, per quella c'e' la stringa.
+        if #wanted == 1 and tsmSearch(wanted[1].itemID) then return true end
+        return false, "tsm-ui"
+    end
     local api = auctionatorApi()
     if not api then
         if #wanted == 1 then
