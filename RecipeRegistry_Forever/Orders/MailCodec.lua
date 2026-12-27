@@ -30,6 +30,8 @@ local Addon = _G.RecipeRegistry
 --   c     reagenti che mette l'artigiano (id), se ce ne sono
 --   t     a chi va il risultato, se non a chi ordina (un suo alt)
 --   d     t = il risultato si consegna di persona, con lo scambio
+--   s     consegna in parte: i craft fatti per riga, per posizione (3,0); con
+--         i pezzi tornano i materiali non usati. Solo su una consegna
 --   h     controllo contro un testo rovinato; non e' una firma
 --
 -- Tutto qui e' puro: niente chiamate al gioco, si prova da solo.
@@ -168,6 +170,18 @@ function Codec.Encode(spec)
         fields[#fields + 1] = "t=" .. spec.recipient
     end
     if spec.mode == "trade" then fields[#fields + 1] = "d=t" end
+    -- s=: una consegna in parte, i craft fatti riga per riga. Un lettore che
+    -- non conosce il campo vede una consegna e basta.
+    if spec.kind == Codec.KIND_DELIVERY and type(spec.done) == "table" then
+        if #spec.done ~= #lineParts then return nil, "invalid-done" end
+        local done = {}
+        for index, value in ipairs(spec.done) do
+            local n = integer(value)
+            if not n or n < 0 then return nil, "invalid-done" end
+            done[index] = tostring(n)
+        end
+        fields[#fields + 1] = "s=" .. concat(done, ",")
+    end
     local text = concat(fields, ";")
     return text .. ";h=" .. checksum(text)
 end
@@ -257,6 +271,11 @@ function Codec.Decode(body)
     end
     if fields.t and Codec.IsValidName(fields.t) then marker.recipient = fields.t end
     marker.mode = fields.d == "t" and "trade" or "mail"
+    if marker.kind == Codec.KIND_DELIVERY and fields.s then
+        local done = {}
+        for value in (fields.s .. ","):gmatch("([^,]*),") do done[#done + 1] = tonumber(value) end
+        if #done == #marker.lines then marker.done = done end
+    end
     return marker
 end
 

@@ -64,6 +64,20 @@ end
 
 -- ---------------------------------------------------------------- memoria
 
+-- I craft fatti per riga di una consegna in parte: tanti numeri quante le
+-- righe, o nil.
+local function doneList(value, count)
+    if type(value) ~= "table" or #value ~= count or count == 0 then return nil end
+    local out = {}
+    for index = 1, count do
+        local n = tonumber(value[index])
+        if not n or n < 0 or n ~= math.floor(n) then return nil end
+        out[index] = n
+    end
+    return out
+end
+OrderStore.DoneList = doneList
+
 local function sanitizeOrder(key, order)
     if type(order) ~= "table" or not Codec.IsValidId(order.id) then return nil end
     if order.side ~= States.OUT and order.side ~= States.IN then return nil end
@@ -79,6 +93,7 @@ local function sanitizeOrder(key, order)
     order.deliveries = type(order.deliveries) == "table" and order.deliveries or {}
     order.crafted = copyCounts(order.crafted)
     order.shipped = copyCounts(order.shipped)
+    order.partial = doneList(order.partial, #order.lines)
     if not Codec.IsValidName(order.recipient) then order.recipient = nil end
     order.mode = order.mode == "trade" and "trade" or "mail"
     return order
@@ -89,6 +104,8 @@ local function sanitizeJob(job, orders)
     if type(job.kind) ~= "string" or type(job.to) ~= "string" or job.to == "" then return nil end
     job.items = copyCounts(job.items)
     if type(job.envelopes) ~= "table" then job.envelopes = nil end
+    local order = orders[job.orderKey]
+    job.done = doneList(job.done, order and #order.lines or 0)
     return job
 end
 
@@ -451,7 +468,8 @@ function OrderStore:AdvanceAfterSending(order)
             self:SetStatus(order, "returned", "Materials returned to " .. tostring(order.requester))
         elseif order.delivering and States.CanMove(order.side, order.status, "shipped") then
             order.delivering = nil
-            self:SetStatus(order, "shipped", "Sent by mail to " .. tostring(order.recipient or order.requester))
+            self:SetStatus(order, "shipped", (order.partial and "Sent in part by mail to " or "Sent by mail to ")
+                .. tostring(order.recipient or order.requester))
         end
         return
     end
@@ -671,6 +689,9 @@ function OrderStore:RecordMail(mail)
         local n = marker.batch or 0
         if order.deliveries[n] then return nil end
         order.deliveries[n] = { kind = kind, items = attachments, seenAt = now() }
+        if kind == Codec.KIND_DELIVERY and marker.done then
+            order.partial = doneList(marker.done, #order.lines)
+        end
         if kind == Codec.KIND_RETURN then
             -- Rifiutato: quello che non e' ancora partito (le ultime buste di
             -- un ordine diviso) non parte piu'.
@@ -686,7 +707,8 @@ function OrderStore:RecordMail(mail)
             if not order.deliveries[i] then complete = false end
         end
         if complete and States.CanMove(order.side, order.status, target) then
-            self:SetStatus(order, target, kind == Codec.KIND_DELIVERY and "Delivered" or "Returned by the crafter")
+            self:SetStatus(order, target, kind == Codec.KIND_RETURN and "Returned by the crafter"
+                or (order.partial and "Delivered in part, with the unused materials" or "Delivered"))
         else
             self:Note(order, kind == Codec.KIND_DELIVERY and "Delivery mail arrived" or "Return mail arrived")
         end
@@ -795,8 +817,9 @@ end
 
 -- Consegna per posta: items sono i pezzi da spedire (id -> n), li conta chi
 -- chiama, che sa cosa produce ogni ricetta. La busta va all'alt scelto da chi
--- ha ordinato, se ce n'e' uno.
-function OrderStore:Deliver(orderKey, items)
+-- ha ordinato, se ce n'e' uno. done, per una consegna in parte: i craft fatti
+-- per riga (Crafting:PartialDelivery), e items ha anche i materiali che tornano.
+function OrderStore:Deliver(orderKey, items, done)
     local order = self:GetOrder(orderKey)
     if not order or order.side ~= States.IN then return false, "no-order" end
     if order.mode == "trade" then return false, "trade" end
@@ -806,12 +829,15 @@ function OrderStore:Deliver(orderKey, items)
     for _, job in ipairs(self:JobsFor(order.key)) do
         if job.kind == Codec.KIND_DELIVERY and not job.sent then return false, "queued" end
     end
+    done = doneList(done, #order.lines)
     local db = self.db
     db.outbox[#db.outbox + 1] = {
         orderKey = order.key, kind = Codec.KIND_DELIVERY, to = order.recipient or order.requester, items = items,
+        done = done,
     }
     order.delivering = true
-    self:Note(order, "Delivery queued")
+    order.partial = done
+    self:Note(order, done and "Partial delivery queued, with the unused materials" or "Delivery queued")
     self:Changed("deliver")
     return true
 end

@@ -698,6 +698,106 @@ function Crafting:CanRefuse(order)
     return true
 end
 
+-- ---------------------------------------------------------------- consegna in parte
+
+-- Quanti craft ha fatto ogni riga, per posizione. Il registro li conta per
+-- ricetta (OrderStore:RecordCraft); quando la stessa ricetta sta su due righe,
+-- una "part" e una ordinata, vanno prima a quella che viene prima, la part:
+-- e' quella che il Craft fa per prima.
+local function doneByLine(order)
+    local left, done = {}, {}
+    for key, count in pairs(order.crafted or {}) do
+        local recipeKey = tonumber(key)
+        if recipeKey then left[recipeKey] = (left[recipeKey] or 0) + (tonumber(count) or 0) end
+    end
+    for index, line in ipairs(order.lines or {}) do
+        local key = tonumber(line.recipeKey)
+        local d = math.max(0, math.min(line.qty, key and left[key] or 0))
+        done[index] = d
+        if key then left[key] = (left[key] or 0) - d end
+    end
+    return done
+end
+
+-- L'artigiano non riesce a finire, di solito per un vincolato o un materiale
+-- suo che non trova: consegna i pezzi fatti e rimanda i materiali arrivati e
+-- non usati (l'utente, 27/12). Prima, dopo il primo craft Refuse spariva e
+-- Mail result voleva tutto: l'ordine restava aperto per sempre.
+--
+-- Cosa e' stato usato si conta dalle ricette del registro, craft per craft.
+-- Avanza quello che e' arrivato, piu' i pezzi delle righe "part" (i bolt
+-- fatti per le altre righe), meno quanto hanno consumato i craft fatti. I
+-- materiali dell'artigiano non tornano: sono suoi.
+--
+-- Restituisce { items, pieces, back, short, done }, o nil e il motivo:
+-- "nothing-crafted"; "no-item" o "no-reagents" con la ricetta; "missing" con
+-- i pezzi fatti che non sono in borsa.
+--   items  tutto quello che parte: pieces piu' back
+--   pieces i pezzi fatti delle righe ordinate
+--   back   i materiali che tornano, quanti ce n'e' in borsa
+--   short  quelli che dovrebbero tornare e non sono in borsa (ancora in
+--          cassetta?): non partono, il bottone lo dice
+--   done   i craft per riga, per il marcatore
+function Crafting:PartialDelivery(order)
+    if not order then return nil, "no-order" end
+    local api = self:GetApi()
+    local done = doneByLine(order)
+    local any = false
+    for _, d in ipairs(done) do
+        if d > 0 then any = true end
+    end
+    if not any then return nil, "nothing-crafted" end
+
+    local pieces, made, used = {}, {}, {}
+    for index, line in ipairs(order.lines) do
+        local d = done[index]
+        if d > 0 then
+            local info = api.RecipeInfo(line.recipeKey, nil)
+            local itemID = info and tonumber(info.createdItemID)
+            if not itemID or itemID <= 0 then return nil, "no-item", line.recipeKey end
+            local each = math.max(1, tonumber(info.numCreated) or 1)
+            local into = line.part and made or pieces
+            into[itemID] = (into[itemID] or 0) + d * each
+            local recipe = shopping() and shopping():ResolveRecipe({ recipeKey = line.recipeKey })
+            if not recipe then return nil, "no-reagents", line.recipeKey end
+            for _, reagent in ipairs(recipe.reagents) do
+                local id = tonumber(reagent.itemID)
+                if id then used[id] = (used[id] or 0) + d * math.max(1, tonumber(reagent.count) or 1) end
+            end
+        end
+    end
+    local missing = self:MissingFromBags(pieces)
+    if missing then return nil, "missing", missing end
+
+    local pool, back, short = {}, {}, {}
+    for id, n in pairs(order.arrived or {}) do pool[id] = (pool[id] or 0) + n end
+    for id, n in pairs(made) do pool[id] = (pool[id] or 0) + n end
+    for id, n in pairs(pool) do
+        local left = n - (used[id] or 0)
+        if left > 0 then
+            local free = api.BagCount(id) - (pieces[id] or 0)
+            local send = math.max(0, math.min(left, free))
+            if send > 0 then back[id] = send end
+            if send < left then short[id] = left - send end
+        end
+    end
+    local items = {}
+    for id, n in pairs(pieces) do items[id] = n end
+    for id, n in pairs(back) do items[id] = (items[id] or 0) + n end
+    return { items = items, pieces = pieces, back = back, short = short, done = done }
+end
+
+-- Mette in coda la consegna in parte. true e il piano, o false e il motivo
+-- (quelli di PartialDelivery e di OrderStore:Deliver).
+function Crafting:DeliverPartial(orderKey)
+    local order = store():GetOrder(orderKey)
+    local plan, reason, detail = self:PartialDelivery(order)
+    if not plan then return false, reason, detail end
+    local ok, why = store():Deliver(orderKey, plan.items, plan.done)
+    if not ok then return false, why end
+    return true, nil, plan
+end
+
 -- Mette in coda la consegna, se nelle borse c'e' tutto. Restituisce true, o
 -- false e il motivo ("missing" con { itemID = quanti mancano }, "no-item", e
 -- quelli di OrderStore:Deliver).

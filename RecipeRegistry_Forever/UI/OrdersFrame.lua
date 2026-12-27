@@ -226,6 +226,37 @@ local STATUS_COLOR = {
     },
 }
 
+local function hasCrafted(order)
+    for _, count in pairs(order.crafted or {}) do
+        if (tonumber(count) or 0) > 0 then return true end
+    end
+    return false
+end
+
+-- Il tooltip di "Mail what's done": cosa parte, o perche' non si puo'.
+local function partialTooltip(order, plan, why, detail)
+    local to = tostring(order.recipient or order.requester)
+    if not plan then
+        if why == "missing" then
+            return "What you crafted for this order is not all in your bags: " .. countsText(detail) .. "."
+        elseif why == "no-item" then
+            return string.format("%s makes no item to mail: hand it over with a trade.", recipeLabel(detail))
+        elseif why == "no-reagents" then
+            return string.format("Recipe Registry doesn't know the materials of %s, so it can't tell what is "
+                .. "left over: mail it by hand.", recipeLabel(detail))
+        end
+        return "Nothing to send yet."
+    end
+    local lines = { string.format("You can't finish it: mails what you crafted to %s, with the materials you "
+        .. "didn't use. At a mailbox it leaves now, otherwise %s. The order closes once it is sent.", to, leavesText()) }
+    lines[#lines + 1] = "Crafted: " .. countsText(plan.pieces) .. "."
+    if next(plan.back) then lines[#lines + 1] = "Back: " .. countsText(plan.back) .. "." end
+    if next(plan.short) then
+        lines[#lines + 1] = "Not in your bags, they stay: " .. countsText(plan.short) .. "."
+    end
+    return table.concat(lines, "\n")
+end
+
 -- Le azioni di una riga: { text, tooltip, func }.
 function OrdersFrame:ActionsFor(order)
     local actions = {}
@@ -267,6 +298,20 @@ function OrdersFrame:ActionsFor(order)
                 func = function() OrdersFrame:Deliver(order) end }
         end
         actions[#actions + 1] = handOver
+    elseif not order.delivering and hasCrafted(order) then
+        -- Fatto in parte e non si riesce a finire: i pezzi e i materiali non
+        -- usati tornano indietro (l'utente, 27/12). Di persona basta dirlo.
+        if order.mode ~= "trade" then
+            local plan, why, detail = crafting:PartialDelivery(order)
+            actions[#actions + 1] = { text = "Mail what's done", width = 112, confirm = true,
+                disabled = plan == nil, tooltip = partialTooltip(order, plan, why, detail),
+                func = function() OrdersFrame:DeliverPartial(order) end }
+        else
+            actions[#actions + 1] = { text = "Mark as traded", width = 100,
+                tooltip = string.format("You can't finish it, and you gave %s what you crafted and the materials "
+                    .. "you didn't use in a trade: the order closes on your side.", to),
+                func = function() S:HandOver(order.key) end }
+        end
     end
     -- Dopo un craft non c'e' piu': i materiali sono diventati i pezzi fatti.
     local canRefuse, why, missing = crafting:CanRefuse(order)
@@ -483,6 +528,20 @@ function OrdersFrame:Deliver(order)
     else
         self:SetMessage("This order can't be delivered now.", Style.BAD)
     end
+end
+
+function OrdersFrame:DeliverPartial(order)
+    local ok, reason, detail = Addon.Crafting:DeliverPartial(order.key)
+    if ok then
+        if Addon.MailSend:SendOrderNow(order.key) then return end
+        self:SetMessage("What you crafted is in the queue, with the unused materials: it leaves " .. leavesText() .. ".")
+        return
+    end
+    if reason == "queued" then
+        self:SetMessage("The delivery is already waiting for a mailbox.")
+        return
+    end
+    self:SetMessage(partialTooltip(order, nil, reason, detail), Style.BAD)
 end
 
 -- side: "out" (gli ordini che ho chiesto, fra le righe di My list) o "in".

@@ -57,15 +57,16 @@ function History.Outcome(order)
     if order.status == "cancelled" then return "Cancelled", Style.MUTED end
     local from = order.closedFrom
     if order.side == States.OUT then
-        if from == "delivered" then return "Delivered", Style.GOOD end
+        if from == "delivered" then return order.partial and "Delivered in part" or "Delivered", Style.GOOD end
         if from == "returned" then return "Returned by the crafter", Style.BAD end
         if from == "sent" then return "Marked as received", Style.GOOD end
         return "Closed", Style.MUTED
     end
     if from == "shipped" then
         if order.handedOver then return "Handed over in a trade", Style.GOOD end
-        if order.recipient then return "Delivered by mail to " .. Style.MemberName(order.recipient), Style.GOOD end
-        return "Delivered by mail", Style.GOOD
+        local how = order.partial and "Delivered in part by mail" or "Delivered by mail"
+        if order.recipient then return how .. " to " .. Style.MemberName(order.recipient), Style.GOOD end
+        return how, Style.GOOD
     end
     if from == "returned" then return "Refused, materials sent back", Style.BAD end
     if from == "refused" then return "Refused", Style.BAD end

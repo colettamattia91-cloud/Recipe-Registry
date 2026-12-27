@@ -40,6 +40,23 @@ local function linesText(lines, recipeName, wantParts, limit)
     return text
 end
 
+-- Una consegna in parte: "3 of 5 Mooncloth Robe" per ogni riga ordinata.
+local function doneText(lines, done, recipeName, limit)
+    local parts, total = {}, 0
+    for index, line in ipairs(lines or {}) do
+        if not line.part then
+            total = total + 1
+            if not limit or #parts < limit then
+                parts[#parts + 1] = format("%d of %d %s", tonumber(done[index]) or 0, line.qty,
+                    recipeName(line.recipeKey) or ("recipe " .. tostring(line.recipeKey)))
+            end
+        end
+    end
+    local text = concat(parts, ", ")
+    if total > #parts then text = format("%s and %d more", text, total - #parts) end
+    return text
+end
+
 local function orderedLines(lines)
     local n = 0
     for _, line in ipairs(lines or {}) do
@@ -102,6 +119,10 @@ function Compose.Build(order, job, batch, of, items, names)
         spec.recipient = order.recipient
         spec.mode = order.mode
     end
+    -- Una consegna in parte (Crafting:PartialDelivery): i pezzi fatti e i
+    -- materiali che non sono serviti.
+    local done = kind == Codec.KIND_DELIVERY and type(job.done) == "table" and job.done or nil
+    spec.done = done
     if kind ~= Codec.KIND_REQUEST and kind ~= Codec.KIND_MATERIALS
         and kind ~= Codec.KIND_DELIVERY and kind ~= Codec.KIND_RETURN then
         return nil, "invalid-kind"
@@ -151,7 +172,13 @@ function Compose.Build(order, job, batch, of, items, names)
             end
             text[#text + 1] = "Thanks!"
         elseif kind == Codec.KIND_DELIVERY then
-            text[#text + 1] = format("here is your order: %s.", linesText(lines, recipeName, false, limit))
+            if done then
+                text[#text + 1] = format("here is what I could craft of your order: %s.",
+                    doneText(lines, done, recipeName, limit))
+                text[#text + 1] = "I can't finish it, so the materials I didn't use come back with it."
+            else
+                text[#text + 1] = format("here is your order: %s.", linesText(lines, recipeName, false, limit))
+            end
             if of and of > 0 then
                 if not short then
                     text[#text + 1] = format("In this mail (%d of %d): %s.", batch, of, itemsText(items, itemName))

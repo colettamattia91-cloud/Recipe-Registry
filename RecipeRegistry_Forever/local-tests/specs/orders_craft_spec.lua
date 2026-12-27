@@ -668,5 +668,101 @@ game.now = game.now + 5
 C:NoteOpening("Alchemy")
 t("un segno di cinque secondi dopo no", C.openedHere, nil)
 
+-- ------------------------------------------------------------ consegna in parte
+
+-- L'artigiano non riesce a finire (un vincolato, un materiale suo): parte cio'
+-- che e' fatto, con i materiali arrivati e non usati (l'utente, 27/12).
+print("\n== consegna in parte ==")
+RECIPES[777] = { label = "Bolt", spellID = 7770, createdItemID = 777, numCreated = 1, professionName = "Tailoring" }
+RECIPES[888] = { label = "Bag", spellID = 8880, createdItemID = 888, numCreated = 1, professionName = "Tailoring" }
+local REAGENTS = {
+  [13446] = { { itemID = 13464, count = 2 }, { itemID = 13465, count = 1 }, { itemID = 8925, count = 1 } },
+  [777] = { { itemID = 666, count = 4 } },
+  [888] = { { itemID = 777, count = 2 }, { itemID = 555, count = 1 } },
+}
+C, game = freshCrafting()
+Addon.ShoppingList.ResolveRecipe = function(_, entry)
+  local reagents = REAGENTS[entry.recipeKey]
+  return reagents and { reagents = reagents } or nil
+end
+dofile("Orders/MailCompose.lua")
+local Compose = Addon.OrdersMailCompose
+
+-- tre pozioni ordinate, una fatta; le fiale le metteva l'artigiano e non le ha
+local half = receive("hp01", { { recipeKey = 13446, qty = 3 } }, { crafterSupplies = { [8925] = true } })
+half.arrived = { [13464] = 6, [13465] = 3 }
+local plan, reason = C:PartialDelivery(half)
+t("niente craft: niente consegna in parte", reason, "nothing-crafted")
+Store:RecordCraft(half.key, 13446, 1)
+game.bags = { [13446] = 1, [13464] = 4, [13465] = 7, [8925] = 0 }
+plan = C:PartialDelivery(half)
+t("la pozione fatta", plan.pieces[13446], 1)
+t("tornano i Sansam non usati", plan.back[13464], 4)
+t("e la Silversage arrivata, non la mia in piu'", plan.back[13465], 2)
+t("le fiale sono dell'artigiano: non tornano", plan.back[8925], nil)
+t("niente che manca", next(plan.short), nil)
+t("i craft per riga", plan.done[1], 1)
+game.bags[13464] = 2
+plan = C:PartialDelivery(half)
+t("in borsa ce ne sono meno: parte quello che c'e'", plan.back[13464], 2)
+t("e il resto lo dice", plan.short[13464], 2)
+game.bags[13464] = 4
+game.bags[13446] = 0
+plan, reason = C:PartialDelivery(half)
+t("la pozione fatta non e' in borsa: no", reason, "missing")
+game.bags[13446] = 1
+
+local ok2 = C:DeliverPartial(half.key)
+t("in coda", ok2, true)
+local job = Store:JobsFor(half.key)[1]
+t("la busta porta pezzi e avanzi", job.items[13446] == 1 and job.items[13464] == 4 and job.items[13465] == 2, true)
+t("e i craft fatti", job.done and job.done[1], 1)
+t("l'ordine lo sa", half.partial and half.partial[1], 1)
+t("non si mette in coda due volte", select(2, C:DeliverPartial(half.key)), "queued")
+local _, body = Compose.Build(half, job, 1, 1, job.items, { recipe = function() return "Major Healing Potion" end,
+  item = function(id) return "item " .. id end })
+t("il testo dice quanto e' fatto", body:find("could craft of your order: 1 of 3 Major Healing Potion.", 1, true) ~= nil, true)
+t("e che tornano i materiali", body:find("materials I didn't use come back", 1, true) ~= nil, true)
+t("il marcatore porta i craft fatti", Codec.Decode(body).done[1], 1)
+Store:Load()
+t("dopo un /reload il lavoro li ha ancora", Store:JobsFor(half.key)[1].done[1], 1)
+t("e l'ordine pure", Store:GetOrder(half.key).partial[1], 1)
+
+-- un reagente fatto per l'ordine: i bolt in piu' tornano anche loro
+local bags = receive("bg01", { { recipeKey = 777, qty = 4, part = true }, { recipeKey = 888, qty = 2 } },
+  { crafterSupplies = { [555] = true } })
+bags.arrived = { [666] = 16 }
+Store:RecordCraft(bags.key, 777, 3)
+Store:RecordCraft(bags.key, 888, 1)
+game.bags = { [888] = 1, [777] = 1, [666] = 4, [555] = 0 }
+plan = C:PartialDelivery(bags)
+t("una borsa fatta", plan.pieces[888], 1)
+t("il bolt fatto e non usato torna", plan.back[777], 1)
+t("e la Runecloth avanzata", plan.back[666], 4)
+t("i craft per riga, la part prima", plan.done[1] .. "," .. plan.done[2], "3,1")
+
+-- il marcatore: s= solo su una consegna, e lungo quanto le righe
+local lines2 = { { recipeKey = 13446, qty = 3 }, { recipeKey = 15997, qty = 2 } }
+t("craft per riga sbagliati: no", select(2, Codec.Encode({ orderId = "ab12", kind = "dlv", lines = lines2,
+  done = { 1 } })), "invalid-done")
+local dlv = Codec.Decode(Codec.Encode({ orderId = "ab12", kind = "dlv", lines = lines2, done = { 1, 0 } }))
+t("una consegna in parte si rilegge", dlv.done[1] .. "," .. dlv.done[2], "1,0")
+t("una consegna intera non ne ha", Codec.Decode(Codec.Encode({ orderId = "ab12", kind = "dlv", lines = lines2 })).done, nil)
+t("una richiesta lo ignora", Codec.Decode(Codec.Encode({ orderId = "ab12", kind = "req", lines = lines2,
+  done = { 1, 0 } })).done, nil)
+
+-- chi ha ordinato: l'ordine si chiude consegnato in parte
+Addon, entries = freshAddon()
+Store, Codec = Addon.OrderStore, Addon.OrdersMailCodec
+local mine = Store:CreateOutgoing({ crafter = "Caio Bianchi", lines = { { recipeKey = 13446, qty = 3 } },
+  materials = { [13464] = 6 } })
+Store:SetStatus(mine, "sent", "Sent")
+local marker = Codec.Decode(Codec.Encode({ orderId = mine.id, kind = "dlv", lines = mine.lines, batch = 1, of = 1,
+  items = { [13446] = 1, [13464] = 4 }, done = { 1 } }))
+Store:RecordMail({ sender = "Caio Bianchi", marker = marker, attachments = { [13446] = 1, [13464] = 4 } })
+mine = Store:GetOrder(mine.key)
+t("dall'altra parte: consegnato", mine.closedFrom or mine.status, "delivered")
+t("in parte", mine.partial and mine.partial[1], 1)
+
 print(fails == 0 and "\nTUTTO OK" or ("\nFALLITI: " .. fails))
 os.exit(fails == 0 and 0 or 1)

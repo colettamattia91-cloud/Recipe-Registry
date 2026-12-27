@@ -1201,3 +1201,23 @@ Ogni fase si rilascia da sola, a tre giorni dalla precedente.
     (`entry.collapsed`). Il menu della consegna di una ricetta di un compagno,
     che stava sul clic, passa al clic destro (resta anche in "Deliver to..."
     del selettore dell'artigiano).
+16. Sempre il 27/12, il vicolo cieco dopo un craft parziale. Dopo il primo
+    craft Refuse sparisce, perché i materiali sono diventati pezzi, e Mail
+    result vuole la quantità intera: se l'artigiano non riusciva a finire,
+    l'ordine restava aperto per sempre. Capita con un vincolato o con un
+    materiale suo che non trova. Via d'uscita decisa dall'utente: **si consegna
+    il fatto e tornano i materiali non usati.**
+    - "Mail what's done" (due clic, come Refuse) compare quando c'è almeno un
+      craft e non si può consegnare tutto. Il tooltip dice cosa parte;
+    - i materiali che tornano si contano dalle ricette del registro: quello
+      che è arrivato, più i pezzi delle righe "part", meno quanto hanno
+      consumato i craft fatti (`Crafting:PartialDelivery`). Quelli
+      dell'artigiano non tornano. Se in borsa ce n'è meno, parte quello che
+      c'è e il tooltip dice il resto, così l'ordine non si blocca di nuovo;
+    - è una consegna con il campo `s=` nel marcatore, i craft fatti per riga.
+      Chi ha ordinato la vede chiudersi come "Delivered in part"; un addon
+      senza il campo la legge come una consegna e basta;
+    - con la consegna di persona c'è "Mark as traded", che basta dire.
+17. Sempre il 27/12: "Materials you provide" in For others ha il suo Search
+    all, come My list. Con l'asta di TSM, che una lista non la cerca, apre
+    subito la stringa da incollare: in For others non c'è un "Copy for TSM".
