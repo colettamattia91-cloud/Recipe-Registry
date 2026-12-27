@@ -7,6 +7,7 @@
 #   .\RecipeRegistry_Forever\local-tests\deploy-beta.ps1 -Fresh    installa e azzera
 #   .\RecipeRegistry_Forever\local-tests\deploy-beta.ps1 -Release  installa sul canale release
 #   .\RecipeRegistry_Forever\local-tests\deploy-beta.ps1 -Zip      e ne fa uno zip in build\
+#   .\RecipeRegistry_Forever\local-tests\deploy-beta.ps1 -Shots    con /rrshots, per gli screenshot
 #
 # -Release serve a provare una build con chi ha l'addon pubblicato. La build dev
 # parla sul prefisso RRDEV e chi ha la release non la sente: per una prova con la
@@ -25,6 +26,12 @@
 # -Zip impacchetta la cartella installata, TOC compreso, per darla a un compagno:
 # con -Release lo zip e' sul canale release anche lui.
 #
+# -Shots aggiunge local-tests\dev\Shots.lua, il comando /rrshots che prepara le
+# scene degli screenshot e le scatta (spiegato nel file). Va in Dev\ e in coda
+# al TOC installato, mai in quello del repo; il deploy dopo, senza -Shots, lo
+# toglie con le altre cose che non sono nel repo. Con -Zip no: lo zip va a un
+# compagno, e un comando di prova non e' per lui.
+#
 # Azzerare le SavedVariables era il default, perche' partire puliti e' l'unico
 # modo di distinguere "l'addon ha letto questo dal client" da "l'addon si ricorda
 # una lettura di mezz'ora fa". Non lo e' piu': da quando quel file contiene anche
@@ -41,10 +48,15 @@ param(
     [switch]$Fresh,
     [switch]$Collector,
     [switch]$Release,
-    [switch]$Zip
+    [switch]$Zip,
+    [switch]$Shots
 )
 
 $ErrorActionPreference = "Stop"
+
+if ($Shots -and $Zip) {
+    throw "-Shots con -Zip no: lo zip e' per un compagno, /rrshots e' solo per noi"
+}
 
 $addonRoot = Resolve-Path (Join-Path $PSScriptRoot "..")
 $addonName = "RecipeRegistry_Forever"
@@ -145,6 +157,18 @@ if ($Release) {
     }
     [IO.File]::WriteAllText($tocPath, $toc, (New-Object Text.UTF8Encoding($false)))
     Write-Host "Canale release (prefisso RecipeRegistry), versione $version"
+}
+
+if ($Shots) {
+    $devDir = Join-Path $target "Dev"
+    New-Item -ItemType Directory -Force -Path $devDir | Out-Null
+    Copy-Item -LiteralPath (Join-Path $addonRoot "local-tests\dev\Shots.lua") -Destination $devDir -Force
+    $tocPath = Join-Path $target "$addonName.toc"
+    $toc = [IO.File]::ReadAllText($tocPath)
+    $newline = if ($toc.Contains("`r`n")) { "`r`n" } else { "`n" }
+    $toc = $toc.TrimEnd("`r", "`n") + $newline + "Dev\Shots.lua" + $newline
+    [IO.File]::WriteAllText($tocPath, $toc, (New-Object Text.UTF8Encoding($false)))
+    Write-Host "Comando /rrshots installato: dopo il deploy serve riavviare WoW, il TOC e' cambiato"
 }
 
 $count = (Get-ChildItem $target -Recurse -File | Measure-Object).Count
