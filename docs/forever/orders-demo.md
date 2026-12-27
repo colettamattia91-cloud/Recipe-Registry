@@ -41,12 +41,19 @@ suo file nella cartella Screenshots per l'ora e mette i ritagli in
 
 **Prima di registrare**
 - Kaedros ha in borsa i materiali per **2 craft** di una ricetta che Rhazelyn sa
-  fare. Due, così si vede il conteggio.
+  fare. Due, così si vede il conteggio. Linen Bandage va bene: 2 Linen Cloth.
+- La Craft list di Kaedros parte vuota (**Clear**, due clic) e senza ordini
+  aperti: uno rimasto lì (SV3RNX, 27/12) si chiude con **Mark as received**.
 - Tutti e due vicini alla stessa cassetta. Fra i tuoi personaggi la posta
   arriva subito: nello storico di stanotte gli ordini arrivano a Rhazelyn nello
   stesso minuto in cui partono.
 - Chiudi le finestre degli altri addon e rimpicciolisci la chat.
-- In OBS basta una scena con "Cattura gioco" su WoW: 1080p e 30 fps vanno bene.
+- In OBS basta una scena con "Cattura gioco" su WoW, adattata allo schermo.
+  Il 27/12 la base era giusta (2560x1440) ma l'uscita era 1280x720 con la
+  qualità dello streaming, e i testi della finestra non si leggevano. Servono:
+  - Impostazioni > Video > risoluzione di uscita (scalata): **1920x1080**;
+  - Impostazioni > Uscita > Registrazione > qualità: **alta qualità, file
+    medio** (non "come lo streaming").
 
 **Registra tutto di seguito, senza fretta.** Il cambio di personaggio e le
 attese li taglio io. Vengono circa 90 secondi.
@@ -60,7 +67,11 @@ attese li taglio io. Vengono circa 90 secondi.
 | - | | cambio personaggio | (lo taglio) |
 | 5 | Rhazelyn | apri la cassetta | la busta presa da sola, "For others (1)", i materiali arrivati |
 | 6 | Rhazelyn | **Craft** sulla riga (se il mestiere è chiuso, prima **Open ...**) | i due craft contati |
-| 7 | Rhazelyn | **Mail result** | la busta che parte verso Kaedros |
+| 7 | Rhazelyn | **Mail result**, poi riapri la cassetta | la riga dice che parte alla prossima cassetta; riaperta, parte da sola |
+
+Al passo 6 la finestra del mestiere chiude quella della posta: è il gioco, e
+dal 27/12 l'addon lo sa. Per questo al passo 7 la busta parte alla riapertura e
+non al clic.
 | - | | cambio personaggio | (lo taglio) |
 | 8 | Kaedros | apri la cassetta, poi la scheda **History** | il risultato arrivato, l'ordine che si chiude da solo, lo storico |
 
