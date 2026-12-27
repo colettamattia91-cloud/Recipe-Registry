@@ -21,6 +21,8 @@ _G.RecipeRegistry = {
     debugLines[#debugLines + 1] = table.concat(parts, " ")
   end,
   Print = function() end,
+  -- il messaggio in chat di una scansione scartata
+  SystemPrint = function() end,
   RequestRefresh = function() end,
   Compat = setmetatable({}, { __index = function() return function() end end }),
 }
@@ -228,6 +230,74 @@ t("se l'oracolo esplode si rinuncia", select(2, Data:LearnRecipeFromSignal(12452
 t("e in nessuno dei due casi ha scritto", entry.professions["Alchemy"].count, countBefore)
 _G.C_SpellBook = savedSpellBook
 sessionReady = true
+
+print("\n== piu' ricette imparate in fila: entrano tutte ==")
+-- al trainer: tre acquisti, tre NEW_RECIPE_LEARNED in meno di un secondo
+sessionReady = false
+knownRecipes[22430], knownRecipes[11473] = true, true
+local addedNow, retryNow, whyNow = Data:LearnRecipesFromSignals({ [22430] = true, [11473] = true, [424242] = true }, "test")
+t("due aggiunte insieme", addedNow, 2)
+t("la prima c'e'", entry.professions["Alchemy"].recipes[17967], true)
+t("e la seconda", entry.professions["Alchemy"].recipes[9210], true)
+t("una che il libro non conosce ancora: da riprovare", retryNow[424242], true)
+t("col suo motivo", whyNow[424242], "not-known")
+t("gia' note: niente da riprovare", next((select(2, Data:LearnRecipesFromSignals({ 22430, 11473 }, "test")))), nil)
+entry.professions["Alchemy"].recipes[17967], entry.professions["Alchemy"].recipes[9210] = nil, nil
+entry.professions["Alchemy"].count = nil
+knownRecipes[22430], knownRecipes[11473] = nil, nil
+sessionReady = true
+
+print("\n== una scansione con meno chiavi aggiunge le nuove e non toglie ==")
+-- Tailoring di Kaedros: 129 chiavi salvate, la lettura ne dava 126 (cinque in
+-- meno, Bolt of Runecloth in piu'), e veniva scartata intera a ogni apertura.
+local alch = entry.professions["Alchemy"]
+-- piu' chiavi salvate di quante la lettura ne dia (qui 4: tre apprese e Ghost Dye)
+for _, k in ipairs({ 9999, 8888, 7777, 6666, 5555 }) do alch.recipes[k] = true end
+local union = {}
+for k in pairs(alch.recipes) do union[k] = true end
+for _, k in ipairs({ 5997, 247754, 247755, 9210 }) do union[k] = true end
+local unionCount = 0
+for _ in pairs(union) do unionCount = unionCount + 1 end
+local stored = 0
+for _ in pairs(alch.recipes) do stored = stored + 1 end
+alch.count = stored
+RECIPES[11473].learned = true          -- Ghost Dye, imparata dopo
+Data:MarkScanNeeded("Alchemy", "test")
+local partial = Data:ScanTradeSkill({ reason = "test", notifyMode = "auto" })
+t("salvate piu' della lettura", stored > 4, true)
+t("resta sospetta", partial and partial.suspectedPartial, true)
+t("ma la nuova entra", alch.recipes[9210], true)
+t("e dice che e' cambiata", partial and partial.changed, true)
+t("le salvate restano", alch.recipes[9999], true)
+t("conteggio: l'unione", alch.count, unionCount)
+Data:MarkScanNeeded("Alchemy", "test")
+local again = Data:ScanTradeSkill({ reason = "test", notifyMode = "auto" })
+t("la seconda volta niente di nuovo", again and again.changed, false)
+
+print("\n== una chiave mancante non esce nemmeno se il gioco la da' per sconosciuta ==")
+-- il sync unisce senza togliere: un blocco del proprietario piu' povero delle
+-- copie dei compagni sarebbe riscaricato per sempre. Il registro lo dice.
+-- il dataset sa quale spell fa ogni chiave; l'oracolo dice se lo conosci
+local SPELL_OF = { [9999] = 99990, [8888] = 88880, [7777] = 77770, [6666] = 66660, [5555] = 55550,
+  [279990] = 1263078, [5997] = 7183, [247754] = 1245246, [247755] = 1245250, [9210] = 11473 }
+_G.RecipeRegistry.RecipeMetadata = {
+  NormalizeRecipeKey = function(_, key)
+    local spell = SPELL_OF[key]
+    return { recipeKey = key, createdItemId = spell and key or nil, spellId = spell }
+  end,
+}
+knownRecipes[11473] = true
+knownRecipes[1263078] = true            -- Alchemy Laboratory: la sai, la lettura non la da'
+Data:MarkScanNeeded("Alchemy", "test")
+local checked = Data:ScanTradeSkill({ reason = "test", notifyMode = "auto" })
+t("le sconosciute restano", alch.recipes[9999] and alch.recipes[5555], true)
+t("e quella che sai", alch.recipes[279990], true)
+t("la lettura resta sospetta", checked and checked.suspectedPartial, true)
+t("niente cambia", checked and checked.changed, false)
+t("conteggio invariato", alch.count, unionCount)
+_G.RecipeRegistry.RecipeMetadata = nil
+knownRecipes[11473] = nil
+RECIPES[11473].learned = false
 
 print(fails == 0 and "\nTUTTO OK" or ("\n" .. fails .. " FALLITI"))
 os.exit(fails == 0 and 0 or 1)
