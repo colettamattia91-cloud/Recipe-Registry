@@ -5,6 +5,25 @@
 #
 #   .\RecipeRegistry_Forever\local-tests\deploy-beta.ps1           installa
 #   .\RecipeRegistry_Forever\local-tests\deploy-beta.ps1 -Fresh    installa e azzera
+#   .\RecipeRegistry_Forever\local-tests\deploy-beta.ps1 -Release  installa sul canale release
+#   .\RecipeRegistry_Forever\local-tests\deploy-beta.ps1 -Zip      e ne fa uno zip in build\
+#
+# -Release serve a provare una build con chi ha l'addon pubblicato. La build dev
+# parla sul prefisso RRDEV e chi ha la release non la sente: per una prova con la
+# gilda si cambia il canale nel TOC installato, non in quello del repo, che resta
+# dev. Va bene finche' la build non tocca il sync: e' su quel prefisso che parla
+# tutta la gilda.
+#
+# La versione diventa quella dell'ultimo tag forever-v, con -test in coda. Non
+# una data: l'avviso "A newer Recipe Registry is out" confronta le versioni
+# leggendone solo le cifre, e chi la vede se la salva. test-20261227 sarebbe la
+# versione 20261227, piu' nuova di ogni release che verra': tutta la gilda
+# avrebbe l'avviso, e per sempre. 0.2.10-test vale 0.2.10, quindi nessuno lo
+# vede. Per la stessa ragione niente cifre dopo -test; la data va nel Build-ID,
+# che si mostra soltanto.
+#
+# -Zip impacchetta la cartella installata, TOC compreso, per darla a un compagno:
+# con -Release lo zip e' sul canale release anche lui.
 #
 # Azzerare le SavedVariables era il default, perche' partire puliti e' l'unico
 # modo di distinguere "l'addon ha letto questo dal client" da "l'addon si ricorda
@@ -20,7 +39,9 @@
 param(
     [string]$ClientPath = "C:\Program Files (x86)\World of Warcraft\_classic_beta_",
     [switch]$Fresh,
-    [switch]$Collector
+    [switch]$Collector,
+    [switch]$Release,
+    [switch]$Zip
 )
 
 $ErrorActionPreference = "Stop"
@@ -106,8 +127,39 @@ foreach ($f in $folders) {
     }
 }
 
+if ($Release) {
+    $tocPath = Join-Path $target "$addonName.toc"
+    $toc = [IO.File]::ReadAllText($tocPath)
+    $stampDay = Get-Date -Format "yyyyMMdd"
+    $lastTag = git -C $addonRoot tag --list 'forever-v*' --sort=-v:refname 2>$null | Select-Object -First 1
+    if (-not ($lastTag -match '^forever-v(\d+\.\d+\.\d+)$')) {
+        throw "Nessun tag forever-vX.Y.Z da cui prendere la versione (trovato: '$lastTag')"
+    }
+    $version = "$($Matches[1])-test"
+    # [^\r\n]* e non .*: il TOC ha fine riga CRLF, e .* si mangerebbe il \r
+    $toc = $toc -replace '(?m)^## X-Build-Channel:[^\r\n]*', '## X-Build-Channel: release'
+    $toc = $toc -replace '(?m)^## X-Build-ID:[^\r\n]*', "## X-Build-ID: forever-test-$stampDay"
+    $toc = $toc -replace '(?m)^## Version:[^\r\n]*', "## Version: $version"
+    if ($toc -notmatch '(?m)^## X-Build-Channel: release' -or $toc -notmatch "(?m)^## Version: $([regex]::Escape($version))") {
+        throw "Canale o versione non cambiati nel TOC installato: $tocPath"
+    }
+    [IO.File]::WriteAllText($tocPath, $toc, (New-Object Text.UTF8Encoding($false)))
+    Write-Host "Canale release (prefisso RecipeRegistry), versione $version"
+}
+
 $count = (Get-ChildItem $target -Recurse -File | Measure-Object).Count
 Write-Host "Copiati $count file in $target"
+
+if ($Zip) {
+    $buildDir = Join-Path $addonRoot "..\build"
+    New-Item -ItemType Directory -Force -Path $buildDir | Out-Null
+    $channel = if ($Release) { "release" } else { "dev" }
+    $zipPath = Join-Path (Resolve-Path $buildDir) "$addonName-$channel-$(Get-Date -Format 'yyyyMMdd-HHmm').zip"
+    # -Path della cartella, non del suo contenuto: nello zip deve esserci
+    # RecipeRegistry_Forever\, la cartella che va in AddOns
+    Compress-Archive -Path $target -DestinationPath $zipPath -Force
+    Write-Host "Zip: $zipPath"
+}
 
 if ($Collector) {
     $collectorName = 'RecipeRegistry_Forever_Collector'
