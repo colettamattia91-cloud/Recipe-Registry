@@ -388,7 +388,9 @@ end
 -- tendina dell'addon non ha sottomenu. In cima il nome e Save; sotto, una riga
 -- per lista. Update e Delete vogliono due clic, come Clear: tolgono quello che
 -- era salvato.
-local SAVED_ROW_HEIGHT = 22
+-- Righe alte e bottoni distanziati: a 22 e 4 erano attaccati (l'utente, 27/12).
+local SAVED_ROW_HEIGHT = 28
+local SAVED_BUTTON_GAP = 8
 local CONFIRM_SECONDS = 4
 -- Quando e' stato armato un bottone a due clic: a parte, non sul bottone.
 local armedAt = setmetatable({}, { __mode = "k" })
@@ -396,7 +398,7 @@ local armedAt = setmetatable({}, { __mode = "k" })
 function ShoppingListFrame:CreateSavedListsPopup(parent)
     local maxLists = list().MAX_SAVED
     local popup = CreateFrame("Frame", nil, parent, "BackdropTemplate")
-    popup:SetSize(520, 104 + maxLists * SAVED_ROW_HEIGHT)
+    popup:SetSize(560, 104 + maxLists * SAVED_ROW_HEIGHT)
     popup:SetPoint("CENTER", parent, "CENTER", 0, 10)
     popup:SetFrameStrata("DIALOG")
     createBackdrop(popup, COLOR_TITLE_BG, { 1, 0.82, 0, 0.8 })
@@ -411,7 +413,8 @@ function ShoppingListFrame:CreateSavedListsPopup(parent)
     hint:SetPoint("RIGHT", popup, "RIGHT", -12, 0)
     hint:SetJustifyH("LEFT")
     if hint.SetWordWrap then hint:SetWordWrap(false) end
-    hint:SetText("Add puts a list back in yours, it doesn't replace anything.")
+    -- Il contenuto sta nel tooltip della riga: va detto, se no non lo si trova.
+    hint:SetText("Hover a list to see what it holds. Add puts it in My list, replacing nothing.")
 
     local close = createButton(popup, "Close", 64, 20)
     close:SetPoint("BOTTOMRIGHT", -10, 8)
@@ -456,18 +459,25 @@ function ShoppingListFrame:CreateSavedListsPopup(parent)
         row.name:SetWidth(170)
         row.name:SetJustifyH("LEFT")
         if row.name.SetWordWrap then row.name:SetWordWrap(false) end
+        row.delete = createButton(row, "Delete", 64, 20)
+        row.delete:SetPoint("RIGHT", -6, 0)
+        row.update = createButton(row, "Update", 64, 20)
+        row.update:SetPoint("RIGHT", row.delete, "LEFT", -SAVED_BUTTON_GAP, 0)
+        row.add = createButton(row, "Add", 64, 20)
+        row.add:SetPoint("RIGHT", row.update, "LEFT", -SAVED_BUTTON_GAP, 0)
         row.info = row:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
         row.info:SetPoint("LEFT", row.name, "RIGHT", 6, 0)
+        row.info:SetPoint("RIGHT", row.add, "LEFT", -12, 0)
         row.info:SetJustifyH("LEFT")
-        row.delete = createButton(row, "Delete", 60, 18)
-        row.delete:SetPoint("RIGHT", -2, 0)
-        row.update = createButton(row, "Update", 60, 18)
-        row.update:SetPoint("RIGHT", row.delete, "LEFT", -4, 0)
-        row.add = createButton(row, "Add", 60, 18)
-        row.add:SetPoint("RIGHT", row.update, "LEFT", -4, 0)
+        if row.info.SetWordWrap then row.info:SetWordWrap(false) end
+        local separator = Addon.Style.CreateMenuSeparator(row)
+        separator:SetPoint("BOTTOMLEFT", 2, 0)
+        separator:SetPoint("BOTTOMRIGHT", -2, 0)
         row.add:SetScript("OnClick", function() ShoppingListFrame:OnAddSavedList(row.list) end)
         row.update:SetScript("OnClick", function() ShoppingListFrame:OnUpdateSavedList(row) end)
         row.delete:SetScript("OnClick", function() ShoppingListFrame:OnDeleteSavedList(row) end)
+        setTooltip(row.add, "Add", "Puts this list in My list. A recipe already there with the same crafter "
+            .. "gets the quantity added. Nothing is sent.")
         setTooltip(row.update, "Update", "Replaces what this list holds with the rows of My list. Click twice.")
         setTooltip(row.delete, "Delete", "Removes the saved list. My list doesn't change. Click twice.")
         row:SetScript("OnEnter", function(self) ShoppingListFrame:ShowSavedListTooltip(self) end)
