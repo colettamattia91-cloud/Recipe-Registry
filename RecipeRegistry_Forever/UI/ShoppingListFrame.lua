@@ -381,6 +381,225 @@ local function createCopyPopup(parent)
     return popup
 end
 
+-- ---------------------------------------------------------------- liste salvate
+
+-- Le liste che si rifanno spesso (l'utente, 27/12): una finestrella sopra My
+-- list, perche' ogni lista ha tre azioni (Add, Update, Delete) e il menu a
+-- tendina dell'addon non ha sottomenu. In cima il nome e Save; sotto, una riga
+-- per lista. Update e Delete vogliono due clic, come Clear: tolgono quello che
+-- era salvato.
+local SAVED_ROW_HEIGHT = 22
+local CONFIRM_SECONDS = 4
+-- Quando e' stato armato un bottone a due clic: a parte, non sul bottone.
+local armedAt = setmetatable({}, { __mode = "k" })
+
+function ShoppingListFrame:CreateSavedListsPopup(parent)
+    local maxLists = list().MAX_SAVED
+    local popup = CreateFrame("Frame", nil, parent, "BackdropTemplate")
+    popup:SetSize(520, 104 + maxLists * SAVED_ROW_HEIGHT)
+    popup:SetPoint("CENTER", parent, "CENTER", 0, 10)
+    popup:SetFrameStrata("DIALOG")
+    createBackdrop(popup, COLOR_TITLE_BG, { 1, 0.82, 0, 0.8 })
+    popup:EnableMouse(true)
+    popup:Hide()
+
+    local title = popup:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+    title:SetPoint("TOPLEFT", 12, -10)
+    title:SetText("Saved lists")
+    local hint = popup:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
+    hint:SetPoint("LEFT", title, "RIGHT", 10, 0)
+    hint:SetPoint("RIGHT", popup, "RIGHT", -12, 0)
+    hint:SetJustifyH("LEFT")
+    if hint.SetWordWrap then hint:SetWordWrap(false) end
+    hint:SetText("Add puts a list back in yours, it doesn't replace anything.")
+
+    local close = createButton(popup, "Close", 64, 20)
+    close:SetPoint("BOTTOMRIGHT", -10, 8)
+    close:SetScript("OnClick", function() popup:Hide() end)
+
+    local nameBox = CreateFrame("EditBox", nil, popup, "InputBoxTemplate")
+    nameBox:SetPoint("TOPLEFT", 18, -34)
+    nameBox:SetSize(240, 20)
+    nameBox:SetAutoFocus(false)
+    if nameBox.SetMaxLetters then nameBox:SetMaxLetters(list().SAVED_NAME_MAX) end
+    nameBox:SetScript("OnEscapePressed", function() popup:Hide() end)
+    nameBox:SetScript("OnEnterPressed", function() ShoppingListFrame:OnSaveList() end)
+    popup.nameBox = nameBox
+
+    local save = createButton(popup, "Save this list", 110, 20)
+    save:SetPoint("LEFT", nameBox, "RIGHT", 8, 0)
+    save:SetScript("OnClick", function() ShoppingListFrame:OnSaveList() end)
+    setTooltip(save, "Save this list",
+        "Saves the rows of My list with this name. A name already saved is updated.")
+    popup.save = save
+
+    local panel = CreateFrame("Frame", nil, popup, "BackdropTemplate")
+    panel:SetPoint("TOPLEFT", 10, -62)
+    panel:SetPoint("BOTTOMRIGHT", -10, 34)
+    createBackdrop(panel, COLOR_PANEL, COLOR_BORDER)
+
+    popup.empty = panel:CreateFontString(nil, "OVERLAY", "GameFontDisable")
+    popup.empty:SetPoint("TOPLEFT", 10, -10)
+    popup.empty:SetPoint("TOPRIGHT", -10, -10)
+    popup.empty:SetJustifyH("LEFT")
+    popup.empty:SetText("No saved list yet: put what you need in My list, write a name above and Save.")
+
+    popup.rows = {}
+    for index = 1, maxLists do
+        local row = CreateFrame("Frame", nil, panel)
+        row:SetHeight(SAVED_ROW_HEIGHT)
+        row:SetPoint("TOPLEFT", 4, -2 - (index - 1) * SAVED_ROW_HEIGHT)
+        row:SetPoint("TOPRIGHT", -4, -2 - (index - 1) * SAVED_ROW_HEIGHT)
+        row:EnableMouse(true)
+        row.name = row:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+        row.name:SetPoint("LEFT", 6, 0)
+        row.name:SetWidth(170)
+        row.name:SetJustifyH("LEFT")
+        if row.name.SetWordWrap then row.name:SetWordWrap(false) end
+        row.info = row:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
+        row.info:SetPoint("LEFT", row.name, "RIGHT", 6, 0)
+        row.info:SetJustifyH("LEFT")
+        row.delete = createButton(row, "Delete", 60, 18)
+        row.delete:SetPoint("RIGHT", -2, 0)
+        row.update = createButton(row, "Update", 60, 18)
+        row.update:SetPoint("RIGHT", row.delete, "LEFT", -4, 0)
+        row.add = createButton(row, "Add", 60, 18)
+        row.add:SetPoint("RIGHT", row.update, "LEFT", -4, 0)
+        row.add:SetScript("OnClick", function() ShoppingListFrame:OnAddSavedList(row.list) end)
+        row.update:SetScript("OnClick", function() ShoppingListFrame:OnUpdateSavedList(row) end)
+        row.delete:SetScript("OnClick", function() ShoppingListFrame:OnDeleteSavedList(row) end)
+        setTooltip(row.update, "Update", "Replaces what this list holds with the rows of My list. Click twice.")
+        setTooltip(row.delete, "Delete", "Removes the saved list. My list doesn't change. Click twice.")
+        row:SetScript("OnEnter", function(self) ShoppingListFrame:ShowSavedListTooltip(self) end)
+        row:SetScript("OnLeave", function() GameTooltip:Hide() end)
+        row:Hide()
+        popup.rows[index] = row
+    end
+    return popup
+end
+
+function ShoppingListFrame:ToggleSavedLists()
+    local popup = self.frame and self.frame.savedPopup
+    if not popup then return end
+    if popup:IsShown() then popup:Hide() return end
+    self:RefreshSavedLists()
+    popup:Show()
+    popup.nameBox:SetFocus()
+end
+
+local function savedDate(at)
+    at = tonumber(at) or 0
+    if at <= 0 or not date then return "" end
+    return "  -  saved " .. date("%d/%m", at)
+end
+
+function ShoppingListFrame:RefreshSavedLists()
+    local popup = self.frame and self.frame.savedPopup
+    if not popup then return end
+    local saved = list():GetSavedLists()
+    for index, row in ipairs(popup.rows) do
+        local entry = saved[index]
+        row.list = entry
+        armedAt[row.update], armedAt[row.delete] = nil, nil
+        row.update:SetText("Update")
+        row.delete:SetText("Delete")
+        if entry then
+            row.name:SetText(entry.name)
+            row.info:SetText(string.format("%d recipe%s%s", #entry.entries, #entry.entries == 1 and "" or "s",
+                savedDate(entry.savedAt)))
+            row:Show()
+        else
+            row:Hide()
+        end
+    end
+    if #saved == 0 then popup.empty:Show() else popup.empty:Hide() end
+    local empty = #list():GetEntries() == 0
+    if empty then popup.save:Disable() else popup.save:Enable() end
+end
+
+-- Cosa c'e' in una lista salvata: una riga per ricetta, con chi la fa.
+function ShoppingListFrame:ShowSavedListTooltip(row)
+    local saved = row.list
+    if not saved then return end
+    local SL = list()
+    GameTooltip:SetOwner(row, "ANCHOR_RIGHT")
+    GameTooltip:AddLine(saved.name)
+    for _, entry in ipairs(saved.entries) do
+        local info = SL:ResolveRecipe(entry)
+        local name = info and info.label or ("recipe " .. tostring(entry.recipeKey))
+        local who = not entry.crafter and "anyone" or (entry.crafter == SL:PlayerKey() and "You")
+            or Addon.Style.MemberName(entry.crafter)
+        GameTooltip:AddDoubleLine(string.format("%dx %s", entry.qty, name), who, 1, 1, 1, 0.8, 0.8, 0.8)
+    end
+    GameTooltip:Show()
+end
+
+local SAVE_PROBLEMS = {
+    name = "Write a name for the list first.",
+    empty = "My list is empty: there is nothing to save.",
+    full = "You already have the most saved lists there can be: delete one, or update one.",
+}
+
+function ShoppingListFrame:OnSaveList()
+    local popup = self.frame and self.frame.savedPopup
+    if not popup then return end
+    local saved, how = list():SaveList(popup.nameBox:GetText())
+    if not saved then
+        self:SetStatus(SAVE_PROBLEMS[how] or "The list could not be saved.")
+        return
+    end
+    popup.nameBox:SetText("")
+    popup.nameBox:ClearFocus()
+    self:SetStatus(string.format(how == "updated" and "Updated the list \"%s\"." or "Saved the list \"%s\".", saved.name))
+    self:RefreshSavedLists()
+end
+
+function ShoppingListFrame:OnAddSavedList(saved)
+    if not saved then return end
+    local result = list():AddSavedList(saved.name)
+    if not result then return end
+    local parts = {}
+    if result.added > 0 then parts[#parts + 1] = string.format("%d new row(s)", result.added) end
+    if result.merged > 0 then parts[#parts + 1] = string.format("%d already there, quantity added", result.merged) end
+    local text = string.format("Added \"%s\": %s.", saved.name, table.concat(parts, ", "))
+    if result.unassigned > 0 then
+        text = text .. string.format(" %d crafter(s) no longer know the recipe: choose again.", result.unassigned)
+    end
+    self.frame.savedPopup:Hide()
+    self:SetStatus(text)
+end
+
+-- Due clic, come Clear: il primo arma il bottone per qualche secondo.
+local function armed(button)
+    local now = GetTime and GetTime() or 0
+    if armedAt[button] and now - armedAt[button] < CONFIRM_SECONDS then
+        armedAt[button] = nil
+        return true
+    end
+    armedAt[button] = now
+    button:SetText("Sure?")
+    return false
+end
+
+function ShoppingListFrame:OnUpdateSavedList(row)
+    if not row.list or not armed(row.update) then return end
+    local saved, how = list():SaveList(row.list.name)
+    if not saved then
+        self:SetStatus(SAVE_PROBLEMS[how] or "The list could not be saved.")
+    else
+        self:SetStatus(string.format("Updated the list \"%s\" with My list.", saved.name))
+    end
+    self:RefreshSavedLists()
+end
+
+function ShoppingListFrame:OnDeleteSavedList(row)
+    if not row.list or not armed(row.delete) then return end
+    local name = row.list.name
+    list():DeleteSavedList(name)
+    self:SetStatus(string.format("Deleted the list \"%s\".", name))
+    self:RefreshSavedLists()
+end
+
 -- For others, sotto gli ordini: i materiali che metto io
 -- (ShoppingList:GetCrafterMaterials), con le colonne di My list. Prima
 -- l'artigiano lo scopriva solo da Deliver, a craft finiti (l'utente, 26/12).
@@ -463,6 +682,7 @@ function ShoppingListFrame:CreateFrame()
     f:SetScript("OnShow", function() ShoppingListFrame:Refresh() end)
     f:SetScript("OnHide", function()
         if f.copyPopup then f.copyPopup:Hide() end
+        if f.savedPopup then f.savedPopup:Hide() end
         ShoppingListFrame:HideCrafterPicker()
         ShoppingListFrame.openedByAuction = false
         ShoppingListFrame.openedByMailbox = false
@@ -535,6 +755,15 @@ function ShoppingListFrame:CreateFrame()
     setTooltip(importTracked, "Import tracked recipes",
         "Adds the recipes you track in the profession window, once each.")
     f.importTrackedButton = importTracked
+
+    local lists = createButton(mine, "Lists", 64)
+    lists:SetPoint("RIGHT", importTracked, "LEFT", -6, 0)
+    lists:SetScript("OnClick", function() ShoppingListFrame:ToggleSavedLists() end)
+    setTooltip(lists, "Saved lists",
+        "Save this list with a name, like the raid potions or the weekly restock, and add it again later in one "
+        .. "click: recipes, quantities, crafters and choices. What is missing is counted again each time. Every "
+        .. "character of the account sees them.")
+    f.listsButton = lists
 
     local recipesPanel = CreateFrame("Frame", nil, mine, "BackdropTemplate")
     recipesPanel:SetPoint("TOPLEFT", 10, -74)
@@ -687,6 +916,7 @@ function ShoppingListFrame:CreateFrame()
     Addon.OrderHistory:BuildPanel(history, WIDTH)
 
     f.copyPopup = createCopyPopup(f)
+    f.savedPopup = self:CreateSavedListsPopup(f)
     self:SetTab(self.tab)
     return f
 end

@@ -82,6 +82,59 @@ local function sanitizeEntry(entry)
     }
 end
 
+-- ---------------------------------------------------------------- liste salvate
+
+-- Una lista che si rifa' spesso, le pozioni del raid o la spesa della
+-- settimana, salvata con un nome per rimetterla in lista con un clic
+-- (l'utente, 27/12). Si salvano le righe con le loro scelte (artigiano,
+-- consegna, chi mette cosa, craft o compro), non quanto manca: quello si
+-- ricalcola ogni volta da borse, banca e alt. Sta in RecipeRegistryOrdersDB
+-- come la lista, quindi vale per tutto l'account.
+ShoppingList.MAX_SAVED = 12
+ShoppingList.SAVED_NAME_MAX = 32
+
+-- Il nome come lo scrive il giocatore, senza spazi in testa e in coda e
+-- senza la barra, che nei testi di WoW apre un codice. nil se resta vuoto.
+local function cleanListName(name)
+    if type(name) ~= "string" then return nil end
+    name = name:gsub("|", ""):gsub("^%s+", ""):gsub("%s+$", "")
+    if name == "" then return nil end
+    if #name > ShoppingList.SAVED_NAME_MAX then
+        -- in byte, e mai a meta' di una lettera accentata
+        local cut = ShoppingList.SAVED_NAME_MAX
+        while cut > 0 do
+            local nextByte = name:byte(cut + 1)
+            if not nextByte or nextByte < 0x80 or nextByte >= 0xC0 then break end
+            cut = cut - 1
+        end
+        name = name:sub(1, cut):gsub("%s+$", "")
+    end
+    return name
+end
+ShoppingList.CleanListName = cleanListName
+
+-- Una riga da salvare: le scelte si', quando e' stata aggiunta e se era
+-- chiusa no.
+local function savedEntry(entry)
+    local copy = sanitizeEntry(entry)
+    if not copy then return nil end
+    copy.addedAt, copy.collapsed = nil, nil
+    return copy
+end
+
+local function sanitizeSaved(saved)
+    if type(saved) ~= "table" then return nil end
+    local name = cleanListName(saved.name)
+    if not name then return nil end
+    local entries = {}
+    for _, entry in ipairs(type(saved.entries) == "table" and saved.entries or {}) do
+        local copy = savedEntry(entry)
+        if copy then entries[#entries + 1] = copy end
+    end
+    if #entries == 0 then return nil end
+    return { name = name, savedAt = tonumber(saved.savedAt) or 0, entries = entries }
+end
+
 function ShoppingList:LoadStore()
     local db = _G.RecipeRegistryOrdersDB
     if type(db) ~= "table" then
@@ -95,8 +148,116 @@ function ShoppingList:LoadStore()
         if sane then clean[#clean + 1] = sane end
     end
     db.list = clean
+    local saved, seen = {}, {}
+    for _, list in ipairs(type(db.saved) == "table" and db.saved or {}) do
+        local sane = sanitizeSaved(list)
+        if sane and not seen[sane.name:lower()] and #saved < ShoppingList.MAX_SAVED then
+            seen[sane.name:lower()] = true
+            saved[#saved + 1] = sane
+        end
+    end
+    db.saved = saved
     self.store = db
     return db
+end
+
+-- Le liste salvate, in ordine di nome.
+function ShoppingList:GetSavedLists()
+    local saved = (self.store or self:LoadStore()).saved
+    local out = {}
+    for _, list in ipairs(saved) do out[#out + 1] = list end
+    table.sort(out, function(a, b) return a.name:lower() < b.name:lower() end)
+    return out
+end
+
+function ShoppingList:FindSavedList(name)
+    name = cleanListName(name)
+    if not name then return nil end
+    for index, list in ipairs((self.store or self:LoadStore()).saved) do
+        if list.name:lower() == name:lower() then return list, index end
+    end
+    return nil
+end
+
+-- Salva la lista com'e' con quel nome; un nome che c'e' gia' si aggiorna.
+-- Restituisce la lista salvata e "new" | "updated", o nil e il motivo:
+-- "name", "empty", "full".
+function ShoppingList:SaveList(name)
+    name = cleanListName(name)
+    if not name then return nil, "name" end
+    local entries = {}
+    for _, entry in ipairs(self:GetEntries()) do
+        local copy = savedEntry(entry)
+        if copy then entries[#entries + 1] = copy end
+    end
+    if #entries == 0 then return nil, "empty" end
+    local db = self.store or self:LoadStore()
+    local list = self:FindSavedList(name)
+    local how = list and "updated" or "new"
+    if not list then
+        if #db.saved >= ShoppingList.MAX_SAVED then return nil, "full" end
+        list = { name = name }
+        db.saved[#db.saved + 1] = list
+    end
+    list.name, list.entries, list.savedAt = name, entries, time and time() or 0
+    self:Changed("saved")
+    return list, how
+end
+
+function ShoppingList:DeleteSavedList(name)
+    local list, index = self:FindSavedList(name)
+    if not list then return false end
+    table.remove((self.store or self:LoadStore()).saved, index)
+    self:Changed("saved")
+    return true
+end
+
+-- Rimette in lista una lista salvata, aggiungendo: niente si toglie, niente si
+-- spedisce. Una ricetta che c'e' gia' con lo stesso artigiano sale di quantita'
+-- e tiene le scelte che ha. Un artigiano che non e' piu' fra chi la sa fare,
+-- nel registro, si toglie: la riga torna senza artigiano, e con lui le scelte
+-- che erano un accordo con lui (chi mette cosa, a chi va il risultato).
+-- Restituisce { added, merged, unassigned } o nil se la lista non c'e'.
+function ShoppingList:AddSavedList(name)
+    local saved = self:FindSavedList(name)
+    if not saved then return nil end
+    local result = { added = 0, merged = 0, unassigned = 0 }
+    local list = self:GetEntries()
+    for _, stored in ipairs(saved.entries) do
+        local entry = sanitizeEntry(stored)
+        if entry then
+            if entry.crafter then
+                local known = false
+                for _, row in ipairs(self:Crafters(entry.recipeKey)) do
+                    if row.memberKey == entry.crafter then known = true break end
+                end
+                if not known then
+                    entry.crafter, entry.recipient, entry.trade = nil, nil, nil
+                    entry.supply, entry.convert, entry.buy = nil, nil, nil
+                    result.unassigned = result.unassigned + 1
+                end
+            end
+            local same
+            for _, candidate in ipairs(list) do
+                if candidate.recipeKey == entry.recipeKey and candidate.crafter == entry.crafter
+                    and (candidate.profession == nil or entry.profession == nil
+                        or candidate.profession == entry.profession) then
+                    same = candidate
+                    break
+                end
+            end
+            if same then
+                same.qty = min(MAX_CRAFTS, same.qty + entry.qty)
+                result.merged = result.merged + 1
+            else
+                entry.addedAt = time and time() or 0
+                list[#list + 1] = entry
+                result.added = result.added + 1
+            end
+        end
+    end
+    self:Changed("add-saved")
+    return result
 end
 
 function ShoppingList:OnInitialize()

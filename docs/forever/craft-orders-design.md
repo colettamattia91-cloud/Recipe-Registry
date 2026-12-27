@@ -804,7 +804,7 @@ ricevuto (per lo scambio).
 | F12 | consegna a un alt (`recipient`) | fase 3 |
 | F13 | reagenti craftabili da aprire: compro o crafto, e chi li fa in gilda | fase 4 |
 | F14 | avvisi diretti fra giocatori online | fase 4 |
-| F15 | modelli ricorrenti ("pozioni del raid") | fase 4 |
+| F15 | modelli ricorrenti ("pozioni del raid"): le liste salvate della Craft list (§9, punto 18) | fase 4 |
 | F16 | "Lista: 28 di 60" nel tooltip | MVP, costa poco |
 | F17 | import dal tracker di Blizzard e dalla coda di craft di TSM | MVP, costa poco |
 | F18 | materiali a carico dell'artigiano, riga per riga | fase 2 |
@@ -1221,3 +1221,22 @@ Ogni fase si rilascia da sola, a tre giorni dalla precedente.
 17. Sempre il 27/12: "Materials you provide" in For others ha il suo Search
     all, come My list. Con l'asta di TSM, che una lista non la cerca, apre
     subito la stringa da incollare: in For others non c'è un "Copy for TSM".
+18. Sempre il 27/12, le liste ricorrenti (F15). L'utente le vedeva come
+    un'estensione dei preferiti; scelta invece la Craft list, perché è lì che
+    una lista si compone e si usa, e lì ha già tutte le scelte (artigiano,
+    consegna, chi mette cosa, craft o compro), che con i preferiti andrebbero
+    rimesse a mano. I preferiti restano una stella, per personaggio; le liste
+    salvate sono dell'account, come la Craft list, e non toccano `MainFrame`.
+    - "Lists" in My list apre la finestrella "Saved lists": un nome e Save in
+      cima, sotto una riga per lista con Add, Update e Delete. Update e Delete
+      vogliono due clic, come Clear;
+    - si salvano le righe con le scelte, non quanto manca: quello si ricalcola
+      ogni volta da borse, banca e alt;
+    - Add **aggiunge**: una ricetta già in lista con lo stesso artigiano sale di
+      quantità e tiene le sue scelte, il resto diventa righe nuove. Niente si
+      toglie e niente si spedisce;
+    - un artigiano che nel registro non sa più la ricetta si toglie, e con lui
+      le scelte concordate con lui: la riga torna senza artigiano, e il
+      messaggio lo dice;
+    - al massimo 12 liste, nomi fino a 32 caratteri, senza distinguere
+      maiuscole: lo stesso nome aggiorna (`ShoppingList:SaveList`).

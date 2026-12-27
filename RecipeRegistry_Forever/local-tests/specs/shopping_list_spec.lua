@@ -829,5 +829,71 @@ t("un altro clic la riapre", SL:ToggleCollapsed(reloaded), false)
 t("aperta non porta il campo", reloaded.collapsed, nil)
 t("senza riga niente", SL:ToggleCollapsed(nil), nil)
 
+-- Le liste che si rifanno spesso: si salvano con un nome e si rimettono in
+-- lista con un clic (l'utente, 27/12).
+print("\n== le liste salvate ==")
+freshAddon()
+installGame()
+installCrafters()
+SL = loadModules()
+local potions = SL:Add(13444, 20)
+local flask = SL:OrderFrom(13510, nil, "Tizio Rossi", 2)
+SL:SetDelivery(flask, nil, true)
+SL:ToggleCollapsed(potions)
+t("una lista vuota non si salva", select(2, (function() local s = SL:GetEntries(); local keep = {}
+  for i, e in ipairs(s) do keep[i] = e; s[i] = nil end
+  local a, b = SL:SaveList("Raid")
+  for i, e in ipairs(keep) do s[i] = e end
+  return a, b end)()), "empty")
+t("senza nome no", select(2, SL:SaveList("   ")), "name")
+local saved, how = SL:SaveList("  Raid  ")
+t("salvata", how, "new")
+t("il nome senza spazi", saved.name, "Raid")
+t("con le due righe", #saved.entries, 2)
+t("l'artigiano resta", saved.entries[2].crafter, "Tizio Rossi")
+t("e la consegna di persona", saved.entries[2].trade, true)
+t("chiusa o no non si salva", saved.entries[1].collapsed, nil)
+t("lo stesso nome, in maiuscolo, aggiorna", select(2, SL:SaveList("RAID")), "updated")
+t("e resta una", #SL:GetSavedLists(), 1)
+t("col nome nuovo", SL:GetSavedLists()[1].name, "RAID")
+t("una barra nel nome sparisce", SL.CleanListName("a|cffb"), "acffb")
+t("un nome lungo si taglia", #SL.CleanListName(string.rep("x", 50)), SL.SAVED_NAME_MAX)
+t("mai a meta' di una lettera", SL.CleanListName(string.rep("x", 31) .. "\195\168\195\168"),
+  string.rep("x", 31))
+
+SL:Clear()
+local result = SL:AddSavedList("raid")
+t("rimessa in lista: due righe", result and result.added, 2)
+t("le pozioni, venti", SL:GetEntries()[1].qty, 20)
+t("la fiasca da Tizio, di persona", SL:GetEntries()[2].crafter == "Tizio Rossi" and SL:GetEntries()[2].trade, true)
+t("una riga in lista non e' quella salvata", SL:GetEntries()[1] ~= SL:GetSavedLists()[1].entries[1], true)
+result = SL:AddSavedList("Raid")
+t("di nuovo: niente righe nuove", result.added, 0)
+t("salgono le quantita'", SL:GetEntries()[1].qty, 40)
+t("tutte e due", result.merged, 2)
+
+SL:Clear()
+CRAFTERS[13510] = { { memberKey = "Caio Bianchi" } }
+result = SL:AddSavedList("Raid")
+t("Tizio non la sa piu' fare: la riga torna senza artigiano", SL:GetEntries()[2].crafter, nil)
+t("e senza la consegna concordata con lui", SL:GetEntries()[2].trade, nil)
+t("lo dice", result.unassigned, 1)
+CRAFTERS[13510] = { { memberKey = "Tizio Rossi" } }
+t("una lista che non c'e'", SL:AddSavedList("Nope"), nil)
+
+SL:LoadStore()
+t("dopo un reload c'e' ancora", SL:FindSavedList("raid") ~= nil, true)
+_G.RecipeRegistryOrdersDB.saved[#_G.RecipeRegistryOrdersDB.saved + 1] = { name = "raid", entries = { { recipeKey = 1, qty = 1 } } }
+_G.RecipeRegistryOrdersDB.saved[#_G.RecipeRegistryOrdersDB.saved + 1] = { name = "Rotta", entries = { { qty = 1 } } }
+SL:LoadStore()
+t("due con lo stesso nome: ne resta una", #SL:GetSavedLists(), 1)
+for i = 2, SL.MAX_SAVED do SL:SaveList("List " .. i) end
+t("fino al massimo", #SL:GetSavedLists(), SL.MAX_SAVED)
+t("oltre no", select(2, SL:SaveList("One more")), "full")
+t("ma aggiornare si'", select(2, SL:SaveList("List 2")), "updated")
+t("si elimina", SL:DeleteSavedList("list 2"), true)
+t("e non c'e' piu'", SL:FindSavedList("List 2"), nil)
+t("eliminare una che non c'e'", SL:DeleteSavedList("List 2"), false)
+
 print(fails == 0 and "\nTUTTO OK" or ("\n" .. fails .. " FALLITI"))
 os.exit(fails == 0 and 0 or 1)
