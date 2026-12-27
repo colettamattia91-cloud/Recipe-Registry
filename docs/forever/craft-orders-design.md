@@ -1232,8 +1232,12 @@ Ogni fase si rilascia da sola, a tre giorni dalla precedente.
       come Clear. Un clic sul nome di una lista lo mette nella casella, e Save
       la aggiorna: sopra un nome salvato chiede un secondo clic ("Replace?").
       C'era anche Update, tolto lo stesso giorno: faceva quello che fa Save con
-      lo stesso nome (l'utente). Il contenuto di una lista sta nel tooltip
-      della riga, e la riga in cima lo dice;
+      lo stesso nome (l'utente). Il contenuto di una lista si apre sotto la sua
+      riga, col + o col clic destro, come i materiali di una ricetta nella
+      Craft list ("click destro e si esplode la lista", l'utente): una riga per
+      ricetta, con quante e chi la fa. Prima stava solo nel tooltip, che ora
+      dice cosa fanno i clic. Aperte, le liste possono non starci: l'elenco
+      scorre;
     - i testi dicono "Craft list", il nome della finestra: "My list" è solo la
       sua scheda, e nella finestrella confondeva (l'utente);
     - si salvano le righe con le scelte, non quanto manca: quello si ricalcola

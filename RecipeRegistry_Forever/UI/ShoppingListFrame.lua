@@ -381,6 +381,10 @@ local function createCopyPopup(parent)
     return popup
 end
 
+local function recipeIcon(info)
+    return info and (info.createdItemIcon or info.recipeItemIcon or info.spellIcon) or "Interface\\Icons\\INV_Misc_QuestionMark"
+end
+
 -- ---------------------------------------------------------------- liste salvate
 
 -- Le liste che si rifanno spesso (l'utente, 27/12): una finestrella sopra My
@@ -394,8 +398,18 @@ end
 -- Delete e come Clear, perche' toglie quello che era salvato. I testi dicono
 -- "Craft list", il nome della finestra: "My list" e' solo la sua scheda.
 -- Righe alte e bottoni distanziati: a 22 e 4 erano attaccati (l'utente, 27/12).
+--
+-- Cosa c'e' dentro una lista si apre sotto la sua riga, col + o col clic
+-- destro, come i materiali di una ricetta nella Craft list ("click destro e
+-- si esplode la lista", l'utente, 27/12); prima stava solo nel tooltip. Aperte,
+-- le liste possono non starci: l'elenco scorre.
 local SAVED_ROW_HEIGHT = 28
+local SAVED_DETAIL_HEIGHT = 18
+local SAVED_DETAIL_INDENT = 30
+local SAVED_CONTENT_WIDTH = 510
 local SAVED_BUTTON_GAP = 8
+local PLUS_TEXTURE = "Interface\\Buttons\\UI-PlusButton-Up"
+local MINUS_TEXTURE = "Interface\\Buttons\\UI-MinusButton-Up"
 local CONFIRM_SECONDS = 4
 local SAVE_TEXT = "Save this list"
 -- Quando e' stato armato un bottone a due clic: a parte, non sul bottone.
@@ -437,8 +451,7 @@ function ShoppingListFrame:CreateSavedListsPopup(parent)
     hint:SetPoint("RIGHT", popup, "RIGHT", -12, 0)
     hint:SetJustifyH("LEFT")
     if hint.SetWordWrap then hint:SetWordWrap(false) end
-    -- Il contenuto sta nel tooltip della riga: va detto, se no non lo si trova.
-    hint:SetText("Hover a list to see what it holds, click its name to update it.")
+    hint:SetText("Right-click a list to see what it holds, click its name to update it.")
 
     local close = createButton(popup, "Close", 64, 20)
     close:SetPoint("BOTTOMRIGHT", -10, 8)
@@ -470,6 +483,18 @@ function ShoppingListFrame:CreateSavedListsPopup(parent)
     panel:SetPoint("BOTTOMRIGHT", -10, 34)
     createBackdrop(panel, COLOR_PANEL, COLOR_BORDER)
 
+    local scroll = CreateFrame("ScrollFrame", nil, panel, "UIPanelScrollFrameTemplate")
+    scroll:SetPoint("TOPLEFT", 4, -4)
+    scroll:SetPoint("BOTTOMRIGHT", -26, 4)
+    local content = CreateFrame("Frame", nil, scroll)
+    content:SetSize(SAVED_CONTENT_WIDTH, maxLists * SAVED_ROW_HEIGHT)
+    scroll:SetScrollChild(content)
+    popup.scroll, popup.content = scroll, content
+    popup.viewHeight = maxLists * SAVED_ROW_HEIGHT
+    -- Le liste aperte, per nome; solo finche' la finestra e' in piedi.
+    popup.expanded = {}
+    popup.details = {}
+
     popup.empty = panel:CreateFontString(nil, "OVERLAY", "GameFontDisable")
     popup.empty:SetPoint("TOPLEFT", 10, -10)
     popup.empty:SetPoint("TOPRIGHT", -10, -10)
@@ -478,17 +503,26 @@ function ShoppingListFrame:CreateSavedListsPopup(parent)
 
     popup.rows = {}
     for index = 1, maxLists do
-        local row = CreateFrame("Button", nil, panel)
+        local row = CreateFrame("Button", nil, content)
         row:SetHeight(SAVED_ROW_HEIGHT)
+        row:RegisterForClicks("LeftButtonUp", "RightButtonUp")
         row:SetHighlightTexture("Interface\\Buttons\\WHITE8X8", "ADD")
         local highlight = row:GetHighlightTexture()
         if highlight and highlight.SetVertexColor then highlight:SetVertexColor(1, 1, 1, 0.06) end
-        row:SetPoint("TOPLEFT", 4, -2 - (index - 1) * SAVED_ROW_HEIGHT)
-        row:SetPoint("TOPRIGHT", -4, -2 - (index - 1) * SAVED_ROW_HEIGHT)
         row:EnableMouse(true)
+        -- Il + / -: un bottone suo, perche' il clic sul resto della riga sceglie il nome.
+        row.toggle = CreateFrame("Button", nil, row)
+        row.toggle:SetSize(18, 18)
+        row.toggle:SetPoint("LEFT", 4, 0)
+        row.toggle.icon = row.toggle:CreateTexture(nil, "ARTWORK")
+        row.toggle.icon:SetSize(12, 12)
+        row.toggle.icon:SetPoint("CENTER")
+        row.toggle.icon:SetTexture(PLUS_TEXTURE)
+        row.toggle:SetScript("OnClick", function() ShoppingListFrame:ToggleSavedList(row) end)
+        setTooltip(row.toggle, "What it holds", "Shows or hides its recipes. A right-click on the row does the same.")
         row.name = row:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-        row.name:SetPoint("LEFT", 6, 0)
-        row.name:SetWidth(170)
+        row.name:SetPoint("LEFT", row.toggle, "RIGHT", 4, 0)
+        row.name:SetWidth(156)
         row.name:SetJustifyH("LEFT")
         if row.name.SetWordWrap then row.name:SetWordWrap(false) end
         row.delete = createButton(row, "Delete", 64, 20)
@@ -500,12 +534,18 @@ function ShoppingListFrame:CreateSavedListsPopup(parent)
         row.info:SetPoint("RIGHT", row.add, "LEFT", -12, 0)
         row.info:SetJustifyH("LEFT")
         if row.info.SetWordWrap then row.info:SetWordWrap(false) end
-        local separator = Addon.Style.CreateMenuSeparator(row)
-        separator:SetPoint("BOTTOMLEFT", 2, 0)
-        separator:SetPoint("BOTTOMRIGHT", -2, 0)
+        row.separator = Addon.Style.CreateMenuSeparator(row)
+        row.separator:SetPoint("BOTTOMLEFT", 2, 0)
+        row.separator:SetPoint("BOTTOMRIGHT", -2, 0)
         row.add:SetScript("OnClick", function() ShoppingListFrame:OnAddSavedList(row.list) end)
         row.delete:SetScript("OnClick", function() ShoppingListFrame:OnDeleteSavedList(row) end)
-        row:SetScript("OnClick", function() ShoppingListFrame:OnPickSavedList(row) end)
+        row:SetScript("OnClick", function(_, button)
+            if button == "RightButton" then
+                ShoppingListFrame:ToggleSavedList(row)
+            else
+                ShoppingListFrame:OnPickSavedList(row)
+            end
+        end)
         setTooltip(row.add, "Add", "Puts this list in your Craft list, replacing nothing. A recipe already there "
             .. "with the same crafter gets the quantity added. Nothing is sent.")
         setTooltip(row.delete, "Delete", "Removes the saved list. Your Craft list doesn't change. Click twice.")
@@ -515,6 +555,52 @@ function ShoppingListFrame:CreateSavedListsPopup(parent)
         popup.rows[index] = row
     end
     return popup
+end
+
+-- Una riga di quello che c'e' in una lista aperta: icona, quante, chi la fa.
+local function savedDetailLine(popup, index)
+    local line = popup.details[index]
+    if line then return line end
+    line = CreateFrame("Frame", nil, popup.content)
+    line:SetHeight(SAVED_DETAIL_HEIGHT)
+    line.icon = line:CreateTexture(nil, "ARTWORK")
+    line.icon:SetSize(14, 14)
+    line.icon:SetPoint("LEFT", SAVED_DETAIL_INDENT, 0)
+    line.who = line:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
+    line.who:SetPoint("RIGHT", -8, 0)
+    line.who:SetWidth(CRAFTER_WIDTH)
+    line.who:SetJustifyH("RIGHT")
+    if line.who.SetWordWrap then line.who:SetWordWrap(false) end
+    line.label = line:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+    line.label:SetPoint("LEFT", line.icon, "RIGHT", 6, 0)
+    line.label:SetPoint("RIGHT", line.who, "LEFT", -8, 0)
+    line.label:SetJustifyH("LEFT")
+    if line.label.SetWordWrap then line.label:SetWordWrap(false) end
+    -- Chiude il gruppo: sotto l'ultima riga, non sotto il nome della lista.
+    line.separator = Addon.Style.CreateMenuSeparator(line)
+    line.separator:SetPoint("BOTTOMLEFT", 2, 0)
+    line.separator:SetPoint("BOTTOMRIGHT", -2, 0)
+    popup.details[index] = line
+    return line
+end
+
+local function renderSavedDetail(line, entry, SL)
+    local info = SL:ResolveRecipe(entry)
+    line.icon:SetTexture(recipeIcon(info))
+    line.label:SetText(string.format("%dx %s", entry.qty or 1,
+        info and info.label or ("Recipe " .. tostring(entry.recipeKey))))
+    local who = not entry.crafter and "Nobody yet" or (entry.crafter == SL:PlayerKey() and "You")
+        or Addon.Style.MemberName(entry.crafter)
+    line.who:SetText(who)
+end
+
+function ShoppingListFrame:ToggleSavedList(row)
+    local popup = self.frame and self.frame.savedPopup
+    if not (popup and row.list) then return end
+    local key = row.list.name:lower()
+    popup.expanded[key] = not popup.expanded[key] or nil
+    GameTooltip:Hide()
+    self:RefreshSavedLists()
 end
 
 function ShoppingListFrame:ToggleSavedLists()
@@ -535,41 +621,71 @@ end
 function ShoppingListFrame:RefreshSavedLists()
     local popup = self.frame and self.frame.savedPopup
     if not popup then return end
-    local saved = list():GetSavedLists()
+    local SL = list()
+    local saved = SL:GetSavedLists()
+    local y, used, present = 0, 0, {}
+    local function place(frame, height)
+        frame:ClearAllPoints()
+        frame:SetPoint("TOPLEFT", 0, -y)
+        frame:SetPoint("TOPRIGHT", 0, -y)
+        frame:Show()
+        y = y + height
+    end
     for index, row in ipairs(popup.rows) do
         local entry = saved[index]
         row.list = entry
         disarm(row.delete, "Delete")
         if entry then
+            local key = entry.name:lower()
+            present[key] = true
+            local open = popup.expanded[key] == true and #entry.entries > 0
+            row.toggle.icon:SetTexture(open and MINUS_TEXTURE or PLUS_TEXTURE)
+            setShown(row.separator, not open)
             row.name:SetText(entry.name)
             row.info:SetText(string.format("%d recipe%s%s", #entry.entries, #entry.entries == 1 and "" or "s",
                 savedDate(entry.savedAt)))
-            row:Show()
+            place(row, SAVED_ROW_HEIGHT)
+            if open then
+                for position, item in ipairs(entry.entries) do
+                    used = used + 1
+                    local line = savedDetailLine(popup, used)
+                    renderSavedDetail(line, item, SL)
+                    setShown(line.separator, position == #entry.entries)
+                    place(line, SAVED_DETAIL_HEIGHT)
+                end
+                y = y + 4
+            end
         else
             row:Hide()
         end
     end
+    for index = used + 1, #popup.details do popup.details[index]:Hide() end
+    -- Una lista eliminata non resta aperta per quando se ne salva una col suo nome.
+    for key in pairs(popup.expanded) do
+        if not present[key] then popup.expanded[key] = nil end
+    end
+    popup.content:SetHeight(math.max(1, y))
+    local bar = popup.scroll.ScrollBar
+    if type(bar) == "table" and bar.Show then setShown(bar, y > popup.viewHeight) end
+    if y <= popup.viewHeight then popup.scroll:SetVerticalScroll(0) end
     if #saved == 0 then popup.empty:Show() else popup.empty:Hide() end
     disarm(popup.save, SAVE_TEXT)
     local empty = #list():GetEntries() == 0
     if empty then popup.save:Disable() else popup.save:Enable() end
 end
 
--- Cosa c'e' in una lista salvata: una riga per ricetta, con chi la fa.
+-- Cosa fanno i clic sulla riga; il contenuto si apre sotto (ToggleSavedList).
 function ShoppingListFrame:ShowSavedListTooltip(row)
     local saved = row.list
     if not saved then return end
-    local SL = list()
+    local popup = self.frame and self.frame.savedPopup
+    local open = popup and popup.expanded[saved.name:lower()] == true
     GameTooltip:SetOwner(row, "ANCHOR_RIGHT")
     GameTooltip:AddLine(saved.name)
-    GameTooltip:AddLine("Click to update it with your Craft list.", 0.62, 0.62, 0.62)
-    for _, entry in ipairs(saved.entries) do
-        local info = SL:ResolveRecipe(entry)
-        local name = info and info.label or ("recipe " .. tostring(entry.recipeKey))
-        local who = not entry.crafter and "anyone" or (entry.crafter == SL:PlayerKey() and "You")
-            or Addon.Style.MemberName(entry.crafter)
-        GameTooltip:AddDoubleLine(string.format("%dx %s", entry.qty, name), who, 1, 1, 1, 0.8, 0.8, 0.8)
-    end
+    GameTooltip:AddLine(open and "Right-click: hide what it holds." or "Right-click: show what it holds.",
+        0.62, 0.62, 0.62)
+    GameTooltip:AddLine("Click: its name goes above, and Save updates it with your Craft list.", 0.62, 0.62, 0.62,
+        true)
     GameTooltip:Show()
 end
 
@@ -1126,10 +1242,6 @@ function ShoppingListFrame:SetStatus(text)
 end
 
 -- ---------------------------------------------------------------- disegno
-
-local function recipeIcon(info)
-    return info and (info.createdItemIcon or info.recipeItemIcon or info.spellIcon) or "Interface\\Icons\\INV_Misc_QuestionMark"
-end
 
 local function materialSort(a, b)
     local am, bm = (a.missing or 0) > 0, (b.missing or 0) > 0
