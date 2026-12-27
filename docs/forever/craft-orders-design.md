@@ -803,7 +803,7 @@ ricevuto (per lo scambio).
 | F11 | scambio come modo di consegna (incantamenti) | fase 3 |
 | F12 | consegna a un alt (`recipient`) | fase 3 |
 | F13 | reagenti craftabili da aprire: compro o crafto, e chi li fa in gilda | fase 4 |
-| F14 | avvisi diretti fra giocatori online | fase 4 |
+| F14 | avvisi diretti fra giocatori online | **tolta** il 27/12: il sistema è asincrono, e un sussurro sul progresso del craft serve a poco (l'utente) |
 | F15 | modelli ricorrenti ("pozioni del raid"): le liste salvate della Craft list (§9, punto 18) | fase 4 |
 | F16 | "Lista: 28 di 60" nel tooltip | MVP, costa poco |
 | F17 | import dal tracker di Blizzard e dalla coda di craft di TSM | MVP, costa poco |
