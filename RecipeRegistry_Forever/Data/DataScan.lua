@@ -829,6 +829,39 @@ function Data:WarnSuspiciousScan(profession, previousCount, count)
     end
 end
 
+-- Gli spell che fanno una chiave di ricetta, dal dataset: l'oggetto prodotto
+-- (anche piu' spell, se e' ambiguo) o lo spell negativo. nil se il dataset non
+-- la conosce: allora non si puo' chiedere niente al gioco.
+local function spellsForRecipeKey(recipeKey)
+    local metadata = Addon.RecipeMetadata
+    if type(metadata) ~= "table" or type(metadata.NormalizeRecipeKey) ~= "function" then return nil end
+    local ok, normalized = pcall(metadata.NormalizeRecipeKey, metadata, recipeKey)
+    if not ok or type(normalized) ~= "table" then return nil end
+    local key = tonumber(recipeKey)
+    -- una chiave positiva e' l'oggetto prodotto, mai il pattern
+    if key and key > 0 and normalized.createdItemId ~= key then return nil end
+    if type(normalized.ambiguousSpellIds) == "table" and #normalized.ambiguousSpellIds > 0 then
+        return normalized.ambiguousSpellIds
+    end
+    if normalized.spellId then return { normalized.spellId } end
+    return nil
+end
+
+-- true se il gioco conferma che nessuno spell della chiave e' conosciuto (lo
+-- stesso oracolo di LearnRecipeFromSignal). Solo per il registro: vedi sotto
+-- perche' una chiave salvata non si toglie.
+local function confirmedUnknown(recipeKey)
+    local CSB = _G.C_SpellBook
+    if type(CSB) ~= "table" or type(CSB.IsSpellKnown) ~= "function" then return false end
+    local spells = spellsForRecipeKey(recipeKey)
+    if not spells then return false end
+    for _, spellID in ipairs(spells) do
+        local ok, known = pcall(CSB.IsSpellKnown, spellID)
+        if not ok or known then return false end
+    end
+    return true
+end
+
 function Data:ApplyScanResult(profession, recipeKeys, opts)
     local context = resolveScanContext(opts)
     local entry = self:GetOrCreateMember(self:GetPlayerKey())
@@ -838,31 +871,71 @@ function Data:ApplyScanResult(profession, recipeKeys, opts)
     local count = countRecipeKeys(recipeKeys)
     local oldSpecialization = prof.specialization
 
+    -- Meno chiavi di quelle salvate: una lettura a meta' darebbe proprio
+    -- questo. Le salvate non si toccano, e non solo per prudenza: il sync
+    -- unisce senza mai togliere, anche i blocchi che arrivano dal proprietario,
+    -- e un blocco del proprietario piu' povero delle copie dei compagni
+    -- resterebbe diverso per sempre, riscaricato a ogni giro. Prima pero' la
+    -- lettura si scartava intera, e una chiave salvata che il gioco non ridava
+    -- fermava il mestiere per sempre: Tailoring di Kaedros dal 18/11, Bolt of
+    -- Runecloth mai registrato (27/12). Ora quello che la lettura ha in piu'
+    -- entra comunque. Nel registro, per ogni chiave mancante, se il gioco la
+    -- da' per sconosciuta.
     if previousCount > 0 and count < previousCount then
-        -- Quali chiavi salvate la lettura non ha, e quali ha in piu': senza,
-        -- una scansione scartata non dice perche' (Bolt of Runecloth mai
-        -- registrato, Tailoring fermo dal 18/11, 27/12).
         if Addon.Tracef then
-            local lost, gained = {}, {}
+            local lost, unknown, gained = {}, {}, {}
             for key in pairs(prof.recipes or {}) do
-                if not (recipeKeys and recipeKeys[key]) then lost[#lost + 1] = key end
+                if not (recipeKeys and recipeKeys[key]) then
+                    lost[#lost + 1] = key
+                    if confirmedUnknown(key) then unknown[#unknown + 1] = key end
+                end
             end
             for key in pairs(recipeKeys or {}) do
                 if not (prof.recipes and prof.recipes[key]) then gained[#gained + 1] = key end
             end
             table.sort(lost)
+            table.sort(unknown)
             table.sort(gained)
-            pcall(Addon.Tracef, Addon, "scan", "partial %s old=%d new=%d lost=%s gained=%s", tostring(profession),
-                previousCount, count, table.concat(lost, ","), table.concat(gained, ","))
+            pcall(Addon.Tracef, Addon, "scan", "partial %s old=%d new=%d lost=%s unknown-to-game=%s gained=%s",
+                tostring(profession), previousCount, count, table.concat(lost, ","), table.concat(unknown, ","),
+                table.concat(gained, ","))
         end
         self:RecordScanTelemetry("suspectedPartial")
         prof.lastScanAttempt = time()
         prof.lastScanSkipReason = "suspected-partial"
+        -- Quello che la lettura ha in piu' e' vero: viene dalla lista viva di
+        -- questo personaggio (le guardie di CanScanTradeSkillData escludono
+        -- quella di un altro), e una lettura parziale e' un pezzo della sua.
+        prof.recipes = prof.recipes or {}
+        local added = 0
+        for recipeKey in pairs(recipeKeys or {}) do
+            if not prof.recipes[recipeKey] then
+                prof.recipes[recipeKey] = true
+                added = added + 1
+            end
+        end
+        if added > 0 then
+            prof.count = countRecipeKeys(prof.recipes)
+            prof.lastUpdatedAt = time()
+            entry.updatedAt = prof.lastUpdatedAt
+            if self.MarkSyncIndexDirty then
+                self:MarkSyncIndexDirty("scan", self:BuildSyncBlockKey(self:GetPlayerKey(), profession))
+            end
+            self:InvalidateRecipeCaches()
+            Addon:RequestRefresh("scan")
+            Addon:Debug("Partial scan added", added, "recipe(s) to", profession)
+        end
         entry.professions[profession] = prof
-        self:WarnSuspiciousScan(profession, previousCount, count)
+        -- In chat solo se la lettura e' davvero a pezzi: qualche chiave in
+        -- meno non chiede niente all'utente, e "riapri il mestiere" non serviva.
+        if count * 2 < previousCount then
+            self:WarnSuspiciousScan(profession, previousCount, count)
+        else
+            Addon:Debug("Scan with fewer keys", profession, "new", count, "old", previousCount)
+        end
         local result = self:MakeScanResult(profession, {
             valid = true,
-            changed = false,
+            changed = added > 0,
             count = count,
             previousCount = previousCount,
             suspectedPartial = true,
@@ -881,6 +954,7 @@ function Data:ApplyScanResult(profession, recipeKeys, opts)
     prof.signature = nil  -- legacy field; nil-out so SavedVariables sheds it on next save
     prof.count = count
     prof.lastScan = time()
+    prof.lastScanSkipReason = nil
     prof.lastUpdatedAt = prof.lastScan
     prof.sourceType = "owner"
     prof.guildStatus = "active"
