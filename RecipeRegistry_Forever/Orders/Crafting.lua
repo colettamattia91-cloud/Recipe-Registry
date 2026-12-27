@@ -122,10 +122,6 @@ local function defaultApi()
         end
         return out
     end
-    function api.SelectRecipe(spellID)
-        local ct = CT()
-        if ct and ct.OpenRecipe then pcall(ct.OpenRecipe, spellID) end
-    end
     function api.IsCasting()
         return _G.UnitCastingInfo and _G.UnitCastingInfo("player") ~= nil or false
     end
@@ -333,10 +329,10 @@ function Crafting:CraftNext(scope)
         -- Un incantamento va su un oggetto. Il Create di Blizzard, senza un
         -- oggetto scelto, chiama CraftRecipe, e il cursore diventa la mano per
         -- cliccarlo (l'utente, 27/12: "dovrebbe comparire la manina"): cosi'
-        -- anche qui. La ricetta resta scelta nella finestra, se la mano non
-        -- compare.
+        -- anche qui. Niente OpenRecipe per sceglierla nella finestra: su
+        -- Forever chiude il mestiere aperto (registro, 27/12 02:18), e il
+        -- lancio dopo non trovava piu' niente.
         self.session.left = 1
-        api.SelectRecipe(target.spellID)
         local session = self.session
         if pcall(api.Craft, target.spellID, 1) and api.After then
             api.After(START_SECONDS, function() self:CheckStarted(session) end)
@@ -371,7 +367,12 @@ end
 function Crafting:CheckStarted(session)
     if self.session ~= session or session.started then return end
     local api = self:GetApi()
-    if api.IsCasting() or (api.IsTargeting and api.IsTargeting()) then return end
+    local targeting = api.IsTargeting and api.IsTargeting()
+    if api.IsCasting() or targeting then
+        trace("started-check spell=%s casting=%s targeting=%s", tostring(session.spellID),
+            tostring(api.IsCasting()), tostring(targeting))
+        return
+    end
     trace("no-cast spell=%s", tostring(session.spellID))
     local target = session.target
     -- Un incantamento resta scelto nella finestra: lanciato da li', conta.
@@ -742,8 +743,8 @@ end
 
 function Crafting:OnSpellStopped(event, unit, _, spellID)
     if unit ~= "player" then return end
-    -- Un incantamento scelto e non ancora lanciato non si ferma qui: lo si
-    -- lancia dalla finestra del mestiere, magari dopo un primo tentativo fallito.
+    -- Un incantamento non ancora lanciato non si ferma qui: la mano puo'
+    -- tornare, o lo si lancia dalla finestra del mestiere.
     local session = self.session
     if session and session.target and session.target.info and session.target.info.directEnchant then return end
     self:EndSession(spellID, event)
@@ -754,9 +755,17 @@ function Crafting:OnTradeSkillChanged()
 end
 
 function Crafting:OnTradeSkillClosed()
-    trace("trade-skill-close openedHere=%s session=%s", tostring(self.openedHere), tostring(self.session ~= nil))
+    local api = self:GetApi()
+    local targeting = api.IsTargeting and api.IsTargeting()
+    trace("trade-skill-close openedHere=%s session=%s targeting=%s", tostring(self.openedHere),
+        tostring(self.session ~= nil), tostring(targeting))
     self.openedHere = nil
     self.watch = nil
-    self:EndSession(nil, "trade-skill-close")
+    -- Un incantamento lanciato senza oggetto puo' chiudere il mestiere mentre
+    -- la mano aspetta l'oggetto: la sessione resta, e conta quando va a segno.
+    local session = self.session
+    if not (session and session.target and session.target.info and session.target.info.directEnchant) then
+        self:EndSession(nil, "trade-skill-close")
+    end
     self:Changed("trade-skill")
 end

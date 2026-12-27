@@ -46,8 +46,7 @@ function CraftButton.Describe(ok, reason, plan)
     local C = crafting()
     if ok then
         if reason == "enchant" then
-            return string.format("Click the item to enchant with %s. Without the hand cursor, cast it from the "
-                .. "profession window, where it is selected.", plan.label)
+            return string.format("Click the item to enchant with %s.", plan.label)
         end
         return string.format("Crafting %d %s.", plan.count, plan.label)
     end

@@ -68,7 +68,6 @@ local function fakeApi()
   function api.Learned(spellID) return game.learned[spellID] == true end
   function api.CraftableCount(spellID) return game.craftable[spellID] or 0 end
   function api.Craft(spellID, count) game.crafted[#game.crafted + 1] = { spellID = spellID, count = count } end
-  function api.SelectRecipe(spellID) game.selected = spellID end
   function api.IsCasting() return game.casting end
   function api.InCombat() return game.combat end
   function api.PlayerKey() return "Tizio Rossi" end
@@ -343,7 +342,6 @@ game.known[-20015] = { "Enchanting" }
 game.open, game.learned[20015], game.craftable[20015] = "Enchanting", true, 1
 started, reason = C:CraftNext(enchant.key)
 t("parte cosi'", reason, "enchant")
-t("scelto nella finestra", game.selected, 20015)
 t("e lanciato come fa Blizzard senza oggetto: la mano per sceglierlo", #game.crafted, 1)
 t("una volta", game.crafted[1] and game.crafted[1].count, 1)
 C:OnSpellStopped("UNIT_SPELLCAST_FAILED", "player", "guid", 20015)
@@ -373,7 +371,9 @@ C:CraftNext(rodOrder.key)
 for _, fn in ipairs(game.timers) do fn() end
 game.timers = {}
 t("senza mano: lo dice, e nomina il rod", C.refusal and C.refusal.requires and C.refusal.requires[1], "Runed Truesilver Rod")
-t("l'incantamento resta scelto: dalla finestra conta ancora", C.session ~= nil, true)
+t("l'incantamento resta: lanciato dalla finestra conta ancora", C.session ~= nil, true)
+C:OnTradeSkillClosed()
+t("e nemmeno il mestiere che si chiude lo ferma (lo chiude il gioco, con la mano)", C.session ~= nil, true)
 C:OnSpellSucceeded("UNIT_SPELLCAST_SUCCEEDED", "player", "guid", 20015)
 t("lanciato dalla finestra: contato", Store:Remaining(rodOrder, -20015), 0)
 C.refusal = nil

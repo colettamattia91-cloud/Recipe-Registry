@@ -1162,5 +1162,12 @@ Ogni fase si rilascia da sola, a tre giorni dalla precedente.
       solo la ricetta nella finestra di Blizzard. Ora fa come il Create di
       Blizzard senza oggetto scelto: `CraftRecipe`, e il cursore diventa la
       mano per cliccare l'oggetto. Con la mano sullo schermo il controllo "non
-      è partito" tace; se la mano non compare lo dice, e la ricetta resta
-      scelta nella finestra: lanciata da lì conta ancora per l'ordine.
+      è partito" tace; se la mano non compare lo dice. Prima prova: la finestra
+      si chiudeva e non partiva niente. Il registro mostra la chiusura subito
+      dopo `C_TradeSkillUI.OpenRecipe`, già con la build vecchia che non
+      lanciava: su Forever `OpenRecipe` col mestiere aperto lo chiude. Tolto:
+      l'incantamento non si seleziona più nella finestra. La sessione di un
+      incantamento non finisce alla chiusura del mestiere (se il gioco lo
+      chiude mentre la mano aspetta) e conta quando va a segno, anche lanciato
+      dalla finestra; il registro dice `targeting=` alla chiusura e al
+      controllo dell'avvio.
