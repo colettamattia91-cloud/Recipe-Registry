@@ -336,7 +336,7 @@ C:CraftNext("list")
 C:OnTradeSkillClosed()
 t("chiuso il mestiere: chiusa", C.session, nil)
 
-print("\n== un incantamento si sceglie, non si lancia ==")
+print("\n== un incantamento: la mano per scegliere l'oggetto ==")
 C, game = freshCrafting()
 local enchant = receive("en01", { { recipeKey = -20015, qty = 1 } }, { mode = "trade" })
 game.known[-20015] = { "Enchanting" }
@@ -344,11 +344,39 @@ game.open, game.learned[20015], game.craftable[20015] = "Enchanting", true, 1
 started, reason = C:CraftNext(enchant.key)
 t("parte cosi'", reason, "enchant")
 t("scelto nella finestra", game.selected, 20015)
-t("niente CraftRecipe", #game.crafted, 0)
+t("e lanciato come fa Blizzard senza oggetto: la mano per sceglierlo", #game.crafted, 1)
+t("una volta", game.crafted[1] and game.crafted[1].count, 1)
 C:OnSpellStopped("UNIT_SPELLCAST_FAILED", "player", "guid", 20015)
 t("un tentativo fallito non chiude", C.session ~= nil, true)
 C:OnSpellSucceeded("UNIT_SPELLCAST_SUCCEEDED", "player", "guid", 20015)
 t("lanciato sull'oggetto: contato", Store:Remaining(enchant, -20015), 0)
+
+print("\n== un incantamento col rod: il bottone non si ferma, decide il lancio ==")
+C, game = freshCrafting()
+capi = C:GetApi()
+game.timers, game.requirements = {}, { [20015] = { { name = "Runed Truesilver Rod", met = false, type = 1 } } }
+capi.After = function(_, fn) game.timers[#game.timers + 1] = fn end
+capi.Requirements = function(spellID) return game.requirements[spellID] end
+capi.IsTargeting = function() return game.targeting == true end
+local rodOrder = receive("en02", { { recipeKey = -20015, qty = 1 } }, { mode = "trade" })
+game.known[-20015] = { "Enchanting" }
+game.open, game.learned[20015], game.craftable[20015] = "Enchanting", true, 1
+t("il rod non lo ferma", C:Plan(rodOrder.key).state, C.READY)
+game.targeting = true
+started, reason = C:CraftNext(rodOrder.key)
+t("lanciato", reason, "enchant")
+for _, fn in ipairs(game.timers) do fn() end
+game.timers = {}
+t("con la mano sullo schermo nessun allarme", C.refusal, nil)
+game.targeting = false
+C:CraftNext(rodOrder.key)
+for _, fn in ipairs(game.timers) do fn() end
+game.timers = {}
+t("senza mano: lo dice, e nomina il rod", C.refusal and C.refusal.requires and C.refusal.requires[1], "Runed Truesilver Rod")
+t("l'incantamento resta scelto: dalla finestra conta ancora", C.session ~= nil, true)
+C:OnSpellSucceeded("UNIT_SPELLCAST_SUCCEEDED", "player", "guid", 20015)
+t("lanciato dalla finestra: contato", Store:Remaining(rodOrder, -20015), 0)
+C.refusal = nil
 
 print("\n== a serie finita il mestiere si richiude, se l'ha aperto il gemello ==")
 C, game = freshCrafting()
@@ -451,6 +479,14 @@ game.open = "Alchemy"
 game.requirements[17556] = {}
 C:Plan(loomOrder.key)
 t("requisito tolto dal gioco: dimenticato", _G.RecipeRegistryOrdersDB.requirements[17556], nil)
+game.requirements[17556] = { { name = "Runed Truesilver Rod", met = false, type = 1 } }
+t("un attrezzo (il rod) non ferma il bottone: decide il lancio", C:Plan(loomOrder.key).state, C.READY)
+t("e non resta come requisito", _G.RecipeRegistryOrdersDB.requirements[17556], nil)
+game.requirements[17556] = { { name = "Loom", met = false, type = 0 }, { name = "Runed Truesilver Rod", met = false, type = 1 } }
+plan = C:Plan(loomOrder.key)
+t("con un posto e un attrezzo conta il posto", plan.requires and table.concat(plan.requires, ","), "Loom")
+game.requirements[17556] = {}
+C:Plan(loomOrder.key)
 
 print("\n== un craft lanciato che non parte ==")
 local changes = {}
@@ -473,6 +509,30 @@ runTimers()
 t("si sta lanciando: resta", C.session ~= nil, true)
 game.casting = false
 C.SendMessage = nil
+
+print("\n== una riga mia con un reagente da craftare: prima lui ==")
+C, game = freshCrafting()
+entries[1] = { recipeKey = 15997, qty = 2, crafter = "Tizio Rossi" }
+Addon.ShoppingList.SelfParts = function(_, entry)
+  if entry == entries[1] then return { { recipeKey = 13446, qty = 3, itemID = 13446 } } end
+  return {}
+end
+local selfTargets = C:Targets("list")
+t("prima il reagente", selfTargets[1] and selfTargets[1].recipeKey, 13446)
+t("segnato come parte", selfTargets[1] and selfTargets[1].part, true)
+t("poi la ricetta", selfTargets[2] and selfTargets[2].recipeKey, 15997)
+t("anche dal bottone della riga", C:Targets(entries[1])[1].recipeKey, 13446)
+game.known[13446] = { "Alchemy" }
+game.known[15997] = { "Engineering" }
+game.open, game.learned[17556], game.craftable[17556] = "Alchemy", true, 5
+local selfPlan = C:Plan(entries[1])
+t("il Craft della riga fa prima il reagente", selfPlan.target and selfPlan.target.recipeKey, 13446)
+t("quanti ne mancano", selfPlan.count, 3)
+C:CraftNext(entries[1])
+C:OnSpellSucceeded("UNIT_SPELLCAST_SUCCEEDED", "player", "guid", 17556)
+t("un reagente fatto non fa calare la riga", entries[1].qty, 2)
+Addon.ShoppingList.SelfParts = nil
+C:OnSpellStopped("UNIT_SPELLCAST_INTERRUPTED", "player", "guid", 17556)
 
 print("\n== cosa si consegna ==")
 C, game = freshCrafting()

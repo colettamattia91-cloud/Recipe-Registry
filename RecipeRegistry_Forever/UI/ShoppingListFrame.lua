@@ -941,6 +941,9 @@ local function rowStatus(state, requires)
             return "Ready: requires " .. table.concat(requires.names, ", "), Style.GOLD
         end
     end
+    if kind == "me" and state.parts and #state.parts > 0 then
+        return "Ready: " .. itemName(state.parts[1].itemID) .. " first", Style.GOOD
+    end
     if kind == "me" then return "Ready to craft", Style.GOOD end
     return "Ready: Send at a mailbox", Style.GOLD
 end
@@ -956,7 +959,12 @@ local function renderBy(row, by)
         row.by:Hide()
         row.cells.by:SetText(colorText("crafter", MUTED))
     else
-        local text = by.converted and colorText("crafts", GOLD) or by.crafter and colorText("crafter", GOLD) or "you"
+        local text
+        if by.self then
+            text = by.converted and colorText("craft", GOLD) or "buy"
+        else
+            text = by.converted and colorText("crafts", GOLD) or by.crafter and colorText("crafter", GOLD) or "you"
+        end
         row.by:SetText(text)
         setShown(row.by.arrow, by.choices == true)
         if row.by.label then row.by.label:SetPoint("RIGHT", by.choices and -12 or -4, 0) end
@@ -1082,7 +1090,7 @@ local function renderSuppliedRow(row, item)
     row.cells.need:SetText(colorText(tostring(share.need), MUTED))
     -- Un reagente che fa l'artigiano: i suoi craft, nella colonna del costo.
     if item.part then
-        row.cells.cost:SetText(colorText(string.format("crafted x%d", item.part.qty), MUTED))
+        row.cells.cost:SetText(colorText(string.format(item.part.self and "craft x%d" or "crafted x%d", item.part.qty), MUTED))
     end
     renderBy(row, item.by)
 end
@@ -1113,6 +1121,7 @@ function ShoppingListFrame:MaterialDisplayRows(materials, grouped)
     local SL = list()
     for _, group in ipairs(SL:GetMaterialGroups()) do
         local guild = SL:CrafterKind(group.entry) == "guild"
+        local mine = SL:CrafterKind(group.entry) == "me"
         -- Tre scelte invece di due per un reagente della ricetta che
         -- l'artigiano sa fare; i materiali di base di un reagente che fa lui
         -- restano a due (un livello solo).
@@ -1127,6 +1136,13 @@ function ShoppingListFrame:MaterialDisplayRows(materials, grouped)
         local function choices(itemID)
             return direct[itemID] == true and SL:ReagentRecipe(group.entry, itemID) ~= nil
         end
+        -- Su una riga mia: un reagente che so fare ed escluso dalla
+        -- scomposizione dice "buy", e un clic la riaccende.
+        local function selfBy(itemID)
+            if not (mine and group.entry.buy and group.entry.buy[itemID]) then return nil end
+            if not SL:ReagentRecipe(group.entry, itemID) then return nil end
+            return { entry = group.entry, itemID = itemID, self = true }
+        end
         local rows, cost = {}, 0
         for _, share in ipairs(group.materials) do
             local material = byItem[share.itemID]
@@ -1134,7 +1150,7 @@ function ShoppingListFrame:MaterialDisplayRows(materials, grouped)
                 rows[#rows + 1] = { material = material, share = share,
                     missing = share.missing, name = material.name, itemID = share.itemID,
                     by = guild and { entry = group.entry, itemID = share.itemID, locked = material.bound,
-                        choices = not material.bound and choices(share.itemID) } or nil }
+                        choices = not material.bound and choices(share.itemID) } or selfBy(share.itemID) }
                 local buy = Addon.ShoppingPlanner.ToBuy(share)
                 if buy > 0 and material.unitCost and not material.bound then
                     cost = cost + material.unitCost * buy
@@ -1158,7 +1174,8 @@ function ShoppingListFrame:MaterialDisplayRows(materials, grouped)
             local info = SL:DescribeItem(part.itemID)
             supplied[#supplied + 1] = { supplied = info, share = { need = part.need }, entry = group.entry,
                 part = part, name = info.name, itemID = part.itemID,
-                by = { entry = group.entry, itemID = part.itemID, converted = true, choices = true } }
+                by = part.self and { entry = group.entry, itemID = part.itemID, converted = true, self = true }
+                    or { entry = group.entry, itemID = part.itemID, converted = true, choices = true } }
         end
         display[#display + 1] = { group = group, cost = cost }
         for _, row in ipairs(rows) do display[#display + 1] = row end
@@ -1576,6 +1593,16 @@ function ShoppingListFrame:ShowSupplyTooltip(button, row)
     if not (by and by.entry) then return end
     local crafter = Style.MemberName(by.entry.crafter)
     GameTooltip:SetOwner(button, "ANCHOR_TOP")
+    if by.self then
+        GameTooltip:AddLine(by.converted and "You craft it" or "You buy it")
+        GameTooltip:AddLine(by.converted
+            and "You know the recipe: what is missing from your bags is crafted first, and its materials are in the list."
+            or "You know the recipe, but this row takes it as a material.", 0.85, 0.85, 0.85, true)
+        GameTooltip:AddLine(by.converted and "Click: buy or bring it instead." or "Click: craft what is missing.",
+            0.6, 0.6, 0.6, true)
+        GameTooltip:Show()
+        return
+    end
     GameTooltip:AddLine("Who provides it")
     if by.choices then
         local now = by.converted and (crafter .. " crafts it from materials you send.")
@@ -1815,6 +1842,16 @@ end
 function ShoppingListFrame:OnSupplyClick(row)
     local by = row.byInfo
     if not (by and by.entry) then return end
+    if by.self then
+        local ok, now = list():ToggleSelfCraft(by.entry, by.itemID)
+        if ok then
+            local name = itemName(by.itemID)
+            self:SetStatus(now == "craft"
+                and string.format("You craft the %s you are missing: its materials are in the list.", name)
+                or string.format("%s stays a material: buy it or bring it.", name))
+        end
+        return
+    end
     if by.choices then return self:ShowSourceMenu(row) end
     local ok, who = list():ToggleSupply(by.entry, by.itemID)
     if not ok then

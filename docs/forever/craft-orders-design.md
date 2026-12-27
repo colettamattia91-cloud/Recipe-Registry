@@ -1140,3 +1140,27 @@ Ogni fase si rilascia da sola, a tre giorni dalla precedente.
       Syndicator, che serve solo alla colonna Alts. Se l'unico altro
       personaggio è l'artigiano il menu lo dice ("No other character: X crafts
       it"), invece di "Your other characters show up here".
+14. Sempre il 27/12, dopo la prova del Loom:
+    - **la scomposizione per sé:** su una riga mia (chi la crafta sono io) un
+      reagente che so fare e che manca in borsa si crafta prima, da solo e solo
+      per la parte che manca (scelta dell'utente: "Da sola, solo il mancante").
+      Es. Bolt of Runecloth per una veste: i bolt in borsa si usano, gli altri
+      diventano una riga `part` con i loro materiali al posto dei bolt
+      (`ShoppingList:SelfBreakdown`, `ResolveSelf`). Un livello solo. Le borse
+      si contano in ordine di lista, così due righe non usano gli stessi bolt.
+      Il Craft lancia prima i pezzi, poi la riga; la riga dice "Ready: <pezzo>
+      first". Nella colonna By la cella del reagente dice "craft" o "buy": un
+      clic lo scambia (`entry.buy[itemID]`), per chi preferisce comprarlo;
+    - **gli attrezzi non fermano il bottone:** Enchant Chest - Stats chiede il
+      Runed Truesilver Rod, e con un rod di grado superiore (che il gioco
+      accetta) `GetRecipeRequirements` lo dava non soddisfatto: l'addon
+      spegneva Craft. I requisiti di tipo Totem (rod, martelli: attrezzi in
+      borsa) non contano più nel piano né nei nomi salvati; contano i posti
+      (Loom, Anvil) e le zone. Se il lancio poi non parte, il messaggio nomina
+      anche l'attrezzo che manca;
+    - **la mano dell'incantamento:** il Craft di un incantamento sceglieva
+      solo la ricetta nella finestra di Blizzard. Ora fa come il Create di
+      Blizzard senza oggetto scelto: `CraftRecipe`, e il cursore diventa la
+      mano per cliccare l'oggetto. Con la mano sullo schermo il controllo "non
+      è partito" tace; se la mano non compare lo dice, e la ricetta resta
+      scelta nella finestra: lanciata da lì conta ancora per l'ordine.

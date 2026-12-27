@@ -116,7 +116,8 @@ local function defaultApi()
         local out = {}
         for _, requirement in ipairs(list) do
             if type(requirement) == "table" and type(requirement.name) == "string" and requirement.name ~= "" then
-                out[#out + 1] = { name = requirement.name, met = requirement.met == true }
+                out[#out + 1] = { name = requirement.name, met = requirement.met == true,
+                    type = tonumber(requirement.type) }
             end
         end
         return out
@@ -127,6 +128,10 @@ local function defaultApi()
     end
     function api.IsCasting()
         return _G.UnitCastingInfo and _G.UnitCastingInfo("player") ~= nil or false
+    end
+    -- Il cursore a mano di un incantamento lanciato senza oggetto.
+    function api.IsTargeting()
+        return _G.SpellIsTargeting and pcallValue(_G.SpellIsTargeting) == true or false
     end
     function api.InCombat()
         return _G.InCombatLockdown and _G.InCombatLockdown() or false
@@ -239,6 +244,14 @@ function Crafting:Targets(scope)
         local me = self:GetApi().PlayerKey()
         for _, entry in ipairs(shopping():GetEntries()) do
             if (not rowScope or scope == entry) and (entry.crafter == nil or entry.crafter == me) then
+                -- Prima i reagenti che mancano e che so fare (SelfParts): i
+                -- bolt, poi la veste. Il loro conto lo tengono le borse.
+                if entry.crafter == me and shopping().SelfParts then
+                    for _, part in ipairs(shopping():SelfParts(entry)) do
+                        out[#out + 1] = { kind = "list", entry = entry, recipeKey = part.recipeKey,
+                            remaining = part.qty, part = true }
+                    end
+                end
                 out[#out + 1] = { kind = "list", entry = entry, recipeKey = entry.recipeKey,
                     profession = entry.profession, remaining = entry.qty }
             end
@@ -317,10 +330,17 @@ function Crafting:CraftNext(scope)
     trace("craft-start spell=%s count=%s profession=%s openedHere=%s", tostring(target.spellID),
         tostring(plan.count), tostring(plan.profession), tostring(self.openedHere))
     if target.info and target.info.directEnchant then
-        -- Un incantamento va su un oggetto: lo si sceglie nella finestra del
-        -- mestiere, e da li' lo si lancia. Il conto parte lo stesso.
+        -- Un incantamento va su un oggetto. Il Create di Blizzard, senza un
+        -- oggetto scelto, chiama CraftRecipe, e il cursore diventa la mano per
+        -- cliccarlo (l'utente, 27/12: "dovrebbe comparire la manina"): cosi'
+        -- anche qui. La ricetta resta scelta nella finestra, se la mano non
+        -- compare.
         self.session.left = 1
         api.SelectRecipe(target.spellID)
+        local session = self.session
+        if pcall(api.Craft, target.spellID, 1) and api.After then
+            api.After(START_SECONDS, function() self:CheckStarted(session) end)
+        end
         self:Changed("select")
         return true, "enchant", plan
     end
@@ -338,18 +358,33 @@ end
 -- Un craft lanciato che non e' partito: CraftRecipe non da' errori, e un
 -- requisito mancato o un rifiuto del gioco lasciavano "Crafting 1 ..." e
 -- nient'altro. Lo si dice, e la sessione finisce: il prossimo clic riprova.
+-- Gli attrezzi in borsa (Totem: i rod dell'incantatore, i martelli) non
+-- fermano il bottone: un Runed Arcanite Rod vale per una ricetta che chiede il
+-- Truesilver, e l'addon la dava per impossibile (27/12). Decide il lancio, e
+-- se non parte CheckStarted lo dice. Fermano i posti (SpellFocus: Loom,
+-- Anvil) e le zone (Area).
+local TOTEM = 1
+local function blocks(requirement)
+    return requirement.type ~= TOTEM
+end
+
 function Crafting:CheckStarted(session)
     if self.session ~= session or session.started then return end
     local api = self:GetApi()
-    if api.IsCasting() then return end
+    if api.IsCasting() or (api.IsTargeting and api.IsTargeting()) then return end
     trace("no-cast spell=%s", tostring(session.spellID))
-    self.session = nil
     local target = session.target
+    -- Un incantamento resta scelto nella finestra: lanciato da li', conta.
+    if not (target and target.info and target.info.directEnchant) then self.session = nil end
     local unmet = {}
     if target and target.profession and api.OpenProfession() == target.profession then
         unmet = self:CheckRequirements(session.spellID)
+        -- Il lancio non e' partito: qui anche l'attrezzo che manca e' un indizio.
+        for _, requirement in ipairs(api.Requirements and api.Requirements(session.spellID) or {}) do
+            if not blocks(requirement) and not requirement.met then unmet[#unmet + 1] = requirement.name end
+        end
     end
-    self.refusal = { label = session.target and session.target.label, requires = #unmet > 0 and unmet or nil }
+    self.refusal = { label = target and target.label, requires = #unmet > 0 and unmet or nil }
     self:Changed("no-cast")
 end
 
@@ -368,7 +403,7 @@ end
 local function unmetSignature(list)
     local unmet = {}
     for _, requirement in ipairs(list or {}) do
-        if not requirement.met then unmet[#unmet + 1] = requirement.name end
+        if blocks(requirement) and not requirement.met then unmet[#unmet + 1] = requirement.name end
     end
     return table.concat(unmet, ", "), unmet
 end
@@ -381,7 +416,9 @@ function Crafting:CheckRequirements(spellID)
     local list = api.Requirements and api.Requirements(spellID)
     if type(list) ~= "table" then return {}, {} end
     local names = {}
-    for _, requirement in ipairs(list) do names[#names + 1] = requirement.name end
+    for _, requirement in ipairs(list) do
+        if blocks(requirement) then names[#names + 1] = requirement.name end
+    end
     local cache = requirementCache()
     if cache then cache[spellID] = #names > 0 and names or nil end
     local signature, unmet = unmetSignature(list)
@@ -461,6 +498,11 @@ function Crafting:CountSessionCraft(target)
             self:Changed("crafted")
             return true
         end
+    elseif target.kind == "list" and target.part then
+        -- Un reagente fatto per la riga: la riga non cala, il pezzo e' in borsa
+        -- e la scomposizione si rifa' da li'.
+        self:Changed("crafted")
+        return true
     elseif target.kind == "list" and stillListed(target.entry) then
         shopping():SetQuantity(target.entry, target.entry.qty - 1)
         self:Changed("crafted")

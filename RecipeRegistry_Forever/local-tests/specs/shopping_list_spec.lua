@@ -776,5 +776,49 @@ t("un altro artigiano: la scelta si perde", robeBack.convert, nil)
 t("che non sa fare i bolt", (SL:SetReagentSource(robeBack, 14048, "crafts")), false)
 t("un vincolato non si sceglie", (SL:SetReagentSource(robeBack, 99001, "crafts")), false)
 
+print("\n== una riga mia: i bolt che so fare, solo quelli che mancano (27/12) ==")
+freshAddon()
+installGame({ [14047] = 200, [8343] = 10, [14048] = 4 })
+installCrafters()
+CRAFTERS[13858] = { { memberKey = ME } }
+CRAFTERS[14048] = { { memberKey = ME } }
+SL, Planner = loadModules()
+local myRobe = SL:Add(13858, 1)
+t("la veste e' mia", SL:CrafterKind(myRobe), "me")
+local selfParts = SL:SelfParts(myRobe)
+t("8 bolt, 4 in borsa: se ne craftano 4", selfParts[1] and selfParts[1].qty, 4)
+t("dalla Runecloth", selfParts[1] and selfParts[1].base[1].amount, 16)
+local selfMats = byId((SL:GetMaterials()))
+t("dei bolt resta quello in borsa", selfMats[14048] and selfMats[14048].need, 4)
+t("al posto degli altri 4: 16 Runecloth", selfMats[14047] and selfMats[14047].need, 16)
+t("che dice per quale reagente", selfMats[14047] and selfMats[14047].uses[1].via, 14048)
+t("il filo non cambia", selfMats[8343] and selfMats[8343].need, 2)
+local selfState = SL:RowStates()[1]
+t("pronta: in borsa c'e' tutto per bolt e veste", selfState.ready, true)
+t("e sa che prima vengono i bolt", selfState.parts and #selfState.parts, 1)
+local selfGroup = SL:GetMaterialGroups()[1]
+t("il gruppo porta il bolt da craftare", selfGroup and #selfGroup.parts, 1)
+t("un clic lo spegne", select(2, SL:ToggleSelfCraft(myRobe, 14048)), "buy")
+t("niente piu' scomposizione", #SL:SelfParts(myRobe), 0)
+selfMats = byId((SL:GetMaterials()))
+t("i bolt tornano 8", selfMats[14048] and selfMats[14048].need, 8)
+t("e mancano", SL:RowStates()[1].missing[14048], 4)
+t("un altro clic la riaccende", select(2, SL:ToggleSelfCraft(myRobe, 14048)), "craft")
+t("la Runecloth non si sa fare", select(2, SL:ToggleSelfCraft(myRobe, 14047)), "unknown")
+local secondRobe = SL:Add(13858, 1, "Tailoring", ME)
+if secondRobe == myRobe then secondRobe = nil end
+if secondRobe then
+  t("la seconda veste: i 4 bolt li ha presi la prima, se ne craftano 8", SL:SelfParts(secondRobe)[1].qty, 8)
+  SL:Remove(secondRobe)
+else
+  t("la stessa ricetta si somma alla riga: 2 vesti, 12 bolt da craftare", SL:SelfParts(myRobe)[1].qty, 12)
+end
+installGame({ [14047] = 200, [8343] = 10, [14048] = 30 })
+t("con i bolt in borsa non si crafta niente", #SL:SelfParts(myRobe), 0)
+installGame({ [14047] = 200, [8343] = 10 })
+CRAFTERS[14048] = { { memberKey = "Tizio Rossi" } }
+t("se i bolt li sa fare solo un altro, niente", #SL:SelfParts(myRobe), 0)
+CRAFTERS[14048] = { { memberKey = ME } }
+
 print(fails == 0 and "\nTUTTO OK" or ("\n" .. fails .. " FALLITI"))
 os.exit(fails == 0 and 0 or 1)

@@ -72,6 +72,9 @@ local function sanitizeEntry(entry)
         -- I reagenti che l'artigiano fa da se' con i materiali che gli mando
         -- (SetReagentSource): stessa forma di supply.
         convert = sanitizeSupply(entry.convert),
+        -- I reagenti di una riga mia che so fare ma che voglio comprare o
+        -- portare (ToggleSelfCraft): senza, la parte che manca la si crafta.
+        buy = sanitizeSupply(entry.buy),
         trade = entry.trade == true or nil,
     }
 end
@@ -627,16 +630,81 @@ end
 -- La chiave del registro di una ricetta che produce un oggetto e' l'oggetto
 -- (RecipeKeyFromSpell), quindi il reagente e' gia' la chiave da cercare. Solo
 -- lo stesso artigiano: farlo fare a un altro vorrebbe dire una busta che
--- aspetta un'altra persona, e l'utente l'ha escluso (26/12).
+-- aspetta un'altra persona, e l'utente l'ha escluso (26/12). Su una riga mia
+-- l'artigiano sono io (SelfParts).
 function ShoppingList:ReagentRecipe(entry, itemID)
     itemID = tonumber(itemID)
-    if not (itemID and itemID > 0 and entry) or self:CrafterKind(entry) ~= "guild" then return nil end
+    if not (itemID and itemID > 0 and entry) then return nil end
+    local kind = self:CrafterKind(entry)
+    if kind ~= "guild" and kind ~= "me" then return nil end
     local recipe = self:ResolveRecipe({ recipeKey = itemID })
     if not recipe or tonumber(recipe.createdItemID) ~= itemID then return nil end
+    -- Un livello solo, e mai la ricetta della riga stessa.
+    local own = self:ResolveRecipe(entry)
+    if own and tonumber(own.createdItemID) == itemID then return nil end
     for _, row in ipairs(self:Crafters(itemID)) do
         if row.memberKey == entry.crafter then return recipe end
     end
     return nil
+end
+
+-- La scomposizione di una riga mia: per ogni reagente della ricetta, quanto
+-- ne prendo dalle borse (keep) e, se so farlo e non l'ho escluso (entry.buy),
+-- il craft per la parte che manca. uses: quanto prende dalle borse, per le
+-- righe dopo. Le borse si dividono fra le righe mie in ordine di lista; quello
+-- che spedisco a un compagno non entra nel conto (un'approssimazione).
+function ShoppingList:SelfBreakdown(entry, used)
+    local parts, uses = {}, {}
+    if self:CrafterKind(entry) ~= "me" then return parts, uses end
+    local recipe = self:ResolveRecipe(entry)
+    if not recipe then return parts, uses end
+    for _, reagent in ipairs(recipe.reagents or {}) do
+        local itemID = tonumber(reagent.itemID)
+        local need = Planner.PositiveInteger(reagent.count or 1) * Planner.PositiveInteger(entry.qty)
+        if itemID and need > 0 then
+            local have = max(0, bagCount(itemID) - (used[itemID] or 0))
+            local keep = min(need, have)
+            local sub = need > keep and not (entry.buy and entry.buy[itemID]) and self:ReagentRecipe(entry, itemID)
+            if sub then
+                local crafts, base = Planner.ConvertReagent(need - keep, sub)
+                parts[#parts + 1] = { recipeKey = itemID, qty = crafts, itemID = itemID, need = need - keep,
+                    base = base, self = true }
+                uses[itemID] = (uses[itemID] or 0) + keep
+            else
+                uses[itemID] = (uses[itemID] or 0) + need
+            end
+        end
+    end
+    return parts, uses
+end
+
+-- I reagenti che crafto io per una riga mia, prima della ricetta: la parte
+-- che manca nelle borse di quelli che so fare (l'utente, 27/12: "il break down
+-- dei bolt serve per il self tracking se il personaggio conosce la ricetta").
+-- Si fa da solo; un clic sul reagente lo spegne (ToggleSelfCraft). Ogni parte
+-- come in OrderPlan: { recipeKey, qty = craft, itemID, need, base, self }.
+function ShoppingList:SelfParts(entry)
+    if not entry or self:CrafterKind(entry) ~= "me" then return {} end
+    local used = {}
+    for _, other in ipairs(self:GetEntries()) do
+        local parts, uses = self:SelfBreakdown(other, used)
+        if other == entry then return parts end
+        for itemID, n in pairs(uses) do used[itemID] = (used[itemID] or 0) + n end
+    end
+    return {}
+end
+
+-- Spegne o riaccende la scomposizione di un reagente su una riga mia.
+-- Restituisce true e "craft" o "buy", o false e il motivo: not-mine, unknown.
+function ShoppingList:ToggleSelfCraft(entry, itemID)
+    itemID = tonumber(itemID)
+    if not (entry and itemID) or self:CrafterKind(entry) ~= "me" then return false, "not-mine" end
+    if not self:ReagentRecipe(entry, itemID) then return false, "unknown" end
+    local buy = entry.buy or {}
+    buy[itemID] = not buy[itemID] or nil
+    entry.buy = next(buy) and buy or nil
+    self:Changed("details")
+    return true, buy[itemID] and "buy" or "craft"
 end
 
 -- Quello che serve per mandare la riga al suo artigiano: { send, supplies,
@@ -700,7 +768,10 @@ end
 -- reagente sta in parts.
 function ShoppingList:ResolveForMe(entry)
     local recipe = self:ResolveRecipe(entry)
-    if not recipe or self:CrafterKind(entry) ~= "guild" then return recipe end
+    if not recipe then return nil end
+    local kind = self:CrafterKind(entry)
+    if kind == "me" then return self:ResolveSelf(entry, recipe) end
+    if kind ~= "guild" then return recipe end
     local plan = self:OrderPlan(entry)
     local reagents, supplied, converted = {}, {}, {}
     for _, part in ipairs(plan.parts) do converted[part.itemID] = true end
@@ -725,6 +796,35 @@ function ShoppingList:ResolveForMe(entry)
         end
     end
     return { reagents = reagents, supplied = supplied, parts = plan.parts, label = recipe.label }
+end
+
+-- Una riga mia con la sua scomposizione (SelfParts): del reagente che crafto
+-- resta quello che ho in borsa, e al posto del resto ci sono i suoi materiali
+-- di base, con via. Senza scomposizione, la ricetta com'e'.
+function ShoppingList:ResolveSelf(entry, recipe)
+    local parts = self:SelfParts(entry)
+    if #parts == 0 then return recipe end
+    local cut = {}
+    for _, part in ipairs(parts) do cut[part.itemID] = part.need end
+    local reagents = {}
+    for _, reagent in ipairs(recipe.reagents or {}) do
+        local itemID = tonumber(reagent.itemID)
+        if itemID and cut[itemID] then
+            local total = Planner.PositiveInteger(reagent.count or 1) * Planner.PositiveInteger(entry.qty) - cut[itemID]
+            if total > 0 then reagents[#reagents + 1] = { itemID = itemID, total = total } end
+        elseif itemID then
+            reagents[#reagents + 1] = reagent
+        end
+    end
+    for _, part in ipairs(parts) do
+        for _, piece in ipairs(part.base) do
+            reagents[#reagents + 1] = { itemID = piece.itemID, total = piece.amount, via = part.itemID }
+        end
+    end
+    local out = {}
+    for key, value in pairs(recipe) do out[key] = value end
+    out.reagents, out.supplied, out.parts = reagents, {}, parts
+    return out
 end
 
 -- Chi mette un materiale di una riga per un compagno: io, che lo spedisco con
@@ -805,14 +905,18 @@ function ShoppingList:RowStates()
                 uses = plan.send
             end
         else
-            local recipe = self:ResolveRecipe(entry)
+            -- Una riga mia conta con la sua scomposizione: e' pronta quando in
+            -- borsa ci sono i materiali di base dei reagenti da craftare.
+            local recipe = kind == "me" and self:ResolveForMe(entry) or self:ResolveRecipe(entry)
             if not recipe then
                 state.reason = "unknown-recipe"
             else
                 uses = {}
+                state.parts = recipe.parts
                 for _, reagent in ipairs(recipe.reagents or {}) do
                     local itemID = tonumber(reagent.itemID)
-                    local amount = Planner.PositiveInteger(reagent.count or 1) * entry.qty
+                    local amount = reagent.total ~= nil and Planner.PositiveInteger(reagent.total)
+                        or Planner.PositiveInteger(reagent.count or 1) * entry.qty
                     if itemID and amount > 0 then uses[itemID] = (uses[itemID] or 0) + amount end
                 end
             end
@@ -1204,6 +1308,8 @@ end
 -- Le borse cambiano a raffica mentre si compra: un segnale solo per mezzo
 -- secondo, e solo se c'e' qualcosa in lista da ricontare.
 function ShoppingList:OnInventoryChanged()
+    -- Il fabbisogno di una riga mia cambia con le borse (SelfParts).
+    self._needByItem = nil
     if self._inventoryTimer then return end
     if #self:GetEntries() == 0 and not self:HasWorkingOrders() then return end
     self._inventoryTimer = self:ScheduleTimer(function()
