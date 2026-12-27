@@ -2,6 +2,15 @@
 
 All notable changes to this addon are documented in this file.
 
+## [0.2.10] - 2026-12-27
+
+### Fixed
+
+- **Recipes you learned no longer go missing.** If some are, opening the
+  profession once adds them.
+- **Recipes bought together at a trainer are all recorded,** not only the last
+  one.
+
 ## [0.2.9] - 2026-12-26
 
 ### Added
