@@ -379,31 +379,53 @@ function OrdersFrame:BuildPanel(parent, width, opts)
     return f
 end
 
--- Send, uguale nelle due schede: parte la coda (MailSend:SendAll); durante
--- l'invio e' Stop. Le righe della lista hanno il loro Send.
+-- Il bottone della coda, uguale nelle due schede: parte la coda
+-- (MailSend:SendAll); durante l'invio e' Stop. Le righe della lista hanno il
+-- loro Send.
+--
+-- Si vede solo quando serve. Fino al 27/12 era un "Send" sempre li' e quasi
+-- sempre spento, e non si capiva a cosa servisse (l'utente): la coda si
+-- riempie di rado (Mail result o Refuse lontano dalla cassetta, un invio
+-- fermato a meta') e con "Send on open" parte da sola.
+local SEND_MIN_WIDTH = 80
+
 function OrdersFrame.CreateSendButton(parent)
-    local button = Style.CreateButton(parent, "Send", 80, 22)
+    local button = Style.CreateButton(parent, "Send", SEND_MIN_WIDTH, 22)
     button:SetScript("OnClick", function()
         local send = Addon.MailSend
         if send:IsRunning() then send:Stop("stopped") else send:SendAll() end
     end)
-    Style.Tooltip(button, "Send",
-        "With a mailbox open, sends what is waiting: results to deliver, materials sent back, and mail that "
-        .. "stopped halfway. The rows of your list leave only with the Send on their row. Mail can't be recalled.")
+    Style.Tooltip(button, "Mail waiting to be sent",
+        "Results and returns you clicked away from a mailbox, and mail that stopped halfway. They leave by themselves "
+        .. "when you open a mailbox, unless you turned that off in the options. The rows of your list leave only with "
+        .. "the Send on their row. Mail can't be recalled.")
     return button
 end
 
--- Lo stato di Send, per i due bottoni: acceso alla cassetta con qualcosa da
--- spedire, Stop durante l'invio.
+-- Lo stato del bottone: Stop durante l'invio; "Send waiting (N)" con qualcosa
+-- in coda, acceso alla cassetta; nascosto se la coda e' vuota. Nascosto resta
+-- largo 1, perche' in My list Search all gli e' agganciato e scivola a destra.
 function OrdersFrame.UpdateSendButton(button)
     local send = Addon.MailSend
+    local text
     if send:IsRunning() then
-        button:SetText("Stop")
+        text = "Stop"
         button:Enable()
-        return
+    else
+        local waiting = #store():PendingJobs()
+        if waiting == 0 then
+            button:SetWidth(1)
+            button:Hide()
+            return
+        end
+        text = string.format("Send waiting (%d)", waiting)
+        if send:IsMailboxOpen() then button:Enable() else button:Disable() end
     end
-    button:SetText("Send")
-    if send:IsMailboxOpen() and send:HasWork() then button:Enable() else button:Disable() end
+    button:SetText(text)
+    local label = button.label
+    local textWidth = label and label.GetStringWidth and label:GetStringWidth() or 0
+    button:SetWidth(math.max(SEND_MIN_WIDTH, math.ceil(textWidth) + 20))
+    button:Show()
 end
 
 function OrdersFrame:ShowFooterTooltip(owner)

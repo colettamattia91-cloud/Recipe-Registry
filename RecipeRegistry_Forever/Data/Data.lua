@@ -107,11 +107,16 @@ local DB_DEFAULTS = {
         -- Gli ordini per posta (Orders/OrderStore.lua, Orders/MailSend.lua). Gli
         -- ordini stanno in RecipeRegistryOrdersDB; qui solo le preferenze.
         -- sendOnOpen: la coda parte da sola appena si apre la cassetta, senza il
-        -- clic su Send. Spenta in partenza: la posta non si richiama indietro.
+        -- clic su Send. Era spenta perche' la coda prendeva anche le righe della
+        -- lista: aprendo la cassetta un ordine partiva con i materiali che si
+        -- stavano mettendo da parte per altro. Dal 27/12 le righe partono solo
+        -- col loro Send, e la coda ha solo cio' che si e' gia' deciso con un
+        -- clic (Mail result, Refuse, il resto di un invio fermato a meta'):
+        -- accesa (l'utente, 27/12).
         -- takeMaterials: gli allegati delle buste d'ordine si prendono da soli
         -- alla cassetta, come Open All ma solo per quelle.
         orders = {
-            sendOnOpen = false,
+            sendOnOpen = true,
             openAtMailbox = true,
             takeMaterials = true,
             frame = {

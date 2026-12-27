@@ -176,6 +176,15 @@ più mancava il craft per sé seguito come un ordine. Si passa a:
   pronta, e spedisce lei sola (`MailSend:SendRow`); il Send in fondo spedisce
   la coda: consegne, restituzioni, buste rimaste a metà. Anche "Send on open"
   non tocca più le righe;
+- **la coda parte da sola alla cassetta** (cambiato il 27/12). "Send on open"
+  era spento perché la coda prendeva le righe, e aprendo la cassetta un ordine
+  partiva con i materiali che si stavano raccogliendo per una richiesta più
+  urgente. Senza le righe nella coda resta solo ciò che si è già deciso con un
+  clic: Mail result o Refuse lontano dalla cassetta, il resto di un invio
+  fermato a metà. L'opzione è accesa di base, e il Send in fondo si vede solo
+  quando serve: "Send waiting (N)" con qualcosa in coda, Stop durante l'invio,
+  nascosto altrimenti. Prima era un Send sempre lì e quasi sempre spento, e non
+  si capiva a cosa servisse;
 - **gli ordini partiti restano in My list** come righe con lo stato della posta,
   fino alla chiusura: la scheda Sent non serve più. Un ordine annullato prima
   che partano oggetti torna in lista come righe, con lo stesso artigiano;

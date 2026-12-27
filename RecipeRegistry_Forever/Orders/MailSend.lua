@@ -712,8 +712,12 @@ function MailSend:OnMailShow()
     if profile().sendOnOpen and self:HasWork() then
         -- Un attimo: la cassetta si apre e la scheda di Blizzard (o quella di
         -- TSM) si sistema; partire nello stesso fotogramma la troverebbe a meta'.
+        -- Zitta se non puo' partire (la cassetta sta dando i materiali, Open
+        -- All): il bottone dice cosa aspetta, e finita la presa MailScan la
+        -- rilancia. Con l'opzione accesa di base un "non posso" a ogni
+        -- apertura sarebbe solo rumore.
         self:ScheduleTimer(function()
-            if self.mailboxOpen and not self.co then self:SendAll() end
+            if self.mailboxOpen and not self.co and self:CanStart() then self:SendAll() end
         end, 1)
     end
 end
