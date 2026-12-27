@@ -123,6 +123,60 @@ t("part: il rifiuto non lo nomina", body:find("Major Mana Potion", 1, true), nil
 subject, body = Compose.Build(order, { kind = "req", to = "Tizio Rossi" }, nil, nil, {}, NAMES)
 t("senza part: nessuna riga di reagenti", body:find("reagents for it", 1, true), nil)
 
+-- Un ordine lungo. Il testo per le persone si accorcia per gradi e non perde
+-- mai a chi va il risultato: fino al 27/12 quattro ricette con otto materiali
+-- bastavano a tagliare l'ultima riga, che era proprio quella.
+print("== un ordine lungo ==")
+do -- body e subject suoi: il caso dopo usa quelli di sopra
+local subject, body
+local LONG = {
+  recipe = function(key) return ({ [18560] = "Mooncloth Robe", [18451] = "Felcloth Robe",
+    [18455] = "Bottomless Bag", [18457] = "Robe of the Archmage", [18447] = "Mooncloth Vest",
+    [18452] = "Mooncloth Circlet", [18436] = "Robe of Winter Night", [18454] = "Gloves of Spell Mastery" })[key] end,
+  item = function(id) return ({ [14048] = "Bolt of Runecloth", [14342] = "Mooncloth", [14256] = "Felcloth",
+    [14227] = "Ironweb Spider Silk", [12809] = "Guardian Stone", [14344] = "Large Brilliant Shard",
+    [12662] = "Demonic Rune", [7080] = "Essence of Water", [7076] = "Essence of Earth",
+    [12360] = "Arcanite Bar", [13926] = "Golden Pearl", [8153] = "Wildvine" })[id] end,
+}
+local KEYS = { 18560, 18451, 18455, 18457, 18447, 18452, 18436, 18454 }
+local ITEMS = { 14048, 14342, 14256, 14227, 12809, 14344, 12662, 7080, 7076, 12360, 13926, 8153 }
+local function longOrder(nLines, nItems, recipient)
+  local lines, mail = {}, {}
+  for i = 1, nLines do lines[i] = { recipeKey = KEYS[i], qty = 1 + i % 3 } end
+  for i = 1, nItems do mail[ITEMS[i]] = 10 + i end
+  return { id = "LG7Q2M", requester = "Caio Bianchi", recipient = recipient, lines = lines,
+    materials = mail, crafterSupplies = {} }, mail
+end
+local function human(b) return (Codec.HumanText(b)) end
+
+local medium, mediumMail = longOrder(4, 8)
+subject, body = Compose.Build(medium, { kind = "mat", to = "Tizio Rossi" }, 1, 1, mediumMail, LONG)
+t("4 ricette e 8 materiali: entro 500", #body <= 500, true)
+t("dice ancora a chi mandare il risultato", body:find("Please send the result to Caio Bianchi.", 1, true) ~= nil, true)
+t("nomina tutte e quattro le ricette", body:find("2x Robe of the Archmage for me?", 1, true) ~= nil, true)
+t("i materiali senza elenco", body:find("All the materials are in this mail.", 1, true) ~= nil, true)
+t("niente taglio a meta'", human(body):find("%.%.%.$"), nil)
+t("il marcatore porta tutti gli allegati", (function()
+  local n = 0; for _ in pairs(Codec.Decode(body).items) do n = n + 1 end; return n end)(), 8)
+
+local big, bigMail = longOrder(8, 12, "Sempronio Verdi")
+subject, body = Compose.Build(big, { kind = "mat", to = "Tizio Rossi" }, 1, 2, bigMail, LONG)
+t("8 ricette, 12 materiali, a un alt: entro 500", #body <= 500, true)
+t("dice l'alt", body:find("Please send the result to Sempronio Verdi.", 1, true) ~= nil, true)
+t("le ricette in piu' si contano", body:match("and (%d+) more for me%?") ~= nil, true)
+t("la busta dice che e' una parte", body:find("This mail has part of the materials (1 of 2).", 1, true) ~= nil, true)
+t("finisce con Thanks!", human(body):match("[^\n]*$"), "Thanks!")
+t("il marcatore ha tutte le ricette", #Codec.Decode(body).lines, 8)
+t("e l'alt", Codec.Decode(body).recipient, "Sempronio Verdi")
+
+subject, body = Compose.Build(big, { kind = "dlv", to = "Caio Bianchi" }, 1, 1, { [18560] = 2 }, LONG)
+t("consegna lunga: entro 500", #body <= 500, true)
+t("consegna lunga: niente taglio", human(body):find("%.%.%.$"), nil)
+subject, body = Compose.Build(big, { kind = "ret", to = "Caio Bianchi" }, 2, 2, bigMail, LONG)
+t("restituzione lunga: dice quale busta", body:find("Returning your materials (2 of 2)", 1, true) ~= nil, true)
+t("restituzione lunga: niente taglio", human(body):find("%.%.%.$"), nil)
+end
+
 -- La busta aperta: chi ha l'addon non vede l'etichetta ne' il marcatore.
 local shown = {}
 _G.InboxFrame = { openMailID = 1 }

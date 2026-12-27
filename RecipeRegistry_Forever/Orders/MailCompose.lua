@@ -23,15 +23,21 @@ end
 -- Le righe "part" sono i reagenti che l'artigiano fa per le altre righe: non
 -- sono cio' che si ordina ne' cio' che si consegna, quindi il testo le dice a
 -- parte (wantParts) e le altre volte le salta.
-local function linesText(lines, recipeName, wantParts)
-    local parts = {}
+-- limit: quante ricette nominare; le altre diventano "and N more".
+local function linesText(lines, recipeName, wantParts, limit)
+    local parts, total = {}, 0
     for _, line in ipairs(lines or {}) do
         if (line.part == true) == (wantParts == true) then
-            parts[#parts + 1] = format("%dx %s", line.qty,
-                recipeName(line.recipeKey) or ("recipe " .. tostring(line.recipeKey)))
+            total = total + 1
+            if not limit or #parts < limit then
+                parts[#parts + 1] = format("%dx %s", line.qty,
+                    recipeName(line.recipeKey) or ("recipe " .. tostring(line.recipeKey)))
+            end
         end
     end
-    return concat(parts, ", ")
+    local text = concat(parts, ", ")
+    if total > #parts then text = format("%s and %d more", text, total - #parts) end
+    return text
 end
 
 local function orderedLines(lines)
@@ -96,51 +102,86 @@ function Compose.Build(order, job, batch, of, items, names)
         spec.recipient = order.recipient
         spec.mode = order.mode
     end
-    local text = {}
-    local hi = format("Hi %s,", greetingName(job.to))
-
-    if kind == Codec.KIND_REQUEST or kind == Codec.KIND_MATERIALS then
-        text[#text + 1] = hi
-        text[#text + 1] = format("could you craft %s for me?", linesText(lines, recipeName))
-        local reagents = linesText(lines, recipeName, true)
-        if reagents ~= "" then
-            text[#text + 1] = format("Please craft the reagents for it too: %s.", reagents)
-        end
-        if kind == Codec.KIND_MATERIALS then
-            text[#text + 1] = format("In this mail (%d of %d): %s.", batch, of, itemsText(items, itemName))
-        end
-        -- Una richiesta parte da sola solo quando i materiali li mette tutti lui.
-        if next(supplies) then
-            if kind == Codec.KIND_MATERIALS then
-                text[#text + 1] = format("From your side: %s.", suppliesText(supplies, itemName))
-            else
-                text[#text + 1] = "You provide all the materials."
-            end
-        end
-        if order.mode == "trade" then
-            text[#text + 1] = "Let's trade the result in person. Thanks!"
-        else
-            text[#text + 1] = format("Please send the result to %s. Thanks!", tostring(order.recipient or order.requester))
-        end
-    elseif kind == Codec.KIND_DELIVERY then
-        text[#text + 1] = hi
-        text[#text + 1] = format("here is your order: %s.", linesText(lines, recipeName))
-        if of and of > 0 then
-            text[#text + 1] = format("In this mail (%d of %d): %s.", batch, of, itemsText(items, itemName))
-        end
-    elseif kind == Codec.KIND_RETURN then
-        text[#text + 1] = hi
-        text[#text + 1] = format("I can't craft %s, sorry.", linesText(lines, recipeName))
-        if of and of > 0 then
-            text[#text + 1] = format("Returning your materials (%d of %d): %s.", batch, of, itemsText(items, itemName))
-        end
-    else
+    if kind ~= Codec.KIND_REQUEST and kind ~= Codec.KIND_MATERIALS
+        and kind ~= Codec.KIND_DELIVERY and kind ~= Codec.KIND_RETURN then
         return nil, "invalid-kind"
     end
-
+    -- Prima il marcatore: il testo deve starci accanto, nei 500 caratteri.
     local marker, reason = Codec.Encode(spec)
     if not marker then return nil, reason end
-    local body = Codec.FitBody(concat(text, "\n"), marker)
+    local room = Codec.TextRoom(marker)
+    local hi = format("Hi %s,", greetingName(job.to))
+
+    -- Le righe vanno in ordine d'importanza, perche' quando il testo non ci sta
+    -- FitBody taglia la coda. Fino al 27/12 l'ultima riga era a chi mandare il
+    -- risultato: un ordine di quattro ricette con otto materiali la perdeva gia'
+    -- ("Pl..."). A chi ha l'addon non manca niente, legge il marcatore; ma la
+    -- busta la legge anche chi non ce l'ha, o ha una versione senza ordini.
+    -- short: i materiali senza l'elenco, che la busta mostra gia' negli allegati;
+    -- limit: quante ricette nominare.
+    local function write(short, limit)
+        local text = { hi }
+        if kind == Codec.KIND_REQUEST or kind == Codec.KIND_MATERIALS then
+            text[#text + 1] = format("could you craft %s for me?", linesText(lines, recipeName, false, limit))
+            local reagents = linesText(lines, recipeName, true, limit)
+            if reagents ~= "" then
+                text[#text + 1] = format("Please craft the reagents for it too: %s.", reagents)
+            end
+            if order.mode == "trade" then
+                text[#text + 1] = "Let's trade the result in person."
+            else
+                text[#text + 1] = format("Please send the result to %s.", tostring(order.recipient or order.requester))
+            end
+            -- Una richiesta parte da sola solo quando i materiali li mette tutti lui.
+            if next(supplies) then
+                if kind == Codec.KIND_MATERIALS then
+                    text[#text + 1] = format("From your side: %s.", suppliesText(supplies, itemName))
+                else
+                    text[#text + 1] = "You provide all the materials."
+                end
+            end
+            if kind == Codec.KIND_MATERIALS then
+                if not short then
+                    text[#text + 1] = format("In this mail (%d of %d): %s.", batch, of, itemsText(items, itemName))
+                elseif of > 1 then
+                    text[#text + 1] = format("This mail has part of the materials (%d of %d).", batch, of)
+                else
+                    text[#text + 1] = "All the materials are in this mail."
+                end
+            end
+            text[#text + 1] = "Thanks!"
+        elseif kind == Codec.KIND_DELIVERY then
+            text[#text + 1] = format("here is your order: %s.", linesText(lines, recipeName, false, limit))
+            if of and of > 0 then
+                if not short then
+                    text[#text + 1] = format("In this mail (%d of %d): %s.", batch, of, itemsText(items, itemName))
+                elseif of > 1 then
+                    text[#text + 1] = format("This is mail %d of %d.", batch, of)
+                end
+            end
+        else
+            text[#text + 1] = format("I can't craft %s, sorry.", linesText(lines, recipeName, false, limit))
+            if of and of > 0 then
+                if not short then
+                    text[#text + 1] = format("Returning your materials (%d of %d): %s.", batch, of, itemsText(items, itemName))
+                else
+                    text[#text + 1] = format("Returning your materials (%d of %d).", batch, of)
+                end
+            end
+        end
+        return concat(text, "\n")
+    end
+
+    -- Per gradi: tutto; i materiali senza elenco; una ricetta nominata in meno
+    -- alla volta. Se non basta nemmeno una, taglia FitBody.
+    local text = write(false)
+    if #text > room then text = write(true) end
+    local limit = #lines
+    while #text > room and limit > 1 do
+        limit = limit - 1
+        text = write(true, limit)
+    end
+    local body = Codec.FitBody(text, marker)
     if not body then return nil, "too-long" end
     return subjectFor(order, lines, recipeName, batch, of), body
 end

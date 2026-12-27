@@ -477,6 +477,20 @@ sparso.
 Il testo per le persone si taglia, il marcatore mai, e il taglio cade fra un
 carattere e l'altro (un nome accentato prende due byte).
 
+**Cambiato il 27/12:** il taglio in coda bastava già a un ordine di quattro
+ricette con otto materiali per perdere l'ultima riga, che era a chi mandare il
+risultato. Misurato: con 8 ricette, 12 allegati e un alt il marcatore prende
+fino a ~360 dei 500 caratteri, e alla lettera ne restano meno di 80. A chi ha
+l'addon non manca niente, perché legge il marcatore; ma la busta la legge anche
+chi non ce l'ha, o ha una versione senza ordini. Ora le righe vanno in ordine
+d'importanza (ricette, a chi mandare il risultato, cosa mette l'artigiano, i
+materiali, "Thanks!") e il testo si accorcia per gradi prima di arrivare al
+taglio: prima i materiali perdono l'elenco, che la busta mostra già negli
+allegati ("All the materials are in this mail."), poi le ricette si nominano
+una in meno alla volta ("... and 4 more"). Il limite del client è
+`letters="500"` su `SendMailBodyEditBox`, in caratteri; noi contiamo byte, quindi
+stiamo sotto.
+
 Sopra il marcatore c'è il testo per le persone, nella lingua di chi spedisce:
 
 ```

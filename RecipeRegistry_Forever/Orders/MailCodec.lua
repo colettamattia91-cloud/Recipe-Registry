@@ -297,6 +297,14 @@ local function shorten(text, bytes)
     return cut .. "..."
 end
 
+-- Quanto resta per il testo delle persone accanto a questo marcatore, tolte
+-- l'etichetta e la riga vuota: il conto di FitBody, per chi scrive il testo e
+-- vuole sapere prima se ci sta (MailCompose).
+function Codec.TextRoom(marker)
+    if type(marker) ~= "string" then return 0 end
+    return Codec.BODY_MAX - #(Codec.FOOTER .. "\n" .. marker) - 2
+end
+
 -- Il testo intero: le righe per le persone, una riga vuota, l'etichetta e il
 -- marcatore. Se non ci sta, si accorcia il testo, mai il marcatore; se non ci
 -- sta nemmeno l'etichetta, resta il marcatore da solo. nil se il marcatore da
@@ -306,7 +314,7 @@ function Codec.FitBody(text, marker)
     text = type(text) == "string" and text:gsub("|", "/") or ""
     local tail = Codec.FOOTER .. "\n" .. marker
     if #tail > Codec.BODY_MAX then return marker end
-    local room = Codec.BODY_MAX - #tail - 2
+    local room = Codec.TextRoom(marker)
     if room < 4 then return tail end
     text = shorten(text, room)
     if text == "" then return tail end
