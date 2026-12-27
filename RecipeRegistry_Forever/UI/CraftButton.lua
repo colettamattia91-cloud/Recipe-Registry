@@ -58,12 +58,44 @@ function CraftButton.Describe(ok, reason, plan)
     if reason == C.MATERIALS and plan then
         return string.format("Not enough materials for %s.", plan.label), Style.BAD
     end
+    if reason == C.REQUIRES and plan then
+        return string.format("%s requires %s.", plan.label, table.concat(plan.requires or {}, ", ")), Style.BAD
+    end
     return MESSAGES[reason] or tostring(reason), Style.BAD
+end
+
+-- Il craft lanciato non e' partito (Crafting:CheckStarted).
+function CraftButton.DescribeRefusal(refusal)
+    local label = refusal and refusal.label or "the recipe"
+    if refusal and refusal.requires then
+        return string.format("The game did not craft %s: it requires %s.", label,
+            table.concat(refusal.requires, ", ")), Style.BAD
+    end
+    return string.format("The game did not craft %s. Try again from the profession window to see why.", label), Style.BAD
 end
 
 local function shorten(text, max)
     if #text <= max then return text end
     return text:sub(1, max - 3) .. "..."
+end
+
+-- Il primo testo che sta nel bottone. Il gioco taglia da solo quello che non
+-- ci sta, e "Requires..." su un bottone spento sembrava un bug (27/12).
+local function setFitting(button, texts)
+    for index, text in ipairs(texts) do
+        button:SetText(text)
+        if index == #texts then return end
+        local ok, fits = pcall(function()
+            local width = button:GetFontString():GetStringWidth()
+            return type(width) ~= "number" or width <= button:GetWidth() - 12
+        end)
+        if not ok or fits then return end
+    end
+end
+
+-- Cosa manca oltre ai materiali, in chiaro: per il tooltip e la riga.
+function CraftButton.RequiresText(plan)
+    return "Requires " .. table.concat(plan and plan.requires or {}, ", ")
 end
 
 -- ---------------------------------------------------------------- il gemello
@@ -164,9 +196,18 @@ function CraftButton.Create(parent, scope, width, onMessage, opts)
             "Starts the next craft you have the materials for, as many times as needed, without looking for the recipe "
             .. "in the profession window. One click per recipe. When the right profession is closed, the button opens it.")
     end
+    -- Spento dice lo stesso perche': senza, il tooltip di un bottone spento
+    -- non compare.
+    if button.SetMotionScriptsWhileDisabled then pcall(button.SetMotionScriptsWhileDisabled, button, true) end
     button:HookScript("OnEnter", function(self)
         CraftButton.Update(self)
         CraftButton.ShowTwin(self)
+        local plan = self.plan
+        if plan and plan.state == crafting().REQUIRES and GameTooltip.IsOwned and GameTooltip:IsOwned(self) then
+            GameTooltip:AddLine(CraftButton.RequiresText(plan) .. ": the game crafts it only there. The button turns on "
+                .. "by itself when you get close.", Style.BAD[1], Style.BAD[2], Style.BAD[3], true)
+            GameTooltip:Show()
+        end
     end)
     button:HookScript("OnHide", function(self)
         if CraftButton.twinOwner == self then CraftButton.HideTwin() end
@@ -176,6 +217,7 @@ function CraftButton.Create(parent, scope, width, onMessage, opts)
 end
 
 function CraftButton.OnClick(button)
+    CraftButton.lastClicked = button
     local ok, reason, plan = crafting():CraftNext(button.scope)
     if button.onMessage then button.onMessage(CraftButton.Describe(ok, reason, plan)) end
     CraftButton.Update(button)
@@ -201,6 +243,13 @@ function CraftButton.Update(button)
         local text = "Open " .. tostring(plan.profession)
         button:SetText(button.compact and shorten(text, 16) or text)
         button:Enable()
+    elseif plan.state == C.REQUIRES then
+        -- Spento: senza il Loom (o l'Anvil) il gioco non crafta e non dice niente.
+        -- Dove "Requires Loom" non ci sta resta "Craft": il motivo lo dicono lo
+        -- stato della riga e il tooltip.
+        local text = CraftButton.RequiresText(plan)
+        setFitting(button, { shorten(text, 34), button.compact and "Craft" or "Craft next" })
+        button:Disable()
     else
         button:SetText(button.compact and "Craft" or "Craft next")
         button:Disable()
@@ -240,7 +289,13 @@ function CraftButton:OnCombatEnd()
     self:UpdateAll()
 end
 
-function CraftButton:OnChanged()
+function CraftButton:OnChanged(_, reason)
+    if reason == "no-cast" then
+        local button = CraftButton.lastClicked
+        if button and button.onMessage then
+            button.onMessage(CraftButton.DescribeRefusal(crafting().refusal))
+        end
+    end
     if self.updateTimer then return end
     self.updateTimer = self:ScheduleTimer(function()
         self.updateTimer = nil

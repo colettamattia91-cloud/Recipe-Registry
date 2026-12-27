@@ -162,6 +162,22 @@ local function createRecipeRow(content, index)
     end, { compact = true, height = 18 })
     row.craft:SetPoint("RIGHT", row.minus, "LEFT", -10, 0)
 
+    -- Una riga di un compagno parte da qui, lei sola: con il Send in fondo
+    -- partivano tutte le righe pronte, anche quella non ancora voluta.
+    row.send = createButton(row, "Send", 64, 18)
+    row.send:SetPoint("RIGHT", row.minus, "LEFT", -10, 0)
+    row.send:SetScript("OnClick", function()
+        if not row.entry then return end
+        local ok, reason = Addon.MailSend:SendRow(row.entry)
+        if not ok then
+            ShoppingListFrame:SetStatus(Addon.Style.ColorText(Addon.MailSend.REASONS[reason] or tostring(reason),
+                Addon.Style.BAD))
+        end
+    end)
+    setTooltip(row.send, "Send this order",
+        "At a mailbox, the request and your materials for this row leave now, to its crafter. Only this row: the "
+        .. "rest of the list stays where it is. Mail can't be recalled.")
+
     -- Una riga d'ordine: le sue azioni (Cancel, Received, Close).
     row.actions = {}
     for i = 1, 2 do row.actions[i] = createButton(row, "", 64, 18) end
@@ -178,7 +194,7 @@ local function createRecipeRow(content, index)
     setTooltip(row.crafter, "Who crafts it",
         "You, a guildmate or nobody yet: click to search among everyone who knows the recipe. A guildmate's row "
         .. "leaves as an order when you click Send at a mailbox. Who provides each material: the By column of "
-        .. "the materials by recipe. Details... sets who gets the result.")
+        .. "the materials by recipe. Deliver to..., at the bottom of the list of crafters, sets who gets the result.")
     row.crafterText = row:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
     row.crafterText:SetPoint("LEFT", row.crafter, "LEFT", 6, 0)
     row.crafterText:SetPoint("RIGHT", row.crafter, "RIGHT", -4, 0)
@@ -229,7 +245,7 @@ local function setRowKind(row, kind)
         setShown(widget, entry)
     end
     setShown(row.crafterText, not entry)
-    if not entry then row.craft:Hide() end
+    if not entry then row.craft:Hide(); row.send:Hide() end
     for _, button in ipairs(row.actions) do
         if entry then button:Hide() end
     end
@@ -755,12 +771,20 @@ function ShoppingListFrame:OnEnable()
     pcall(self.RegisterEvent, self, "MAIL_SHOW", "OnMailShow")
     pcall(self.RegisterEvent, self, "MAIL_CLOSED", "OnMailClosed")
     pcall(self.RegisterEvent, self, "GET_ITEM_INFO_RECEIVED", "OnListChanged")
+    if Addon.Crafting then self:RegisterMessage(Addon.Crafting.CHANGED_MESSAGE, "OnCraftingChanged") end
+end
+
+-- Il mestiere aperto o chiuso, un Loom raggiunto: lo stato delle righe cambia.
+function ShoppingListFrame:OnCraftingChanged(_, reason)
+    if reason == "requirement" or reason == "trade-skill" then self:OnListChanged() end
 end
 
 -- Alla cassetta si apre se c'e' qualcosa da spedire: righe pronte o buste in
 -- coda.
 function ShoppingListFrame:OnMailShow()
-    if opensAtMailbox() and Addon.MailSend:HasWork() then self:ShowForMailbox("mine") end
+    -- Anche per le righe pronte: il loro Send e' sulla riga.
+    local ready = list().ReadyOrderRows and #list():ReadyOrderRows() > 0
+    if opensAtMailbox() and (Addon.MailSend:HasWork() or ready) then self:ShowForMailbox("mine") end
     -- La coda sa della cassetta nello stesso evento: Send si accende al giro dopo.
     self:OnListChanged()
 end
@@ -874,8 +898,28 @@ local function deliveryText(entry)
     return nil
 end
 
+-- Loom, Anvil e simili per una riga che faccio io: { names, unmet, live }, o
+-- nil. Dal piano del suo Craft, cosi' la riga e il bottone dicono la stessa
+-- cosa: prima la riga cercava il mestiere a modo suo, non lo trovava aperto e
+-- diceva "Ready to craft" accanto al bottone spento (27/12).
+local function rowRequirements(state, entry)
+    local crafting = Addon.Crafting
+    if state.kind ~= "me" or not crafting or type(crafting.Plan) ~= "function" then return nil end
+    local ok, plan = pcall(crafting.Plan, crafting, entry)
+    if not ok or type(plan) ~= "table" or plan.state == crafting.READY then return nil end
+    if plan.state == crafting.REQUIRES and type(plan.requires) == "table" then
+        return { names = plan.requires, unmet = plan.requires, live = true }
+    end
+    local target = plan.target
+    if type(target) ~= "table" or type(crafting.KnownRequirements) ~= "function" then return nil end
+    local found, names = pcall(crafting.KnownRequirements, crafting, target.spellID)
+    if found and type(names) == "table" and #names > 0 then return { names = names, unmet = {}, live = false } end
+    return nil
+end
+
 -- Lo stato di una riga della lista in poche parole; il tooltip dice il resto.
-local function rowStatus(state)
+-- requires: rowRequirements. Senza il Loom il gioco non crafta e non lo dice.
+local function rowStatus(state, requires)
     local kind, reason = state.kind, state.reason
     if kind == "none" then return "Choose a crafter", Style.MUTED end
     if reason == "unknown-recipe" then return "No materials known", Style.MUTED end
@@ -889,6 +933,13 @@ local function rowStatus(state)
         end
         if kinds == 1 then return string.format("Missing %d %s", onlyCount, itemName(onlyID)), Style.BAD end
         return string.format("Missing %d materials", kinds), Style.BAD
+    end
+    if kind == "me" and requires then
+        if requires.live and #requires.unmet > 0 then
+            return "Requires " .. table.concat(requires.unmet, ", "), Style.BAD
+        elseif not requires.live then
+            return "Ready: requires " .. table.concat(requires.names, ", "), Style.GOLD
+        end
     end
     if kind == "me" then return "Ready to craft", Style.GOOD end
     return "Ready: Send at a mailbox", Style.GOLD
@@ -1175,7 +1226,9 @@ function ShoppingListFrame:Refresh()
         end
         row.label:SetText(label)
         row.crafter:SetText(crafterLabel(entry))
-        local text, color = rowStatus(state)
+        local requires = rowRequirements(state, entry)
+        row.requires = requires or false
+        local text, color = rowStatus(state, requires)
         row.status:SetText(Style.ColorText(text, color))
         if state.kind == "me" then
             row.craft.scope = entry
@@ -1183,6 +1236,13 @@ function ShoppingListFrame:Refresh()
             Addon.CraftButton.Update(row.craft)
         else
             row.craft:Hide()
+        end
+        if state.kind == "guild" then
+            local send = Addon.MailSend
+            row.send:Show()
+            setEnabled(row.send, state.ready == true and send:IsMailboxOpen() and not send:IsRunning())
+        else
+            row.send:Hide()
         end
         if not row.qty:HasFocus() then row.qty:SetText(tostring(entry.qty)) end
         row:Show()
@@ -1367,6 +1427,13 @@ function ShoppingListFrame:ShowRecipeTooltip(row)
             table.sort(missing)
             GameTooltip:AddLine((state.kind == "guild" and "Not in your bags yet, to send: " or "Not in your bags yet: ")
                 .. table.concat(missing, ", "), Style.BAD[1], Style.BAD[2], Style.BAD[3], true)
+        end
+        local requires = row.requires
+        if type(requires) == "table" then
+            local color = requires.live and #requires.unmet > 0 and Style.BAD or GOLD
+            GameTooltip:AddLine("Requires " .. table.concat(requires.names, ", ")
+                .. (requires.live and "" or ": craft it there, the button turns on when the game sees it."),
+                color[1], color[2], color[3], true)
         end
         if state.kind == "guild" and state.plan then
             local supplies = {}
@@ -1578,8 +1645,14 @@ function ShoppingListFrame:ShowDeliveryMenu(anchor, entry)
                 tooltip = crafter .. " mails the result to " .. name .. "." }
         end
         if #alts == 0 then
-            items[#items + 1] = { text = "Your other characters show up here", disabled = true,
-                tooltip = "A character shows up once it has logged in with the addon, on this realm and faction." }
+            -- L'unico altro personaggio puo' essere proprio l'artigiano: a se'
+            -- stesso non spedisce, e "show up here" sembrava un bug (27/12).
+            local isCrafter = #SL:DeliveryAlts(nil) > 0
+            items[#items + 1] = { text = isCrafter and ("No other character: " .. crafter .. " crafts it")
+                    or "Your other characters show up here", disabled = true,
+                tooltip = isCrafter and ("The crafter can't mail the result to itself. Your other characters show up "
+                    .. "here once they log in with the addon, on this realm and faction.")
+                    or "A character shows up once it has logged in with the addon, on this realm and faction." }
         end
         items[#items + 1] = { text = mark("You, in person, with a trade", trade),
             func = choose(nil, true, crafter .. " hands the result over in a trade."),
@@ -1819,7 +1892,7 @@ end
 -- ---------------------------------------------------------------- l'artigiano
 
 -- Chi puo' fare la riga: io se la conosco, chi la conosce in gilda (prima chi e'
--- online), nessuno; e, per una riga di un compagno, Details...
+-- online), nessuno; e, per una riga di un compagno, Deliver to...
 --
 -- Fino al 26/12 era un menu con al massimo 12 nomi, e gli altri non si
 -- potevano scegliere. Una ricetta la possono sapere in 40, e l'utente vuole

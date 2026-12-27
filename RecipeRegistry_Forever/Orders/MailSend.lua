@@ -35,6 +35,13 @@ end
 local CHANGED_MESSAGE = "RR_MAIL_SEND_CHANGED"
 MailSend.CHANGED_MESSAGE = CHANGED_MESSAGE
 
+-- Le tappe dell'invio nel registro di debug, scope "orders": il 27/12 una
+-- consegna e' rimasta "in attesa di conferma" senza la finestra di Blizzard,
+-- e il registro diceva solo come era finita.
+local function trace(fmt, ...)
+    if Addon.Tracef then pcall(Addon.Tracef, Addon, "orders", fmt, ...) end
+end
+
 local ATTACHMENTS_MAX = 12
 local SEND_TIMEOUT = 20
 -- Quanto si aspetta il giocatore quando il server chiede di confermare la busta.
@@ -49,6 +56,7 @@ local REASONS = {
     ["opening-all"] = "Open All is taking your mail: send when it has finished.",
     ["taking"] = "The addon is taking materials from craft order mails: send when it has finished.",
     ["compose-in-use"] = "Finish or clear the mail you are writing first.",
+    ["not-ready"] = "This row is not ready to leave: check its materials and its crafter.",
     ["cursor-busy"] = "Something is on the cursor.",
     ["recipient"] = "The recipient is not in the guild registry.",
     ["missing"] = "Some materials are not in your bags.",
@@ -216,53 +224,87 @@ local function store() return Addon.OrderStore end
 
 -- ---------------------------------------------------------------- partenza
 
+-- I lavori in coda che questo invio spedisce: tutti, o solo quelli degli
+-- ordini in only (chiave -> true), per il Send di una riga.
+local function pendingFor(only)
+    local out = {}
+    for _, job in ipairs(store():PendingJobs()) do
+        if not only or only[job.orderKey] then out[#out + 1] = job end
+    end
+    return out
+end
+
 -- Si puo' partire adesso? Restituisce true, o false e il motivo. anyWork:
--- basta che ci sia qualcosa da mettere in coda, non serve che ci sia gia'.
-function MailSend:CanStart(anyWork)
+-- non serve che ci sia gia' qualcosa in coda (il Send di una riga ce lo
+-- mette dopo). only: contano solo i lavori di quegli ordini.
+function MailSend:CanStart(anyWork, only)
     if self.co then return false, "running" end
     if not self.mailboxOpen then return false, "closed" end
     if Addon.MailScan and Addon.MailScan.openingAll then return false, "opening-all" end
     if Addon.MailScan and Addon.MailScan.IsTaking and Addon.MailScan:IsTaking() then return false, "taking" end
-    if anyWork then
-        if not self:HasWork() then return false, "nothing" end
-    elseif #store():PendingJobs() == 0 then
-        return false, "nothing" end
+    if not anyWork and #pendingFor(only) == 0 then return false, "nothing" end
     local _, attached = self.api.Attachments()
     if attached > 0 or (self.api.ComposeText() or "") ~= "" then return false, "compose-in-use" end
     if self.api.CursorHasItem() then return false, "cursor-busy" end
     return true
 end
 
--- C'e' qualcosa che Send spedirebbe: lavori in coda, o righe della lista
--- pronte per un compagno.
+-- C'e' qualcosa che Send spedirebbe: i lavori in coda (consegne,
+-- restituzioni, buste rimaste a meta'). Le righe della lista no: partono
+-- solo dal loro Send.
 function MailSend:HasWork()
-    if #store():PendingJobs() > 0 then return true end
-    local list = Addon.ShoppingList
-    return list ~= nil and list.ReadyOrderRows ~= nil and #list:ReadyOrderRows() > 0
+    return #store():PendingJobs() > 0
 end
 
--- Il clic su Send: le righe pronte della lista diventano ordini
--- (OrderStore:QueueFromList), poi parte la coda, con loro e con quello che
--- aspettava gia'. Se la cassetta non e' pronta, le righe restano righe.
+-- Il Send in fondo: parte la coda. Le righe pronte della lista non ci entrano
+-- piu': con un ordine pronto e non ancora voluto, un Send per spedire altro lo
+-- mandava via lo stesso (l'utente, 27/12). Ognuna ha il suo Send (SendRow).
 function MailSend:SendAll()
-    local ok, reason = self:CanStart(true)
-    if not ok then
-        self.progress = { done = true, reason = reason }
-        self:Changed()
-        return false, reason
-    end
-    local created, failed = store():QueueFromList()
-    self.lastQueued = { created = created, failed = failed }
     return self:Start()
 end
 
-function MailSend:Start()
-    local ok, reason = self:CanStart()
-    if not ok then
-        self.progress = { done = true, reason = reason }
-        self:Changed()
-        return false, reason
+local function refuse(self, reason)
+    self.progress = { done = true, reason = reason }
+    self:Changed()
+    return false, reason
+end
+
+-- Il Send di una riga di un compagno: quella riga diventa un ordine
+-- (OrderStore:QueueFromList) e parte lui solo. Il resto della lista resta, e
+-- la coda pure.
+-- Il bottone di un ordine (Mail result, Refuse) alla cassetta: parte subito
+-- lui solo, come il Send di una riga. Lontano dalla cassetta resta in coda
+-- per il Send. true se e' partito.
+function MailSend:SendOrderNow(orderKey)
+    if not (orderKey and self.mailboxOpen) or self.co then return false end
+    local only = { [orderKey] = true }
+    if not self:CanStart(false, only) then return false end
+    return self:Start(only) == true
+end
+
+function MailSend:SendRow(entry)
+    local ok, reason = self:CanStart(true)
+    if not ok then return refuse(self, reason) end
+    local list = Addon.ShoppingList
+    if not (entry and list and list.ReadyOrderRows) or #list:ReadyOrderRows(entry) == 0 then
+        return refuse(self, "not-ready")
     end
+    local created, failed = store():QueueFromList(entry)
+    self.lastQueued = { created = created, failed = failed }
+    if #created == 0 then
+        return refuse(self, failed[1] and failed[1].reason or "not-ready")
+    end
+    local only = {}
+    for _, order in ipairs(created) do only[order.key] = true end
+    return self:Start(only)
+end
+
+-- only: le chiavi degli ordini da spedire (SendRow); nil, tutta la coda.
+function MailSend:Start(only)
+    local ok, reason = self:CanStart(false, only)
+    if not ok then return refuse(self, reason) end
+    self.only = only
+    trace("send-start jobs=%d only=%s", #pendingFor(only), tostring(only ~= nil))
     self.stopRequested = false
     self.progress = { running = true, sent = 0, mails = {} }
     self.sendTabWasShown = self.api.IsSendTabShown()
@@ -276,10 +318,18 @@ end
 -- Una busta gia' consegnata al server non si ferma piu': la coda ne aspetta
 -- l'esito con le regole di sempre, la segna, e lo stop vale subito dopo.
 -- Fermarsi prima la lascerebbe "da spedire", e il clic seguente la rispedirebbe.
+-- Mentre il gioco chiede conferma la busta non e' ancora partita: uno stop
+-- (la cassetta chiusa) la ferma li', e la sua conferma il gioco la annulla.
+-- Prima aspettava, e una cassetta riaperta ripuliva gli allegati: sembrava
+-- partita (27/12).
+function MailSend:Confirming()
+    return self.progress ~= nil and self.progress.confirming == true
+end
+
 function MailSend:Stop(reason)
     if not self.co then return end
     self.stopRequested = reason or "stopped"
-    if self.waiting and not self.awaitingResult then self:OnWaitEvent("stop") end
+    if self.waiting and (not self.awaitingResult or self:Confirming()) then self:OnWaitEvent("stop") end
 end
 
 function MailSend:Resume(...)
@@ -301,6 +351,7 @@ end
 
 function MailSend:Finish(reason, detail)
     self.co = nil
+    self.only = nil
     self.waiting = nil
     self.awaitingResult = false
     if self.waitTimer then self:CancelTimer(self.waitTimer); self.waitTimer = nil end
@@ -381,13 +432,35 @@ function MailSend:Wait(events, timeout)
         self:OnWaitEvent("timeout")
     end, timeout or 1)
     local result = coroutine.yield()
-    if not self.awaitingResult and (result == "stop" or self.stopRequested) then
+    if (not self.awaitingResult or self:Confirming()) and (result == "stop" or self.stopRequested) then
         fail(self.stopRequested or "stopped")
     end
     return result
 end
 
+local function noteConfirm()
+    local info
+    local secure = _G.C_SecureTransfer
+    if secure and secure.GetMailSendInfo then
+        local ok, value = pcall(secure.GetMailSendInfo)
+        if ok and type(value) == "table" then info = value end
+    end
+    trace("confirm asked target=%s money=%s", tostring(info and info.target), tostring(info and info.sendMoney))
+    local timer = _G.C_Timer
+    if timer and timer.After then
+        timer.After(1, function()
+            local dialog = _G.SecureTransferDialog
+            local ok, shown = pcall(function() return dialog and dialog:IsShown() end)
+            trace("confirm dialog shown=%s", ok and tostring(shown) or "unknown")
+        end)
+    end
+end
+
 function MailSend:OnWaitEvent(event, ...)
+    if self.co and event ~= "timeout" and event ~= "BAG_UPDATE_DELAYED" then
+        trace("mail-event %s waiting=%s", tostring(event), tostring(self.waiting ~= nil))
+        if event == "SECURE_TRANSFER_CONFIRM_SEND_MAIL" then noteConfirm() end
+    end
     if not self.co or not self.waiting then return end
     if event ~= "timeout" and event ~= "stop" and not self.waiting[event] then return end
     self.waiting = nil
@@ -414,7 +487,7 @@ end
 function MailSend:RunQueue()
     while true do
         self:CheckStop()
-        local job = store():PendingJobs()[1]
+        local job = pendingFor(self.only)[1]
         if not job then break end
         self:RunJob(job)
     end
@@ -590,8 +663,12 @@ function MailSend:SendEnvelope(order, job, batch, of, items)
     if not self:WaitUntil(function() return not api.IsCommandPending() end, 5) then fail("busy") end
     self:CheckStop()
 
+    trace("send-mail to=%s order=%s kind=%s envelope=%s/%s", tostring(job.to), tostring(order.id),
+        tostring(job.kind), tostring(batch), tostring(of))
     api.SendMail(job.to, subject, body)
     self:AwaitResult(items)
+    trace("mail-left to=%s order=%s", tostring(job.to), tostring(order.id))
+    self.progress = self.progress or { running = true, sent = 0, mails = {} }
     self.progress.sent = (self.progress.sent or 0) + 1
     -- Per l'esito in chat: le buste di uno stesso lavoro contano insieme.
     local mails = self.progress.mails
@@ -628,7 +705,9 @@ end
 
 function MailSend:OnMailShow()
     self.mailboxOpen = true
-    self.progress = nil
+    -- Una coda ancora viva tiene il suo progress: azzerato, la busta che
+    -- aspettava l'esito si rompeva su "progress" (27/12, cassetta riaperta).
+    if not self.co then self.progress = nil end
     self:Changed()
     if profile().sendOnOpen and self:HasWork() then
         -- Un attimo: la cassetta si apre e la scheda di Blizzard (o quella di

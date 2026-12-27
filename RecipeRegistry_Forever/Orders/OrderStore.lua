@@ -147,10 +147,25 @@ end
 -- salvataggio degli ordini e' dell'account, quindi ognuno lascia qui il suo
 -- nome. Servono a scegliere a quale alt va il risultato di un ordine, senza
 -- chiederlo a Syndicator o a TSM.
+--
+-- Su Forever GetRealmName da' "" quando l'addon parte e "PvE" poco dopo
+-- (27/12): i due personaggi erano salvati con il reame vuoto, il menu li
+-- cercava su "PvE" e non trovava nessun alt. Un vuoto non cancella quello che
+-- si sapeva, e il personaggio si risegna all'ingresso nel mondo.
 function OrderStore:NoteCharacter(key, realm, faction)
     if not Codec.IsValidName(key) then return end
     local db = self.db or self:Load()
-    db.characters[key] = { realm = tostring(realm or ""), faction = tostring(faction or ""), seenAt = now() }
+    local old = db.characters[key] or {}
+    realm, faction = tostring(realm or ""), tostring(faction or "")
+    if realm == "" then realm = old.realm or "" end
+    if faction == "" then faction = old.faction or "" end
+    db.characters[key] = { realm = realm, faction = faction, seenAt = now() }
+end
+
+-- Vuoto vuol dire "non si sa", non un reame diverso.
+local function sameOrUnknown(a, b)
+    a, b = tostring(a or ""), tostring(b or "")
+    return a == "" or b == "" or a == b
 end
 
 -- Gli altri personaggi dell'account sullo stesso reame e con la stessa fazione:
@@ -158,7 +173,7 @@ end
 function OrderStore:Alts(me, realm, faction)
     local out = {}
     for key, info in pairs((self.db or self:Load()).characters) do
-        if key ~= me and info.realm == tostring(realm or "") and info.faction == tostring(faction or "") then
+        if key ~= me and sameOrUnknown(info.realm, realm) and sameOrUnknown(info.faction, faction) then
             out[#out + 1] = key
         end
     end
@@ -170,12 +185,17 @@ function OrderStore:OnInitialize()
     self:Load()
 end
 
-function OrderStore:OnEnable()
+function OrderStore:NoteSelf()
     local realm = _G.GetRealmName and _G.GetRealmName() or ""
     local faction = _G.UnitFactionGroup and _G.UnitFactionGroup("player") or ""
     local data = Addon.Data
     local me = data and data.GetPlayerKey and data:GetPlayerKey() or nil
     if me and me ~= "Unknown" then self:NoteCharacter(me, realm, faction) end
+end
+
+function OrderStore:OnEnable()
+    self:NoteSelf()
+    if self.RegisterEvent then pcall(self.RegisterEvent, self, "PLAYER_ENTERING_WORLD", "NoteSelf") end
 end
 
 function OrderStore:Changed(reason)
@@ -441,12 +461,14 @@ function OrderStore:AdvanceAfterSending(order)
     self:SetStatus(order, "sent", "Everything sent to " .. tostring(order.crafter))
 end
 
--- Send alla cassetta: le righe della lista pronte per un compagno diventano
--- ordini, uno per artigiano (Planner.GroupOrders), ed escono dalla lista. Un
+-- Il Send di una riga, alla cassetta: le righe pronte per un compagno
+-- diventano ordini, uno per artigiano (Planner.GroupOrders), ed escono dalla
+-- lista. Un
 -- ordine che non sta in una busta si divide a meta' finche' ci sta. Le righe
 -- che non sono pronte restano dove sono. Restituisce gli ordini creati e
--- quelli che non si sono potuti creare, { group, reason }.
-function OrderStore:QueueFromList()
+-- quelli che non si sono potuti creare, { group, reason }. only: una riga
+-- della lista (il suo Send); nil, tutte le righe pronte.
+function OrderStore:QueueFromList(only)
     local list, Planner = Addon.ShoppingList, Addon.ShoppingPlanner
     local created, failed = {}, {}
     if not (list and Planner and list.ReadyOrderRows) then return created, failed end
@@ -476,7 +498,7 @@ function OrderStore:QueueFromList()
         end
         failed[#failed + 1] = { group = group, reason = reason }
     end
-    for _, group in ipairs(Planner.GroupOrders(list:ReadyOrderRows(), OrderStore.MAX_LINES)) do
+    for _, group in ipairs(Planner.GroupOrders(list:ReadyOrderRows(only), OrderStore.MAX_LINES)) do
         create(group)
     end
     return created, failed

@@ -892,7 +892,8 @@ function Options:EnsurePanel()
     end)
     ordersSendOnOpenCheck:SetPoint("TOPLEFT", ordersTakeCheck, "BOTTOMLEFT", 0, -4)
     setHoverTooltip(ordersSendOnOpenCheck, "Send on open",
-        "Ready rows and the queue leave without clicking Send. Mail can't be recalled, so this is off unless you turn it on.")
+        "What waits in the queue leaves without clicking Send: results to deliver, materials sent back, mail that stopped "
+        .. "halfway. The rows of your list never leave by themselves. Mail can't be recalled, so this is off unless you turn it on.")
     self.ordersSendOnOpenCheck = ordersSendOnOpenCheck
 
     local openOrdersButton = createButton(pageEconomy, "Orders For Others", 180, function()

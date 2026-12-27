@@ -129,6 +129,14 @@ _G.RecipeRegistryOrdersDB.characters["Bad|name"] = { realm = "Forever", faction 
 Store:Load()
 t("un nome rotto salvato si scarta", Store.db.characters["Bad|name"], nil)
 t("gli altri restano", Store.db.characters["Tizio Alt"] ~= nil, true)
+Store:NoteCharacter("Tizio Alt", "", "")
+t("un reame vuoto all'avvio non cancella quello noto", Store.db.characters["Tizio Alt"].realm, "Forever")
+t("ne' la fazione", Store.db.characters["Tizio Alt"].faction, "Alliance")
+Store:NoteCharacter("Tizio Nuovo", "", "Alliance")
+alts = Store:Alts("Tizio Rossi", "Forever", "Alliance")
+t("reame non ancora noto: e' un alt (Forever, 27/12)", table.concat(alts, ","), "Tizio Alt,Tizio Nuovo")
+alts = Store:Alts("Tizio Rossi", "", "Alliance")
+t("e se non lo so io, vale lo stesso", table.concat(alts, ","), "Tizio Alt,Tizio Lontano,Tizio Nuovo")
 
 -- Un ordine ricevuto, come lo crea la cassetta.
 local function receive(id, lines, extra)
@@ -369,7 +377,9 @@ C:NoteOpening("Engineering")
 C:OnTradeSkillShow()
 t("aperto dal gemello: segnato", C.openedHere, "Engineering")
 C:CraftNext("list"); craftOnce()
-t("a meta' serie niente", #game.timers, 0)
+runTimers()
+t("a meta' serie niente: il controllo della partenza tace", game.closed, 0)
+t("e la serie continua", C.session ~= nil, true)
 craftOnce()
 t("finita: si aspetta un attimo", game.closed, 0)
 runTimers()
@@ -402,6 +412,67 @@ C:NoteOpening("Engineering")
 C:OnTradeSkillShow()
 C:OnTradeSkillClosed()
 t("chiuso a mano: il segno se ne va", C.openedHere, nil)
+
+print("\n== Loom, Anvil: il gioco non crafta e non lo dice ==")
+_G.RecipeRegistryOrdersDB = nil
+C, game = freshCrafting()
+capi = C:GetApi()
+game.timers, game.requirements = {}, {}
+capi.After = function(_, fn) game.timers[#game.timers + 1] = fn end
+capi.Requirements = function(spellID) return game.requirements[spellID] end
+local loomOrder = receive("lm01", { { recipeKey = 13446, qty = 1 } })
+game.known[13446] = { "Alchemy" }
+game.learned[17556], game.craftable[17556] = true, 3
+game.open = "Alchemy"
+game.requirements[17556] = { { name = "Loom", met = false } }
+local plan = C:Plan(loomOrder.key)
+t("lontano dal Loom: non e' pronto", plan.state, C.REQUIRES)
+t("e dice cosa manca", plan.requires and plan.requires[1], "Loom")
+started, reason = C:CraftNext(loomOrder.key)
+t("il clic non lancia niente", #game.crafted, 0)
+t("e dice perche'", reason, C.REQUIRES)
+t("il nome resta per quando il mestiere e' chiuso", _G.RecipeRegistryOrdersDB.requirements[17556][1], "Loom")
+game.requirements[17556][1].met = true
+runTimers()
+t("avvicinandosi al Loom il bottone se ne accorge", C.watch and C.watch[17556], "")
+t("ora si'", C:Plan(loomOrder.key).state, C.READY)
+local state = C:RequirementState(17556, "Alchemy")
+t("col mestiere aperto: letti adesso", state and state.live, true)
+t("e non manca niente", state and #state.unmet, 0)
+C:OnTradeSkillClosed()
+game.open = nil
+state = C:RequirementState(17556, "Alchemy")
+t("a mestiere chiuso: i nomi visti", state and state.names[1], "Loom")
+t("ma non si sa se c'e'", state and state.live, false)
+t("una ricetta senza requisiti: niente", C:RequirementState(15997, "Engineering"), nil)
+runTimers()
+t("chiuso il mestiere il controllo si ferma", #game.timers, 0)
+game.open = "Alchemy"
+game.requirements[17556] = {}
+C:Plan(loomOrder.key)
+t("requisito tolto dal gioco: dimenticato", _G.RecipeRegistryOrdersDB.requirements[17556], nil)
+
+print("\n== un craft lanciato che non parte ==")
+local changes = {}
+C.SendMessage = function(_, _, why) changes[#changes + 1] = why end
+game.timers = {}
+started = C:CraftNext(loomOrder.key)
+t("lanciato", started, true)
+runTimers()
+t("niente e' partito: la sessione finisce", C.session, nil)
+t("e lo si annuncia", changes[#changes], "no-cast")
+t("con la ricetta", C.refusal and C.refusal.label ~= nil, true)
+C:CraftNext(loomOrder.key)
+C:OnSpellStart("UNIT_SPELLCAST_START", "player", "guid", 17556)
+runTimers()
+t("partito: resta", C.session ~= nil, true)
+C:OnSpellStopped("UNIT_SPELLCAST_INTERRUPTED", "player", "guid", 17556)
+C:CraftNext(loomOrder.key)
+game.casting = true
+runTimers()
+t("si sta lanciando: resta", C.session ~= nil, true)
+game.casting = false
+C.SendMessage = nil
 
 print("\n== cosa si consegna ==")
 C, game = freshCrafting()

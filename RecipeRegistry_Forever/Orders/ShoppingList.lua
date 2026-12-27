@@ -832,10 +832,11 @@ end
 
 -- Le righe per i compagni che possono partire adesso, nella forma di
 -- Planner.GroupOrders.
-function ShoppingList:ReadyOrderRows()
+-- only: una riga sola (il suo Send); nil, tutte quelle pronte.
+function ShoppingList:ReadyOrderRows(only)
     local out = {}
     for _, state in ipairs(self:RowStates()) do
-        if state.kind == "guild" and state.ready then
+        if state.kind == "guild" and state.ready and (only == nil or state.entry == only) then
             local entry, plan = state.entry, state.plan
             out[#out + 1] = { entry = entry, crafter = entry.crafter, recipient = plan.recipient, mode = plan.mode,
                 recipeKey = entry.recipeKey, qty = entry.qty, send = plan.send, supplies = plan.supplies,

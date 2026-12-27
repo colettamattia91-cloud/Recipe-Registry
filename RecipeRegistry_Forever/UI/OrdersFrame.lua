@@ -113,16 +113,17 @@ local function mailStatus()
     local list = Addon.ShoppingList
     local ready = list and list.ReadyOrderRows and #list:ReadyOrderRows() or 0
     if pending == 0 and ready == 0 then return "Nothing waiting to be sent.", Style.MUTED end
+    local open = send:IsMailboxOpen()
     local parts = {}
-    if ready > 0 then
-        parts[#parts + 1] = ready == 1 and "1 row ready for its crafter" or string.format("%d rows ready for their crafters", ready)
-    end
     if pending > 0 then
-        parts[#parts + 1] = pending == 1 and "1 mail job waiting" or string.format("%d mail jobs waiting", pending)
+        parts[#parts + 1] = (pending == 1 and "1 mail waiting" or string.format("%d mails waiting", pending))
+            .. (open and ": click Send" or ": open a mailbox and click Send")
     end
-    local what = table.concat(parts, ", ")
-    if send:IsMailboxOpen() then return what .. ": click Send.", Style.GOLD end
-    return what .. ": open a mailbox and click Send."
+    if ready > 0 then
+        parts[#parts + 1] = (ready == 1 and "1 row ready for its crafter" or string.format("%d rows ready for their crafters", ready))
+            .. (open and ": Send on the row" or ": Send on the row, at a mailbox")
+    end
+    return table.concat(parts, "; ") .. ".", open and Style.GOLD or nil
 end
 OrdersFrame.MailStatus = mailStatus
 
@@ -261,8 +262,8 @@ function OrdersFrame:ActionsFor(order)
         -- Il risultato c'e': fatto qui, o gia' nelle borse.
         if order.mode ~= "trade" then
             actions[#actions + 1] = { text = "Mail result", width = 84,
-                tooltip = string.format("Puts what was ordered in a mail to %s, from your bags. It leaves %s, "
-                    .. "and the order closes once it is sent.", to, leavesText()),
+                tooltip = string.format("Puts what was ordered in a mail to %s, from your bags. At a mailbox it "
+                    .. "leaves now, otherwise %s. The order closes once it is sent.", to, leavesText()),
                 func = function() OrdersFrame:Deliver(order) end }
         end
         actions[#actions + 1] = handOver
@@ -272,10 +273,13 @@ function OrdersFrame:ActionsFor(order)
     if canRefuse or why == "in-mailbox" then
         actions[#actions + 1] = { text = "Refuse", width = 64, confirm = true, disabled = not canRefuse,
             tooltip = canRefuse
-                and ("Mails back what arrived, with a line saying you can't craft it. It leaves " .. leavesText() .. ".")
+                and ("Mails back what arrived, with a line saying you can't craft it. At a mailbox it leaves now, "
+                    .. "otherwise " .. leavesText() .. ".")
                 or ("Take the materials from the mailbox first: they go back from your bags. Not there yet: "
                     .. countsText(missing) .. "."),
-            func = function() S:Refuse(order.key) end }
+            func = function()
+                if S:Refuse(order.key) then Addon.MailSend:SendOrderNow(order.key) end
+            end }
     end
     return actions
 end
@@ -375,8 +379,8 @@ function OrdersFrame:BuildPanel(parent, width, opts)
     return f
 end
 
--- Send, uguale nelle due schede: le righe pronte diventano ordini e parte la
--- coda (MailSend:SendAll); durante l'invio e' Stop.
+-- Send, uguale nelle due schede: parte la coda (MailSend:SendAll); durante
+-- l'invio e' Stop. Le righe della lista hanno il loro Send.
 function OrdersFrame.CreateSendButton(parent)
     local button = Style.CreateButton(parent, "Send", 80, 22)
     button:SetScript("OnClick", function()
@@ -384,8 +388,8 @@ function OrdersFrame.CreateSendButton(parent)
         if send:IsRunning() then send:Stop("stopped") else send:SendAll() end
     end)
     Style.Tooltip(button, "Send",
-        "With a mailbox open, the rows of your list that are ready become orders, one per crafter, and leave with "
-        .. "everything else waiting: requests, materials, deliveries. Mail can't be recalled.")
+        "With a mailbox open, sends what is waiting: results to deliver, materials sent back, and mail that "
+        .. "stopped halfway. The rows of your list leave only with the Send on their row. Mail can't be recalled.")
     return button
 end
 
@@ -442,6 +446,9 @@ end
 function OrdersFrame:Deliver(order)
     local ok, reason, detail = Addon.Crafting:Deliver(order.key)
     if ok then
+        -- Alla cassetta parte subito, lui solo: "Mail result" e poi niente
+        -- sembrava un bottone rotto (27/12).
+        if Addon.MailSend:SendOrderNow(order.key) then return end
         self:SetMessage("The result is in the queue: it leaves from your bags " .. leavesText() .. ".")
         return
     end

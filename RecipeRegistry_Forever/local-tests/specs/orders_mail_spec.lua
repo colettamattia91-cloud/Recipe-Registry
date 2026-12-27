@@ -658,6 +658,45 @@ MailSend:Report({ reason = "money", mails = {} })
 t("fermato subito", reported[2], "Craft order mails not sent: Not enough money for the postage.")
 Addon.Print = savedPrint
 
+print("\n== il Send di una riga parte da solo, il Send in fondo non prende le righe ==")
+post = {}
+caio = player("Caio Bianchi", { [0] = { stack(8846, 90), stack(13463, 20) } })
+dofile("Orders/ShoppingPlanner.lua")
+local earlier = caio.store:CreateOutgoing({ crafter = "Tizio Rossi", lines = { { recipeKey = 13444, qty = 5 } },
+  materials = { [13463] = 15 } })
+local rowEntry = { recipeKey = 13510, crafter = "Tizio Rossi" }
+local otherEntry = { recipeKey = 13444, crafter = "Tizio Rossi" }
+local fakeRows = { taken = {} }
+function fakeRows:ReadyOrderRows(only)
+  local out = {}
+  for _, r in ipairs({
+    { entry = rowEntry, crafter = "Tizio Rossi", recipeKey = 13510, qty = 3, send = { [8846] = 90 }, supplies = {}, mode = "mail" },
+    { entry = otherEntry, crafter = "Tizio Rossi", recipeKey = 13444, qty = 1, send = { [13463] = 3 }, supplies = {}, mode = "mail" },
+  }) do
+    if (only == nil or r.entry == only) and not self.taken[r.entry] then out[#out + 1] = r end
+  end
+  return out
+end
+function fakeRows:TakeRows(entries) for _, e in ipairs(entries) do self.taken[e] = true end end
+Addon.ShoppingList = fakeRows
+t("lontano dalla cassetta la riga non parte", select(2, caio.send:SendRow(rowEntry)), "closed")
+mailbox(caio)
+t("una riga che non e' pronta: lo dice", select(2, caio.send:SendRow({ recipeKey = 1 })), "not-ready")
+t("Send di una riga", caio.send:SendRow(rowEntry), true)
+fireTimers()
+local rowMail = post["Tizio Rossi"] or {}
+t("parte una busta sola", #rowMail, 1)
+t("con i suoi Gromsblood", rowMail[1] and rowMail[1].items[8846], 90)
+t("la riga esce dalla lista", fakeRows.taken[rowEntry], true)
+t("l'altra riga resta", fakeRows.taken[otherEntry], nil)
+t("l'ordine di prima aspetta il suo Send", #caio.store:JobsFor(earlier.key) > 0 and not caio.store:JobsFor(earlier.key)[1].sent, true)
+t("Send in fondo: c'e' la coda", caio.send:HasWork(), true)
+caio.send:SendAll(); fireTimers()
+t("parte l'ordine di prima", #(post["Tizio Rossi"] or {}), 2)
+t("non la riga pronta", fakeRows.taken[otherEntry], nil)
+t("coda vuota: niente da fare, anche con una riga pronta", caio.send:HasWork(), false)
+Addon.ShoppingList = nil
+
 print("\n== una busta con piu' di quello che promette ==")
 post = {}
 caio = player("Caio Bianchi", { [0] = { stack(8846, 30) } })
@@ -843,6 +882,38 @@ progress = Send:GetProgress()
 t("non confermata: si ferma", progress.reason, "confirm-declined")
 t("la busta resta da spedire", o.status, "queued")
 t("il modulo d'invio e' vuoto", #game.attachments, 0)
+
+print("\n== la cassetta chiusa mentre il gioco chiede conferma (27/12) ==")
+Store, Send, game = setup({ [0] = { stack(13463, 15) } })
+o = Store:CreateOutgoing({ crafter = "Tizio Rossi", lines = { { recipeKey = 13444, qty = 5 } }, materials = { [13463] = 15 } })
+game.secureConfirm = "ignore"
+Send:OnMailShow()
+Send:Start()
+for _ = 1, 100 do
+  if Send:Confirming() then break end
+  fireTimers(1)
+end
+t("chiede conferma", Send:Confirming(), true)
+Send:OnMailShow()
+t("una cassetta riaperta non azzera l'invio in corso", Send:GetProgress().running, true)
+Send:OnMailClosed()
+t("chiusa: si ferma subito", Send:GetProgress().reason, "closed")
+t("e non la da' per partita", o.status, "queued")
+t("la coda e' libera", Send:IsRunning(), false)
+fireTimers()
+t("i timer rimasti non rompono niente", o.status, "queued")
+
+print("\n== Mail result e Refuse alla cassetta partono subito, loro soli ==")
+Store, Send, game = setup({ [0] = { stack(13463, 15), stack(8846, 30) } })
+local first = Store:CreateOutgoing({ crafter = "Tizio Rossi", lines = { { recipeKey = 13444, qty = 5 } }, materials = { [13463] = 15 } })
+local second = Store:CreateOutgoing({ crafter = "Tizio Rossi", lines = { { recipeKey = 13510, qty = 1 } }, materials = { [8846] = 30 } })
+t("lontano dalla cassetta resta in coda", Send:SendOrderNow(second.key), false)
+Send:OnMailShow()
+t("alla cassetta parte", Send:SendOrderNow(second.key), true)
+fireTimers()
+t("il suo ordine e' partito", second.status, "sent")
+t("l'altro aspetta il Send", first.status, "queued")
+t("niente da spedire: no", Send:SendOrderNow(second.key), false)
 
 print("\n== rifiutato quando non c'e' niente da rimandare ==")
 post = {}

@@ -168,7 +168,14 @@ più mancava il craft per sé seguito come un ordine. Si passa a:
   (e consegna e modo) e crea un ordine per gruppo, diviso da solo se non sta in
   una busta; le righe diventano ordini ed escono dalla lista. Le altre restano
   con il motivo. N artigiani in lista possono dare M ordini, anche più di uno
-  per artigiano in giorni diversi;
+  per artigiano in giorni diversi. **Cambiato il 27/12:** il Send in fondo non
+  prende più le righe. Con un ordine pronto e non ancora voluto, un Send per
+  spedire altro lo mandava via lo stesso (l'utente: "il rischio è che uno ha un
+  ordine pending e per errore invia mats per altra roba"). Ogni riga di un
+  compagno ha il suo Send al posto di Craft, acceso alla cassetta con la riga
+  pronta, e spedisce lei sola (`MailSend:SendRow`); il Send in fondo spedisce
+  la coda: consegne, restituzioni, buste rimaste a metà. Anche "Send on open"
+  non tocca più le righe;
 - **gli ordini partiti restano in My list** come righe con lo stato della posta,
   fino alla chiusura: la scheda Sent non serve più. Un ordine annullato prima
   che partano oggetti torna in lista come righe, con lo stesso artigiano;
@@ -1105,3 +1112,31 @@ Ogni fase si rilascia da sola, a tre giorni dalla precedente.
     - **Refuse a craft iniziato:** chi ha craftato una parte e non può finire
       resta senza uscita (niente Refuse, niente Mail result). Rimandato, se ne
       riparla se serve (l'utente, 27/12).
+13. Dopo la seconda prova, 27/12:
+    - **requisiti della ricetta:** Truefaith Vestments vuole un Loom. Il piano
+      la dava pronta (bastano i materiali, `GetCraftableCount`), Craft diceva
+      "Crafting 1 ..." e `CraftRecipe` non faceva niente, senza errori. Ora
+      `C_TradeSkillUI.GetRecipeRequirements` (quella con cui Blizzard spegne
+      Create) entra nel piano: stato `REQUIRES`, bottone spento "Requires
+      Loom", riga "Requires Loom". Avvicinarsi al Loom non manda eventi, e
+      Blizzard rilegge i requisiti a ogni aggiornamento: col mestiere aperto si
+      ricontrollano ogni secondo. I nomi visti restano nel salvataggio degli
+      ordini (`requirements`), così a mestiere chiuso la riga dice "Ready:
+      requires Loom". Il nostro database non ha i requisiti. Prima prova: la
+      riga diceva "Ready to craft" accanto a "Requires..." (il bottone da 64 px
+      taglia il testo): ora lo stato della riga viene dal piano del suo Craft,
+      la lista si ridisegna quando cambiano i requisiti, e il bottone scrive
+      "Requires Loom" solo se ci sta, altrimenti "Craft" spento con il motivo
+      nel tooltip;
+    - **un craft che non parte:** 1,5 s dopo il clic, senza inizio del lancio
+      (`UNIT_SPELLCAST_START`) e senza lancio in corso, la sessione finisce e la
+      finestra lo dice (`Crafting:CheckStarted`), con il requisito se c'è;
+    - **il Send di una riga** (§ sopra, "l'ordine nasce al Send");
+    - **gli alt spariti dal menu della consegna:** su Forever `GetRealmName` dà
+      "" quando l'addon parte e "PvE" poco dopo; i personaggi erano salvati con
+      il reame vuoto e il menu li cercava su "PvE". Un vuoto non cancella più
+      il reame noto, il personaggio si risegna all'ingresso nel mondo, e vuoto
+      vale "non si sa". Gli alt sono nostri (`OrderStore.characters`), non di
+      Syndicator, che serve solo alla colonna Alts. Se l'unico altro
+      personaggio è l'artigiano il menu lo dice ("No other character: X crafts
+      it"), invece di "Your other characters show up here".

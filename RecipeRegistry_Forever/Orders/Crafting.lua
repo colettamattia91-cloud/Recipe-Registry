@@ -43,6 +43,7 @@ local OPEN_SPELL_ALIAS = { ["Mining"] = 2656 }
 Crafting.READY = "ready"            -- c'e' un craft da lanciare
 Crafting.OPEN = "open"              -- prima va aperto un mestiere
 Crafting.MATERIALS = "materials"    -- il mestiere e' aperto, mancano i materiali
+Crafting.REQUIRES = "requires"      -- il mestiere e' aperto, manca un attrezzo o un posto (Loom, Anvil)
 Crafting.NOTHING = "nothing"        -- niente che questo personaggio sappia fare
 Crafting.EMPTY = "empty"            -- niente da fare
 
@@ -50,6 +51,11 @@ Crafting.EMPTY = "empty"            -- niente da fare
 -- sul gemello vale come "l'ha aperto l'addon".
 local CLOSE_DELAY = 1
 local OPENING_SECONDS = 10
+-- Ogni quanto si ricontrollano i requisiti col mestiere aperto: avvicinarsi a
+-- un Loom non manda eventi, e Blizzard li rilegge a ogni aggiornamento.
+local REQUIREMENT_POLL = 1
+-- Dopo quanto un craft lanciato che non e' partito si da' per rifiutato.
+local START_SECONDS = 1.5
 
 local function store() return Addon.OrderStore end
 local function shopping() return Addon.ShoppingList end
@@ -98,6 +104,22 @@ local function defaultApi()
     end
     function api.Craft(spellID, count)
         _G.C_TradeSkillUI.CraftRecipe(spellID, count)
+    end
+    -- Quello che la ricetta vuole oltre ai materiali: un attrezzo in borsa, un
+    -- posto vicino (Anvil, Forge, Loom, Moonwell), una zona. { { name, met } },
+    -- o nil. Vale solo col mestiere aperto. Senza, CraftRecipe non fa niente e
+    -- non dice niente (Truefaith Vestments senza Loom, 27/12).
+    function api.Requirements(spellID)
+        local ct = CT()
+        local list = ct and pcallValue(ct.GetRecipeRequirements, spellID)
+        if type(list) ~= "table" then return nil end
+        local out = {}
+        for _, requirement in ipairs(list) do
+            if type(requirement) == "table" and type(requirement.name) == "string" and requirement.name ~= "" then
+                out[#out + 1] = { name = requirement.name, met = requirement.met == true }
+            end
+        end
+        return out
     end
     function api.SelectRecipe(spellID)
         local ct = CT()
@@ -251,12 +273,18 @@ function Crafting:Plan(scope)
             end
             target.profession = profession
             if open and profession == open and api.Learned(spellID) then
-                local craftable = api.CraftableCount(spellID)
-                if craftable > 0 then
-                    return { state = Crafting.READY, target = target, count = math.min(target.remaining, craftable),
-                        profession = profession, label = target.label }
+                local unmet = self:CheckRequirements(spellID)
+                if #unmet > 0 then
+                    target.unmet = unmet
+                    short = short or target
+                else
+                    local craftable = api.CraftableCount(spellID)
+                    if craftable > 0 then
+                        return { state = Crafting.READY, target = target, count = math.min(target.remaining, craftable),
+                            profession = profession, label = target.label }
+                    end
+                    short = short or target
                 end
-                short = short or target
             elseif mine and profession ~= open then
                 toOpen = toOpen or target
             end
@@ -265,6 +293,10 @@ function Crafting:Plan(scope)
     if toOpen then
         return { state = Crafting.OPEN, target = toOpen, profession = toOpen.profession,
             openSpell = api.OpenSpellName(toOpen.profession), label = toOpen.label }
+    end
+    if short and short.unmet then
+        return { state = Crafting.REQUIRES, target = short, profession = short.profession, label = short.label,
+            requires = short.unmet }
     end
     if short then
         return { state = Crafting.MATERIALS, target = short, profession = short.profession, label = short.label }
@@ -297,8 +329,117 @@ function Crafting:CraftNext(scope)
         self.session = nil
         return false, "failed", plan
     end
+    local session = self.session
+    if api.After then api.After(START_SECONDS, function() self:CheckStarted(session) end) end
     self:Changed("start")
     return true, Crafting.READY, plan
+end
+
+-- Un craft lanciato che non e' partito: CraftRecipe non da' errori, e un
+-- requisito mancato o un rifiuto del gioco lasciavano "Crafting 1 ..." e
+-- nient'altro. Lo si dice, e la sessione finisce: il prossimo clic riprova.
+function Crafting:CheckStarted(session)
+    if self.session ~= session or session.started then return end
+    local api = self:GetApi()
+    if api.IsCasting() then return end
+    trace("no-cast spell=%s", tostring(session.spellID))
+    self.session = nil
+    local target = session.target
+    local unmet = {}
+    if target and target.profession and api.OpenProfession() == target.profession then
+        unmet = self:CheckRequirements(session.spellID)
+    end
+    self.refusal = { label = session.target and session.target.label, requires = #unmet > 0 and unmet or nil }
+    self:Changed("no-cast")
+end
+
+-- ---------------------------------------------------------------- i requisiti
+
+-- I nomi dei requisiti visti, per ricetta: dicono "Requires Loom" anche a
+-- mestiere chiuso. Nel salvataggio degli ordini, dell'account: sono della
+-- ricetta, non del personaggio. Solo locali, il sync non li vede.
+local function requirementCache()
+    local db = _G.RecipeRegistryOrdersDB
+    if type(db) ~= "table" then return nil end
+    if type(db.requirements) ~= "table" then db.requirements = {} end
+    return db.requirements
+end
+
+local function unmetSignature(list)
+    local unmet = {}
+    for _, requirement in ipairs(list or {}) do
+        if not requirement.met then unmet[#unmet + 1] = requirement.name end
+    end
+    return table.concat(unmet, ", "), unmet
+end
+
+-- Col mestiere della ricetta aperto: cosa manca adesso, e tutti i nomi. Li
+-- ricorda, e se ce n'e' qualcuno li tiene d'occhio finche' il mestiere resta
+-- aperto.
+function Crafting:CheckRequirements(spellID)
+    local api = self:GetApi()
+    local list = api.Requirements and api.Requirements(spellID)
+    if type(list) ~= "table" then return {}, {} end
+    local names = {}
+    for _, requirement in ipairs(list) do names[#names + 1] = requirement.name end
+    local cache = requirementCache()
+    if cache then cache[spellID] = #names > 0 and names or nil end
+    local signature, unmet = unmetSignature(list)
+    if #names > 0 then self:WatchRequirements(spellID, signature) end
+    return unmet, names
+end
+
+-- I requisiti di una ricetta per chi la mostra: { names, unmet, live }. live:
+-- letti adesso dal mestiere aperto, e unmet dice cosa manca; senza, i nomi
+-- visti l'ultima volta e unmet nil. nil se non se ne conosce nessuno.
+function Crafting:RequirementState(spellID, profession)
+    spellID = tonumber(spellID)
+    if not spellID then return nil end
+    local api = self:GetApi()
+    if profession and api.OpenProfession() == profession and api.Learned(spellID) then
+        local unmet, names = self:CheckRequirements(spellID)
+        if #names == 0 then return nil end
+        return { names = names, unmet = unmet, live = true }
+    end
+    local cache = requirementCache()
+    local names = cache and cache[spellID]
+    if type(names) ~= "table" or #names == 0 then return nil end
+    return { names = names, live = false }
+end
+
+-- I nomi visti l'ultima volta per la ricetta, senza chiedere al gioco: per
+-- chi la mostra a mestiere chiuso. nil se non se ne conosce nessuno.
+function Crafting:KnownRequirements(spellID)
+    local cache = requirementCache()
+    local names = cache and cache[tonumber(spellID)]
+    if type(names) ~= "table" or #names == 0 then return nil end
+    return names
+end
+
+function Crafting:WatchRequirements(spellID, signature)
+    self.watch = self.watch or {}
+    self.watch[spellID] = signature
+    if self.watching then return end
+    local api = self:GetApi()
+    if not (api.After and api.Requirements) then return end
+    self.watching = true
+    local function tick()
+        if not next(self.watch or {}) or not api.OpenProfession() then
+            self.watching, self.watch = nil, nil
+            return
+        end
+        local changed = false
+        for id, before in pairs(self.watch) do
+            local now = unmetSignature(api.Requirements(id))
+            if now ~= before then
+                self.watch[id] = now
+                changed = true
+            end
+        end
+        if changed then self:Changed("requirement") end
+        api.After(REQUIREMENT_POLL, tick)
+    end
+    api.After(REQUIREMENT_POLL, tick)
 end
 
 -- ---------------------------------------------------------------- il conto
@@ -531,6 +672,7 @@ end
 
 function Crafting:OnEnable()
     self:RegisterEvent("UNIT_SPELLCAST_SUCCEEDED", "OnSpellSucceeded")
+    pcall(self.RegisterEvent, self, "UNIT_SPELLCAST_START", "OnSpellStart")
     for _, event in ipairs({ "UNIT_SPELLCAST_INTERRUPTED", "UNIT_SPELLCAST_FAILED", "UNIT_SPELLCAST_FAILED_QUIET" }) do
         pcall(self.RegisterEvent, self, event, "OnSpellStopped")
     end
@@ -547,7 +689,13 @@ end
 
 function Crafting:OnSpellSucceeded(_, unit, _, spellID)
     if unit ~= "player" then return end
+    if self.session and self.session.spellID == tonumber(spellID) then self.session.started = true end
     self:OnCrafted(spellID)
+end
+
+function Crafting:OnSpellStart(_, unit, _, spellID)
+    if unit ~= "player" then return end
+    if self.session and self.session.spellID == tonumber(spellID) then self.session.started = true end
 end
 
 function Crafting:OnSpellStopped(event, unit, _, spellID)
@@ -566,6 +714,7 @@ end
 function Crafting:OnTradeSkillClosed()
     trace("trade-skill-close openedHere=%s session=%s", tostring(self.openedHere), tostring(self.session ~= nil))
     self.openedHere = nil
+    self.watch = nil
     self:EndSession(nil, "trade-skill-close")
     self:Changed("trade-skill")
 end
