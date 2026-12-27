@@ -20,13 +20,13 @@
 ## Notes: Guild profession tracker for WoW: Forever.
 ## Author: Kaedros
 ## IconTexture: Interface\Icons\INV_Misc_Book_11
-## Version: 0.2.10
+## Version: 0.3.0
 ## X-Build-Channel: release
 ## X-Build-ID: release
-## SavedVariables: RecipeRegistryDB,RecipeRegistryLogDB
+## SavedVariables: RecipeRegistryDB,RecipeRegistryLogDB,RecipeRegistryOrdersDB
 ## SavedVariablesPerCharacter: RecipeRegistryCharDB
 ## X-Category: Guild
-## OptionalDeps: TradeSkillMaster,Auctionator
+## OptionalDeps: TradeSkillMaster,Auctionator,Syndicator
 
 Libs\embeds.xml
 
@@ -53,6 +53,16 @@ Sync\BootstrapSync.lua
 Sync\SyncPausePolicy.lua
 Data\GuildLifecycleMaintenance.lua
 Integrations\Market.lua
+Orders\ShoppingPlanner.lua
+Orders\ShoppingList.lua
+Orders\MailCodec.lua
+Orders\OrderStates.lua
+Orders\MailPlan.lua
+Orders\OrderStore.lua
+Orders\MailCompose.lua
+Orders\MailSend.lua
+Orders\MailScan.lua
+Orders\Crafting.lua
 Sync\Sync.lua
 Sync\SyncRuntime.lua
 Sync\SyncProtocol.lua
@@ -60,7 +70,12 @@ Sync\SyncCodec.lua
 Sync\SyncRequests.lua
 Sync\SyncTransfer.lua
 Sync\SyncDiagnostics.lua
+UI\Style.lua
 UI\Tooltip.lua
 UI\MinimapButton.lua
 UI\Options.lua
 UI\MainFrame.lua
+UI\CraftButton.lua
+UI\ShoppingListFrame.lua
+UI\OrdersFrame.lua
+UI\OrderHistory.lua

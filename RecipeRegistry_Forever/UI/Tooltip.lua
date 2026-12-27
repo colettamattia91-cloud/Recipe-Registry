@@ -534,6 +534,28 @@ function Tooltip:OnTooltipSetItem(tooltip, itemID)
     if not itemID then return end
     local rows, key = self:GetRowsForItemID(itemID)
     self:AddCraftLines(tooltip, rows, key)
+    self:AddShoppingLine(tooltip, itemID)
+end
+
+-- Quanto serve di un materiale alla lista della spesa, e quanto ne manca in
+-- borsa: banca e alt non contano, come nella lista. Una riga sola: chi la vuole vedere ha la lista
+-- aperta all'asta, e il tooltip e' il posto dove lo sguardo e' gia'.
+-- Ogni post-call segue una ricostruzione del tooltip, che ha gia' tolto le
+-- righe della volta prima: qui non serve una chiave anti-doppione.
+function Tooltip:AddShoppingLine(tooltip, itemID)
+    local profile = Addon.db and Addon.db.profile
+    local settings = profile and profile.shopping
+    if settings and settings.tooltipCounts == false then return end
+    local shopping = Addon.ShoppingList
+    if not (shopping and shopping.GetItemNeed) then return end
+    local ok, need, missing = pcall(shopping.GetItemNeed, shopping, itemID)
+    if not ok or not need then return end
+    if missing > 0 then
+        tooltip:AddLine(string.format("Shopping list: %d of %d still to get", missing, need), 1, 0.82, 0)
+    else
+        tooltip:AddLine(string.format("Shopping list: all %d in hand", need), 0.45, 0.85, 0.45)
+    end
+    tooltip:Show()
 end
 
 function Tooltip:OnTooltipSetSpell(tooltip, spellID)

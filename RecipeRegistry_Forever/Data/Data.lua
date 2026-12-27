@@ -90,6 +90,42 @@ local DB_DEFAULTS = {
             hide = false,
             minimapPos = 220,
         },
+        -- La lista della spesa (Orders/ShoppingList.lua). La lista stessa sta
+        -- in RecipeRegistryOrdersDB; qui solo come la si vuole vedere.
+        shopping = {
+            openAtAuction = true,
+            tooltipCounts = true,
+            -- I materiali ricetta per ricetta; false: un totale per oggetto.
+            groupMaterials = true,
+            frame = {
+                point = "CENTER",
+                relativePoint = "CENTER",
+                x = 0,
+                y = 0,
+            },
+        },
+        -- Gli ordini per posta (Orders/OrderStore.lua, Orders/MailSend.lua). Gli
+        -- ordini stanno in RecipeRegistryOrdersDB; qui solo le preferenze.
+        -- sendOnOpen: la coda parte da sola appena si apre la cassetta, senza il
+        -- clic su Send. Era spenta perche' la coda prendeva anche le righe della
+        -- lista: aprendo la cassetta un ordine partiva con i materiali che si
+        -- stavano mettendo da parte per altro. Dal 27/12 le righe partono solo
+        -- col loro Send, e la coda ha solo cio' che si e' gia' deciso con un
+        -- clic (Mail result, Refuse, il resto di un invio fermato a meta'):
+        -- accesa (l'utente, 27/12).
+        -- takeMaterials: gli allegati delle buste d'ordine si prendono da soli
+        -- alla cassetta, come Open All ma solo per quelle.
+        orders = {
+            sendOnOpen = true,
+            openAtMailbox = true,
+            takeMaterials = true,
+            frame = {
+                point = "CENTER",
+                relativePoint = "CENTER",
+                x = 0,
+                y = 0,
+            },
+        },
         -- User-tunable sync knobs. Defaults mirror the internal constants in
         -- Sync.lua and are clamped at read time by Sync:GetBlockPullDelay /
         -- :GetMaxInboundSeedSessions / :GetBlockPullResponseTimeout so a bad

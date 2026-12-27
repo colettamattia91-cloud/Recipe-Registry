@@ -33,10 +33,20 @@ end
 -- Right-click opens the options, as it does on most minimap buttons: that is
 -- where players look for them. The sync status it used to print is a
 -- diagnostic, and it stays one modifier away and on /rr sync.
+--
+-- Shift-left-click opens the craft list, the window a player reaches for
+-- standing at the auction house or the bank, without the registry in the way.
+-- Shift and not the middle button: not every mouse has one, and the right
+-- side already uses Shift the same way.
 local function handleClick(_, button)
+    local shift = IsShiftKeyDown and IsShiftKeyDown()
     if button == "LeftButton" then
-        if Addon.UI then Addon.UI:Toggle() end
-    elseif IsShiftKeyDown and IsShiftKeyDown() then
+        if shift and Addon.ShoppingListFrame then
+            Addon.ShoppingListFrame:Toggle()
+        elseif Addon.UI then
+            Addon.UI:Toggle()
+        end
+    elseif shift then
         if Addon.Sync then Addon.Sync:DumpStatus() end
     elseif Addon.Options and Addon.Options.Open then
         Addon.Options:Open()
@@ -45,7 +55,12 @@ end
 
 local function showTooltip(tooltip)
     tooltip:AddLine("Recipe Registry")
+    -- Gli ordini ricevuti ancora da seguire (OrderStore:PendingWork).
+    local work = Addon.OrderStore and Addon.OrderStore.PendingWork and Addon.OrderStore:PendingWork()
+    local lines = work and Addon.OrdersFrame and Addon.OrdersFrame.ReminderLines(work)
+    for _, line in ipairs(lines or {}) do tooltip:AddLine(line, 1, 0.82, 0, true) end
     tooltip:AddLine("|cffffffffLeft-click|r to toggle window", 0.8, 0.8, 0.8)
+    tooltip:AddLine("|cffffffffShift-left-click|r to toggle the craft list", 0.8, 0.8, 0.8)
     tooltip:AddLine("|cffffffffRight-click|r for options", 0.8, 0.8, 0.8)
     tooltip:AddLine("|cffffffffShift-right-click|r to show sync status", 0.8, 0.8, 0.8)
     tooltip:AddLine("|cffffffffDrag|r to reposition", 0.8, 0.8, 0.8)

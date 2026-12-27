@@ -2,6 +2,36 @@
 
 All notable changes to this addon are documented in this file.
 
+## [0.3.0] - 2026-12-27
+
+### Added
+
+- **Craft orders by mail.** "Order" next to a crafter puts the craft in your
+  Craft list; Send at a mailbox mails the request with your materials. Choose
+  who provides each material, and who gets the result.
+- **Orders guildmates send you** wait under For others, with their materials
+  already taken from the mail. Craft, then Mail result or Mark as traded, or
+  Refuse and the materials go back.
+- **Craft list.** It adds up the materials of the crafts you plan, counts your
+  bags, bank and alts, and searches what is missing at the auction house. Open
+  it with Shift-click on the minimap button or /rr list.
+- **Craft button.** One click makes the next craft you have the materials for,
+  opening the profession if needed, and counts the crafts as they finish.
+- **Saved lists.** Save a Craft list with a name and add it back in one click.
+- **Import tracked recipes and TSM's crafting queue** into the Craft list.
+- **History** of the last 50 finished orders, sent and received.
+- **A reminder at login** of the orders waiting for you, and their count on the
+  Craft list button.
+
+### Changed
+
+- **Every button in the addon windows has the same dark style.**
+
+### Fixed
+
+- **Reagents sold by vendors are priced at what the vendor charges** once you
+  have opened a vendor that sells them.
+
 ## [0.2.10] - 2026-12-27
 
 ### Fixed

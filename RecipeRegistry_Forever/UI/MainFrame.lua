@@ -228,7 +228,9 @@ local SORT_MODES = {
     { key = "rarity", name = "Rarity" },
     { key = "skill", name = "Skill (low)" },
     { key = "skilldesc", name = "Skill (high)" },
-    { key = "profit", name = "Profit" },
+    { key = "profit", name = "Profit",
+      tooltip = "What the crafted item sells for, minus the materials, from TSM or Auctionator prices. "
+          .. "Recipes without prices go last." },
 }
 local SORT_LABELS = {}
 for _, mode in ipairs(SORT_MODES) do SORT_LABELS[mode.key] = "Sort: " .. mode.name end
@@ -408,26 +410,6 @@ local function getClassColorizedName(memberKey)
     return colorText(Addon.Data:GetMemberKeyName(memberKey), getClassColor(memberKey))
 end
 
--- I bordi da 1 unita' non si allineano ai pixel dello schermo. Con la scala
--- dell'interfaccia un'unita' non e' un pixel intero, e l'allineamento a volte
--- riduce a zero un lato intero, angoli compresi: visto in gioco il 23/12, il
--- bordo superiore di Ask spariva. Senza allineamento il bordo c'e' sempre, al
--- piu' un filo meno netto. Blizzard fa lo stesso (NineSliceUtil.DisableSharpening).
-local BACKDROP_PIECES = {
-    "TopLeftCorner", "TopRightCorner", "BottomLeftCorner", "BottomRightCorner",
-    "TopEdge", "BottomEdge", "LeftEdge", "RightEdge", "Center",
-}
-
-local function crispEdges(frame)
-    for _, name in ipairs(BACKDROP_PIECES) do
-        local piece = frame[name]
-        if type(piece) == "table" and piece.SetSnapToPixelGrid then
-            piece:SetTexelSnappingBias(0)
-            piece:SetSnapToPixelGrid(false)
-        end
-    end
-end
-
 local function createBackdrop(frame, bgR, bgG, bgB, bgA, borderR, borderG, borderB, borderA)
     frame:SetBackdrop({
         bgFile = "Interface\\Buttons\\WHITE8x8",
@@ -436,7 +418,7 @@ local function createBackdrop(frame, bgR, bgG, bgB, bgA, borderR, borderG, borde
     })
     frame:SetBackdropColor(bgR or COLOR_BG[1], bgG or COLOR_BG[2], bgB or COLOR_BG[3], bgA or COLOR_BG[4])
     frame:SetBackdropBorderColor(borderR or COLOR_BORDER[1], borderG or COLOR_BORDER[2], borderB or COLOR_BORDER[3], borderA or COLOR_BORDER[4])
-    crispEdges(frame)
+    if Addon.Style and Addon.Style.CrispEdges then Addon.Style.CrispEdges(frame) end
 end
 
 local function releaseSearchFocus()
@@ -456,11 +438,11 @@ local function releaseSearchFocus()
     end
 end
 
+-- I bottoni d'azione hanno lo stile scuro dell'addon (UI/Style.lua), non quello
+-- rosso del modello di Blizzard che avevano qui.
 local function createButton(parent, text, width, height)
-    local b = CreateFrame("Button", nil, parent, "UIPanelButtonTemplate")
-    b:SetSize(width, height)
-    b:SetText(text)
-    b:SetScript("OnMouseDown", function()
+    local b = Addon.Style.CreateButton(parent, text, width, height)
+    b:HookScript("OnMouseDown", function()
         releaseSearchFocus()
     end)
     return b
@@ -533,7 +515,7 @@ end
 -- The arrow of a button that opens a menu: the one the column headers and
 -- Share already have. Without it the sort button read like the switch it used
 -- to be, cycling on each click (user, 2026-12-26).
-local MENU_ARROW_TEXTURE = "Interface\\ChatFrame\\UI-ChatIcon-ScrollDown-Up"
+local MENU_ARROW_TEXTURE = Addon.Style.MENU_ARROW_TEXTURE
 
 local function addMenuArrow(button)
     local arrow = button:CreateTexture(nil, "ARTWORK")
@@ -2078,9 +2060,6 @@ function UI:CreateMainFrame()
     elseif f.SetMinResize then
         f:SetMinResize(1000, 620)
     end
-    f:SetClampedToScreen(true)
-    f:SetFrameStrata("MEDIUM")
-    if f.SetToplevel then f:SetToplevel(true) end
     createBackdrop(f, COLOR_BG[1], COLOR_BG[2], COLOR_BG[3], COLOR_BG[4], COLOR_BORDER[1], COLOR_BORDER[2], COLOR_BORDER[3], COLOR_BORDER[4])
 
     local shareMenuClickCatcher = CreateFrame("Frame", nil, UIParent)
@@ -2104,7 +2083,8 @@ function UI:CreateMainFrame()
     f:SetScript("OnHide", function()
         UI:HandleFrameHidden()
     end)
-    table.insert(UISpecialFrames, "RecipeRegistryFrame")
+    -- Strato, primo piano, Esc: la regola di tutte le finestre dell'addon.
+    Addon.Style.SetupWindow(f)
 
     local function clearSearchFocus()
         if f.searchBox and f.searchBox.HasFocus and f.searchBox:HasFocus() then
@@ -2187,9 +2167,18 @@ function UI:CreateMainFrame()
     end)
     f.cleanupButton = cleanup
 
+    -- La lista e gli ordini sono una finestra sola, "Craft list": un bottone.
+    local shoppingButton = createButton(titleBar, "Craft list", 84, 22)
+    shoppingButton:SetPoint("RIGHT", cleanup, "LEFT", -8, 0)
+    shoppingButton:SetScript("OnClick", function()
+        if Addon.ShoppingListFrame then Addon.ShoppingListFrame:Toggle() end
+    end)
+    f.shoppingButton = shoppingButton
+    UI:CreateOrdersBadge(shoppingButton)
+
     local syncDot = titleBar:CreateTexture(nil, "OVERLAY")
     syncDot:SetSize(10, 10)
-    syncDot:SetPoint("RIGHT", cleanup, "LEFT", -10, 0)
+    syncDot:SetPoint("RIGHT", shoppingButton, "LEFT", -10, 0)
     syncDot:SetTexture("Interface\\Buttons\\WHITE8x8")
     syncDot:SetVertexColor(0.2, 0.9, 0.2, 1)
     f.syncDot = syncDot
@@ -2737,7 +2726,7 @@ function UI:CreateMainFrame()
 
     local detailTitle = right:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
     detailTitle:SetPoint("TOPLEFT", 12, -12)
-    detailTitle:SetPoint("TOPRIGHT", -132, -12)
+    detailTitle:SetPoint("TOPRIGHT", -196, -12)
     detailTitle:SetJustifyH("LEFT")
     if detailTitle.SetWordWrap then
         detailTitle:SetWordWrap(false)
@@ -3224,7 +3213,7 @@ function UI:EnsureDetailLine(index)
         })
         line.actionButton:SetBackdropColor(0.13, 0.11, 0.08, 0.95)
         line.actionButton:SetBackdropBorderColor(1, 0.82, 0, 0.75)
-        crispEdges(line.actionButton)
+        Addon.Style.CrispEdges(line.actionButton)
     end
     line.actionButton.label = line.actionButton:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
     line.actionButton.label:SetPoint("LEFT", 2, 0)
@@ -3263,6 +3252,60 @@ function UI:EnsureDetailLine(index)
     end)
     line.actionButton:Hide()
 
+    -- "Order": lo stesso artigiano, ma per posta. Mette in lista un craft per
+    -- lui; l'ordine parte con Send alla cassetta.
+    --
+    -- Sulla riga del personaggio lo stesso bottone si chiama "+ List": un craft
+    -- da fare da se', il "selfmade". Stava nell'intestazione del dettaglio fino
+    -- al 23/12; accanto al proprio nome dice di chi e' la riga senza spiegarlo,
+    -- come Order accanto a quello di un compagno.
+    line.orderButton = createButton(line, "Order", 44, 16)
+    line.orderButton:SetPoint("RIGHT", line.actionButton, "LEFT", -4, 0)
+    line.orderButton:SetScript("OnClick", function(self)
+        local parent = self:GetParent()
+        local memberKey = parent.memberKey
+        local detail = UI.currentDetail
+        local shopping = Addon.ShoppingList
+        if not (memberKey and detail and UI.selectedRecipeKey and shopping) then return end
+        -- Nessun dialogo: la riga di questo artigiano in lista, e la lista
+        -- aperta per vederla. Maiuscole+clic cinque craft.
+        local entry = shopping:OrderFrom(UI.selectedRecipeKey, detail.professionName, memberKey,
+            IsShiftKeyDown() and 5 or 1)
+        if not entry then return end
+        local window = Addon.ShoppingListFrame
+        if window then
+            window:Show("mine")
+            if parent.isSelf then
+                window:SetStatus(string.format("%d craft(s) for you in your list: Craft on the row starts them "
+                    .. "once you have the materials.", entry.qty))
+            else
+                window:SetStatus(string.format("%d craft(s) for %s in your list: the order leaves when you click Send at a mailbox.",
+                    entry.qty, Addon.Style.MemberName(memberKey)))
+            end
+        end
+    end)
+    line.orderButton:SetScript("OnEnter", function(self)
+        GameTooltip:SetOwner(self, "ANCHOR_LEFT")
+        local shopping = Addon.ShoppingList
+        local inList = shopping and UI.selectedRecipeKey and shopping:CountCrafts(UI.selectedRecipeKey) or 0
+        if self:GetParent().isSelf then
+            GameTooltip:AddLine("Add to your craft list")
+            GameTooltip:AddLine("A craft for you to make: the list counts the materials you still need "
+                .. "and finds them at the auction house.", 0.8, 0.8, 0.8, true)
+        else
+            GameTooltip:AddLine("Order by mail")
+            GameTooltip:AddLine("Adds a craft for this crafter to your craft list. When you click Send at a mailbox, "
+                .. "your rows for each crafter leave as one order, with your materials.", 0.8, 0.8, 0.8, true)
+        end
+        if inList > 0 then
+            GameTooltip:AddLine(string.format("In the list: %d craft(s)", inList), 1, 0.82, 0)
+        end
+        GameTooltip:AddLine("Click: one craft. Shift-click: five.", 0.8, 0.8, 0.8)
+        GameTooltip:Show()
+    end)
+    line.orderButton:SetScript("OnLeave", function() GameTooltip:Hide() end)
+    line.orderButton:Hide()
+
     line:SetScript("OnClick", function(self, button)
         if button ~= "LeftButton" then return end
         if self.isOfflineToggle then
@@ -3292,15 +3335,14 @@ function UI:EnsureDetailLine(index)
 end
 
 -- Il sort si sceglie da un menu: a giro, con cinque modalita', per arrivare a
--- quella che serve bisognava passare da tutte le altre.
+-- quella che serve bisognava passare dalle altre, una lista alla volta.
 function UI:ShowSortMenu(anchor)
     local items = {}
-    local current = self.sortMode or "alpha"
     for _, mode in ipairs(SORT_MODES) do
         local key = mode.key
         items[#items + 1] = {
-            text = mode.name,
-            checked = key == current,
+            text = key == (self.sortMode or "alpha") and colorText(mode.name, 1, 0.82, 0) or mode.name,
+            tooltip = mode.tooltip,
             func = function()
                 if UI.sortMode == key then return end
                 UI.sortMode = key
@@ -3309,7 +3351,7 @@ function UI:ShowSortMenu(anchor)
             end,
         }
     end
-    self:OpenDropdown(anchor, items, anchor:GetWidth() or 130)
+    Addon.Style.ShowMenu(anchor, items, anchor:GetWidth() or 130)
 end
 
 function UI:IsFavorite(recipeKey)
@@ -3382,6 +3424,9 @@ function UI:OpenDropdown(anchor, items, width, align)
         if popup.SetClampedToScreen then popup:SetClampedToScreen(true) end
         -- Anywhere else closes it, the way every menu in the game behaves.
         popup:SetScript("OnHide", function() UI._dropdownOwner = nil end)
+        if Addon.Style and Addon.Style.CloseOnClickOutside then
+            Addon.Style.CloseOnClickOutside(popup, function() return UI._dropdownOwner end)
+        end
         self.frame.dropdown = popup
     end
 
@@ -5621,6 +5666,7 @@ function UI:GetCrafterRequestMeta(recipeKey, crafter, selfKey)
 
     return {
         canRequest = canRequest,
+        canOrder = canRequest,
         canWhisper = true,
         memberKey = crafter and crafter.memberKey or nil,
         requestable = requestable,
@@ -6058,6 +6104,8 @@ function UI:RenderDetailLines(lines, lineLinks, lineMeta)
         line.link = lineLinks and lineLinks[i] or nil
         line.tooltipLink = nil
         line.requestTarget = nil
+        line.memberKey = nil
+        line.isSelf = nil
         local meta = lineMeta and lineMeta[i] or nil
         line:ClearAllPoints()
         line:SetPoint("TOPLEFT", 0, -yOffset)
@@ -6067,18 +6115,41 @@ function UI:RenderDetailLines(lines, lineLinks, lineMeta)
         -- this craft" affordance which sends a whisper from the addon —
         -- gated by canRequest, i.e. hidden only for crafts a remote
         -- crafter cannot deliver (BoP output, self-only outputless).
-        if meta and meta.memberKey and (meta.canWhisper or meta.canRequest) then
-            line.requestTarget = whisperTargetFromMemberKey(meta.memberKey)
+        --
+        -- L'ordine va per posta e non chiede che l'artigiano sia online: le
+        -- righe offline hanno solo canOrder, senza sussurro e senza Ask.
+        if meta and meta.memberKey and (meta.canWhisper or meta.canRequest or meta.canOrder) then
+            if meta.canWhisper or meta.canRequest then
+                line.requestTarget = whisperTargetFromMemberKey(meta.memberKey)
+            end
+            line.memberKey = meta.memberKey
+            line.isSelf = meta.isSelf == true
             local showActionButton = meta.canRequest == true
+            local showOrderButton = meta.canOrder == true and Addon.ShoppingList ~= nil
             setShownIfChanged(line.actionButton, showActionButton)
+            setShownIfChanged(line.orderButton, showOrderButton)
+            local orderLabel = line.isSelf and "+ List" or "Order"
+            if line.orderButton:GetText() ~= orderLabel then line.orderButton:SetText(orderLabel) end
             setShownIfChanged(line.value, false)
+            -- Order sta accanto ad Ask, o al suo posto quando Ask non c'e'.
+            line.orderButton:ClearAllPoints()
+            if showActionButton then
+                line.orderButton:SetPoint("RIGHT", line.actionButton, "LEFT", -4, 0)
+            else
+                line.orderButton:SetPoint("RIGHT", -2, 0)
+            end
             line.text:ClearAllPoints()
             line.text:SetPoint("TOPLEFT", 0, 0)
             -- Reserve room for the 36px-wide Ask button + 4px breathing
-            -- room. -4 still applies when the button is hidden.
-            line.text:SetPoint("TOPRIGHT", showActionButton and -44 or -4, 0)
+            -- room, and the 44px Order button beside it or alone (48).
+            -- -4 still applies when the buttons are hidden.
+            local reserve = 4
+            if showActionButton then reserve = reserve + 40 end
+            if showOrderButton then reserve = reserve + 48 end
+            line.text:SetPoint("TOPRIGHT", -reserve, 0)
         elseif meta and meta.value then
             setShownIfChanged(line.actionButton, false)
+            setShownIfChanged(line.orderButton, false)
             setTextIfChanged(line.value, meta.value)
             setShownIfChanged(line.value, true)
             line.value:ClearAllPoints()
@@ -6088,6 +6159,7 @@ function UI:RenderDetailLines(lines, lineLinks, lineMeta)
             line.text:SetPoint("TOPRIGHT", -(DETAIL_VALUE_WIDTH + 12 + slack), 0)
         else
             setShownIfChanged(line.actionButton, false)
+            setShownIfChanged(line.orderButton, false)
             setShownIfChanged(line.value, false)
             line.text:ClearAllPoints()
             line.text:SetPoint("TOPLEFT", 0, 0)
@@ -6265,6 +6337,10 @@ function UI:RefreshDetailPanel()
                 -- canRequest stays false only for BoP and self-only
                 -- recipes that remote crafters cannot deliver.
                 lineMeta[#lines] = requestMeta
+            elseif selfKey and crafter.memberKey == selfKey then
+                -- Io: niente sussurro e niente Ask, solo "+ List". Anche per le
+                -- ricette vincolate, che non si ordinano ma si fanno da se'.
+                lineMeta[#lines] = { memberKey = selfKey, canOrder = true, isSelf = true }
             end
         end
         if #offlineCrafters > 0 then
@@ -6287,6 +6363,11 @@ function UI:RefreshDetailPanel()
                         nameText = nameText .. " " .. colorText("[Not requestable]", unpackColor(MUTED))
                     end
                     lines[#lines + 1] = string.format("%s %s", state, nameText)
+                    -- Offline si ordina lo stesso: l'ordine aspetta nella sua
+                    -- cassetta. Niente sussurro, che non arriverebbe.
+                    if requestable == true and (not selfKey or crafter.memberKey ~= selfKey) then
+                        lineMeta[#lines] = { memberKey = crafter.memberKey, canOrder = true }
+                    end
                 end
             end
         end
@@ -6459,6 +6540,48 @@ function UI:RefreshDetailPanel()
     self:RenderDetailLines(lines, lineLinks, lineMeta)
 end
 
+-- Gli ordini ricevuti ancora da seguire, sul bottone Craft list: un numero
+-- nell'angolo e il dettaglio nel tooltip (OrderStore:PendingWork). Si
+-- aggiorna quando cambiano gli ordini (OrdersFrame:OnChanged) e quando la
+-- finestra si apre.
+function UI:CreateOrdersBadge(button)
+    local Style = Addon.Style
+    local badge = CreateFrame("Frame", nil, button, "BackdropTemplate")
+    badge:SetSize(16, 14)
+    badge:SetPoint("CENTER", button, "TOPRIGHT", -3, -2)
+    badge:SetFrameLevel(button:GetFrameLevel() + 3)
+    Style.Backdrop(badge, { 0.78, 0.18, 0.12, 1 }, { 0, 0, 0, 0.9 })
+    badge.text = badge:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+    badge.text:SetPoint("CENTER", 0, 0)
+    badge:Hide()
+    button.ordersBadge = badge
+    button:HookScript("OnEnter", function(self)
+        local work = Addon.OrderStore and Addon.OrderStore:PendingWork()
+        local lines = work and Addon.OrdersFrame and Addon.OrdersFrame.ReminderLines(work)
+        if not lines then return end
+        GameTooltip:SetOwner(self, "ANCHOR_BOTTOM")
+        GameTooltip:AddLine("Craft list")
+        for _, line in ipairs(lines) do GameTooltip:AddLine(line, 1, 0.82, 0, true) end
+        GameTooltip:Show()
+    end)
+    button:HookScript("OnLeave", function() GameTooltip:Hide() end)
+end
+
+function UI:UpdateOrdersBadge()
+    local button = self.frame and self.frame.shoppingButton
+    local badge = button and button.ordersBadge
+    if not badge then return end
+    local work = Addon.OrderStore and Addon.OrderStore:PendingWork()
+    local count = work and work.mine or 0
+    if count <= 0 then
+        badge:Hide()
+        return
+    end
+    badge.text:SetText(count > 9 and "9+" or tostring(count))
+    badge:SetWidth(math.max(16, badge.text:GetStringWidth() + 8))
+    badge:Show()
+end
+
 function UI:Toggle()
     self:CreateMainFrame()
     if self.frame:IsShown() then
@@ -6467,6 +6590,7 @@ function UI:Toggle()
         self:RestoreFramePlacement()
         self.frame:Show()
         self:RefreshDebugVisibility()
+        self:UpdateOrdersBadge()
         local degradedReason = self:GetDegradedModeReason()
         if degradedReason and not self:IsAddonStatusView() then
             self:RefreshStatusBar()
