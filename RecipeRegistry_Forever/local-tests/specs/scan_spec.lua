@@ -231,6 +231,22 @@ t("e in nessuno dei due casi ha scritto", entry.professions["Alchemy"].count, co
 _G.C_SpellBook = savedSpellBook
 sessionReady = true
 
+print("\n== piu' ricette imparate in fila: entrano tutte ==")
+-- al trainer: tre acquisti, tre NEW_RECIPE_LEARNED in meno di un secondo
+sessionReady = false
+knownRecipes[22430], knownRecipes[11473] = true, true
+local addedNow, retryNow, whyNow = Data:LearnRecipesFromSignals({ [22430] = true, [11473] = true, [424242] = true }, "test")
+t("due aggiunte insieme", addedNow, 2)
+t("la prima c'e'", entry.professions["Alchemy"].recipes[17967], true)
+t("e la seconda", entry.professions["Alchemy"].recipes[9210], true)
+t("una che il libro non conosce ancora: da riprovare", retryNow[424242], true)
+t("col suo motivo", whyNow[424242], "not-known")
+t("gia' note: niente da riprovare", next((select(2, Data:LearnRecipesFromSignals({ 22430, 11473 }, "test")))), nil)
+entry.professions["Alchemy"].recipes[17967], entry.professions["Alchemy"].recipes[9210] = nil, nil
+entry.professions["Alchemy"].count = nil
+knownRecipes[22430], knownRecipes[11473] = nil, nil
+sessionReady = true
+
 print("\n== una scansione con meno chiavi aggiunge le nuove e non toglie ==")
 -- Tailoring di Kaedros: 129 chiavi salvate, la lettura ne dava 126 (cinque in
 -- meno, Bolt of Runecloth in piu'), e veniva scartata intera a ogni apertura.

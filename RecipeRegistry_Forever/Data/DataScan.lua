@@ -715,6 +715,39 @@ function Data:LearnRecipeFromSignal(recipeID, reason)
     return true, nil, canonical, recipeKey
 end
 
+-- Piu' ricette imparate in fila: al trainer ogni acquisto manda il suo
+-- NEW_RECIPE_LEARNED a meno di un secondo dall'altro, e l'addon teneva solo
+-- l'ultimo ID. Le altre restavano alla scansione dalla finestra, e se quella
+-- era ferma non entravano piu' (Bolt of Runecloth di Kaedros, 27/12).
+--
+-- ids: { [recipeID] = true } o una lista. Torna quante ne ha aggiunte, gli ID
+-- da riprovare (il libro degli incantesimi a volte non le conosce ancora un
+-- attimo dopo l'evento, o il mestiere non e' ancora nel blocco) e, per ID, il
+-- motivo di quelle non aggiunte.
+local RETRY_REASONS = { ["not-known"] = true, ["spellbook-error"] = true, ["profession-not-detected"] = true }
+
+function Data:LearnRecipesFromSignals(ids, reason)
+    local list = {}
+    if type(ids) == "table" then
+        for key, value in pairs(ids) do
+            local id = value == true and tonumber(key) or tonumber(value)
+            if id then list[#list + 1] = id end
+        end
+    end
+    table.sort(list)
+    local added, retry, why = 0, {}, {}
+    for _, id in ipairs(list) do
+        local ok, failure = self:LearnRecipeFromSignal(id, reason)
+        if ok then
+            added = added + 1
+        else
+            why[id] = failure
+            if RETRY_REASONS[failure] then retry[id] = true end
+        end
+    end
+    return added, retry, why
+end
+
 -- La scansione.
 --
 -- Su un client classic erano centocinquanta righe, e quasi tutte esistevano per

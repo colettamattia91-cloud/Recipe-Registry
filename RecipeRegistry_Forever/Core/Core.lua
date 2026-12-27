@@ -748,8 +748,12 @@ function Addon:OnRecipeSignal(_event, recipeID)
     -- Capture the most recent recipeID from NEW_RECIPE_LEARNED so the
     -- deferred-scan notice can name the affected profession ("You may
     -- have learned an Alchemy recipe…") instead of a generic prompt.
+    -- E tutti gli ID, non solo l'ultimo: al trainer si comprano piu' ricette
+    -- in fila e, tenendone una, le altre si perdevano (27/12).
     if tonumber(recipeID) then
         self._lastRecipeLearnedSpellId = tonumber(recipeID)
+        self._pendingLearnedRecipeIds = self._pendingLearnedRecipeIds or {}
+        self._pendingLearnedRecipeIds[tonumber(recipeID)] = true
     end
     if self._recipeSignalTimer then
         self:CancelTimer(self._recipeSignalTimer, true)
@@ -775,15 +779,37 @@ function Addon:ProcessRecipeSignal(reason)
         -- aperto, se una finestra c'e', e il promemoria se non abbiamo saputo
         -- risolvere.
         local learned = false
-        if self.Data.LearnRecipeFromSignal and self._lastRecipeLearnedSpellId then
-            local ok, why, profession = self.Data:LearnRecipeFromSignal(
-                self._lastRecipeLearnedSpellId, scanReason)
-            learned = ok == true
+        local pending = self._pendingLearnedRecipeIds
+        self._pendingLearnedRecipeIds = nil
+        if self.Data.LearnRecipesFromSignals and pending and next(pending) then
+            local added, retry, why = self.Data:LearnRecipesFromSignals(pending, scanReason)
+            learned = added > 0
             if learned then
                 markSyncIndexDirtyAndScheduleHello(self, scanReason, 0.5)
-                self:Debug("Recipe learned without a window:", tostring(profession))
-            else
-                self:Debug("Recipe signal not resolved:", tostring(why))
+            end
+            for id, failure in pairs(why) do
+                self:Tracef("scan", "learned-signal recipe=%d not added: %s", id, tostring(failure))
+            end
+            -- Il libro degli incantesimi puo' non conoscerla ancora un attimo
+            -- dopo l'evento: si riprova due volte, a 5 secondi.
+            self._learnedRetryCount = self._learnedRetryCount or {}
+            local again = false
+            for id in pairs(retry) do
+                local tries = (self._learnedRetryCount[id] or 0) + 1
+                self._learnedRetryCount[id] = tries
+                if tries <= 2 then
+                    self._pendingLearnedRecipeIds = self._pendingLearnedRecipeIds or {}
+                    self._pendingLearnedRecipeIds[id] = true
+                    again = true
+                end
+            end
+            for id in pairs(pending) do
+                if not retry[id] then self._learnedRetryCount[id] = nil end
+            end
+            if again and not self._recipeSignalTimer then
+                self._recipeSignalTimer = self:ScheduleTimer(function()
+                    self:ProcessRecipeSignal(scanReason)
+                end, 5.0)
             end
         end
         if self.Data.MarkScanNeeded then
