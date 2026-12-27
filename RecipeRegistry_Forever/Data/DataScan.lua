@@ -715,6 +715,39 @@ function Data:LearnRecipeFromSignal(recipeID, reason)
     return true, nil, canonical, recipeKey
 end
 
+-- Piu' ricette imparate in fila: al trainer ogni acquisto manda il suo
+-- NEW_RECIPE_LEARNED a meno di un secondo dall'altro, e l'addon teneva solo
+-- l'ultimo ID. Le altre restavano alla scansione dalla finestra, e se quella
+-- era ferma non entravano piu' (Bolt of Runecloth di Kaedros, 27/12).
+--
+-- ids: { [recipeID] = true } o una lista. Torna quante ne ha aggiunte, gli ID
+-- da riprovare (il libro degli incantesimi a volte non le conosce ancora un
+-- attimo dopo l'evento, o il mestiere non e' ancora nel blocco) e, per ID, il
+-- motivo di quelle non aggiunte.
+local RETRY_REASONS = { ["not-known"] = true, ["spellbook-error"] = true, ["profession-not-detected"] = true }
+
+function Data:LearnRecipesFromSignals(ids, reason)
+    local list = {}
+    if type(ids) == "table" then
+        for key, value in pairs(ids) do
+            local id = value == true and tonumber(key) or tonumber(value)
+            if id then list[#list + 1] = id end
+        end
+    end
+    table.sort(list)
+    local added, retry, why = 0, {}, {}
+    for _, id in ipairs(list) do
+        local ok, failure = self:LearnRecipeFromSignal(id, reason)
+        if ok then
+            added = added + 1
+        else
+            why[id] = failure
+            if RETRY_REASONS[failure] then retry[id] = true end
+        end
+    end
+    return added, retry, why
+end
+
 -- La scansione.
 --
 -- Su un client classic erano centocinquanta righe, e quasi tutte esistevano per
@@ -781,6 +814,15 @@ function Data:ScanTradeSkill(opts)
         end
     end)
 
+    if ok then
+        local learned = 0
+        for _ in pairs(recipes) do learned = learned + 1 end
+        if Addon.Tracef then
+            pcall(Addon.Tracef, Addon, "scan", "read %s catalog=%d keys=%d reason=%s", tostring(canonical),
+                #recipeIDs, learned, tostring(context.reason))
+        end
+    end
+
     if not ok then
         self:RecordScanTelemetry("scansFailed")
         self._scanTelemetry.lastScanReason = context.reason
@@ -820,6 +862,39 @@ function Data:WarnSuspiciousScan(profession, previousCount, count)
     end
 end
 
+-- Gli spell che fanno una chiave di ricetta, dal dataset: l'oggetto prodotto
+-- (anche piu' spell, se e' ambiguo) o lo spell negativo. nil se il dataset non
+-- la conosce: allora non si puo' chiedere niente al gioco.
+local function spellsForRecipeKey(recipeKey)
+    local metadata = Addon.RecipeMetadata
+    if type(metadata) ~= "table" or type(metadata.NormalizeRecipeKey) ~= "function" then return nil end
+    local ok, normalized = pcall(metadata.NormalizeRecipeKey, metadata, recipeKey)
+    if not ok or type(normalized) ~= "table" then return nil end
+    local key = tonumber(recipeKey)
+    -- una chiave positiva e' l'oggetto prodotto, mai il pattern
+    if key and key > 0 and normalized.createdItemId ~= key then return nil end
+    if type(normalized.ambiguousSpellIds) == "table" and #normalized.ambiguousSpellIds > 0 then
+        return normalized.ambiguousSpellIds
+    end
+    if normalized.spellId then return { normalized.spellId } end
+    return nil
+end
+
+-- true se il gioco conferma che nessuno spell della chiave e' conosciuto (lo
+-- stesso oracolo di LearnRecipeFromSignal). Solo per il registro: vedi sotto
+-- perche' una chiave salvata non si toglie.
+local function confirmedUnknown(recipeKey)
+    local CSB = _G.C_SpellBook
+    if type(CSB) ~= "table" or type(CSB.IsSpellKnown) ~= "function" then return false end
+    local spells = spellsForRecipeKey(recipeKey)
+    if not spells then return false end
+    for _, spellID in ipairs(spells) do
+        local ok, known = pcall(CSB.IsSpellKnown, spellID)
+        if not ok or known then return false end
+    end
+    return true
+end
+
 function Data:ApplyScanResult(profession, recipeKeys, opts)
     local context = resolveScanContext(opts)
     local entry = self:GetOrCreateMember(self:GetPlayerKey())
@@ -829,15 +904,71 @@ function Data:ApplyScanResult(profession, recipeKeys, opts)
     local count = countRecipeKeys(recipeKeys)
     local oldSpecialization = prof.specialization
 
+    -- Meno chiavi di quelle salvate: una lettura a meta' darebbe proprio
+    -- questo. Le salvate non si toccano, e non solo per prudenza: il sync
+    -- unisce senza mai togliere, anche i blocchi che arrivano dal proprietario,
+    -- e un blocco del proprietario piu' povero delle copie dei compagni
+    -- resterebbe diverso per sempre, riscaricato a ogni giro. Prima pero' la
+    -- lettura si scartava intera, e una chiave salvata che il gioco non ridava
+    -- fermava il mestiere per sempre: Tailoring di Kaedros dal 18/11, Bolt of
+    -- Runecloth mai registrato (27/12). Ora quello che la lettura ha in piu'
+    -- entra comunque. Nel registro, per ogni chiave mancante, se il gioco la
+    -- da' per sconosciuta.
     if previousCount > 0 and count < previousCount then
+        if Addon.Tracef then
+            local lost, unknown, gained = {}, {}, {}
+            for key in pairs(prof.recipes or {}) do
+                if not (recipeKeys and recipeKeys[key]) then
+                    lost[#lost + 1] = key
+                    if confirmedUnknown(key) then unknown[#unknown + 1] = key end
+                end
+            end
+            for key in pairs(recipeKeys or {}) do
+                if not (prof.recipes and prof.recipes[key]) then gained[#gained + 1] = key end
+            end
+            table.sort(lost)
+            table.sort(unknown)
+            table.sort(gained)
+            pcall(Addon.Tracef, Addon, "scan", "partial %s old=%d new=%d lost=%s unknown-to-game=%s gained=%s",
+                tostring(profession), previousCount, count, table.concat(lost, ","), table.concat(unknown, ","),
+                table.concat(gained, ","))
+        end
         self:RecordScanTelemetry("suspectedPartial")
         prof.lastScanAttempt = time()
         prof.lastScanSkipReason = "suspected-partial"
+        -- Quello che la lettura ha in piu' e' vero: viene dalla lista viva di
+        -- questo personaggio (le guardie di CanScanTradeSkillData escludono
+        -- quella di un altro), e una lettura parziale e' un pezzo della sua.
+        prof.recipes = prof.recipes or {}
+        local added = 0
+        for recipeKey in pairs(recipeKeys or {}) do
+            if not prof.recipes[recipeKey] then
+                prof.recipes[recipeKey] = true
+                added = added + 1
+            end
+        end
+        if added > 0 then
+            prof.count = countRecipeKeys(prof.recipes)
+            prof.lastUpdatedAt = time()
+            entry.updatedAt = prof.lastUpdatedAt
+            if self.MarkSyncIndexDirty then
+                self:MarkSyncIndexDirty("scan", self:BuildSyncBlockKey(self:GetPlayerKey(), profession))
+            end
+            self:InvalidateRecipeCaches()
+            Addon:RequestRefresh("scan")
+            Addon:Debug("Partial scan added", added, "recipe(s) to", profession)
+        end
         entry.professions[profession] = prof
-        self:WarnSuspiciousScan(profession, previousCount, count)
+        -- In chat solo se la lettura e' davvero a pezzi: qualche chiave in
+        -- meno non chiede niente all'utente, e "riapri il mestiere" non serviva.
+        if count * 2 < previousCount then
+            self:WarnSuspiciousScan(profession, previousCount, count)
+        else
+            Addon:Debug("Scan with fewer keys", profession, "new", count, "old", previousCount)
+        end
         local result = self:MakeScanResult(profession, {
             valid = true,
-            changed = false,
+            changed = added > 0,
             count = count,
             previousCount = previousCount,
             suspectedPartial = true,
@@ -856,6 +987,7 @@ function Data:ApplyScanResult(profession, recipeKeys, opts)
     prof.signature = nil  -- legacy field; nil-out so SavedVariables sheds it on next save
     prof.count = count
     prof.lastScan = time()
+    prof.lastScanSkipReason = nil
     prof.lastUpdatedAt = prof.lastScan
     prof.sourceType = "owner"
     prof.guildStatus = "active"
