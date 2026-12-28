@@ -322,3 +322,51 @@ end
 function Style.HideMenu()
     if Style.menu then Style.menu:Hide() end
 end
+
+-- Aprire la casella della chat senza sporcarla.
+--
+-- ChatFrameUtil.OpenChat e SendTell, chiamate da un addon, scrivono
+-- ACTIVE_CHAT_EDIT_BOX e LAST_ACTIVE_CHAT_EDIT_BOX a nome dell'addon. Da li'
+-- in poi ogni Invio del giocatore le rilegge e gira a nome nostro, fino al
+-- /reload. Di solito non si vede niente; ma se l'intestazione della casella
+-- porta un nome segreto (la risposta a un sussurro arrivato in un dungeon),
+-- UpdateHeader ne misura la larghezza, e a chi e' sporco il client lo vieta:
+-- "attempt to perform arithmetic on a secret number value (execution tainted
+-- by 'RecipeRegistry_Forever')", segnalato sulla 0.3.0 il 28/12.
+--
+-- Qui si mostra la casella e le si da' il focus, e basta. Il resto lo fanno i
+-- suoi script (OnShow, OnEditFocusGained, OnTextChanged), che sono di Blizzard
+-- e girano a nome di Blizzard anche quando a svegliarli siamo noi. Per lo
+-- stesso motivo non si toccano i suoi attributi (chatType, tellTarget): un
+-- sussurro si apre scrivendo "/w Nome " e lasciandolo leggere a lei.
+local ChatBox = {}
+Addon.ChatBox = ChatBox
+
+-- La casella in cui il gioco scriverebbe adesso. ChooseBoxForSend legge e
+-- basta, quindi chiamarla non sporca.
+local function currentBox()
+    local util = _G.ChatFrameUtil
+    if type(util) == "table" and type(util.ChooseBoxForSend) == "function" then
+        local ok, box = pcall(util.ChooseBoxForSend)
+        if ok and box then return box end
+    end
+    local frame = _G.DEFAULT_CHAT_FRAME
+    return frame and frame.editBox or nil
+end
+
+-- Apre la chat, con text gia' scritto se c'e'. Senza testo, quello che il
+-- giocatore stava scrivendo resta dov'e'. false se la casella non si apre.
+function ChatBox.Open(text)
+    local box = currentBox()
+    if not box or box.disableActivate then return false end
+    box:Show()
+    box:SetFocus()
+    if text and text ~= "" then box:SetText(text) end
+    return true
+end
+
+-- Apre un sussurro a name, vuoto.
+function ChatBox.Whisper(name)
+    if not name or name == "" then return false end
+    return ChatBox.Open((_G.SLASH_WHISPER1 or "/w") .. " " .. tostring(name) .. " ")
+end
