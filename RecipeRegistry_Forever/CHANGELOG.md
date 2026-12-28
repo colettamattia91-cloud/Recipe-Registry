@@ -11,6 +11,13 @@ All notable changes to this addon are documented in this file.
 - **Guildmates who haven't played for more than 14 days stay set aside**
   instead of being downloaded again after every reload.
 
+## [0.3.1] - 2026-12-29
+
+### Fixed
+
+- **Lua error when opening the chat** ("attempt to perform arithmetic on a
+  secret number value"), after the addon had opened it.
+
 ## [0.3.0] - 2026-12-27
 
 ### Added

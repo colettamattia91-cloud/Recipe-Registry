@@ -2153,10 +2153,7 @@ function ShoppingListFrame:LinkItem(link, itemID)
         if ok and done then return true end
     end
     if auctionOpen() then return false end
-    local util = _G.ChatFrameUtil
-    local open = type(util) == "table" and util.OpenChat or _G.ChatFrame_OpenChat
-    if type(open) ~= "function" then return false end
-    return (pcall(open, link))
+    return Addon.ChatBox.Open(link)
 end
 
 function ShoppingListFrame:OnMaterialClick(row, button)

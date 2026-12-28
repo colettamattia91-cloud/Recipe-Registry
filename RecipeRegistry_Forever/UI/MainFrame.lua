@@ -685,6 +685,9 @@ local function readFrameAttribute(frame, key)
     if not frame then return nil end
     if type(frame.GetAttribute) == "function" then
         local ok, value = pcall(frame.GetAttribute, frame, key)
+        -- Chi ti ha sussurrato in un dungeon e' un nome segreto: anche solo
+        -- confrontarlo e' un errore, e non ci si puo' scrivere.
+        if ok and _G.issecretvalue and _G.issecretvalue(value) then return nil end
         if ok and value ~= nil and value ~= "" then
             return value
         end
@@ -838,13 +841,7 @@ end
 
 local function openWhisperWindow(target)
     if not target then return end
-    if type(ChatFrame_SendTell) == "function" then
-        ChatFrame_SendTell(target)
-        return
-    end
-    if type(ChatFrame_OpenChat) == "function" then
-        ChatFrame_OpenChat("/w " .. tostring(target) .. " ")
-    end
+    Addon.ChatBox.Whisper(target)
 end
 
 -- Shift-click routing for an item link. HandleModifiedItemClick is WoW's
@@ -1545,12 +1542,7 @@ function UI:ApplySearchNow()
 end
 
 function UI:OpenChatAfterSearch()
-    if ChatFrame_OpenChat then
-        ChatFrame_OpenChat("")
-    elseif DEFAULT_CHAT_FRAME and DEFAULT_CHAT_FRAME.editBox then
-        DEFAULT_CHAT_FRAME.editBox:Show()
-        DEFAULT_CHAT_FRAME.editBox:SetFocus()
-    end
+    Addon.ChatBox.Open()
 end
 
 function UI:ClearSearch()
