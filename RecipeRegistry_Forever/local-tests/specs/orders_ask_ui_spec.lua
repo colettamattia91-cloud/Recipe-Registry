@@ -163,7 +163,7 @@ local function addon(name)
     "Orders/MailCodec.lua", "Orders/OrderStates.lua", "Orders/MailPlan.lua", "Orders/OrderStore.lua",
     "Orders/OrderAsk.lua", "Orders/MailCompose.lua", "Orders/MailSend.lua", "Orders/MailScan.lua",
     "Orders/Crafting.lua", "UI/Style.lua", "UI/CraftButton.lua", "UI/ShoppingListFrame.lua", "UI/OrdersFrame.lua",
-    "UI/OrderHistory.lua", "UI/OrderAlert.lua" }) do dofile(file) end
+    "UI/OrderHistory.lua", "UI/OrderAlert.lua", "UI/Tutorial.lua" }) do dofile(file) end
   local A = _G.RecipeRegistry
   A.ShoppingList:OnInitialize(); A.OrderStore:OnInitialize(); A.MailSend:OnInitialize(); A.Crafting:OnInitialize()
   A.MailSend.IsMailboxOpen = function() return mailbox end
@@ -382,6 +382,57 @@ bags = { [SHARD] = 10 }
 A.OrdersFrame:Refresh()
 t("passati nello scambio, lo vede dalle borse", plain(row.status:GetText()):find("Accepted: the materials are in your bags", 1, true), 1)
 t("e il Craft e' sulla riga", row.craft:IsShown(), true)
+
+-- ------------------------------------------------------------ i fumetti degli ordini
+
+print("\n== i fumetti, con le finestre vere ==")
+local function tips(A)
+  A.db.global = {}
+  A.Tutorial:OnEnable()
+  return A.Tutorial
+end
+local function tip(T) return T.bubble and T.bubble:IsShown() and T.current or nil end
+bags, mailbox = {}, false
+A = addon("Caio Bianchi"); SL, window = A.ShoppingList, A.ShoppingListFrame
+local T = tips(A)
+SL:OrderFrom(CRUSADER, "Enchanting", "Tizio Rossi", 1)
+window:Show("mine"); fireTimers()
+t("con una riga da chiedere: Request", tip(T), "request")
+t("un fumetto da solo si chiude con Got it", T.bubble.next:GetText() .. tostring(T.bubble.skip:IsShown()), "Got itfalse")
+click(rowOf(A, 1).send); fireTimers()
+t("fatto il Request, non serve piu'", tip(T), nil)
+t("e non torna", T:Seen("request"), true)
+SL:OrderFrom(FLASK, "Alchemy", "Tizio Rossi", 1)
+for _, reagent in ipairs(RECIPES[FLASK].reagents) do bags[reagent.itemID] = reagent.count end
+window:Refresh(); fireTimers()
+t("lontano dalla cassetta niente Send", tip(T), nil)
+mailbox = true; window:Refresh(); fireTimers()
+t("alla cassetta con i materiali: Send", tip(T), "send")
+T:OnCombatStart()
+t("in combattimento sparisce", tip(T), nil)
+window:Refresh(); fireTimers()
+t("e resta via", tip(T), nil)
+T:OnCombatEnd(); fireTimers()
+t("dopo torna", tip(T), "send")
+click(T.bubble.next); fireTimers()
+t("Got it: visto", tostring(tip(T)) .. tostring(T:Seen("send")), "niltrue")
+mailbox, bags = false, {}
+
+A = addon("Tizio Rossi"); window = A.ShoppingListFrame
+T = tips(A)
+request("TIP1", "Caio Bianchi"); fireTimers()
+t("la richiesta da sola non apre la Craft list", window.frame == nil or not window.frame:IsShown(), true)
+click(A.OrderAlert.frame.accept); fireTimers()
+t("accettata la prima, si apre For others", window.frame:IsShown() and window.tab, "others")
+t("col fumetto sul suo Craft", tip(T), "craft")
+window:SetTab("mine"); fireTimers()
+t("da un'altra scheda, indica la scheda", tip(T), "craft")
+click(T.bubble.next); fireTimers()
+t("visto", tip(T), nil)
+window.frame:Hide()
+request("TIP2", "Caio Bianchi"); fireTimers()
+click(A.OrderAlert.frame.accept); fireTimers()
+t("dalla seconda in poi la finestra non si apre da sola", window.frame:IsShown(), false)
 
 print(fails == 0 and "\nTUTTO OK" or ("\nFALLITI: " .. fails))
 os.exit(fails == 0 and 0 or 1)

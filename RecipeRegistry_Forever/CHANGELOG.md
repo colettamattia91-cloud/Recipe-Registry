@@ -21,6 +21,9 @@ All notable changes to this addon are documented in this file.
   command to type.
 - **Find each other faster.** Point at a row to see where the other player is,
   click it to whisper them.
+- **A short tutorial.** Five tips the first time you install the addon, and one
+  tip at a time for craft orders, the first time you need it. The "?" in the main
+  window shows them again.
 - **Two key bindings,** for the main window and the craft list. Set them in the
   game's Keybindings.
 

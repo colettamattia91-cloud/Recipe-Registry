@@ -470,8 +470,12 @@ Private.extractSpellID = extractSpellID
 Private.newScanTelemetry = newScanTelemetry
 
 function Data:OnInitialize()
+    -- Niente di salvato: l'addon e' appena stato installato, e il tutorial di
+    -- base si mostra solo a lui (UI/Tutorial.lua). Dopo AceDB non si sa piu'.
+    local fresh = type(_G.RecipeRegistryDB) ~= "table"
     Addon.db = LibStub("AceDB-3.0"):New("RecipeRegistryDB", DB_DEFAULTS, true)
     self.db = Addon.db
+    if fresh then Addon.db.global.tutorial = { fresh = true, seen = {} } end
     if type(_G.RecipeRegistryCharDB) ~= "table" then
         _G.RecipeRegistryCharDB = {}
     end

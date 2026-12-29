@@ -234,6 +234,8 @@ end
 function CraftButton.OnClick(button)
     CraftButton.lastClicked = button
     local ok, reason, plan = crafting():CraftNext(button.scope)
+    -- Un ordine ha per scope la sua chiave, una riga della lista la riga.
+    if ok and type(button.scope) == "string" and Addon.Tutorial then Addon.Tutorial:Did("craft") end
     if button.onMessage then button.onMessage(CraftButton.Describe(ok, reason, plan)) end
     CraftButton.Update(button)
 end

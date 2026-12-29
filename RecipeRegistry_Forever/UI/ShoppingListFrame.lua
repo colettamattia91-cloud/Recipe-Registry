@@ -947,6 +947,7 @@ function ShoppingListFrame:CreateFrame()
     recipeScroll:HookScript("OnVerticalScroll", function()
         Addon.CraftButton.HideTwin()
         ShoppingListFrame:HideCrafterPicker()
+        if Addon.Tutorial then Addon.Tutorial:Check() end
     end)
     f.recipeScroll = recipeScroll
 
@@ -1445,13 +1446,18 @@ function ShoppingListFrame:OnGuildAction(row)
             return
         end
         self:SetStatus(string.format("Request sent to %s. The rows stay here with their materials: you'll be told the answer.", who))
+        if Addon.Tutorial then Addon.Tutorial:Did("request") end
     elseif action.kind == "given" then
         if Addon.OrderAsk:Given(entry.asked) then
             self:SetStatus(string.format("Materials given to %s: the order stays here until it's done.", who))
         end
     elseif action.kind == "send" then
         local ok, reason = Addon.MailSend:SendRow(entry)
-        if not ok then self:SetStatus(colorText(Addon.MailSend.REASONS[reason] or tostring(reason), Style.BAD)) end
+        if not ok then
+            self:SetStatus(colorText(Addon.MailSend.REASONS[reason] or tostring(reason), Style.BAD))
+        elseif Addon.Tutorial then
+            Addon.Tutorial:Did("send")
+        end
     end
 end
 
@@ -1759,6 +1765,7 @@ function ShoppingListFrame:Refresh()
     Style.SetSelected(f.tabs.mine, self.tab == "mine")
     Style.SetSelected(f.tabs.others, self.tab == "others")
     Style.SetSelected(f.tabs.history, self.tab == "history")
+    if Addon.Tutorial then Addon.Tutorial:Check() end
     if self.tab == "history" then
         Addon.OrderHistory:Refresh()
         return

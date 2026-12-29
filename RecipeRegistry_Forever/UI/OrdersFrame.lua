@@ -191,6 +191,7 @@ end
 local function isWorking(order)
     return order.status == "received" or order.status == "materials" or order.status == "crafting"
 end
+OrdersFrame.IsWorking = isWorking
 
 -- Quando parte quello che e' in coda: da solo alla cassetta con l'opzione
 -- accesa, altrimenti con Send.
@@ -525,7 +526,11 @@ function OrdersFrame:BuildPanel(parent, width, opts)
     content:SetSize((width or 760) - 20 - 30, VISIBLE_ROWS * ROW_HEIGHT)
     scroll:SetScrollChild(content)
     -- Le righe scorrono: il gemello del bottone Craft non deve restare dov'era.
-    scroll:HookScript("OnVerticalScroll", function() Addon.CraftButton.HideTwin() end)
+    scroll:HookScript("OnVerticalScroll", function()
+        Addon.CraftButton.HideTwin()
+        if Addon.Tutorial then Addon.Tutorial:Check() end
+    end)
+    f.scroll = scroll
     f.content = content
     f.rows = {}
 
@@ -826,6 +831,7 @@ function OrdersFrame:Refresh()
     end
     f.footer:SetText(color and Style.ColorText(text, color) or text)
     OrdersFrame.UpdateSendButton(f.send)
+    if Addon.Tutorial then Addon.Tutorial:Check() end
 end
 
 function OrdersFrame:ShowOrderTooltip(row)

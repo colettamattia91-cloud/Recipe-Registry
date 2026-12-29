@@ -977,6 +977,15 @@ Ogni fase si rilascia da sola, a tre giorni dalla precedente.
   della prova, con una Major Healing Potion (13446) in borsa:
   `/run C_Timer.After(1,function() for b=0,4 do for s=1,C_Container.GetContainerNumSlots(b) do if C_Container.GetContainerItemID(b,s)==13446 then C_Container.PickupContainerItem(b,s) ClickTradeButton(1) return end end end print("no potion") end)`
 
+Il tutorial, dal 29/12:
+
+- Il fumetto sta dove deve, con la freccia sul bottone, anche con la finestra
+  contro il bordo dello schermo e con la scala cambiata.
+- Dal "?", tutti e due i giri fino in fondo.
+- I fumetti degli ordini escono da soli: su Order, su Request, su Send alla
+  cassetta, su Craft dopo il primo Accept.
+- Il giro di base parte da solo con i dati salvati dell'addon messi da parte.
+
 ## 9. Domande aperte
 
 1. Un addon solo, con gli ordini come modulo spegnibile di RecipeRegistry_Forever?
@@ -1464,3 +1473,23 @@ Ogni fase si rilascia da sola, a tre giorni dalla precedente.
     - Scartato: Invio per accettare dalla finestrella, che può comparire mentre
       si gioca. Rimandati: un tasto per Craft, da provare prima in gioco, e il
       clic destro su Order per chiedere subito quel craft solo.
+27. Il 29/12: **il tutorial a fumetti** (`UI/Tutorial.lua`). Gli ordini sono
+    utili ma macchinosi per chi li vede la prima volta, e l'idea dei fumetti è
+    dell'utente. Due, perché servono a persone diverse.
+    - **Base**, cinque in fila alla prima apertura, solo per chi installa
+      l'addon adesso: mestieri, ricerca, chi crafta, preferiti (chiesti
+      dall'utente), Collection. Che sia nuovo lo decide `Data:OnInitialize`,
+      prima che AceDB crei i dati.
+    - **Ordini**, per tutti e uno alla volta, quando serve: Order, Request,
+      Send alla cassetta, Craft in For others. Fatta la cosa, il suo fumetto non
+      esce più. Accettata la prima richiesta dalla finestrella si apre For
+      others, solo quella volta.
+    - Il **"?"** della finestra principale ripassa l'uno o l'altro, in fila.
+    - Mai in combattimento, mai due insieme. Visto vale per tutto l'account.
+    - Non `HelpTip` di Blizzard: i suoi fumetti sono condivisi con il resto
+      dell'interfaccia, e con il gamepad non si vedono.
+    - Scartato: un segno accanto a chi ha una versione con gli ordini. La busta
+      si legge in chiaro e Request parte anche in chat, quindi un ordine arriva
+      a tutti; il segno avrebbe fatto credere il contrario (l'utente).
+    - Se con i fumetti ci si blocca ancora, il passo dopo è ordinare dalla
+      scheda della ricetta senza passare dalla Craft list.

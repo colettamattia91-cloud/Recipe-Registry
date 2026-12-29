@@ -2130,8 +2130,18 @@ function UI:CreateMainFrame()
     -- way to turn the tooltip lines off that was already there. A labelled
     -- button where the window's own controls are is the door they were
     -- looking for.
+    -- Il tutorial, da rivedere quando si vuole (UI/Tutorial.lua).
+    local help = createButton(titleBar, "?", 22, 22)
+    help:SetPoint("RIGHT", close, "LEFT", -8, 0)
+    help:SetScript("OnClick", function(self)
+        GameTooltip:Hide()
+        if Addon.Tutorial then Addon.Tutorial:ShowMenu(self) end
+    end)
+    Addon.Style.Tooltip(help, "Tutorial", "Shows the tips again: the basics, or craft orders.")
+    f.helpButton = help
+
     local options = createButton(titleBar, "Options", 72, 22)
-    options:SetPoint("RIGHT", close, "LEFT", -8, 0)
+    options:SetPoint("RIGHT", help, "LEFT", -8, 0)
     options:SetScript("OnClick", function()
         if not (Addon.Options and Addon.Options.Open and Addon.Options:Open()) then
             Addon:Print("Options panel not available yet.")
@@ -2876,6 +2886,10 @@ function UI:CreateMainFrame()
     detailContent:SetSize(420, 1)
     detailScroll:SetScrollChild(detailContent)
     f.detailScroll = detailScroll
+    -- Il fumetto su Order segue la riga: scorsa via, va via anche lui.
+    detailScroll:HookScript("OnVerticalScroll", function()
+        if Addon.Tutorial then Addon.Tutorial:Check() end
+    end)
     f.detailContent = detailContent
     f.detailLines = {}
 
@@ -3276,6 +3290,7 @@ function UI:EnsureDetailLine(index)
             else
                 window:SetStatus(string.format("%d craft(s) for %s in your list. Add the others you want, then Request "
                     .. "sends them together, or Send at a mailbox.", entry.qty, Addon.Style.MemberName(memberKey)))
+                if Addon.Tutorial then Addon.Tutorial:Did("order") end
             end
         end
     end)
@@ -6181,6 +6196,7 @@ function UI:RenderDetailLines(lines, lineLinks, lineMeta)
         self.frame.detailContent._rrHeight = detailHeight
         self.frame.detailContent:SetHeight(detailHeight)
     end
+    if Addon.Tutorial then Addon.Tutorial:Check() end
 end
 
 function UI:RefreshDetailPanel()
@@ -6597,6 +6613,7 @@ function UI:Toggle()
             self:Refresh(nil)
         end
         self:SyncSearchControls()
+        if Addon.Tutorial then Addon.Tutorial:Check() end
     end
 end
 
@@ -6635,6 +6652,7 @@ function UI:Refresh(reasons)
     if plan.detail and not self:IsCollectionView() then
         self:RefreshDetailPanel()
     end
+    if Addon.Tutorial then Addon.Tutorial:Check() end
 end
 
 function UI:ShareSelectedRecipe(channelInput)

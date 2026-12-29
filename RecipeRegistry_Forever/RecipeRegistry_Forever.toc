@@ -83,3 +83,4 @@ UI\OrdersFrame.lua
 UI\OrderHistory.lua
 UI\OrderAlert.lua
 UI\TradeBar.lua
+UI\Tutorial.lua

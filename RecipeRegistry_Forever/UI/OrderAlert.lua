@@ -243,6 +243,7 @@ function OrderAlert:Answer(accept)
     if ask():Answer(order.key, accept) and accept then
         Addon:Print(string.format("Accepted %s for %s. Once you have the materials, craft it: %s.",
             shortText(order), Style.MemberName(order.requester), Addon.ChatLink.Text("others")))
+        if Addon.Tutorial then Addon.Tutorial:OnAccepted() end
     end
     self:Refresh()
 end
