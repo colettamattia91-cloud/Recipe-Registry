@@ -364,11 +364,17 @@ end
 
 local MOCK_SCENARIOS = "light, medium, heavy, burst, bootstrap, traffic, offline, offlinewipe, trafficburst, roster, rosterheavy, rosterbad, integrity"
 
+-- I nomi dei tasti di Bindings.xml, nelle opzioni del gioco. Il client legge quel
+-- file da solo: nel TOC non c'e'.
+_G.BINDING_NAME_RECIPEREGISTRY_REGISTRY = "Open or close Recipe Registry"
+_G.BINDING_NAME_RECIPEREGISTRY_CRAFTLIST = "Open or close the craft list"
+
 local function printMainHelp(self)
     self:Print("Commands:")
     self:Print("/rr - open or close the main window.")
     self:Print("/rr list - open or close the craft list.")
     self:Print("/rr orders - open or close the orders guildmates sent you.")
+    self:Print("Both windows can have a key: the game's options, Keybindings, Recipe Registry.")
     self:Print("/rr options, /rr mini, /rr debug, /rr debug log")
     self:Print("/rr rescan - queue a profession scan and scan active profession API data.")
     self:Print("/rr version, /rr versions, /rr adoption, /rr dump, /rr self [profession], /rr sync [debug, diag, peers, sessions, log], /rr offline, /rr pull")

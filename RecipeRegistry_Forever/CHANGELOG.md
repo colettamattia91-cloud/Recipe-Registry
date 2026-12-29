@@ -6,9 +6,9 @@ All notable changes to this addon are documented in this file.
 
 ### Added
 
-- **Ask from the Craft list.** Add everything you want from a crafter, enchants
-  included: one Ask sends it all together, and they accept or decline once. No
-  mailbox needed.
+- **Request from the Craft list.** Add everything you want from a crafter,
+  enchants included: one Request sends it all together, and they accept or
+  decline once. No mailbox needed.
 - **Craft requests pop up.** When a guildmate asks you, a small window with
   Accept and Decline shows up, with a sound. In combat it waits. You can turn it
   off in the options.
@@ -17,11 +17,15 @@ All notable changes to this addon are documented in this file.
   at a time. You always accept the trade yourself.
 - **Orders handed over in a trade close by themselves,** and the enchants you do
   in a trade are counted.
+- **Links in chat.** Order messages open the right window with a click, with no
+  command to type.
+- **Find each other faster.** Point at a row to see where the other player is,
+  click it to whisper them.
+- **Two key bindings,** for the main window and the craft list. Set them in the
+  game's Keybindings.
 
 ### Changed
 
-- **The Ask button in the recipe details is gone.** Use Order, then Ask in the
-  Craft list.
 - **Syncing with the guild uses much less memory,** which could cause short
   stutters with many guildmates online.
 - **Guildmates who haven't played for more than 14 days stay set aside**

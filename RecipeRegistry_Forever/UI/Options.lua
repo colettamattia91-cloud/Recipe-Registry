@@ -845,7 +845,7 @@ function Options:EnsurePanel()
 
     local shoppingHeader = createHeader(pageEconomy, "Craft List", priceDiagButton, -24)
     local shoppingHelp = createText(pageEconomy,
-        "The crafts you want, by you or by a guildmate, and the materials you still need. Add recipes with \"+ List\" next to your name or \"Order\" next to a crafter, in the recipe details; open the list with /rr list.")
+        "The crafts you want, by you or by a guildmate, and the materials you still need. Add recipes with \"+ List\" next to your name or \"Order\" next to a crafter, in the recipe details; open the list with /rr list, or with a key you choose in the game's Keybindings.")
     shoppingHelp:SetPoint("TOPLEFT", shoppingHeader, "BOTTOMLEFT", 0, -6)
 
     local shoppingAuctionCheck = createCheck(pageEconomy, "Open the craft list with the auction house", function(self)
@@ -873,7 +873,7 @@ function Options:EnsurePanel()
 
     local ordersHeader = createHeader(pageEconomy, "Craft Orders", openShoppingButton, -24)
     local ordersHelp = createText(pageEconomy,
-        "Orders to guild crafters, sent by mail. \"Order\" next to a crafter puts a row for them in your craft list; when you click Send at a mailbox, the rows for each crafter leave as one order with your materials. Crafts with no item to mail, like enchants, are asked for with Ask on their row instead. Orders sent to you are read from your mailbox.")
+        "Orders to guild crafters, sent by mail. \"Order\" next to a crafter puts a row for them in your craft list; when you click Send at a mailbox, the rows for each crafter leave as one order with your materials. While a crafter is online, Request on their row asks for everything at once instead, enchants included. Orders sent to you are read from your mailbox.")
     ordersHelp:SetPoint("TOPLEFT", ordersHeader, "BOTTOMLEFT", 0, -6)
 
     local ordersMailboxCheck = createCheck(pageEconomy, "Show the craft list when I open a mailbox", function(self)

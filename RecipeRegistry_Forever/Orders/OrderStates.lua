@@ -52,7 +52,7 @@ States.OUT, States.IN = OUT, IN
 
 local DEFINITIONS = {
     out = {
-        asked     = { label = "Asked, waiting for an answer",
+        asked     = { label = "Requested, waiting for an answer",
             next = { "accepted", "declined", "queued", "sent", "delivered", "cancelled" } },
         accepted  = { label = "Accepted", next = { "declined", "queued", "sent", "delivered", "returned", "cancelled" } },
         declined  = { label = "Declined", next = { "closed" } },

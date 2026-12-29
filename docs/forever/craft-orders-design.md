@@ -968,6 +968,11 @@ Ogni fase si rilascia da sola, a tre giorni dalla precedente.
     l'ultimo chiude l'ordine da solo; annullato lo scambio, no;
   - se non si chiude: nel registro di debug, scope `orders`, le righe
     `trade-cast`, `trade-accept` e `trade-settled` dicono quale segnale manca.
+- **Le scorciatoie** (punto 26, provate solo con gli spec):
+  - il clic su `[Open orders]` in chat apre For others;
+  - la zona dell'altro nel tooltip è quella giusta, anche dopo che si è spostato;
+  - il clic su una riga apre il sussurro a lui, nome e cognome;
+  - Opzioni, Keybindings, Recipe Registry: ci sono i due tasti, e vanno.
 - **Riempire lo scambio da codice: funziona** (28/12, l'utente). Il comando
   della prova, con una Major Healing Potion (13446) in borsa:
   `/run C_Timer.After(1,function() for b=0,4 do for s=1,C_Container.GetContainerNumSlots(b) do if C_Container.GetContainerItemID(b,s)==13446 then C_Container.PickupContainerItem(b,s) ClickTradeButton(1) return end end end print("no potion") end)`
@@ -1413,10 +1418,9 @@ Ogni fase si rilascia da sola, a tre giorni dalla precedente.
     - L'incantamento resta uno scambio a parte, uno per oggetto, e non lo tocca.
 24. Il 29/12: **Ask per tutti i craft, e l'artigiano che consegna.** L'utente:
     "si potrebbe estendere a tutti gli ask".
-    - Nella scheda della ricetta il bottone Ask non c'è più per nessun craft:
-      sussurrava una ricetta alla volta, senza ordine dietro. Resta Order, e
-      nella Craft list un Ask solo chiede tutto quello che si vuole da un
-      artigiano online, oggetti e incantamenti insieme.
+    - Nella Craft list un Ask solo chiede tutto quello che si vuole da un
+      artigiano online, oggetti e incantamenti insieme. Il bottone Ask della
+      scheda della ricetta era stato tolto; è tornato lo stesso giorno (punto 25).
     - Alla cassetta, con i materiali di un oggetto in borsa, la riga ha **Send**:
       chi è lì con tutto pronto spedisce senza aspettare un sì.
     - Un ordine con dentro un incantamento si consegna a mano (`mode = "trade"`).
@@ -1436,3 +1440,27 @@ Ogni fase si rilascia da sola, a tre giorni dalla precedente.
       Per un incantamento servono due prove: lo scambio andato secondo il gioco,
       e l'incantamento in sospeso letto quando si è accettato. Se ne manca una
       si conta come un craft qualunque, e chiude l'artigiano.
+25. Il 29/12: **Ask torna nella scheda della ricetta, e quello della Craft list si
+    chiama Request.** L'utente temeva che far passare tutto per Order non
+    piacesse, e aveva ragione: Ask è un clic, è una domanda senza impegno e la
+    legge anche chi non ha l'addon.
+    - Scheda della ricetta, per ogni craft, incantamenti compresi: **Ask**
+      sussurra in chat come nella 0.3.0, **Order** mette in lista.
+    - Craft list: **Request (n)** è l'Ask dei punti 22 e 24. Nel codice e nei
+      messaggi fra addon il nome resta ask (`OrderAsk`).
+26. Il 29/12: **meno cose da scrivere e da cercare.** L'utente ha chiesto degli
+    acceleratori; questi sono i tre scelti.
+    - **Link in chat** (`Addon.ChatLink`, in `UI/Style.lua`): `[Open orders]` e
+      `[Open craft list]` al posto di "/rr orders" e "/rr list" da battere. È il
+      tipo di link `addon` del gioco, che passa da `EventRegistry`.
+    - **Dov'è l'altro**: nella finestrella, nel tooltip delle righe e accanto al
+      nome in For others. Viene dal roster di gilda. Un roster nuovo fa rifare
+      le cache delle ricette, quindi si chiede solo quando il giocatore apre la
+      finestra o guarda una riga, con un ordine chiesto con Request aperto, e al
+      più ogni 30 secondi (`OrdersFrame.FreshenZones`).
+    - **Un clic sulla riga** scrive all'altro, come sul nome nella scheda della
+      ricetta. Offline non apre niente.
+    - **Due tasti** (`Bindings.xml`), vuoti di base: il registro e la Craft list.
+    - Scartato: Invio per accettare dalla finestrella, che può comparire mentre
+      si gioca. Rimandati: un tasto per Craft, da provare prima in gioco, e il
+      clic destro su Order per chiedere subito quel craft solo.

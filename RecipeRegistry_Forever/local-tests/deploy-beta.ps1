@@ -70,7 +70,7 @@ if (-not (Test-Path $addonsDir)) {
 # le cartelle che il TOC carica, piu' i file di contorno. local-tests resta fuori:
 # e' l'attrezzatura, non l'addon
 $folders = @("Core", "Data", "Integrations", "Libs", "Orders", "Sync", "UI")
-$files   = @("$addonName.toc", "LICENSE")
+$files   = @("$addonName.toc", "Bindings.xml", "LICENSE")
 
 New-Item -ItemType Directory -Force -Path $target | Out-Null
 foreach ($f in $folders) {

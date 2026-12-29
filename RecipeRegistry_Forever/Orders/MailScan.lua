@@ -167,8 +167,8 @@ function MailScan:Describe(event)
         return string.format("Materials for %s's order (%s): mail %d of %d arrived.",
             order.requester, what, event.batch or 0, order.of or 0)
     elseif event.what == "mismatch" then
-        return string.format("A mail of %s's order (%s) held items it did not promise: check it in /rr orders.",
-            order.requester, what)
+        return string.format("A mail of %s's order (%s) held items it did not promise. Check it: %s.",
+            order.requester, what, Addon.ChatLink and Addon.ChatLink.Text("others") or "/rr orders")
     elseif event.what == "delivered" then
         return string.format("%s delivered your order: %s.", order.crafter, what)
     elseif event.what == "returned" then

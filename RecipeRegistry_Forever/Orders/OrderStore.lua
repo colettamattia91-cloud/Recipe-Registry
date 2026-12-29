@@ -378,7 +378,7 @@ end
 -- materials sono gli oggetti che mando io; quelli che mette l'artigiano stanno in
 -- crafterSupplies e nel marcatore, non in busta. L'ordine parte in un giro solo:
 -- la richiesta viaggia con i materiali, e da sola solo se non ce ne sono. Chi
--- vuole chiedere prima usa Ask nella Craft list.
+-- vuole chiedere prima usa Request nella Craft list.
 --
 -- ask: un ordine chiesto con Ask (OrderAsk). Nasce "asked" e non mette niente
 -- in coda: i materiali seguono la risposta, a mano o per posta. noMail: troppo
@@ -444,7 +444,7 @@ function OrderStore:CreateOutgoing(spec, random)
     }
     db.orders[key] = order
     if ask then
-        self:Note(order, "Asked " .. crafter)
+        self:Note(order, "Requested from " .. crafter)
         self:Changed("ask")
         return order
     end

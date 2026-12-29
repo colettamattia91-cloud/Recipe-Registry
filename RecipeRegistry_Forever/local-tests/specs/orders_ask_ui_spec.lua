@@ -68,6 +68,16 @@ _G.GameTooltip.SetOwner = function() tooltip = {} end
 _G.GameTooltip.AddLine = function(_, text) tooltip[#tooltip + 1] = tostring(text) end
 _G.GameTooltip.AddDoubleLine = function(_, a, b) tooltip[#tooltip + 1] = tostring(a) .. "=" .. tostring(b) end
 _G.UISpecialFrames = {}
+-- I link in chat: chi si registra, e il clic su uno.
+local linkHandlers = {}
+_G.EventRegistry = { RegisterCallback = function(_, event, fn, owner)
+  if event == "SetItemRef" then linkHandlers[owner] = fn end
+end }
+local function clickLink(text)
+  local link = tostring(text):match("|H(.-)|h")
+  for owner, fn in pairs(linkHandlers) do fn(owner, link, text, "LeftButton") end
+  return link
+end
 _G.time, _G.GetTime = os.time, os.clock
 _G.date = os.date
 local combat = false
@@ -86,6 +96,7 @@ local RECIPES = {
   [FLASK] = { label = "Flask of the Titans", spellID = 17635, createdItemID = FLASK, professionName = "Alchemy",
     reagents = { { itemID = HERB, count = 30 } } },
 }
+local zones, rosterAsked, whispered = {}, 0, {}
 local bags, online, wire = {}, { ["Tizio Rossi"] = true, ["Caio Bianchi"] = true }, {}
 _G.C_Item = { GetItemCount = function(id) return bags[id] or 0 end }
 _G.GetItemInfo = function(id)
@@ -106,6 +117,7 @@ end
 local mailbox
 local function addon(name)
   timers, printed, handlers, wire, mailbox = {}, {}, {}, {}, false
+  linkHandlers, whispered = {}, {}
   local function module()
     return {
       RegisterEvent = function() end, UnregisterEvent = function() end,
@@ -132,6 +144,8 @@ local function addon(name)
       GetPlayerKey = function() return name end,
       GetMemberKeyName = function(_, key) return key end,
       IsMemberOnline = function(_, key) return online[key] == true end,
+      GetGuildMemberMeta = function(_, key) return zones[key] and { zone = zones[key] } or nil end,
+      RequestGuildRosterRefresh = function() rosterAsked = rosterAsked + 1 return true end,
       GetRecipeCrafters = function() return { { memberKey = "Tizio Rossi", online = true } } end,
       GetRecipeDisplayInfo = function(_, key)
         local r = RECIPES[key]
@@ -153,6 +167,7 @@ local function addon(name)
   local A = _G.RecipeRegistry
   A.ShoppingList:OnInitialize(); A.OrderStore:OnInitialize(); A.MailSend:OnInitialize(); A.Crafting:OnInitialize()
   A.MailSend.IsMailboxOpen = function() return mailbox end
+  A.ChatBox.Whisper = function(who) whispered[#whispered + 1] = who return true end
   A.OrderAsk:SetApi({
     PlayerKey = function() return name end, MemberKey = function(n) return n end,
     Online = function(key) return online[key] == true end, InGuild = function() return true end,
@@ -163,7 +178,10 @@ local function addon(name)
   return A
 end
 
-local function plain(text) return (tostring(text):gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "")) end
+local function plain(text)
+  return (tostring(text):gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", ""):gsub("|H.-|h(.-)|h", "%1"))
+end
+local function press(row, button) row._scripts.OnMouseUp(row, button or "LeftButton") end
 local function rowOf(A, index) return A.ShoppingListFrame.frame.recipeScroll.rows[index] end
 local function has(text) return table.concat(tooltip, "\n"):find(text, 1, true) ~= nil end
 
@@ -176,16 +194,16 @@ SL:OrderFrom(CRUSADER, "Enchanting", "Tizio Rossi", 2)
 SL:OrderFrom(FIERY, "Enchanting", "Tizio Rossi", 1)
 SL:OrderFrom(FLASK, "Alchemy", "Tizio Rossi", 1)
 window:Show("mine"); fireTimers()
-t("un Ask per tutti, oggetti e enchant", rowOf(A, 1).send:GetText(), "Ask (3)")
-t("su ognuna delle righe", rowOf(A, 2).send:GetText(), "Ask (3)")
+t("un Request per tutti, oggetti e enchant", rowOf(A, 1).send:GetText(), "Request (3)")
+t("su ognuna delle righe", rowOf(A, 2).send:GetText(), "Request (3)")
 t("acceso senza materiali e senza cassetta", rowOf(A, 1).send:IsEnabled(), true)
-t("anche sul flask", rowOf(A, 3).send:GetText() .. tostring(rowOf(A, 3).send:IsEnabled()), "Ask (3)true")
+t("anche sul flask", rowOf(A, 3).send:GetText() .. tostring(rowOf(A, 3).send:IsEnabled()), "Request (3)true")
 hover(rowOf(A, 1).send)
 t("il tooltip elenca cosa chiede", has("2x Enchant Weapon - Crusader") and has("1x Enchant Weapon - Fiery Weapon"), true)
 click(rowOf(A, 1).send); fireTimers()
 t("un messaggio solo", #wire, 1)
-t("le righe aspettano", plain(rowOf(A, 1).status:GetText()), "Asking...")
-t("il bottone lo dice", rowOf(A, 2).send:GetText() .. tostring(rowOf(A, 2).send:IsEnabled()), "Askedfalse")
+t("le righe aspettano", plain(rowOf(A, 1).status:GetText()), "Sending the request...")
+t("il bottone lo dice", rowOf(A, 2).send:GetText() .. tostring(rowOf(A, 2).send:IsEnabled()), "Requestedfalse")
 t("la quantita' e' ferma", rowOf(A, 1).plus:IsEnabled(), false)
 t("anche quella del flask", rowOf(A, 3).plus:IsEnabled(), false)
 t("l'ordine non e' anche una riga a parte", rowOf(A, 4) == nil or not rowOf(A, 4):IsShown(), true)
@@ -193,10 +211,25 @@ hover(rowOf(A, 1)); hover(rowOf(A, 1).remove); hover(rowOf(A, 1).send)
 
 local order = A.OrderStore:List("out")[1]
 A.OrderAsk:Receive("Tizio Rossi", { v = 1, k = "ack", f = "in", id = order.id, s = "ask" }); fireTimers()
-t("letta", plain(rowOf(A, 1).status:GetText()), "Asked: no answer yet")
+t("letta", plain(rowOf(A, 1).status:GetText()), "Requested: no answer yet")
 A.OrderAsk:Receive("Tizio Rossi", { v = 1, k = "tell", f = "in", id = order.id, s = "received" }); fireTimers()
 t("accettata, con i materiali da prendere", plain(rowOf(A, 1).status:GetText()), "Accepted: 1 to get")
-t("in chat lo dice", plain(printed[#printed]), "Tizio Rossi accepted: 4 crafts. Bring the materials: /rr list.")
+t("in chat lo dice", plain(printed[#printed]), "Tizio Rossi accepted: 4 crafts. Bring the materials: [Open craft list].")
+window.frame:Hide()
+clickLink(printed[#printed])
+t("un clic sul link apre la lista", window.frame:IsShown() and window.tab, "mine")
+clickLink(printed[#printed])
+t("un altro non la chiude", window.frame:IsShown(), true)
+clickLink("|Haddon:AltroAddon:others|h[x]|h"); clickLink("|Hitem:13446|h[x]|h"); clickLink("|Haddon:RecipeRegistry:boh|h[x]|h")
+t("i link degli altri non ci riguardano", window.tab, "mine")
+zones["Tizio Rossi"] = "Orgrimmar"
+hover(rowOf(A, 1))
+t("il tooltip dice dov'e'", has("Tizio Rossi is in Orgrimmar. Click to write to them."), true)
+press(rowOf(A, 1))
+t("un clic sulla riga gli scrive", whispered[1], "Tizio Rossi")
+press(rowOf(A, 1), "RightButton")
+t("il destro no", #whispered, 1)
+zones = {}
 t("con un suono", sounds, 1)
 t("il bottone e' Given", rowOf(A, 1).send:GetText(), "Given")
 bags[SHARD] = 10; mailbox = true
@@ -214,6 +247,9 @@ t("Given: le righe diventano l'ordine", plain(rowOf(A, 1).label:GetText()):find(
 t("che aspetta l'artigiano", plain(rowOf(A, 1).status:GetText()), "Waiting for the crafter: meet to get it")
 t("e si puo' chiudere a mano", rowOf(A, 1).actions[1]:GetText(), "Received")
 hover(rowOf(A, 1))
+t("senza zona dice solo che c'e'", has("Tizio Rossi is online. Click to write to them."), true)
+press(rowOf(A, 1))
+t("anche la riga di un ordine gli scrive", whispered[#whispered] .. #whispered, "Tizio Rossi2")
 A.OrderAsk:Receive("Tizio Rossi", { v = 1, k = "tell", f = "in", id = order.id, s = "shipped" }); fireTimers()
 t("fatto: esce dalla lista", rowOf(A, 1):IsShown(), false)
 t("History", A.OrderHistory.Outcome(order), "Delivered")
@@ -223,34 +259,36 @@ print("\n== ritirare, rifiutata, offline ==")
 A = addon("Caio Bianchi"); SL, window = A.ShoppingList, A.ShoppingListFrame
 SL:OrderFrom(CRUSADER, "Enchanting", "Tizio Rossi", 1)
 window:Show("mine"); fireTimers()
-t("una riga sola: Ask", rowOf(A, 1).send:GetText(), "Ask")
+t("una riga sola: Request", rowOf(A, 1).send:GetText(), "Request")
 click(rowOf(A, 1).send); fireTimers()
 click(rowOf(A, 1).remove); fireTimers()
-t("la x ritira, la riga resta", rowOf(A, 1):IsShown() and rowOf(A, 1).send:GetText(), "Ask")
+t("la x ritira, la riga resta", rowOf(A, 1):IsShown() and rowOf(A, 1).send:GetText(), "Request")
 click(rowOf(A, 1).send); fireTimers()
 order = A.OrderStore:List("out", true)[1]
 A.OrderAsk:Receive("Tizio Rossi", { v = 1, k = "tell", f = "in", id = order.id, s = "declined" }); fireTimers()
 t("rifiutata", plain(rowOf(A, 1).status:GetText()), "Declined: ask someone else")
-t("si puo' richiedere", rowOf(A, 1).send:GetText(), "Ask")
+t("si puo' richiedere", rowOf(A, 1).send:GetText(), "Request")
 t("History", A.OrderHistory.Outcome(order), "Declined by the crafter")
 online["Tizio Rossi"] = false
 window:Refresh()
 t("offline: Send, come per posta", rowOf(A, 1).send:GetText(), "Send")
+hover(rowOf(A, 1)); press(rowOf(A, 1))
+t("offline lo dice, e il clic non apre niente", tostring(has("Tizio Rossi is offline.")) .. #whispered, "true0")
 online["Tizio Rossi"] = true
 click(rowOf(A, 1).remove); fireTimers()
 t("libera, la x la toglie", #SL:GetEntries(), 0)
 
-print("\n== un oggetto: Ask, e alla cassetta Send ==")
+print("\n== un oggetto: Request, e alla cassetta Send ==")
 bags = {}
 SL:OrderFrom(FLASK, "Alchemy", "Tizio Rossi", 1); fireTimers()
-t("lontano dalla cassetta: Ask", rowOf(A, 1).send:GetText(), "Ask")
+t("lontano dalla cassetta: Request", rowOf(A, 1).send:GetText(), "Request")
 mailbox = true; window:Refresh()
-t("alla cassetta senza materiali: ancora Ask", rowOf(A, 1).send:GetText(), "Ask")
+t("alla cassetta senza materiali: ancora Request", rowOf(A, 1).send:GetText(), "Request")
 for _, reagent in ipairs(RECIPES[FLASK].reagents) do bags[reagent.itemID] = reagent.count end
 window:Refresh()
 t("con i materiali in borsa: Send", rowOf(A, 1).send:GetText() .. tostring(rowOf(A, 1).send:IsEnabled()), "Sendtrue")
 mailbox = false; window:Refresh()
-t("e lo stato dice tutti e due", plain(rowOf(A, 1).status:GetText()), "Ready: Ask, or mail it")
+t("e lo stato dice tutti e due", plain(rowOf(A, 1).status:GetText()), "Ready: Request, or mail it")
 hover(rowOf(A, 1)); hover(rowOf(A, 1).send)
 click(rowOf(A, 1).send); fireTimers()
 order = A.OrderStore:List("out", true)[1]
@@ -274,13 +312,18 @@ end
 request("AAAA", "Caio Bianchi")
 t("si apre", Alert.frame and Alert.frame:IsShown(), true)
 t("con un suono", sounds, 1)
-t("e una riga in chat", plain(printed[1]), "Caio Bianchi asks you for 3 crafts. Accept or decline it: /rr orders.")
+t("e una riga in chat", plain(printed[1]), "Caio Bianchi asks you for 3 crafts. Accept or decline it: [Open orders].")
 local text = plain(Alert.frame.text:GetText())
 t("dice chi e cosa", text:find("Caio Bianchi asks you for:\n   2x Enchant Weapon - Crusader\n   1x Enchant Weapon - Fiery Weapon", 1, true), 1)
 t("e cosa porta", text:find("They bring: 10 Large Brilliant Shard", 1, true) ~= nil, true)
 t("appena comparsa non prende clic", Alert.frame.accept:IsEnabled(), false)
 fireTimers()
 t("poi si'", Alert.frame.accept:IsEnabled(), true)
+t("chiede al gioco dov'e', una volta", rosterAsked > 0, true)
+zones["Caio Bianchi"] = "Ironforge"; Alert:Refresh()
+t("saputo, lo scrive", plain(Alert.frame.text:GetText()):find("Caio Bianchi, in Ironforge, asks you for:", 1, true), 1)
+t("senza suonare di nuovo", sounds, 1)
+zones = {}; Alert:Refresh()
 request("AAAA", "Caio Bianchi")
 t("la stessa due volte non suona di nuovo", sounds .. "/" .. #printed, "1/1")
 request("BBBB", "Sempronio Neri")
@@ -311,7 +354,10 @@ local before = #printed
 request("DDDD", "Caio Bianchi", { { CRUSADER, 1 } })
 t("spenta: niente finestra", Alert.frame:IsShown(), false)
 t("ma la riga in chat c'e'", plain(printed[before + 1]),
-  "Caio Bianchi asks you for 1x Enchant Weapon - Crusader. Accept or decline it: /rr orders.")
+  "Caio Bianchi asks you for 1x Enchant Weapon - Crusader. Accept or decline it: [Open orders].")
+if A.ShoppingListFrame.frame then A.ShoppingListFrame.frame:Hide() end
+clickLink(printed[before + 1])
+t("e il link apre For others", A.ShoppingListFrame.frame:IsShown() and A.ShoppingListFrame.tab, "others")
 
 print("\n== For others ==")
 A = addon("Tizio Rossi")
@@ -320,7 +366,13 @@ A.ShoppingListFrame:Show("others"); fireTimers()
 local row = A.OrdersFrame.frame.rows[1]
 t("Accept e Decline sulla riga", row.buttons[1]:GetText() .. "/" .. row.buttons[2]:GetText(), "Accept/Decline")
 t("e cosa porta", plain(row.status:GetText()):find("Waiting for your answer: they bring 10 Large Brilliant Shard", 1, true), 1)
+zones["Caio Bianchi"] = "Ironforge"
+A.OrdersFrame:Refresh()
+t("e dov'e'", plain(row.title:GetText()):find("Caio Bianchi in Ironforge", 1, true), 1)
 hover(row)
+t("anche nel tooltip", has("Caio Bianchi is in Ironforge. Click to write to them."), true)
+press(row)
+t("un clic gli scrive", whispered[1], "Caio Bianchi")
 click(row.buttons[1]); fireTimers()
 t("accettata da qui la finestrella si chiude", A.OrderAlert.frame:IsShown(), false)
 bags = { [SHARD] = 4 }

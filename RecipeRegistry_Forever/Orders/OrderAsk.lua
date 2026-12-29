@@ -1,6 +1,8 @@
 local Addon = _G.RecipeRegistry
 
--- Ask: un ordine chiesto con un sussurro dell'addon invece che con una busta.
+-- Ask: un ordine chiesto con un sussurro dell'addon invece che con una busta. Sullo
+-- schermo si chiama Request, nella Craft list: "Ask" e' il bottone della scheda
+-- della ricetta, che sussurra una domanda e non fa nessun ordine (29/12).
 --
 -- Nato per gli incantamenti: il risultato non viaggia per posta, i due si
 -- devono comunque incontrare, e per incontrarsi sono online. Dal 29/12 vale per

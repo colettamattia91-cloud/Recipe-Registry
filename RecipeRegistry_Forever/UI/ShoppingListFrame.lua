@@ -167,8 +167,8 @@ local function createRecipeRow(content, index)
 
     -- Una riga di un compagno parte da qui, lei sola: con il Send in fondo
     -- partivano tutte le righe pronte, anche quella non ancora voluta. Lo stesso
-    -- posto tiene Ask, e dopo il si' Given (guildAction).
-    row.send = createButton(row, "Send", 64, 18)
+    -- posto tiene Request, e dopo il si' Given (guildAction).
+    row.send = createButton(row, "Send", 72, 18)
     row.send:SetPoint("RIGHT", row.minus, "LEFT", -10, 0)
     row.send:SetScript("OnClick", function() ShoppingListFrame:OnGuildAction(row) end)
     row.send:SetScript("OnEnter", function(self) ShoppingListFrame:ShowGuildActionTooltip(self, row) end)
@@ -189,7 +189,7 @@ local function createRecipeRow(content, index)
     row.crafter:SetScript("OnClick", function() ShoppingListFrame:ShowCrafterMenu(row) end)
     setTooltip(row.crafter, "Who crafts it",
         "You, a guildmate or nobody yet: click to search among everyone who knows the recipe. A guildmate's row "
-        .. "is asked for with Ask while they are online, or leaves when you click Send at a mailbox. Who provides each "
+        .. "is asked for with Request while they are online, or leaves when you click Send at a mailbox. Who provides each "
         .. "material: the By column of the materials by recipe. Deliver to..., at the bottom of the list of crafters, sets who gets the result.")
     row.crafterText = row:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
     row.crafterText:SetPoint("LEFT", row.crafter, "LEFT", 6, 0)
@@ -229,6 +229,14 @@ local function createRecipeRow(content, index)
         end
     end)
     row:SetScript("OnLeave", function() GameTooltip:Hide() end)
+    -- Un clic sulla riga scrive a chi la crafta, come sul suo nome nella scheda
+    -- della ricetta.
+    row:SetScript("OnMouseUp", function(self, button)
+        if button ~= "LeftButton" then return end
+        local crafter = self.order and self.order.crafter
+            or self.state and self.state.kind == "guild" and self.entry and self.entry.crafter
+        if crafter then Addon.OrdersFrame.WriteTo(crafter) end
+    end)
     return row
 end
 
@@ -1109,6 +1117,7 @@ function ShoppingListFrame:Show(tab)
     if tab then self:SetTab(tab) end
     f:Show()
     f:Raise()
+    Addon.OrdersFrame.FreshenZones()
 end
 
 -- Lo stesso bottone apre e chiude; con un'altra scheda, passa a quella.
@@ -1339,7 +1348,7 @@ local function rowStatus(state, requires)
     -- Chiesta con Ask: a che punto e' la risposta. Accettata, conta cosa manca.
     if state.phase == "asked" then
         if Addon.OrderAsk:IsSilent(state.order) then return "Asked in chat only", Style.MUTED end
-        return state.order.heard and "Asked: no answer yet" or "Asking...", Style.GOLD
+        return state.order.heard and "Requested: no answer yet" or "Sending the request...", Style.GOLD
     elseif state.phase == "declined" then
         return "Declined: ask someone else", Style.BAD
     end
@@ -1368,17 +1377,18 @@ local function rowStatus(state, requires)
     end
     if kind == "me" then return "Ready to craft", Style.GOOD end
     if state.phase == "accepted" then return "Accepted: bring materials", Style.GOOD end
-    if crafterOnline(state.entry) then return state.inPerson and "Ready: Ask" or "Ready: Ask, or mail it", Style.GOLD end
+    if crafterOnline(state.entry) then return state.inPerson and "Ready: Request" or "Ready: Request, or mail it", Style.GOLD end
     return "Ready: Send at a mailbox", Style.GOLD
 end
 
 -- ---------------------------------------------------------------- il bottone di una riga di un compagno
 
--- Con l'artigiano online si chiede con Ask, tutte le sue righe in una volta
--- (Orders/OrderAsk.lua), e accettato diventa Given, o Send alla cassetta con i
--- materiali in borsa. Alla cassetta, con i materiali di un oggetto in borsa,
--- resta Send: chi e' li' con tutto pronto spedisce, senza aspettare un si'. Con
--- l'artigiano offline un sussurro non arriva, e c'e' solo Send.
+-- Con l'artigiano online si chiede con Request, tutte le sue righe in una volta
+-- (Orders/OrderAsk.lua; Ask e' il sussurro della scheda della ricetta), e
+-- accettato diventa Given, o Send alla cassetta con i materiali in borsa. Alla
+-- cassetta, con i materiali di un oggetto in borsa, resta Send: chi e' li' con
+-- tutto pronto spedisce, senza aspettare un si'. Con l'artigiano offline un
+-- sussurro non arriva, e c'e' solo Send.
 --
 -- asks: quante righe chiede ogni artigiano, contate una volta per disegno.
 -- Restituisce { kind, text, enabled, title, body }.
@@ -1389,7 +1399,7 @@ local function guildAction(state, asks)
     if Ask then
         local order, plan = state.order, state.plan or {}
         if state.phase == "asked" and not Ask:IsSilent(order) then
-            return { kind = "wait", text = "Asked", enabled = false }
+            return { kind = "wait", text = "Requested", enabled = false }
         end
         if state.phase == "asked" or state.phase == "accepted" then
             local rows = #list():AskedRows(order.key)
@@ -1408,8 +1418,9 @@ local function guildAction(state, asks)
         local askable = not (plan.unresolved or plan.blocked or plan.bindUnknown)
         local mailNow = state.ready == true and mailbox and not state.inPerson
         if count > 0 and askable and not mailNow and crafterOnline(entry) then
-            return { kind = "ask", text = count > 1 and string.format("Ask (%d)", count) or "Ask", enabled = true,
-                title = count > 1 and string.format("Ask %s for all %d at once", who, count) or ("Ask " .. who) }
+            return { kind = "ask", text = count > 1 and string.format("Request (%d)", count) or "Request", enabled = true,
+                title = count > 1 and string.format("Request all %d from %s at once", count, who)
+                    or ("Request it from " .. who) }
         end
     end
     return { kind = "send", text = "Send", enabled = state.ready == true and mailbox, title = "Send this order",
@@ -1433,7 +1444,7 @@ function ShoppingListFrame:OnGuildAction(row)
             self:SetStatus(colorText(ASK_PROBLEMS[reason] or "The request could not be written.", Style.BAD))
             return
         end
-        self:SetStatus(string.format("Asked %s. The rows stay here with their materials: you'll be told the answer.", who))
+        self:SetStatus(string.format("Request sent to %s. The rows stay here with their materials: you'll be told the answer.", who))
     elseif action.kind == "given" then
         if Addon.OrderAsk:Given(entry.asked) then
             self:SetStatus(string.format("Materials given to %s: the order stays here until it's done.", who))
@@ -2014,6 +2025,7 @@ function ShoppingListFrame:ShowRecipeTooltip(row)
     if state then
         local who = state.kind == "me" and "You" or state.kind == "guild" and Style.MemberName(entry.crafter) or "Nobody yet"
         GameTooltip:AddDoubleLine("Crafter", who, 0.85, 0.85, 0.85, 1, 1, 1)
+        if state.kind == "guild" then Addon.OrdersFrame.AddPartnerLine(entry.crafter) end
         local missing = {}
         for itemID, count in pairs(state.missing or {}) do
             missing[#missing + 1] = string.format("%d %s", count, itemName(itemID))
@@ -2047,7 +2059,7 @@ function ShoppingListFrame:ShowRecipeTooltip(row)
                 note = "Their Recipe Registry didn't answer: they don't have it, or it's an older version. They got your "
                     .. "whisper, so agree in chat, then click Given once they have the materials."
             elseif state.phase == "asked" then
-                note = "You asked: they can accept or decline. The x takes the request back."
+                note = "Requested: they can accept or decline. The x takes the request back."
             elseif state.phase == "accepted" then
                 note = "They accepted. Trade with them and the materials go in by themselves; or Send them at a mailbox."
                 if state.plan.given then
@@ -2056,9 +2068,9 @@ function ShoppingListFrame:ShowRecipeTooltip(row)
             elseif state.phase == "declined" then
                 note = "They declined. Choose someone else, or ask again."
             elseif state.inPerson then
-                note = "It makes no item to mail: Ask while they are online, or Send the materials at a mailbox."
+                note = "It makes no item to mail: Request it while they are online, or Send the materials at a mailbox."
             else
-                note = "Ask while they are online, or click Send at a mailbox: it leaves with your materials."
+                note = "Request it while they are online, or click Send at a mailbox: it leaves with your materials."
             end
             GameTooltip:AddLine(note, 0.6, 0.6, 0.6, true)
         elseif state.kind == "none" then

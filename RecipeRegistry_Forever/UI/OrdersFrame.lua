@@ -52,6 +52,52 @@ local function linesText(order)
 end
 OrdersFrame.LinesText = linesText
 
+-- ---------------------------------------------------------------- l'altro
+
+-- Con chi e' l'ordine: l'artigiano dei miei, chi ha chiesto di quelli per altri.
+local function partnerOf(order)
+    if order.side == States.OUT then return order.crafter end
+    return order.requester
+end
+
+local ZONE_SECONDS = 30
+
+-- Chiede al gioco il roster di gilda, che dice dove sono i compagni. Un roster
+-- nuovo costa (Core, ProcessCoalescedGuildRosterUpdate), quindi solo quando il
+-- giocatore guarda, non a ogni disegno, e solo se c'e' qualcuno da incontrare:
+-- con le buste non serve sapere dov'e' nessuno. true se la richiesta e' partita.
+function OrdersFrame.FreshenZones()
+    local data = Addon.Data
+    if not (data and data.RequestGuildRosterRefresh) then return false end
+    for _, side in ipairs({ States.IN, States.OUT }) do
+        for _, order in ipairs(store():List(side, true)) do
+            if order.ask then return data:RequestGuildRosterRefresh("order-zones", { cooldown = ZONE_SECONDS }) == true end
+        end
+    end
+    return false
+end
+
+-- Apre un sussurro a un compagno in linea, come il clic sul suo nome nella
+-- scheda della ricetta. Offline non parte niente.
+function OrdersFrame.WriteTo(memberKey)
+    local data = Addon.Data
+    if not (memberKey and data and data:IsMemberOnline(memberKey)) then return false end
+    return Addon.ChatBox.Whisper(data:GetMemberKeyName(memberKey))
+end
+
+-- La riga del tooltip che dice dov'e', e che il clic gli scrive.
+function OrdersFrame.AddPartnerLine(memberKey)
+    if not memberKey then return end
+    local who = Style.MemberName(memberKey)
+    if not Addon.Data:IsMemberOnline(memberKey) then
+        GameTooltip:AddLine(who .. " is offline.", 0.6, 0.6, 0.6, true)
+        return
+    end
+    GameTooltip:AddLine(string.format("%s is %s. Click to write to them.", who, Style.MemberPlace(memberKey) or "online"),
+        0.85, 0.85, 0.85, true)
+    OrdersFrame.FreshenZones()
+end
+
 local function age(at)
     if not at then return "" end
     local seconds = math.max(0, ((_G.time and _G.time()) or os.time()) - at)
@@ -445,6 +491,9 @@ local function createRow(parent, index)
 
     row:SetScript("OnEnter", function(self) OrdersFrame:ShowOrderTooltip(self) end)
     row:SetScript("OnLeave", function() GameTooltip:Hide() end)
+    row:SetScript("OnMouseUp", function(self, button)
+        if button == "LeftButton" and self.order then OrdersFrame.WriteTo(partnerOf(self.order)) end
+    end)
     return row
 end
 
@@ -734,6 +783,8 @@ function OrdersFrame:Refresh()
         row.order = order
         local who = Style.MemberName(order.requester)
         if order.recipient then who = string.format("%s (for %s)", who, order.recipient) end
+        local place = order.ask and Style.MemberPlace(order.requester)
+        if place then who = who .. " " .. Style.ColorText(place, Style.MUTED) end
         row.title:SetText(string.format("%s  %s  %s", who, Style.ColorText("·", Style.MUTED), linesText(order)))
         local text = statusText(order)
         row.status:SetText(Style.ColorText(text, OrdersFrame.StatusColor(order))
@@ -785,6 +836,7 @@ function OrdersFrame:ShowOrderTooltip(row)
     GameTooltip:AddLine(linesText(order), 1, 1, 1, true)
     local delivery = deliveryText(order)
     if delivery then GameTooltip:AddLine("Delivery: " .. delivery, 0.85, 0.85, 0.85, true) end
+    OrdersFrame.AddPartnerLine(partnerOf(order))
     if order.side == States.IN and next(order.crafted or {}) then
         local made = {}
         for _, line in ipairs(order.lines) do
@@ -890,7 +942,7 @@ function OrdersFrame.PendingText(work)
 end
 
 -- Le righe del promemoria, o nil se non c'e' niente da fare. chat: con il
--- comando per aprire la finestra (nei tooltip basta il clic).
+-- link per aprire la finestra (nei tooltip basta il clic).
 function OrdersFrame.ReminderLines(work, chat)
     if not work or (work.mine == 0 and #work.others == 0) then return nil end
     local lines = {}
@@ -903,7 +955,7 @@ function OrdersFrame.ReminderLines(work, chat)
         lines[#lines + 1] = string.format("%s for guildmates: %s (from %s).%s",
             work.mine == 1 and "1 craft order" or (work.mine .. " craft orders"), OrdersFrame.PendingText(work),
             table.concat(names, ", "),
-            chat and (" Type /rr orders to see " .. (work.mine == 1 and "it." or "them.")) or "")
+            chat and (" See " .. (work.mine == 1 and "it" or "them") .. ": " .. Addon.ChatLink.Text("others") .. ".") or "")
     end
     for _, other in ipairs(work.others) do
         lines[#lines + 1] = string.format("%s has %s.", Style.MemberName(other.crafter),

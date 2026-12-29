@@ -20,6 +20,8 @@ local WIDTH = 380
 local MAX_LINES = 8
 -- Comparsa sotto il mouse mentre si clicca altro, non deve rispondere da sola.
 local SETTLE_SECONDS = 0.8
+-- Quanto ci mette il roster chiesto a tornare (Core lo raccoglie per 3 secondi).
+local PLACE_SECONDS = 6
 -- Dopo il login, quando la chat ha finito: come il promemoria di OrdersFrame.
 local LOGIN_DELAY = 8
 
@@ -75,8 +77,8 @@ end
 -- La riga di chat di ogni cosa che succede, o nil.
 function OrderAlert.ChatText(what, order)
     if what == "new" then
-        return string.format("%s asks you for %s. Accept or decline it: /rr orders.", Style.MemberName(order.requester),
-            shortText(order))
+        return string.format("%s asks you for %s. Accept or decline it: %s.", Style.MemberName(order.requester),
+            shortText(order), Addon.ChatLink.Text("others"))
     elseif what == "withdrawn" then
         local text = string.format("%s took back the request for %s.", Style.MemberName(order.requester), shortText(order))
         if next(order.arrived or {}) then text = text .. " You still have " .. itemsText(order.arrived) .. " of theirs." end
@@ -85,11 +87,12 @@ function OrderAlert.ChatText(what, order)
         return string.format("%s gave you part of the materials for %s. The rest comes in the next trade.",
             Style.MemberName(order.requester), shortText(order))
     elseif what == "given" then
-        return string.format("%s gave you the materials for %s. Craft it from /rr orders.",
-            Style.MemberName(order.requester), shortText(order))
+        return string.format("%s gave you the materials for %s. Craft it: %s.",
+            Style.MemberName(order.requester), shortText(order), Addon.ChatLink.Text("others"))
     elseif what == "accepted" then
         return string.format("%s accepted: %s.%s", Style.MemberName(order.crafter), shortText(order),
-            next(order.materials or {}) and " Bring the materials: /rr list." or " They have the materials.")
+            next(order.materials or {}) and (" Bring the materials: " .. Addon.ChatLink.Text("mine") .. ".")
+                or " They have the materials.")
     elseif what == "declined" then
         return string.format("%s can't do %s.", Style.MemberName(order.crafter), shortText(order))
     elseif what == "mailed" then
@@ -103,7 +106,8 @@ end
 
 -- Il testo della finestrella.
 function OrderAlert.PopupText(order)
-    local lines = { Style.MemberName(order.requester) .. " asks you for:" }
+    local place = Style.MemberPlace(order.requester)
+    local lines = { Style.MemberName(order.requester) .. (place and (", " .. place .. ",") or "") .. " asks you for:" }
     local shown, hidden = 0, 0
     for _, line in ipairs(order.lines) do
         if shown < MAX_LINES then
@@ -226,6 +230,8 @@ function OrderAlert:Refresh()
     end, SETTLE_SECONDS)
     f:Show()
     playSound("IG_PLAYER_INVITE", 880)
+    -- La zona di chi chiede puo' essere vecchia: si chiede, e si riscrive il testo.
+    if Addon.OrdersFrame.FreshenZones() then self:ScheduleTimer("Refresh", PLACE_SECONDS) end
 end
 
 function OrderAlert:Answer(accept)
@@ -235,8 +241,8 @@ function OrderAlert:Answer(accept)
     self.current = nil
     self.frame:Hide()
     if ask():Answer(order.key, accept) and accept then
-        Addon:Print(string.format("Accepted %s for %s. Craft it from /rr orders once you have the materials.",
-            shortText(order), Style.MemberName(order.requester)))
+        Addon:Print(string.format("Accepted %s for %s. Once you have the materials, craft it: %s.",
+            shortText(order), Style.MemberName(order.requester), Addon.ChatLink.Text("others")))
     end
     self:Refresh()
 end

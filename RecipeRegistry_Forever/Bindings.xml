@@ -1,0 +1,9 @@
+<Bindings>
+    <!-- I tasti, vuoti finche' il giocatore non li sceglie. I nomi stanno in Core/Core.lua (BINDING_NAME_*). -->
+    <Binding name="RECIPEREGISTRY_REGISTRY" category="Recipe Registry">
+        RecipeRegistry:SlashHandler("show")
+    </Binding>
+    <Binding name="RECIPEREGISTRY_CRAFTLIST" category="Recipe Registry">
+        RecipeRegistry:SlashHandler("list")
+    </Binding>
+</Bindings>
