@@ -1106,6 +1106,9 @@ function Addon:ProcessCoalescedGuildRosterUpdate(reason)
     end
     if heavyUpdate or presenceOnly then
         self:RequestRefresh(reason or "roster")
+        -- La Craft list: il bottone di una riga e' Ask o Send secondo se
+        -- l'artigiano e' online.
+        if self.ShoppingListFrame then self.ShoppingListFrame:OnListChanged() end
     end
 end
 

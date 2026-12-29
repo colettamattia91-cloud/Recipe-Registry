@@ -115,10 +115,16 @@ local DB_DEFAULTS = {
         -- accesa (l'utente, 27/12).
         -- takeMaterials: gli allegati delle buste d'ordine si prendono da soli
         -- alla cassetta, come Open All ma solo per quelle.
+        -- askPopup: una richiesta fatta con Ask apre una finestrella con Accept e
+        -- Decline, e un suono. Senza, resta la riga in chat.
+        -- fillTrades: nello scambio con chi ha accettato, i materiali entrano da
+        -- soli. Senza, li mette il bottone sotto la finestra.
         orders = {
             sendOnOpen = true,
             openAtMailbox = true,
             takeMaterials = true,
+            askPopup = true,
+            fillTrades = true,
             frame = {
                 point = "CENTER",
                 relativePoint = "CENTER",

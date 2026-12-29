@@ -19,6 +19,7 @@ local States = Addon.OrderStates
 local CHANGED_MESSAGE = "RR_ORDERS_CHANGED"
 OrderStore.CHANGED_MESSAGE = CHANGED_MESSAGE
 OrderStore.MAX_LINES = 8          -- ricette in un ordine: il marcatore deve stare in una busta
+OrderStore.MAX_ASK_LINES = 40     -- in uno chiesto con Ask, che viaggia per sussurro
 OrderStore.MAX_HISTORY = 30
 -- Gli ordini chiusi o annullati che restano, sui due lati insieme: sono la
 -- scheda History, in sola lettura (l'utente, 26/12: "massimo 50"). Quelli aperti
@@ -95,6 +96,9 @@ local function sanitizeOrder(key, order)
     order.crafterSupplies = copySet(order.crafterSupplies)
     order.arrived = copyCounts(order.arrived)
     order.promised = copyCounts(order.promised)
+    order.bring = copyCounts(order.bring)
+    order.given = copyCounts(order.given)
+    order.handed = copyCounts(order.handed)
     order.batches = type(order.batches) == "table" and order.batches or {}
     order.deliveries = type(order.deliveries) == "table" and order.deliveries or {}
     order.crafted = copyCounts(order.crafted)
@@ -121,7 +125,10 @@ end
 -- spedito, rimandato. Non resta niente da fare, quindi si chiudono da soli e
 -- vanno nella History, che da closedFrom sa com'e' finito (l'utente, 27/12:
 -- prima ci voleva Close a mano).
-local ENDED = { out = { delivered = true, returned = true }, ["in"] = { shipped = true, returned = true } }
+local ENDED = {
+    out = { delivered = true, returned = true, declined = true },
+    ["in"] = { shipped = true, returned = true, declined = true, withdrawn = true },
+}
 
 local function closeEnded(order)
     if not (ENDED[order.side] or {})[order.status] then return false end
@@ -352,6 +359,16 @@ function OrderStore:SetStatus(order, status, what)
     return true
 end
 
+-- Un ordine chiesto con Ask: l'altro lato deve sapere questa cosa. Resta scritta
+-- finche' il suo addon non risponde di averla letta (OrderAsk), e vale l'ultima:
+-- chi ha dato i materiali ha anche accettato.
+function OrderStore:Tell(order, what)
+    if not (order and order.ask) then return end
+    order.tell, order.tellAt = what, now()
+    local ask = Addon.OrderAsk
+    if ask and ask.Send then ask:Send(order) end
+end
+
 -- ---------------------------------------------------------------- un ordine nuovo
 
 -- spec: { crafter, lines = { { recipeKey, qty, part } }, materials = { [id] = n },
@@ -361,7 +378,11 @@ end
 -- materials sono gli oggetti che mando io; quelli che mette l'artigiano stanno in
 -- crafterSupplies e nel marcatore, non in busta. L'ordine parte in un giro solo:
 -- la richiesta viaggia con i materiali, e da sola solo se non ce ne sono. Chi
--- vuole chiedere prima lo fa in chat (il bottone Ask accanto all'artigiano).
+-- vuole chiedere prima usa Ask nella Craft list.
+--
+-- ask: un ordine chiesto con Ask (OrderAsk). Nasce "asked" e non mette niente
+-- in coda: i materiali seguono la risposta, a mano o per posta. noMail: troppo
+-- lungo per una busta, si puo' solo dare a mano.
 function OrderStore:CreateOutgoing(spec, random)
     if type(spec) ~= "table" then return nil, "invalid-spec" end
     local crafter = type(spec.crafter) == "string" and spec.crafter or ""
@@ -376,7 +397,8 @@ function OrderStore:CreateOutgoing(spec, random)
         end
     end
     if #lines == 0 then return nil, "no-lines" end
-    if #lines > OrderStore.MAX_LINES then return nil, "too-many-lines" end
+    local ask = spec.ask == true
+    if #lines > (ask and OrderStore.MAX_ASK_LINES or OrderStore.MAX_LINES) then return nil, "too-many-lines" end
 
     local db = self.db or self:Load()
     local taken = {}
@@ -406,7 +428,8 @@ function OrderStore:CreateOutgoing(spec, random)
                   [999991] = 9999, [999990] = 9999, [999989] = 9999, [999988] = 9999 },
         crafterSupplies = supplies, recipient = recipient, mode = mode,
     })
-    if not probe or #probe > Codec.BODY_MAX - 120 then return nil, "too-long" end
+    local mailable = probe ~= nil and #probe <= Codec.BODY_MAX - 120 and #lines <= OrderStore.MAX_LINES
+    if not mailable and not ask then return nil, "too-long" end
 
     local key = "out:" .. id
     local order = {
@@ -414,11 +437,17 @@ function OrderStore:CreateOutgoing(spec, random)
         requester = playerKey(), crafter = crafter,
         lines = lines, materials = materials, crafterSupplies = supplies,
         recipient = recipient, mode = mode, crafted = {},
-        status = States.INITIAL.out,
+        status = ask and "asked" or States.INITIAL.out,
+        ask = ask or nil, noMail = ask and not mailable or nil,
         createdAt = now(), updatedAt = now(),
         history = {}, deliveries = {},
     }
     db.orders[key] = order
+    if ask then
+        self:Note(order, "Asked " .. crafter)
+        self:Changed("ask")
+        return order
+    end
 
     db.outbox[#db.outbox + 1] = {
         orderKey = key, to = crafter,
@@ -488,6 +517,7 @@ function OrderStore:AdvanceAfterSending(order)
             order.delivering = nil
             self:SetStatus(order, "shipped", (order.partial and "Sent in part by mail to " or "Sent by mail to ")
                 .. tostring(order.recipient or order.requester))
+            self:Tell(order, "mailed")
         end
         return
     end
@@ -565,10 +595,14 @@ function OrderStore:Cancel(orderKey)
     end
     self.db.outbox = kept
     self:SetStatus(order, "cancelled", "Cancelled")
+    self:Tell(order, "withdrawn")
     -- L'ordine era nato da righe della lista: annullato, ci torna, con lo
-    -- stesso artigiano, e si puo' cambiare o togliere da li'.
+    -- stesso artigiano, e si puo' cambiare o togliere da li'. Le righe di uno
+    -- chiesto con Ask, finche' i materiali non partono, dalla lista non sono
+    -- mai uscite: basta liberarle.
     local list = Addon.ShoppingList
-    if list and list.ReturnOrder then list:ReturnOrder(order) end
+    local kept = list and list.UnlinkAsk and list:UnlinkAsk(order.key) or 0
+    if kept == 0 and list and list.ReturnOrder then list:ReturnOrder(order) end
     self:Changed("cancel")
     return true
 end
@@ -577,7 +611,10 @@ function OrderStore:Close(orderKey, what)
     local order = self:GetOrder(orderKey)
     if not order then return false, "no-order" end
     local ok, reason = self:SetStatus(order, "closed", what or "Closed")
-    if ok then self:Changed("close") end
+    if ok then
+        self:Tell(order, "closed")
+        self:Changed("close")
+    end
     return ok, reason
 end
 
@@ -695,7 +732,9 @@ function OrderStore:RecordMail(mail)
             order.warning = { batch = n, diff = diff }
             self:Note(order, string.format("Mail %d of %d held items it did not promise", n, order.of))
             result.what = "mismatch"
-        elseif allMaterialsIn(order) and order.status == "received" then
+        elseif allMaterialsIn(order) and (order.status == "received" or order.status == "asked") then
+            -- Chiesto con Ask e mai risposto, e i materiali sono qui: vale un si'.
+            if order.status == "asked" then self:SetStatus(order, "received", "The materials came before the answer") end
             self:SetStatus(order, "materials", "All materials arrived")
         end
         self:Changed("mail")
@@ -727,6 +766,9 @@ function OrderStore:RecordMail(mail)
             if not order.deliveries[i] then complete = false end
         end
         if complete and States.CanMove(order.side, order.status, target) then
+            -- Chiesto con Ask, e l'artigiano ha fatto tutto senza dirlo in
+            -- tempo: le righe non devono tornare da chiedere.
+            if target == "delivered" and order.ask and Addon.OrderAsk then Addon.OrderAsk:TakeRows(order) end
             self:SetStatus(order, target, kind == Codec.KIND_RETURN and "Returned by the crafter"
                 or (order.partial and "Delivered in part, with the unused materials" or "Delivered"))
         else
@@ -928,6 +970,7 @@ function OrderStore:RecordCraft(orderKey, recipeKey, count)
     order.crafted[recipeKey] = (order.crafted[recipeKey] or 0) + count
     if order.status == "received" or order.status == "materials" then
         self:SetStatus(order, "crafting", "Crafting started")
+        self:Tell(order, "crafting")
     else
         order.updatedAt = now()
     end
@@ -965,20 +1008,33 @@ function OrderStore:Deliver(orderKey, items, done)
     return true
 end
 
--- Consegnato a mano, con uno scambio: niente posta, lo dice l'artigiano.
+-- Una parte del risultato, data in uno scambio andato a buon fine (TradeFill):
+-- items, id -> n. Quello che e' gia' dato non si da' e non si spedisce piu'
+-- (Crafting:TradePieces, DeliveryItems).
+function OrderStore:AddHanded(order, items)
+    order.handed = order.handed or {}
+    addCounts(order.handed, items)
+    order.updatedAt = now()
+    self:Changed("handed")
+end
+
+-- Consegnato a mano, con uno scambio: niente posta. Lo dice l'artigiano, o lo
+-- scambio in cui ha dato tutto (TradeFill:Finish).
 function OrderStore:HandOver(orderKey)
     local order = self:GetOrder(orderKey)
     if not order or order.side ~= States.IN then return false, "no-order" end
     if not WORKING[order.status] then return false, "not-allowed" end
     order.handedOver = true
     self:SetStatus(order, "shipped", "Handed over in a trade")
+    self:Tell(order, "shipped")
     self:Changed("handover")
     return true
 end
 
 -- ---------------------------------------------------------------- il promemoria
 
--- Cosa resta da fare su un ordine ricevuto, o nil se niente: "check" (una
+-- Cosa resta da fare su un ordine ricevuto, o nil se niente: "answer" (chiesto
+-- con Ask, aspetta un si' o un no), "check" (una
 -- busta portava altro), "send" (una busta aspetta Send), "deliver" (tutto
 -- fatto, da consegnare), "materials" (mancano buste di materiali), "craft".
 function OrderStore:PendingKind(order)
@@ -987,6 +1043,7 @@ function OrderStore:PendingKind(order)
     for _, job in ipairs(self:JobsFor(order.key)) do
         if not job.sent then unsent = true end
     end
+    if order.status == "asked" then return "answer" end
     if order.status == "refused" then return unsent and "send" or nil end
     if not WORKING[order.status] then return nil end
     if order.warning then return "check" end
@@ -995,6 +1052,7 @@ function OrderStore:PendingKind(order)
     if order.status == "received" and (tonumber(order.of) or 0) > 0 and not allMaterialsIn(order) then
         return "materials"
     end
+    if order.status == "received" and order.ask and next(order.bring or {}) then return "materials" end
     return "craft"
 end
 

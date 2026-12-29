@@ -59,8 +59,10 @@ Orders\MailCodec.lua
 Orders\OrderStates.lua
 Orders\MailPlan.lua
 Orders\OrderStore.lua
+Orders\OrderAsk.lua
 Orders\MailCompose.lua
 Orders\MailSend.lua
+Orders\TradeFill.lua
 Orders\MailScan.lua
 Orders\Crafting.lua
 Sync\Sync.lua
@@ -79,3 +81,5 @@ UI\CraftButton.lua
 UI\ShoppingListFrame.lua
 UI\OrdersFrame.lua
 UI\OrderHistory.lua
+UI\OrderAlert.lua
+UI\TradeBar.lua

@@ -190,6 +190,15 @@ end
 -- c'e', e' il colore che prende il posto di quello dello stato.
 local function incomingStatusText(order)
     local label = States.Label(order.side, order.status)
+    -- Chiesto con Ask: i materiali li porta chi ha chiesto, o arrivano per posta.
+    if order.status == "asked" then
+        return label .. (next(order.bring or {}) and (": they bring " .. amountsText(order.bring)) or "")
+    end
+    if order.ask and order.status == "received" and (tonumber(order.of) or 0) == 0 and next(order.bring or {}) then
+        local missing = Addon.Crafting and Addon.Crafting:MissingFromBags(order.bring)
+        if not missing then return "Accepted: the materials are in your bags", Style.GOOD end
+        return "Accepted, waiting for " .. amountsText(missing)
+    end
     if order.warning and isWorking(order) then
         return label .. ": a mail held items it did not promise", Style.BAD
     end
@@ -233,6 +242,7 @@ end
 local function deliveryText(order)
     if order.mode == "trade" then return "in person, with a trade" end
     if order.recipient then return "by mail to " .. order.recipient end
+    if order.ask then return "in person, or by mail" end
     return nil
 end
 
@@ -249,6 +259,10 @@ local function statusText(order)
             if envelope.sentAt then sent = sent + 1 end
         end
     end
+    if order.ask and order.status == "sent" then
+        if order.onTheWay then return "Done: on its way by mail", Style.GOOD end
+        return order.mode == "trade" and "Waiting for the crafter: meet to get it" or "Waiting for the crafter"
+    end
     if order.status == "queued" then
         if sent > 0 then return string.format("%s: %d of %d mails sent", label, sent, total) end
         return label .. " at the next mailbox"
@@ -262,10 +276,12 @@ local STATUS_COLOR = {
     out = {
         queued = Style.GOLD, sent = { 0.6, 0.8, 1 },
         delivered = Style.GOOD, returned = Style.BAD, closed = Style.MUTED, cancelled = Style.MUTED,
+        asked = Style.GOLD, accepted = Style.GOOD, declined = Style.BAD,
     },
     ["in"] = {
         received = Style.GOLD, materials = Style.GOOD, crafting = { 0.6, 0.8, 1 }, shipped = Style.GOOD,
         refused = Style.BAD, returned = Style.MUTED, closed = Style.MUTED,
+        asked = Style.GOLD, declined = Style.BAD, withdrawn = Style.MUTED,
     },
 }
 
@@ -319,13 +335,26 @@ function OrdersFrame:ActionsFor(order)
         return actions
     end
 
+    -- Chiesto con Ask: prima di tutto un si' o un no.
+    local Ask = Addon.OrderAsk
+    if order.status == "asked" then
+        actions[1] = { text = "Accept", width = 70,
+            tooltip = "Tells " .. Style.MemberName(order.requester) .. " you'll do it. They bring you the materials, or mail them.",
+            func = function() Ask:Answer(order.key, true) end }
+        actions[2] = { text = "Decline", width = 70,
+            tooltip = "Tells " .. Style.MemberName(order.requester) .. " you can't, so they can ask someone else.",
+            func = function() Ask:Answer(order.key, false) end }
+        return actions
+    end
+
     -- Da destra: il Craft della riga (Refresh), poi il passo dopo, e Refuse
     -- per ultimo, lontano da tutti e due.
     if not isWorking(order) then return actions end
     local crafting = Addon.Crafting
     local to = tostring(order.recipient or order.requester)
     local handOver = { text = "Mark as traded", width = 100,
-        tooltip = "You gave the result to " .. to .. " in a trade: the order closes on your side.",
+        tooltip = "Trade with " .. to .. ": the items go in the window by themselves, and this is done for you. Click it "
+            .. "only if you handed the result over some other way: the order closes on your side.",
         func = function() S:HandOver(order.key) end }
     if order.warning then
         -- Prima si decide cosa fare di quello che e' arrivato in piu'.
@@ -355,6 +384,13 @@ function OrdersFrame:ActionsFor(order)
                     .. "you didn't use in a trade: the order closes on your side.", to),
                 func = function() S:HandOver(order.key) end }
         end
+    end
+    -- Niente e' ancora arrivato: basta dirlo, senza una busta.
+    if Ask and Ask:CanDecline(order) then
+        actions[#actions + 1] = { text = "Decline", width = 70, confirm = true,
+            tooltip = "Changed your mind: tells " .. Style.MemberName(order.requester) .. " you can't do it.",
+            func = function() Ask:Answer(order.key, false) end }
+        return actions
     end
     -- Dopo un craft non c'e' piu': i materiali sono diventati i pezzi fatti.
     local canRefuse, why, missing = crafting:CanRefuse(order)
@@ -724,7 +760,8 @@ function OrdersFrame:Refresh()
     for i = #orders + 1, #f.rows do f.rows[i]:Hide() end
     f.content:SetHeight(math.max(1, #orders * ROW_HEIGHT))
     if #orders == 0 then
-        f.empty:SetText("No orders from guildmates. They show up here when you open a mailbox that has one.")
+        f.empty:SetText("No orders from guildmates. They show up here when someone asks you for a craft, or when you "
+            .. "open a mailbox that has an order.")
         f.empty:Show()
     else
         f.empty:Hide()
@@ -780,6 +817,9 @@ function OrdersFrame:ShowOrderTooltip(row)
                 Style.BAD[1], Style.BAD[2], Style.BAD[3], true)
         end
     end
+    if order.side == States.IN and next(order.bring or {}) and not next(order.arrived or {}) then
+        GameTooltip:AddLine("They bring: " .. countsText(order.bring), 0.85, 0.85, 0.85, true)
+    end
     if order.side == States.IN and next(order.arrived or {}) then
         local arrived = {}
         for itemID, count in pairs(order.arrived) do
@@ -829,8 +869,9 @@ end
 -- dell'ingresso.
 local REMIND_DELAY = 8
 
-local KIND_ORDER = { "check", "craft", "deliver", "send", "materials" }
+local KIND_ORDER = { "answer", "check", "craft", "deliver", "send", "materials" }
 local KIND_TEXT = {
+    answer = "to accept or decline",
     check = "to check",
     craft = "to craft",
     deliver = "ready to deliver",

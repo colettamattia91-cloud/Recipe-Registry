@@ -18,13 +18,26 @@ local Addon = _G.RecipeRegistry
 --     ├──► cancelled                   (solo finche' niente con oggetti e' partito)
 --     └──► returned                    (l'artigiano rifiuta prima che parta tutto)
 --
+-- Un ordine chiesto con Ask (OrderAsk) comincia prima, e i materiali passano di
+-- mano o per posta:
+--
+--   asked ─► accepted ─► sent (dati a mano) | queued (per posta) ─► come sopra
+--     └──────────┴─────► declined ─► closed
+--                └─────► returned        (dati in parte, e l'artigiano li rimanda)
+--
 -- Artigiano (side "in"):
 --
 --   received ─► materials ─► crafting ─► shipped ─► closed
 --       │           │            │
 --       └───────────┴────────────┴─► refused ─► returned ─► closed
 --
--- delivered, shipped e returned non si fermano: dicono com'e' finito, e
+-- Un ordine chiesto con Ask comincia da asked, e aspetta una risposta:
+--
+--   asked ─► received (accettato) ─► come sopra
+--     ├────► declined ─► closed
+--     └────► withdrawn ─► closed       (chi ha chiesto ci ha ripensato)
+--
+-- delivered, shipped, returned, declined e withdrawn non si fermano: dicono com'e' finito, e
 -- l'ordine passa subito a closed (OrderStore, closeEnded).
 --
 -- Da received, materials e crafting si chiude anche a mano: un ordine fatto e
@@ -39,6 +52,10 @@ States.OUT, States.IN = OUT, IN
 
 local DEFINITIONS = {
     out = {
+        asked     = { label = "Asked, waiting for an answer",
+            next = { "accepted", "declined", "queued", "sent", "delivered", "cancelled" } },
+        accepted  = { label = "Accepted", next = { "declined", "queued", "sent", "delivered", "returned", "cancelled" } },
+        declined  = { label = "Declined", next = { "closed" } },
         queued    = { label = "Waiting to be sent", next = { "sent", "cancelled", "returned" } },
         sent      = { label = "Sent, waiting for the crafter", next = { "delivered", "returned", "closed" } },
         delivered = { label = "Delivered", next = { "closed" } },
@@ -47,7 +64,11 @@ local DEFINITIONS = {
         cancelled = { label = "Cancelled", final = true },
     },
     ["in"] = {
-        received  = { label = "Request received", next = { "materials", "crafting", "shipped", "refused", "closed" } },
+        asked     = { label = "Waiting for your answer", next = { "received", "declined", "withdrawn" } },
+        declined  = { label = "Declined", next = { "closed" } },
+        withdrawn = { label = "Withdrawn", next = { "closed" } },
+        received  = { label = "Request received",
+            next = { "materials", "crafting", "shipped", "refused", "declined", "withdrawn", "closed" } },
         materials = { label = "Materials arrived", next = { "crafting", "shipped", "refused", "closed" } },
         crafting  = { label = "In progress", next = { "shipped", "refused", "closed" } },
         shipped   = { label = "Shipped", next = { "closed" } },

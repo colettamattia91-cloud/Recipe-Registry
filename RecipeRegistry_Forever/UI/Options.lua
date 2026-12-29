@@ -219,7 +219,7 @@ end
 local OPTION_PAGES = {
     { key = "browsing",  label = "Browsing",  height = 300 },
     { key = "filters",   label = "Filters",   height = 540 },
-    { key = "economy",   label = "Economy",   height = 640 },
+    { key = "economy",   label = "Economy",   height = 720 },
     { key = "interface", label = "Interface", height = 360 },
     { key = "sync",      label = "Sync",      height = 320 },
     { key = "tools",     label = "Tools",     height = 240 },
@@ -541,6 +541,12 @@ function Options:RefreshControls()
     end
     if self.ordersTakeCheck then
         self.ordersTakeCheck:SetChecked(not (profile.orders and profile.orders.takeMaterials == false))
+    end
+    if self.ordersAskCheck then
+        self.ordersAskCheck:SetChecked(not (profile.orders and profile.orders.askPopup == false))
+    end
+    if self.ordersFillCheck then
+        self.ordersFillCheck:SetChecked(not (profile.orders and profile.orders.fillTrades == false))
     end
     if self.ordersSendOnOpenCheck then
         self.ordersSendOnOpenCheck:SetChecked(profile.orders and profile.orders.sendOnOpen == true or false)
@@ -867,7 +873,7 @@ function Options:EnsurePanel()
 
     local ordersHeader = createHeader(pageEconomy, "Craft Orders", openShoppingButton, -24)
     local ordersHelp = createText(pageEconomy,
-        "Orders to guild crafters, sent by mail. \"Order\" next to a crafter puts a row for them in your craft list; when you click Send at a mailbox, the rows for each crafter leave as one order with your materials. Orders sent to you are read from your mailbox.")
+        "Orders to guild crafters, sent by mail. \"Order\" next to a crafter puts a row for them in your craft list; when you click Send at a mailbox, the rows for each crafter leave as one order with your materials. Crafts with no item to mail, like enchants, are asked for with Ask on their row instead. Orders sent to you are read from your mailbox.")
     ordersHelp:SetPoint("TOPLEFT", ordersHeader, "BOTTOMLEFT", 0, -6)
 
     local ordersMailboxCheck = createCheck(pageEconomy, "Show the craft list when I open a mailbox", function(self)
@@ -896,12 +902,31 @@ function Options:EnsurePanel()
         .. "halfway: things you already chose to send. The rows of your list never leave by themselves.")
     self.ordersSendOnOpenCheck = ordersSendOnOpenCheck
 
+    local ordersAskCheck = createCheck(pageEconomy, "Pop up when a guildmate asks me for a craft", function(self)
+        setOrdersSetting("askPopup", self:GetChecked() and true or false)
+    end)
+    ordersAskCheck:SetPoint("TOPLEFT", ordersSendOnOpenCheck, "BOTTOMLEFT", 0, -4)
+    setHoverTooltip(ordersAskCheck, "Requests",
+        "A small window with Accept and Decline shows up when a guildmate asks you for something, with a sound; in combat "
+        .. "it waits. Turned off, you only get the line in chat, and the request waits in For others.")
+    self.ordersAskCheck = ordersAskCheck
+
+    local ordersFillCheck = createCheck(pageEconomy, "Put the items of an order in the trade window", function(self)
+        setOrdersSetting("fillTrades", self:GetChecked() and true or false)
+    end)
+    ordersFillCheck:SetPoint("TOPLEFT", ordersAskCheck, "BOTTOMLEFT", 0, -4)
+    setHoverTooltip(ordersFillCheck, "Trades",
+        "Your materials when you trade with a crafter who accepted your request, the finished items when you trade with "
+        .. "who ordered them: they go in by themselves, six stacks at a time, and the next trade goes on with the rest. "
+        .. "You always accept the trade yourself. Turned off, a button under the trade window does it.")
+    self.ordersFillCheck = ordersFillCheck
+
     local openOrdersButton = createButton(pageEconomy, "Orders For Others", 180, function()
         if Addon.ShoppingListFrame then
             Addon.ShoppingListFrame:Show("others")
         end
     end)
-    openOrdersButton:SetPoint("TOPLEFT", ordersSendOnOpenCheck, "BOTTOMLEFT", -4, -14)
+    openOrdersButton:SetPoint("TOPLEFT", ordersFillCheck, "BOTTOMLEFT", -4, -14)
 
     local tuningHeader = createPageHeader(pageSync, "Sync Tuning")
     local tuningHelp = createText(pageSync,

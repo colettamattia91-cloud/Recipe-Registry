@@ -402,7 +402,10 @@ Il modulo vive in `RecipeRegistry_Forever/Orders/` (logica) e
 | `Orders/OrderStates.lua` (fatto) | stati, transizioni, etichette | puro Lua |
 | `Orders/Crafting.lua` (fatto) | "Craft next": il prossimo craft da lista e ordini, il conto dei craft, cosa consegnare | `C_TradeSkillUI`, `UNIT_SPELLCAST_SUCCEEDED` |
 | `UI/CraftButton.lua` (fatto) | il bottone "Craft next" e il suo gemello protetto che apre il mestiere | `SecureActionButtonTemplate` |
-| `Orders/Notify.lua` | (fase 4) avvisi diretti fra due giocatori online | AceComm, prefisso proprio |
+| `Orders/OrderAsk.lua` (scritto il 28/12) | Ask: gli ordini chiesti con un sussurro dell'addon, di qualunque craft, e le risposte (punti 22 e 24) | AceComm su un prefisso suo (`RRASK`, `RRDEVASK` in dev), la coda dei sussurri del sync, `OrderStore` |
+| `Orders/TradeFill.lua` (scritto il 28/12) | lo scambio si riempie da solo, in più riprese se serve: i materiali a chi ha accettato (punto 23), i pezzi finiti a chi ha ordinato, e il conto degli incantamenti (punto 24) | API dello scambio, `MailPlan`, le borse di `MailSend`, `OrderAsk`, `Crafting` |
+| `UI/TradeBar.lua` (scritto il 28/12) | la striscia sotto la finestra di scambio: cosa è entrato, cosa resta, cosa manca | `TradeFill` |
+| `UI/OrderAlert.lua` (scritto il 28/12) | la finestrella di chi riceve una richiesta (Accept, Decline, Later), i suoni e le righe in chat | `OrderAsk`, `OrdersFrame` |
 | `UI/ShoppingListFrame.lua` (fatto) | la lista della spesa: finestra libera, che si apre anche con l'asta | |
 | `UI/OrdersFrame.lua` (fatto) | la scheda For others della finestra "Craft list", e in fondo la coda delle buste con Send: si apre anche con la cassetta (§4.4); era una finestra a sé fino al 23/12 | |
 | `UI/OrderHistory.lua` (fatto) | la scheda History: gli ultimi 50 ordini chiusi o annullati, in sola lettura (punto 11) | `OrderStore` |
@@ -540,7 +543,7 @@ quello che manca e due azioni, "accetta lo stesso" e "rimanda indietro".
 | livello | cosa dà | cosa costa |
 |---|---|---|
 | **A. Solo posta** (v1) | Funziona anche se i due non sono mai online insieme. Una busta di sola richiesta avvisa l'artigiano prima di comprare. | Nessun protocollo nuovo. Il committente sa dell'arrivo solo quando torna qualcosa. |
-| **B. Avvisi diretti** (fase 4) | Con entrambi online: "ricevuto", "in lavorazione 3/5", "spedito". Un sussurro corto per cambio di stato. | Un prefisso e pochi messaggi distanziati. Se si perdono, la posta resta la verità. |
+| **B. Avvisi diretti** (fase 4) | Con entrambi online: "ricevuto", "in lavorazione 3/5", "spedito". Un sussurro corto per cambio di stato. **Dal 28/12 solo per gli ordini chiesti con Ask** (punto 22): quelli per posta restano al livello A. | Un prefisso e pochi messaggi distanziati. Ogni messaggio aspetta un ack e si riprova. |
 | **C. Replica di gilda** (solo se serve) | Bacheca pubblica: "chi me lo fa?", stato visibile a tutti. | È il vecchio §6: un secondo sync, circa 1250 righe, su un server che scarta i sussurri a raffica. |
 
 ### 3.6 Stati
@@ -568,8 +571,13 @@ richiesta ricevuta ─► materiali arrivati (n/N) ─► in lavorazione (k/qty)
     `dlv` con il suo id;
   - "materiali arrivati" scatta quando nella cassetta dell'artigiano compare la
     `mat`.
-- **Con lo scambio:** gli stessi passaggi li segna il giocatore a mano. L'addon
-  non legge la finestra di scambio.
+- **Con lo scambio:** l'addon legge la finestra di scambio solo con chi ha un
+  ordine con me: i materiali dati (punto 23), i pezzi e gli incantamenti dati
+  (punto 24). Tutto il resto si segna a mano.
+- **Chiesti con Ask (28/12, punto 22):** prima c'è la risposta. Chi chiede:
+  `asked` ─► `accepted` ─► `sent` (Given) o `queued` (Send alla cassetta), o
+  `declined`. Chi crafta: `asked` ─► `received` e poi come gli altri, o
+  `declined`; `withdrawn` se chi ha chiesto ritira.
 - **Chiusura da sola (27/12):** "consegnato", "spedito" e "restituito" non si
   fermano. Dicono com'è finito (`closedFrom`) e l'ordine passa subito a
   "chiuso", e quindi alla History. Prima ci voleva Close a mano, sui due lati.
@@ -800,16 +808,17 @@ ricevuto (per lo scambio).
 | F8 | riconoscimento delle buste d'ordine in cassetta, sui due lati | fase 2 |
 | F9 | rifiuto e restituzione | fase 2 |
 | F10 | conteggio dei craft e consegna della quantità ordinata | fase 3 |
-| F11 | scambio come modo di consegna (incantamenti) | fase 3 |
+| F11 | scambio come modo di consegna (incantamenti); dal 28/12 si chiedono con Ask (punto 22) | fase 3 |
 | F12 | consegna a un alt (`recipient`) | fase 3 |
 | F13 | reagenti craftabili da aprire: compro o crafto, e chi li fa in gilda | fase 4 |
-| F14 | avvisi diretti fra giocatori online | **tolta** il 27/12: il sistema è asincrono, e un sussurro sul progresso del craft serve a poco (l'utente) |
+| F14 | avvisi diretti fra giocatori online | **tolta** il 27/12: il sistema è asincrono, e un sussurro sul progresso del craft serve a poco (l'utente). Vale per la posta: con Ask i due sono online, e la risposta serve (punto 22) |
 | F15 | modelli ricorrenti ("pozioni del raid"): le liste salvate della Craft list (§9, punto 18) | fase 4 |
 | F16 | "Lista: 28 di 60" nel tooltip | MVP, costa poco |
 | F17 | import dal tracker di Blizzard e dalla coda di craft di TSM | MVP, costa poco |
 | F18 | materiali a carico dell'artigiano, riga per riga | fase 2 |
 
-Restano fuori: pagamenti e contrassegno, lettura della finestra di scambio,
+Restano fuori: pagamenti e contrassegno, lettura della finestra di scambio
+(dal 28/12 tranne che con chi ha un ordine con me, punti 23 e 24),
 bacheca pubblica di gilda (livello C).
 
 Due cose che costano poco:
@@ -938,6 +947,30 @@ Ogni fase si rilascia da sola, a tre giorni dalla precedente.
 - **Nomi per la ricerca:** Auctionator cerca per nome, quindi i nomi vanno
   caricati prima (`Item:ContinueOnItemLoad`). La stringa per TSM usa gli id e
   non ha questo problema.
+
+- **Ask** (punti 22 e 24, provato solo con gli spec):
+  - oggetti e incantamenti nella stessa richiesta, e una di soli oggetti con il
+    risultato spedito: chi ha chiesto legge "on its way by mail";
+  - due account, o un compagno con la stessa build: la richiesta arriva, la
+    finestrella si apre con il suono, la risposta torna;
+  - in combattimento la finestrella aspetta la fine;
+  - verso chi non ha l'addon la riga dice "Asked in chat only" dopo 30 secondi;
+  - un reload in mezzo, da una parte e dall'altra;
+  - i materiali spediti dopo un Accept finiscono nello stesso ordine.
+- **Lo scambio che si riempie** (punto 23, provato con gli spec e un gioco finto):
+  - il nome dell'altro da `UnitNameUnmodified("NPC")`: nome e cognome;
+  - una pila da dividere: entra la parte giusta;
+  - finito lo scambio, le righe escono dalla lista da sole; annullato, no;
+  - un ordine da più di sei pile, in due scambi;
+  - lato artigiano: i pezzi craftati entrano, quelli già in borsa per conto suo
+    no (c'è il bottone);
+  - un incantamento dato in uno scambio si conta quando lo scambio va, e
+    l'ultimo chiude l'ordine da solo; annullato lo scambio, no;
+  - se non si chiude: nel registro di debug, scope `orders`, le righe
+    `trade-cast`, `trade-accept` e `trade-settled` dicono quale segnale manca.
+- **Riempire lo scambio da codice: funziona** (28/12, l'utente). Il comando
+  della prova, con una Major Healing Potion (13446) in borsa:
+  `/run C_Timer.After(1,function() for b=0,4 do for s=1,C_Container.GetContainerNumSlots(b) do if C_Container.GetContainerItemID(b,s)==13446 then C_Container.PickupContainerItem(b,s) ClickTradeButton(1) return end end end print("no potion") end)`
 
 ## 9. Domande aperte
 
@@ -1327,3 +1360,79 @@ Ogni fase si rilascia da sola, a tre giorni dalla precedente.
       cerca l'ordine per id, e il nome serve solo a scegliere fra due ordini
       con lo stesso id.
     - Resta per dopo: la cancellazione automatica delle buste finite.
+22. Il 28/12: **Ask, gli ordini di quello che non si spedisce.** Un
+    incantamento non produce un oggetto, i due si devono incontrare, e per
+    incontrarsi sono online: la busta arriverebbe dopo. L'utente ha scartato la
+    prima idea, un Ask per ordine: "non posso fare un ordine bulk di N enchant
+    senza dover whispare di continuo".
+    - Nella scheda della ricetta un craft senza oggetto ha solo Order, che lo
+      mette in lista e non manda niente. L'Ask lì non c'è più.
+    - Sulle righe della Craft list, se l'artigiano è online, al posto di Send
+      c'è **Ask (n)**: un clic chiede tutte le righe di quell'artigiano non
+      ancora chieste, con una riga di chat e un ordine solo. Non servono né la
+      cassetta né i materiali.
+    - L'artigiano risponde una volta: Accept o Decline. Decline vale anche dopo,
+      finché i materiali non sono arrivati.
+    - Le righe restano in lista con i loro materiali, bloccate, finché non
+      partono: **Given** dopo averli dati, o **Send** alla cassetta. La `x`
+      ritira la richiesta e le righe restano. Quelle aggiunte dopo si chiedono a
+      parte.
+    - Artigiano offline: Send per posta, come prima. Artigiano senza l'addon:
+      legge la chat, la riga dice "Asked in chat only" e si va avanti a mano.
+    - **L'avviso.** L'utente: "altrimenti non se ne accorgerà mai". A chi
+      riceve si apre una finestrella con Accept, Decline e Later, con un suono e
+      una riga in chat; una alla volta, e in combattimento aspetta la fine.
+      Messa via, la richiesta resta in For others, nel numero sul bottone e nel
+      promemoria al login. Si spegne nelle opzioni (`orders.askPopup`), e resta
+      la chat. A chi ha chiesto la risposta arriva in chat, con un suono.
+    - **I messaggi** sono `ask`, `tell` e `ack`. Ogni ordine ha al più una cosa
+      da dire, che resta scritta finché non torna l'ack: si riprova ogni 30
+      secondi, 3 volte per ogni volta che l'altro è online, per 7 giorni.
+      Riceverla due volte non cambia niente. Il prefisso è suo, fuori dal sync,
+      e non si ferma in istanza. Si accetta solo dalla gilda.
+    - **Mark as traded resta a mano:** non si sa ancora quando arriva
+      `UNIT_SPELLCAST_SUCCEEDED` per un incantamento lanciato in uno scambio, e
+      si rischia di contarne uno il cui scambio poi salta.
+    - Il secondo passo, gli scambi riempiti dall'addon, è il punto 23.
+23. Sempre il 28/12: **lo scambio che si riempie da solo.** Provato in gioco
+    dall'utente: `ClickTradeButton` da un timer mette l'oggetto nella finestra.
+    - Si apre uno scambio con l'artigiano che ha accettato: i materiali entrano
+      nei sei posti, con le stesse regole della posta per le pile (`MailPlan`).
+      Quello che non ci sta va nello scambio dopo.
+    - Da solo solo se in borsa c'è tutto quello che l'ordine aspetta ancora. Se
+      manca qualcosa la striscia lo dice, e un bottone mette quello che c'è.
+    - **Non accetta mai.** Non usa il settimo posto, non toglie niente, e
+      accettato lo scambio non tocca più niente.
+    - Uno scambio è andato quando lo dice il gioco (`ERR_TRADE_COMPLETE`), o
+      quando dalle borse è sparito quello che era nella finestra. Conta anche
+      quello messo a mano.
+    - Dato tutto, è il Given di prima, fatto da solo. Data una parte
+      (`order.given`), la lista chiede solo il resto e l'artigiano lo sa
+      (messaggio `gave`): non può più dire solo Decline, ha Refuse, che rimanda.
+    - Si spegne nelle opzioni (`orders.fillTrades`): resta il bottone.
+    - L'incantamento resta uno scambio a parte, uno per oggetto, e non lo tocca.
+24. Il 29/12: **Ask per tutti i craft, e l'artigiano che consegna.** L'utente:
+    "si potrebbe estendere a tutti gli ask".
+    - Nella scheda della ricetta il bottone Ask non c'è più per nessun craft:
+      sussurrava una ricetta alla volta, senza ordine dietro. Resta Order, e
+      nella Craft list un Ask solo chiede tutto quello che si vuole da un
+      artigiano online, oggetti e incantamenti insieme.
+    - Alla cassetta, con i materiali di un oggetto in borsa, la riga ha **Send**:
+      chi è lì con tutto pronto spedisce senza aspettare un sì.
+    - Un ordine con dentro un incantamento si consegna a mano (`mode = "trade"`).
+      Di soli oggetti, l'artigiano può anche spedirlo: il messaggio `mailed` lo
+      dice a chi ha chiesto, e l'ordine lo chiude la busta quando arriva. Il
+      risultato per un alt è un ordine a parte.
+    - **Lo scambio con chi ha ordinato** si riempie con i pezzi finiti, da solo
+      quando il Craft li ha contati per quell'ordine. Quelli già in borsa per
+      conto suo si offrono con il bottone: altrimenti entrerebbero nello scambio
+      in cui arrivano i materiali. Vale anche per gli ordini arrivati per posta.
+    - Quello che è già dato (`order.handed`) non si dà e non si spedisce più.
+    - **Gli incantamenti** si lanciano a mano, e la striscia dice quali mancano.
+      Contano quando lo scambio va, non a lancio finito: se salta, niente. Il
+      segnale del lancio può arrivare prima o dopo la chiusura, e valgono tutti
+      e due.
+    - Dato tutto, l'ordine **si chiude da solo**: è il Mark as traded di prima.
+      Per un incantamento servono due prove: lo scambio andato secondo il gioco,
+      e l'incantamento in sospeso letto quando si è accettato. Se ne manca una
+      si conta come un craft qualunque, e chiude l'artigiano.

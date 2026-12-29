@@ -3189,70 +3189,17 @@ function UI:EnsureDetailLine(index)
     if line.value.SetMaxLines then line.value:SetMaxLines(1) end
     line.value:Hide()
 
-    -- Compact text button matching the addon's gold/dark theme. The
-    -- previous icon-only square (a 16x16 tinted FriendsList chat sprite)
-    -- read as visual noise rather than an obvious action affordance —
-    -- the user reported it as "proprio brutto". This version reads as
-    -- a real button: dark fill, gold edge, "Ask" label, hover lift.
-    line.actionButton = CreateFrame("Button", nil, line, "BackdropTemplate")
-    line.actionButton:SetSize(36, 16)
-    line.actionButton:SetPoint("RIGHT", -2, 0)
-    if line.actionButton.SetBackdrop then
-        line.actionButton:SetBackdrop({
-            bgFile   = "Interface\\Buttons\\WHITE8x8",
-            edgeFile = "Interface\\Buttons\\WHITE8x8",
-            edgeSize = 1,
-        })
-        line.actionButton:SetBackdropColor(0.13, 0.11, 0.08, 0.95)
-        line.actionButton:SetBackdropBorderColor(1, 0.82, 0, 0.75)
-        Addon.Style.CrispEdges(line.actionButton)
-    end
-    line.actionButton.label = line.actionButton:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-    line.actionButton.label:SetPoint("LEFT", 2, 0)
-    line.actionButton.label:SetPoint("RIGHT", -2, 0)
-    line.actionButton.label:SetJustifyH("CENTER")
-    line.actionButton.label:SetText("Ask")
-    line.actionButton.label:SetTextColor(1.0, 0.92, 0.75)
-    line.actionButton:SetHighlightTexture("Interface\\Buttons\\WHITE8x8", "ADD")
-    local hi = line.actionButton:GetHighlightTexture()
-    if hi and hi.SetVertexColor then
-        hi:SetVertexColor(1, 0.82, 0, 0.18)
-    end
-    line.actionButton:SetScript("OnClick", function(self, button)
-        if button ~= "LeftButton" then return end
-        local parent = self:GetParent()
-        local target = parent.requestTarget
-        if not target then return end
-        local detail = UI.currentDetail
-        if not detail then return end
-        local recipeLink = (detail.spellID and GetSpellLink and GetSpellLink(detail.spellID))
-            or getItemLinkByID(detail.recipeItemID)
-            or getItemLinkByID(detail.createdItemID)
-            or (detail.label or "this craft")
-        local msg = string.format("Hi! Could you craft %s for me when you have time? Thanks!", tostring(recipeLink))
-        SendChatMessage(msg, "WHISPER", nil, target)
-    end)
-    line.actionButton:SetScript("OnEnter", function(self)
-        if not self:GetParent().requestTarget then return end
-        GameTooltip:SetOwner(self, "ANCHOR_LEFT")
-        GameTooltip:AddLine("Request craft")
-        GameTooltip:AddLine("Click to whisper this crafter.", 0.8, 0.8, 0.8)
-        GameTooltip:Show()
-    end)
-    line.actionButton:SetScript("OnLeave", function()
-        GameTooltip:Hide()
-    end)
-    line.actionButton:Hide()
-
-    -- "Order": lo stesso artigiano, ma per posta. Mette in lista un craft per
-    -- lui; l'ordine parte con Send alla cassetta.
+    -- "Order": mette in lista un craft per questo artigiano, e non manda niente.
+    -- Da li' Ask chiede in una volta tutto quello che si vuole da lui, o Send lo
+    -- spedisce alla cassetta. Accanto c'era un Ask che sussurrava una ricetta
+    -- alla volta: tolto il 29/12, un modo solo di chiedere (l'utente).
     --
     -- Sulla riga del personaggio lo stesso bottone si chiama "+ List": un craft
     -- da fare da se', il "selfmade". Stava nell'intestazione del dettaglio fino
     -- al 23/12; accanto al proprio nome dice di chi e' la riga senza spiegarlo,
     -- come Order accanto a quello di un compagno.
     line.orderButton = createButton(line, "Order", 44, 16)
-    line.orderButton:SetPoint("RIGHT", line.actionButton, "LEFT", -4, 0)
+    line.orderButton:SetPoint("RIGHT", -2, 0)
     line.orderButton:SetScript("OnClick", function(self)
         local parent = self:GetParent()
         local memberKey = parent.memberKey
@@ -3271,8 +3218,8 @@ function UI:EnsureDetailLine(index)
                 window:SetStatus(string.format("%d craft(s) for you in your list: Craft on the row starts them "
                     .. "once you have the materials.", entry.qty))
             else
-                window:SetStatus(string.format("%d craft(s) for %s in your list: the order leaves when you click Send at a mailbox.",
-                    entry.qty, Addon.Style.MemberName(memberKey)))
+                window:SetStatus(string.format("%d craft(s) for %s in your list. Add the others you want, then Ask "
+                    .. "sends them together, or Send at a mailbox.", entry.qty, Addon.Style.MemberName(memberKey)))
             end
         end
     end)
@@ -3285,9 +3232,10 @@ function UI:EnsureDetailLine(index)
             GameTooltip:AddLine("A craft for you to make: the list counts the materials you still need "
                 .. "and finds them at the auction house.", 0.8, 0.8, 0.8, true)
         else
-            GameTooltip:AddLine("Order by mail")
-            GameTooltip:AddLine("Adds a craft for this crafter to your craft list. When you click Send at a mailbox, "
-                .. "your rows for each crafter leave as one order, with your materials.", 0.8, 0.8, 0.8, true)
+            GameTooltip:AddLine("Order it")
+            GameTooltip:AddLine("Adds a craft for this crafter to your craft list. From there, Ask sends them everything "
+                .. "you want in one go while they are online, or Send mails it with your materials. Nothing is sent now.",
+                0.8, 0.8, 0.8, true)
         end
         if inList > 0 then
             GameTooltip:AddLine(string.format("In the list: %d craft(s)", inList), 1, 0.82, 0)
@@ -5649,16 +5597,11 @@ function UI:GetCrafterRequestMeta(recipeKey, crafter, selfKey)
         return nil, requestable, reason
     end
 
-    -- The "Ask" button sends a plain whisper (SendChatMessage) — it is not
-    -- addon protocol traffic, so SyncPausePolicy has no say here. Gating it
-    -- on ShouldPauseProtocolTraffic used to hide the button inside every
-    -- instance (dungeon/raid/BG), which is exactly where asking a guildmate
-    -- for a craft is most useful.
-    local canRequest = requestable == true
-
+    -- Ordering is not sync traffic, so SyncPausePolicy has no say here:
+    -- inside an instance is exactly where asking a guildmate for a craft is
+    -- most useful.
     return {
-        canRequest = canRequest,
-        canOrder = canRequest,
+        canOrder = requestable == true,
         canWhisper = true,
         memberKey = crafter and crafter.memberKey or nil,
         requestable = requestable,
@@ -6103,44 +6046,24 @@ function UI:RenderDetailLines(lines, lineLinks, lineMeta)
         line:SetPoint("TOPLEFT", 0, -yOffset)
         line:SetWidth(lineWidth)
         -- requestTarget drives the left-click whisper-open (always
-        -- available for non-self crafters). actionButton is the "request
-        -- this craft" affordance which sends a whisper from the addon —
-        -- gated by canRequest, i.e. hidden only for crafts a remote
-        -- crafter cannot deliver (BoP output, self-only outputless).
-        --
-        -- L'ordine va per posta e non chiede che l'artigiano sia online: le
-        -- righe offline hanno solo canOrder, senza sussurro e senza Ask.
-        if meta and meta.memberKey and (meta.canWhisper or meta.canRequest or meta.canOrder) then
-            if meta.canWhisper or meta.canRequest then
+        -- available for non-self crafters). Order does not need the crafter
+        -- online: offline rows only have canOrder, and no whisper.
+        if meta and meta.memberKey and (meta.canWhisper or meta.canOrder) then
+            if meta.canWhisper then
                 line.requestTarget = whisperTargetFromMemberKey(meta.memberKey)
             end
             line.memberKey = meta.memberKey
             line.isSelf = meta.isSelf == true
-            local showActionButton = meta.canRequest == true
             local showOrderButton = meta.canOrder == true and Addon.ShoppingList ~= nil
-            setShownIfChanged(line.actionButton, showActionButton)
             setShownIfChanged(line.orderButton, showOrderButton)
             local orderLabel = line.isSelf and "+ List" or "Order"
             if line.orderButton:GetText() ~= orderLabel then line.orderButton:SetText(orderLabel) end
             setShownIfChanged(line.value, false)
-            -- Order sta accanto ad Ask, o al suo posto quando Ask non c'e'.
-            line.orderButton:ClearAllPoints()
-            if showActionButton then
-                line.orderButton:SetPoint("RIGHT", line.actionButton, "LEFT", -4, 0)
-            else
-                line.orderButton:SetPoint("RIGHT", -2, 0)
-            end
             line.text:ClearAllPoints()
             line.text:SetPoint("TOPLEFT", 0, 0)
-            -- Reserve room for the 36px-wide Ask button + 4px breathing
-            -- room, and the 44px Order button beside it or alone (48).
-            -- -4 still applies when the buttons are hidden.
-            local reserve = 4
-            if showActionButton then reserve = reserve + 40 end
-            if showOrderButton then reserve = reserve + 48 end
-            line.text:SetPoint("TOPRIGHT", -reserve, 0)
+            -- Room for the 44px Order button and 4px of breathing space.
+            line.text:SetPoint("TOPRIGHT", showOrderButton and -52 or -4, 0)
         elseif meta and meta.value then
-            setShownIfChanged(line.actionButton, false)
             setShownIfChanged(line.orderButton, false)
             setTextIfChanged(line.value, meta.value)
             setShownIfChanged(line.value, true)
@@ -6150,7 +6073,6 @@ function UI:RenderDetailLines(lines, lineLinks, lineMeta)
             line.text:SetPoint("TOPLEFT", 0, 0)
             line.text:SetPoint("TOPRIGHT", -(DETAIL_VALUE_WIDTH + 12 + slack), 0)
         else
-            setShownIfChanged(line.actionButton, false)
             setShownIfChanged(line.orderButton, false)
             setShownIfChanged(line.value, false)
             line.text:ClearAllPoints()
@@ -6164,8 +6086,6 @@ function UI:RenderDetailLines(lines, lineLinks, lineMeta)
         local textHeight = math.max(16, math.ceil(line.text:GetStringHeight() or 0))
         local lineHeight = math.max(20, textHeight + 6)
         line:SetHeight(lineHeight)
-        line.actionButton:ClearAllPoints()
-        line.actionButton:SetPoint("RIGHT", -2, 0)
         setShownIfChanged(line, true)
         yOffset = yOffset + lineHeight + 4
     end
@@ -6323,14 +6243,13 @@ function UI:RefreshDetailPanel()
             end
             lines[#lines + 1] = string.format("%s %s", state, nameText)
             if requestMeta then
-                -- Both canWhisper (opens a chat window) and canRequest
-                -- (sends a whisper) are local chat actions with no sync
-                -- implications, so neither depends on SyncPausePolicy.
-                -- canRequest stays false only for BoP and self-only
-                -- recipes that remote crafters cannot deliver.
+                -- canWhisper opens a chat window, a local action that does
+                -- not depend on SyncPausePolicy. canOrder stays false only
+                -- for BoP and self-only recipes a remote crafter cannot
+                -- deliver.
                 lineMeta[#lines] = requestMeta
             elseif selfKey and crafter.memberKey == selfKey then
-                -- Io: niente sussurro e niente Ask, solo "+ List". Anche per le
+                -- Io: niente sussurro, solo "+ List". Anche per le
                 -- ricette vincolate, che non si ordinano ma si fanno da se'.
                 lineMeta[#lines] = { memberKey = selfKey, canOrder = true, isSelf = true }
             end
