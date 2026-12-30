@@ -781,6 +781,17 @@ end
 
 -- ---------------------------------------------------------------- consegna
 
+-- Senza quello che e' gia' passato di mano in uno scambio (OrderStore:AddHanded).
+local function withoutHanded(order, items)
+    for itemID, count in pairs(order.handed or {}) do
+        if items[itemID] then
+            local left = items[itemID] - count
+            items[itemID] = left > 0 and left or nil
+        end
+    end
+    return items
+end
+
 -- Cosa spedire per un ordine ricevuto: l'oggetto di ogni ricetta, per i craft
 -- ordinati e quanti pezzi ne fa uno (il minimo, se varia). nil e la ricetta se
 -- una non produce un oggetto: quella si consegna con uno scambio. Le righe
@@ -797,7 +808,44 @@ function Crafting:DeliveryItems(order)
             items[itemID] = (items[itemID] or 0) + line.qty * each
         end
     end
-    return items
+    return withoutHanded(order, items)
+end
+
+-- Un ordine ricevuto, visto da uno scambio con chi l'ha fatto (TradeFill):
+--   items     i pezzi ancora da dare, id -> n
+--   enchants  quello che si fa nello scambio, sull'oggetto dell'altro:
+--             { { recipeKey, spellID, label, left = quanti ne mancano } }
+--   crafted   true se le righe che fanno un oggetto sono tutte craftate
+function Crafting:TradePieces(order)
+    local items, enchants, crafted = {}, {}, true
+    for _, line in ipairs(order.lines) do
+        if not line.part then
+            local info = self:GetApi().RecipeInfo(line.recipeKey, nil)
+            local itemID = info and tonumber(info.createdItemID)
+            local left = store():Remaining(order, line.recipeKey)
+            if itemID and itemID > 0 and not info.directEnchant then
+                items[itemID] = (items[itemID] or 0) + line.qty * math.max(1, tonumber(info.numCreated) or 1)
+                if left > 0 then crafted = false end
+            elseif left > 0 then
+                enchants[#enchants + 1] = { recipeKey = line.recipeKey, spellID = info and tonumber(info.spellID),
+                    label = info and info.label or "a craft", left = left }
+            end
+        end
+    end
+    return withoutHanded(order, items), enchants, crafted
+end
+
+-- Un incantamento dato in uno scambio andato a buon fine: va all'ordine di
+-- quella persona, e la serie del bottone Craft, se l'ha lanciato lei, cala.
+function Crafting:CountTraded(spellID, orderKey, recipeKey)
+    local session = self.session
+    if session and session.spellID == spellID then
+        session.left = session.left - 1
+        if session.left <= 0 then self.session = nil end
+    end
+    trace("crafted-in-trade spell=%s order=%s", tostring(spellID), tostring(orderKey))
+    store():RecordCraft(orderKey, recipeKey, 1)
+    self:Changed("crafted")
 end
 
 -- Quanto manca nelle borse di items (id -> n): { id = quanti mancano }, o nil
@@ -899,6 +947,7 @@ function Crafting:PartialDelivery(order)
             end
         end
     end
+    withoutHanded(order, pieces)
     local missing = self:MissingFromBags(pieces)
     if missing then return nil, "missing", missing end
 
@@ -966,6 +1015,9 @@ end
 function Crafting:OnSpellSucceeded(_, unit, _, spellID)
     if unit ~= "player" then return end
     if self.session and self.session.spellID == tonumber(spellID) then self.session.started = true end
+    -- Un incantamento lanciato sull'oggetto di uno scambio e' fatto solo quando
+    -- lo scambio va: lo conta TradeFill, e se salta non lo conta nessuno.
+    if Addon.TradeFill and Addon.TradeFill:HoldCast(tonumber(spellID)) then return end
     self:OnCrafted(spellID)
 end
 

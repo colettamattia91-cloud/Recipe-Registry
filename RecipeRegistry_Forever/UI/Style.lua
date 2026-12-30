@@ -136,6 +136,18 @@ function Style.MemberName(memberKey)
     return Style.ColorText(name, { color.r, color.g, color.b })
 end
 
+-- "in Orgrimmar", o nil se non e' in linea o il gioco non l'ha detto. Viene dal
+-- roster di gilda, che il gioco rinfresca solo a chiederglielo: lo chiede
+-- OrdersFrame.FreshenZones, qui si legge e basta.
+function Style.MemberPlace(memberKey)
+    local d = Addon.Data
+    if not (d and d.IsMemberOnline and d.GetGuildMemberMeta and d:IsMemberOnline(memberKey)) then return nil end
+    local meta = d:GetGuildMemberMeta(memberKey)
+    local zone = meta and meta.zone
+    if type(zone) ~= "string" or zone == "" then return nil end
+    return "in " .. zone
+end
+
 function Style.Backdrop(frame, bg, border)
     if not frame.SetBackdrop then return end
     frame:SetBackdrop({ bgFile = WHITE, edgeFile = WHITE, edgeSize = 1 })
@@ -369,4 +381,47 @@ end
 function ChatBox.Whisper(name)
     if not name or name == "" then return false end
     return ChatBox.Open((_G.SLASH_WHISPER1 or "/w") .. " " .. tostring(name) .. " ")
+end
+
+-- ---------------------------------------------------------------- i link in chat
+
+-- Un link nelle righe di chat dell'addon che apre la sua finestra. Prima c'era
+-- scritto "/rr orders", da battere a mano (l'utente, 29/12); e un comando di un
+-- addon battuto in chat puo' lasciare sulla casella la traccia spiegata sopra,
+-- un clic no.
+--
+-- Il tipo "addon" e' del gioco: SetItemRef lo passa a EventRegistry e chi lo
+-- riconosce risponde. Vale solo per chi legge la riga, non si manda ad altri.
+-- Senza EventRegistry resta il comando scritto.
+local ChatLink = {}
+Addon.ChatLink = ChatLink
+
+local LINK_OWNER = "RecipeRegistry"
+local LINKS = {
+    mine = { label = "Open craft list", typed = "/rr list" },
+    others = { label = "Open orders", typed = "/rr orders" },
+}
+
+local function linkEvents()
+    local events = _G.EventRegistry
+    return type(events) == "table" and type(events.RegisterCallback) == "function" and events or nil
+end
+
+function ChatLink.Text(tab)
+    local link = LINKS[tab]
+    if not linkEvents() then return link.typed end
+    return string.format("|cffffd100|Haddon:%s:%s|h[%s]|h|r", LINK_OWNER, tab, link.label)
+end
+
+-- Apre, e non chiude: chi clicca due volte la vuole vedere.
+function ChatLink.OnClick(link)
+    local owner, tab = tostring(link or ""):match("^addon:([^:]+):([^:]+)$")
+    if owner ~= LINK_OWNER or not LINKS[tab] then return false end
+    local window = Addon.ShoppingListFrame
+    if window then window:Show(tab) end
+    return true
+end
+
+if linkEvents() then
+    linkEvents():RegisterCallback("SetItemRef", function(_, link) ChatLink.OnClick(link) end, ChatLink)
 end

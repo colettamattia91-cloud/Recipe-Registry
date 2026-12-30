@@ -62,6 +62,7 @@ function History.Outcome(order)
         if from == "delivered" then return order.partial and "Delivered in part" or "Delivered", Style.GOOD end
         if from == "returned" then return "Returned by the crafter", Style.BAD end
         if from == "sent" then return "Marked as received", Style.GOOD end
+        if from == "declined" then return "Declined by the crafter", Style.BAD end
         return "Closed", Style.MUTED
     end
     if from == "shipped" then
@@ -70,6 +71,8 @@ function History.Outcome(order)
         if order.recipient then return how .. " to " .. Style.MemberName(order.recipient), Style.GOOD end
         return how, Style.GOOD
     end
+    if from == "declined" then return "You declined it", Style.MUTED end
+    if from == "withdrawn" then return "They took the request back", Style.MUTED end
     if from == "returned" then return "Refused, materials sent back", Style.BAD end
     if from == "refused" then return "Refused", Style.BAD end
     return "Closed", Style.MUTED

@@ -52,6 +52,52 @@ local function linesText(order)
 end
 OrdersFrame.LinesText = linesText
 
+-- ---------------------------------------------------------------- l'altro
+
+-- Con chi e' l'ordine: l'artigiano dei miei, chi ha chiesto di quelli per altri.
+local function partnerOf(order)
+    if order.side == States.OUT then return order.crafter end
+    return order.requester
+end
+
+local ZONE_SECONDS = 30
+
+-- Chiede al gioco il roster di gilda, che dice dove sono i compagni. Un roster
+-- nuovo costa (Core, ProcessCoalescedGuildRosterUpdate), quindi solo quando il
+-- giocatore guarda, non a ogni disegno, e solo se c'e' qualcuno da incontrare:
+-- con le buste non serve sapere dov'e' nessuno. true se la richiesta e' partita.
+function OrdersFrame.FreshenZones()
+    local data = Addon.Data
+    if not (data and data.RequestGuildRosterRefresh) then return false end
+    for _, side in ipairs({ States.IN, States.OUT }) do
+        for _, order in ipairs(store():List(side, true)) do
+            if order.ask then return data:RequestGuildRosterRefresh("order-zones", { cooldown = ZONE_SECONDS }) == true end
+        end
+    end
+    return false
+end
+
+-- Apre un sussurro a un compagno in linea, come il clic sul suo nome nella
+-- scheda della ricetta. Offline non parte niente.
+function OrdersFrame.WriteTo(memberKey)
+    local data = Addon.Data
+    if not (memberKey and data and data:IsMemberOnline(memberKey)) then return false end
+    return Addon.ChatBox.Whisper(data:GetMemberKeyName(memberKey))
+end
+
+-- La riga del tooltip che dice dov'e', e che il clic gli scrive.
+function OrdersFrame.AddPartnerLine(memberKey)
+    if not memberKey then return end
+    local who = Style.MemberName(memberKey)
+    if not Addon.Data:IsMemberOnline(memberKey) then
+        GameTooltip:AddLine(who .. " is offline.", 0.6, 0.6, 0.6, true)
+        return
+    end
+    GameTooltip:AddLine(string.format("%s is %s. Click to write to them.", who, Style.MemberPlace(memberKey) or "online"),
+        0.85, 0.85, 0.85, true)
+    OrdersFrame.FreshenZones()
+end
+
 local function age(at)
     if not at then return "" end
     local seconds = math.max(0, ((_G.time and _G.time()) or os.time()) - at)
@@ -145,6 +191,7 @@ end
 local function isWorking(order)
     return order.status == "received" or order.status == "materials" or order.status == "crafting"
 end
+OrdersFrame.IsWorking = isWorking
 
 -- Quando parte quello che e' in coda: da solo alla cassetta con l'opzione
 -- accesa, altrimenti con Send.
@@ -190,6 +237,15 @@ end
 -- c'e', e' il colore che prende il posto di quello dello stato.
 local function incomingStatusText(order)
     local label = States.Label(order.side, order.status)
+    -- Chiesto con Ask: i materiali li porta chi ha chiesto, o arrivano per posta.
+    if order.status == "asked" then
+        return label .. (next(order.bring or {}) and (": they bring " .. amountsText(order.bring)) or "")
+    end
+    if order.ask and order.status == "received" and (tonumber(order.of) or 0) == 0 and next(order.bring or {}) then
+        local missing = Addon.Crafting and Addon.Crafting:MissingFromBags(order.bring)
+        if not missing then return "Accepted: the materials are in your bags", Style.GOOD end
+        return "Accepted, waiting for " .. amountsText(missing)
+    end
     if order.warning and isWorking(order) then
         return label .. ": a mail held items it did not promise", Style.BAD
     end
@@ -233,6 +289,7 @@ end
 local function deliveryText(order)
     if order.mode == "trade" then return "in person, with a trade" end
     if order.recipient then return "by mail to " .. order.recipient end
+    if order.ask then return "in person, or by mail" end
     return nil
 end
 
@@ -249,6 +306,10 @@ local function statusText(order)
             if envelope.sentAt then sent = sent + 1 end
         end
     end
+    if order.ask and order.status == "sent" then
+        if order.onTheWay then return "Done: on its way by mail", Style.GOOD end
+        return order.mode == "trade" and "Waiting for the crafter: meet to get it" or "Waiting for the crafter"
+    end
     if order.status == "queued" then
         if sent > 0 then return string.format("%s: %d of %d mails sent", label, sent, total) end
         return label .. " at the next mailbox"
@@ -262,10 +323,12 @@ local STATUS_COLOR = {
     out = {
         queued = Style.GOLD, sent = { 0.6, 0.8, 1 },
         delivered = Style.GOOD, returned = Style.BAD, closed = Style.MUTED, cancelled = Style.MUTED,
+        asked = Style.GOLD, accepted = Style.GOOD, declined = Style.BAD,
     },
     ["in"] = {
         received = Style.GOLD, materials = Style.GOOD, crafting = { 0.6, 0.8, 1 }, shipped = Style.GOOD,
         refused = Style.BAD, returned = Style.MUTED, closed = Style.MUTED,
+        asked = Style.GOLD, declined = Style.BAD, withdrawn = Style.MUTED,
     },
 }
 
@@ -319,13 +382,26 @@ function OrdersFrame:ActionsFor(order)
         return actions
     end
 
+    -- Chiesto con Ask: prima di tutto un si' o un no.
+    local Ask = Addon.OrderAsk
+    if order.status == "asked" then
+        actions[1] = { text = "Accept", width = 70,
+            tooltip = "Tells " .. Style.MemberName(order.requester) .. " you'll do it. They bring you the materials, or mail them.",
+            func = function() Ask:Answer(order.key, true) end }
+        actions[2] = { text = "Decline", width = 70,
+            tooltip = "Tells " .. Style.MemberName(order.requester) .. " you can't, so they can ask someone else.",
+            func = function() Ask:Answer(order.key, false) end }
+        return actions
+    end
+
     -- Da destra: il Craft della riga (Refresh), poi il passo dopo, e Refuse
     -- per ultimo, lontano da tutti e due.
     if not isWorking(order) then return actions end
     local crafting = Addon.Crafting
     local to = tostring(order.recipient or order.requester)
     local handOver = { text = "Mark as traded", width = 100,
-        tooltip = "You gave the result to " .. to .. " in a trade: the order closes on your side.",
+        tooltip = "Trade with " .. to .. ": the items go in the window by themselves, and this is done for you. Click it "
+            .. "only if you handed the result over some other way: the order closes on your side.",
         func = function() S:HandOver(order.key) end }
     if order.warning then
         -- Prima si decide cosa fare di quello che e' arrivato in piu'.
@@ -355,6 +431,13 @@ function OrdersFrame:ActionsFor(order)
                     .. "you didn't use in a trade: the order closes on your side.", to),
                 func = function() S:HandOver(order.key) end }
         end
+    end
+    -- Niente e' ancora arrivato: basta dirlo, senza una busta.
+    if Ask and Ask:CanDecline(order) then
+        actions[#actions + 1] = { text = "Decline", width = 70, confirm = true,
+            tooltip = "Changed your mind: tells " .. Style.MemberName(order.requester) .. " you can't do it.",
+            func = function() Ask:Answer(order.key, false) end }
+        return actions
     end
     -- Dopo un craft non c'e' piu': i materiali sono diventati i pezzi fatti.
     local canRefuse, why, missing = crafting:CanRefuse(order)
@@ -409,6 +492,9 @@ local function createRow(parent, index)
 
     row:SetScript("OnEnter", function(self) OrdersFrame:ShowOrderTooltip(self) end)
     row:SetScript("OnLeave", function() GameTooltip:Hide() end)
+    row:SetScript("OnMouseUp", function(self, button)
+        if button == "LeftButton" and self.order then OrdersFrame.WriteTo(partnerOf(self.order)) end
+    end)
     return row
 end
 
@@ -440,7 +526,11 @@ function OrdersFrame:BuildPanel(parent, width, opts)
     content:SetSize((width or 760) - 20 - 30, VISIBLE_ROWS * ROW_HEIGHT)
     scroll:SetScrollChild(content)
     -- Le righe scorrono: il gemello del bottone Craft non deve restare dov'era.
-    scroll:HookScript("OnVerticalScroll", function() Addon.CraftButton.HideTwin() end)
+    scroll:HookScript("OnVerticalScroll", function()
+        Addon.CraftButton.HideTwin()
+        if Addon.Tutorial then Addon.Tutorial:Check() end
+    end)
+    f.scroll = scroll
     f.content = content
     f.rows = {}
 
@@ -698,6 +788,8 @@ function OrdersFrame:Refresh()
         row.order = order
         local who = Style.MemberName(order.requester)
         if order.recipient then who = string.format("%s (for %s)", who, order.recipient) end
+        local place = order.ask and Style.MemberPlace(order.requester)
+        if place then who = who .. " " .. Style.ColorText(place, Style.MUTED) end
         row.title:SetText(string.format("%s  %s  %s", who, Style.ColorText("·", Style.MUTED), linesText(order)))
         local text = statusText(order)
         row.status:SetText(Style.ColorText(text, OrdersFrame.StatusColor(order))
@@ -724,7 +816,8 @@ function OrdersFrame:Refresh()
     for i = #orders + 1, #f.rows do f.rows[i]:Hide() end
     f.content:SetHeight(math.max(1, #orders * ROW_HEIGHT))
     if #orders == 0 then
-        f.empty:SetText("No orders from guildmates. They show up here when you open a mailbox that has one.")
+        f.empty:SetText("No orders from guildmates. They show up here when someone asks you for a craft, or when you "
+            .. "open a mailbox that has an order.")
         f.empty:Show()
     else
         f.empty:Hide()
@@ -738,6 +831,7 @@ function OrdersFrame:Refresh()
     end
     f.footer:SetText(color and Style.ColorText(text, color) or text)
     OrdersFrame.UpdateSendButton(f.send)
+    if Addon.Tutorial then Addon.Tutorial:Check() end
 end
 
 function OrdersFrame:ShowOrderTooltip(row)
@@ -748,6 +842,7 @@ function OrdersFrame:ShowOrderTooltip(row)
     GameTooltip:AddLine(linesText(order), 1, 1, 1, true)
     local delivery = deliveryText(order)
     if delivery then GameTooltip:AddLine("Delivery: " .. delivery, 0.85, 0.85, 0.85, true) end
+    OrdersFrame.AddPartnerLine(partnerOf(order))
     if order.side == States.IN and next(order.crafted or {}) then
         local made = {}
         for _, line in ipairs(order.lines) do
@@ -779,6 +874,9 @@ function OrdersFrame:ShowOrderTooltip(row)
                 .. ". Another craft may have used it: get it again to craft this one.",
                 Style.BAD[1], Style.BAD[2], Style.BAD[3], true)
         end
+    end
+    if order.side == States.IN and next(order.bring or {}) and not next(order.arrived or {}) then
+        GameTooltip:AddLine("They bring: " .. countsText(order.bring), 0.85, 0.85, 0.85, true)
     end
     if order.side == States.IN and next(order.arrived or {}) then
         local arrived = {}
@@ -829,8 +927,9 @@ end
 -- dell'ingresso.
 local REMIND_DELAY = 8
 
-local KIND_ORDER = { "check", "craft", "deliver", "send", "materials" }
+local KIND_ORDER = { "answer", "check", "craft", "deliver", "send", "materials" }
 local KIND_TEXT = {
+    answer = "to accept or decline",
     check = "to check",
     craft = "to craft",
     deliver = "ready to deliver",
@@ -849,7 +948,7 @@ function OrdersFrame.PendingText(work)
 end
 
 -- Le righe del promemoria, o nil se non c'e' niente da fare. chat: con il
--- comando per aprire la finestra (nei tooltip basta il clic).
+-- link per aprire la finestra (nei tooltip basta il clic).
 function OrdersFrame.ReminderLines(work, chat)
     if not work or (work.mine == 0 and #work.others == 0) then return nil end
     local lines = {}
@@ -862,7 +961,7 @@ function OrdersFrame.ReminderLines(work, chat)
         lines[#lines + 1] = string.format("%s for guildmates: %s (from %s).%s",
             work.mine == 1 and "1 craft order" or (work.mine .. " craft orders"), OrdersFrame.PendingText(work),
             table.concat(names, ", "),
-            chat and (" Type /rr orders to see " .. (work.mine == 1 and "it." or "them.")) or "")
+            chat and (" See " .. (work.mine == 1 and "it" or "them") .. ": " .. Addon.ChatLink.Text("others") .. ".") or "")
     end
     for _, other in ipairs(work.others) do
         lines[#lines + 1] = string.format("%s has %s.", Style.MemberName(other.crafter),

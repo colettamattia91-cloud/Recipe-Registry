@@ -120,8 +120,10 @@ local function buildFingerprint(prefix, content)
     return string.format("%s:%s", prefix, hashString(content))
 end
 
+-- Il roster lo si legge senza copiarlo: qui nessuno lo modifica, e la copia
+-- erano 568 nomi a ogni lettura dell'indice.
 local function buildRosterState(self, reason)
-    local state = self.GetRosterPreflightState and self:GetRosterPreflightState() or nil
+    local state = self.GetRosterPreflightState and self:GetRosterPreflightState({ shareSnapshot = true }) or nil
     if type(state) == "table" then
         state.reason = tostring(state.reason or reason or "roster")
         return state
@@ -149,6 +151,29 @@ end
 --     the index cache gates on: a new owner's block is already in
 --     cache.dirtyBlocks, so rebuildDirtyBlocks adds it without paying for
 --     a full rebuild over all existing owners.
+-- La firma del roster: i nomi in gilda, ordinati e messi in fila. Cambia solo
+-- quando arriva un roster nuovo, che e' una tabella nuova (Data, alla lettura
+-- del roster), quindi si ricorda per quella tabella invece di rifarla a ogni
+-- lettura dell'indice.
+local function rosterSnapshotSignature(self, rosterState)
+    local trusted = rosterState and rosterState.trusted == true
+    local snapshot = rosterState and type(rosterState.snapshot) == "table" and rosterState.snapshot or nil
+    local memo = self._rosterSignatureMemo
+    if snapshot and memo and memo.snapshot == snapshot and memo.trusted == trusted then
+        return memo.signature
+    end
+    local parts = { tostring(trusted) }
+    for memberKey in pairs(snapshot or {}) do
+        parts[#parts + 1] = tostring(memberKey)
+    end
+    sortStrings(parts)
+    local signature = table.concat(parts, "::")
+    if snapshot then
+        self._rosterSignatureMemo = { snapshot = snapshot, trusted = trusted, signature = signature }
+    end
+    return signature
+end
+
 local function buildSyncRelevantRosterView(self, rosterState, knownOwnerKeys)
     local selfKey = self:GetPlayerKey()
     local view = {}
@@ -177,19 +202,9 @@ local function buildSyncRelevantRosterView(self, rosterState, knownOwnerKeys)
     end
     sortStrings(parts)
 
-    local snapshotParts = {
-        tostring(rosterState and rosterState.trusted == true),
-    }
-    if rosterState and type(rosterState.snapshot) == "table" then
-        for memberKey in pairs(rosterState.snapshot) do
-            snapshotParts[#snapshotParts + 1] = tostring(memberKey)
-        end
-    end
-    sortStrings(snapshotParts)
-
     return {
         signature = table.concat(parts, "::"),
-        snapshotSignature = table.concat(snapshotParts, "::"),
+        snapshotSignature = rosterSnapshotSignature(self, rosterState),
         view = view,
         knownOwnersChecked = #(knownOwnerKeys or {}),
         unknownMembersIgnored = max(0, guildCount - #(knownOwnerKeys or {})),
@@ -295,7 +310,6 @@ local function ensureSyncIndexState(self)
     self._syncIndexState = self._syncIndexState or {
         lastGlobalFingerprintAt = 0,
         lastGlobalFingerprintReason = nil,
-        lastSummary = nil,
         lastDirtyReason = nil,
         lastDirtyAt = 0,
         lastDirtyBlockKey = nil,
@@ -320,7 +334,6 @@ local function ensureSyncIndexState(self)
         ready = false,
         globalFingerprintDirty = true,
         rosterSignature = nil,
-        rosterSyncView = {},
         builtAt = 0,
         lastBuildReason = nil,
         lastDirtyReason = nil,
@@ -585,7 +598,6 @@ local function ensureLiveIndex(self, reason, opts)
         cache.lastBuildReason = tostring(reason or "deferred")
         syncTelemetryStats(cache)
         local summary = buildSummaryFromCache(cache, rosterState, cache.builtAt)
-        state.lastSummary = cloneTable(summary)
         if self.ScheduleSyncIndexPrepare then
             self:ScheduleSyncIndexPrepare(reason or "sync-index", opts.prepareDelay)
         end
@@ -613,11 +625,14 @@ local function ensureLiveIndex(self, reason, opts)
         bumpSyncTelemetry("syncIndexCacheHit")
     end
 
+    -- La vista e' nuova a ogni chiamata e nessuno la modifica: si tiene com'e'.
+    -- Qui c'erano due copie della vista e una del riepilogo intero, blocchi
+    -- compresi, che nessuno leggeva: centinaia di KB buttati a ogni lettura
+    -- dell'indice, cioe' a ogni HELLO e a ogni SUMMARY (27/12).
     cache.rosterSignature = nextSnapshotSignature
-    cache.rosterSyncView = cloneTable(rosterSync.view)
     cache.builtAt = time()
     state.lastObservedRosterSyncSignature = rosterSync.signature
-    state.lastObservedRosterSyncView = cloneTable(rosterSync.view)
+    state.lastObservedRosterSyncView = rosterSync.view
     state.lastObservedRosterTrusted = rosterState.trusted == true
     if cache.globalFingerprintDirty and opts.recomputeGlobalFingerprint == true then
         rebuildGlobalFingerprint(state, cache, reason or "live-index")
@@ -625,7 +640,6 @@ local function ensureLiveIndex(self, reason, opts)
     syncTelemetryStats(cache)
 
     local summary = buildSummaryFromCache(cache, rosterState, cache.builtAt)
-    state.lastSummary = cloneTable(summary)
     return state, cache, summary
 end
 
@@ -746,8 +760,7 @@ function Data:GetSyncIndexReadiness(opts)
     opts = type(opts) == "table" and opts or {}
     local _, cache = ensureSyncIndexState(self)
     local rosterState = buildRosterState(self, opts.reason or "sync-index-readiness")
-    local knownOwnerKeys = self.GetKnownSyncOwnerKeys and self:GetKnownSyncOwnerKeys() or {}
-    local nextSnapshotSignature = buildSyncRelevantRosterView(self, rosterState, knownOwnerKeys).snapshotSignature
+    local nextSnapshotSignature = rosterSnapshotSignature(self, rosterState)
     local dirty = cache.dirtyAll == true or (cache.dirtyBlockCount or 0) > 0 or cache.globalFingerprintDirty == true
     local ready = rosterState.trusted == true
         and cache.ready == true
@@ -801,7 +814,7 @@ function Data:GetRosterSyncUpdatePlan(opts)
         or (opts.presenceOnly and "presence-only" or "roster-sync-noop")
 
     state.lastObservedRosterSyncSignature = rosterSync.signature
-    state.lastObservedRosterSyncView = cloneTable(rosterSync.view)
+    state.lastObservedRosterSyncView = rosterSync.view
     state.lastObservedRosterTrusted = currentTrusted
     state.lastRosterSyncRelevantReason = syncRelevant and reason or state.lastRosterSyncRelevantReason
     setSyncTelemetry("lastRosterSyncSignature", rosterSync.signature)
@@ -825,15 +838,24 @@ function Data:GetRosterSyncUpdatePlan(opts)
     }
 end
 
+-- Una copia, ma senza il roster: chi la chiede (RefreshSyncReadyState, a ogni
+-- controllo di prontezza) legge solo trusted e reason, e copiare 568 nomi per
+-- questo erano 30 KB ogni volta.
 function Data:GetRosterTrustState()
-    return cloneTable(buildRosterState(self, "sync-index-roster"))
+    local state = buildRosterState(self, "sync-index-roster")
+    local out = {}
+    for key, value in pairs(state) do
+        if key ~= "snapshot" then
+            out[key] = type(value) == "table" and cloneTable(value) or value
+        end
+    end
+    return out
 end
 
 function Data:RefreshSyncBlockRecord(blockKey, reason)
     local _, cache = ensureSyncIndexState(self)
     local rosterState = buildRosterState(self, reason or "block-refresh")
-    local knownOwnerKeys = self.GetKnownSyncOwnerKeys and self:GetKnownSyncOwnerKeys() or {}
-    local nextSnapshotSignature = buildSyncRelevantRosterView(self, rosterState, knownOwnerKeys).snapshotSignature
+    local nextSnapshotSignature = rosterSnapshotSignature(self, rosterState)
 
     if cache.dirtyAll or cache.rosterSignature ~= nextSnapshotSignature then
         rebuildAllBlocks(self, cache, rosterState, reason or "block-refresh-full")
@@ -880,7 +902,6 @@ function Data:BuildLocalSummary(opts)
         memberKey = self:GetPlayerKey(),
         builtAt = summary.builtAt,
     }
-    state.lastSummary = cloneTable(out)
     return out
 end
 

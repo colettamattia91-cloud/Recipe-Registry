@@ -76,6 +76,9 @@ local function sanitizeEntry(entry)
         -- portare (ToggleSelfCraft): senza, la parte che manca la si crafta.
         buy = sanitizeSupply(entry.buy),
         trade = entry.trade == true or nil,
+        -- L'ordine con cui l'ho chiesta (Ask): finche' e' in corso la riga
+        -- resta qui per i suoi materiali, e non si cambia (IsAsked).
+        asked = nonEmptyString(entry.asked),
         -- Nella tabella per ricetta i suoi materiali sono chiusi sotto
         -- l'intestazione, che dice solo lo stato (ToggleCollapsed).
         collapsed = entry.collapsed == true or nil,
@@ -118,7 +121,7 @@ ShoppingList.CleanListName = cleanListName
 local function savedEntry(entry)
     local copy = sanitizeEntry(entry)
     if not copy then return nil end
-    copy.addedAt, copy.collapsed = nil, nil
+    copy.addedAt, copy.collapsed, copy.asked = nil, nil, nil
     return copy
 end
 
@@ -240,6 +243,7 @@ function ShoppingList:AddSavedList(name)
             local same
             for _, candidate in ipairs(list) do
                 if candidate.recipeKey == entry.recipeKey and candidate.crafter == entry.crafter
+                    and not self:IsAsked(candidate)
                     and (candidate.profession == nil or entry.profession == nil
                         or candidate.profession == entry.profession) then
                     same = candidate
@@ -272,10 +276,12 @@ local function sameEntry(entry, recipeKey, profession)
     return entry.recipeKey == recipeKey and (entry.profession or nil) == (profession or nil)
 end
 
+-- Una riga gia' chiesta con Ask non si trova: e' un accordo preso, e chi
+-- cerca vuole una riga da cambiare.
 function ShoppingList:Find(recipeKey, profession)
     recipeKey = tonumber(recipeKey)
     for index, entry in ipairs(self:GetEntries()) do
-        if sameEntry(entry, recipeKey, profession) then
+        if sameEntry(entry, recipeKey, profession) and not self:IsAsked(entry) then
             return entry, index
         end
     end
@@ -289,7 +295,7 @@ end
 function ShoppingList:FindAny(recipeKey)
     recipeKey = tonumber(recipeKey)
     for index, entry in ipairs(self:GetEntries()) do
-        if entry.recipeKey == recipeKey then
+        if entry.recipeKey == recipeKey and not self:IsAsked(entry) then
             return entry, index
         end
     end
@@ -356,7 +362,9 @@ function ShoppingList:OrderFrom(recipeKey, profession, crafter, crafts)
     if crafts <= 0 then return nil end
     local entries = self:GetEntries()
     for _, entry in ipairs(entries) do
-        if entry.recipeKey == recipeKey and entry.crafter == crafter then
+        -- Una riga gia' chiesta e' un accordo preso: di piu' e' una riga nuova,
+        -- e il suo Ask chiede solo quella.
+        if entry.recipeKey == recipeKey and entry.crafter == crafter and not self:IsAsked(entry) then
             entry.qty = min(MAX_CRAFTS, entry.qty + crafts)
             self:Changed("order")
             return entry, "more"
@@ -393,9 +401,11 @@ end
 function ShoppingList:SetCrafter(entry, crafter)
     if not entry then return nil end
     crafter = nonEmptyString(crafter)
-    if entry.crafter == crafter then return entry end
+    if entry.crafter == crafter or self:IsAsked(entry) then return entry end
+    entry.asked = nil
     for _, other in ipairs(self:GetEntries()) do
         if other ~= entry and other.recipeKey == entry.recipeKey and other.crafter == crafter
+            and not self:IsAsked(other)
             and (other.profession == nil or entry.profession == nil or other.profession == entry.profession) then
             other.qty = min(MAX_CRAFTS, other.qty + entry.qty)
             removeEntry(self:GetEntries(), entry)
@@ -417,7 +427,7 @@ end
 -- faceva tutte e due le cose la finestra Details, tolta perche' la lista aveva
 -- gia' tutto il resto.
 function ShoppingList:SetDelivery(entry, recipient, trade)
-    if not entry then return false end
+    if not entry or self:IsAsked(entry) then return false end
     trade = trade == true
     entry.trade = trade or nil
     entry.recipient = not trade and nonEmptyString(recipient) or nil
@@ -480,7 +490,8 @@ function ShoppingList:ReturnOrder(order)
         if recipeKey and qty > 0 and not line.part then
             local entry
             for _, candidate in ipairs(list) do
-                if candidate.recipeKey == recipeKey and candidate.crafter == crafter then
+                if candidate.recipeKey == recipeKey and candidate.crafter == crafter
+                    and not self:IsAsked(candidate) then
                     entry = candidate
                     break
                 end
@@ -505,7 +516,7 @@ end
 
 -- Zero toglie la voce: una ricetta da fare zero volte non e' in lista.
 function ShoppingList:SetQuantity(entry, qty)
-    if not entry then return false end
+    if not entry or self:IsAsked(entry) then return false end
     qty = Planner.PositiveInteger(qty)
     if qty <= 0 then return self:Remove(entry) end
     entry.qty = min(MAX_CRAFTS, qty)
@@ -525,10 +536,14 @@ function ShoppingList:Remove(entry)
     return false
 end
 
+-- Le righe chieste con Ask restano, come gli ordini partiti: l'artigiano ha
+-- detto di si', o ci sta pensando. Le toglie la loro x.
 function ShoppingList:Clear()
     local list = self:GetEntries()
     if #list == 0 then return false end
-    for index = #list, 1, -1 do list[index] = nil end
+    for index = #list, 1, -1 do
+        if not self:IsAsked(list[index]) then table.remove(list, index) end
+    end
     self:Changed("clear")
     return true
 end
@@ -760,6 +775,69 @@ function ShoppingList:NeedsTrade(entry)
     return ok and type(info) == "table" and (not info.createdItemID or info.directEnchant) and true or false
 end
 
+-- ---------------------------------------------------------------- Ask
+
+-- I craft messi per un compagno online si chiedono con un sussurro invece che
+-- con una busta (Orders/OrderAsk.lua): prima la risposta, poi i materiali. Le
+-- righe chieste restano in lista, perche' i materiali sono ancora da prendere,
+-- e si ricordano l'ordine in entry.asked.
+--
+-- L'ordine di una riga e a che punto e': "asked", "accepted", "declined" (la
+-- riga e' di nuovo libera, e lo dice), o nil se non e' stata chiesta o e' finita.
+function ShoppingList:AskPhase(entry)
+    local Store = Addon.OrderStore
+    if not (entry and entry.asked and Store and Store.GetOrder) then return nil end
+    local order = Store:GetOrder(entry.asked)
+    if not order then return nil end
+    if order.status == "asked" or order.status == "accepted" then return order.status, order end
+    if order.status == "closed" and order.closedFrom == "declined" then return "declined", order end
+    return nil
+end
+
+function ShoppingList:IsAsked(entry)
+    local phase = self:AskPhase(entry)
+    return phase == "asked" or phase == "accepted"
+end
+
+-- Le righe di un ordine chiesto con Ask.
+function ShoppingList:AskedRows(orderKey)
+    local out = {}
+    for _, entry in ipairs(self:GetEntries()) do
+        if entry.asked == orderKey then out[#out + 1] = entry end
+    end
+    return out
+end
+
+-- La richiesta e' stata ritirata: le righe tornano come prima di chiedere.
+-- Restituisce quante.
+function ShoppingList:UnlinkAsk(orderKey)
+    local rows = self:AskedRows(orderKey)
+    for _, entry in ipairs(rows) do entry.asked = nil end
+    if #rows > 0 then self:Changed("asked") end
+    return #rows
+end
+
+-- Le righe da chiedere a un artigiano in una volta sola, nella forma di
+-- Planner.GroupOrders: tutti i suoi craft non ancora chiesti, che facciano un
+-- oggetto o no (l'utente, 29/12: "si potrebbe estendere a tutti gli ask"). I
+-- materiali non devono esserci gia': prima si chiede, poi si raccolgono. Il
+-- modo e' uno solo, cosi' finiscono in un ordine solo; inPerson dice quali
+-- righe si possono solo dare a mano.
+function ShoppingList:AskRows(crafter)
+    local out = {}
+    for _, entry in ipairs(self:GetEntries()) do
+        if entry.crafter == crafter and self:CrafterKind(entry) == "guild" and not self:IsAsked(entry) then
+            local plan = self:OrderPlan(entry)
+            if not (plan.unresolved or plan.blocked or plan.bindUnknown) then
+                out[#out + 1] = { entry = entry, crafter = crafter, recipient = plan.recipient, mode = "ask",
+                    inPerson = plan.mode == "trade", recipeKey = entry.recipeKey, qty = entry.qty,
+                    send = plan.send, supplies = plan.supplies, parts = plan.parts }
+            end
+        end
+    end
+    return out
+end
+
 -- In borsa, borsa dei reagenti compresa, senza la banca: da li' partono i
 -- materiali di un ordine e da li' si crafta.
 local function bagCount(itemID)
@@ -789,6 +867,7 @@ local function requestItemData(itemID)
         pcall(item.RequestLoadItemDataByID, itemID)
     end
 end
+ShoppingList.RequestItemData = requestItemData
 
 -- La ricetta con cui l'artigiano della riga fa un reagente, se la sa, o nil.
 -- La chiave del registro di una ricetta che produce un oggetto e' l'oggetto
@@ -891,7 +970,45 @@ end
 -- amount } } }. Il reagente sparisce dal conto, e al suo posto entrano i suoi
 -- materiali di base, per tutta la quantita'. Se l'artigiano non sa piu' la
 -- ricetta, la scelta non vale e il reagente si manda come prima.
+--
+-- given: di una riga chiesta con Ask, quello che all'artigiano ho gia' dato in
+-- uno scambio (OrderAsk:AddGiven). Non e' piu' da avere, e send non lo conta.
 function ShoppingList:OrderPlan(entry)
+    local plan = self:WholePlan(entry)
+    local given = self:GivenShare(entry, plan)
+    if given then
+        plan.given = given
+        for itemID, count in pairs(given) do
+            local left = plan.send[itemID] - count
+            plan.send[itemID] = left > 0 and left or nil
+        end
+    end
+    return plan
+end
+
+-- La parte di quello che ho dato che tocca a questa riga: le righe chieste
+-- insieme se lo dividono nell'ordine della lista. nil se niente.
+function ShoppingList:GivenShare(entry, plan)
+    local _, order = self:AskPhase(entry)
+    if not (order and next(order.given or {}) and self:IsAsked(entry)) then return nil end
+    local left = {}
+    for itemID, count in pairs(order.given) do left[itemID] = count end
+    for _, row in ipairs(self:AskedRows(order.key)) do
+        local share = {}
+        for itemID, count in pairs((row == entry and plan or self:WholePlan(row)).send) do
+            local n = min(count, left[itemID] or 0)
+            if n > 0 then
+                share[itemID] = n
+                left[itemID] = left[itemID] - n
+            end
+        end
+        if row == entry then return next(share) and share or nil end
+    end
+    return nil
+end
+
+-- Il piano per intero, senza togliere quello che e' gia' dato.
+function ShoppingList:WholePlan(entry)
     local plan = { send = {}, supplies = {}, parts = {},
         mode = (entry.trade or self:NeedsTrade(entry)) and "trade" or "mail" }
     plan.recipient = plan.mode == "mail" and entry.recipient or nil
@@ -969,6 +1086,18 @@ function ShoppingList:ResolveForMe(entry)
             end
         end
     end
+    if plan.given then
+        local left, rest = {}, {}
+        for itemID, count in pairs(plan.given) do left[itemID] = count end
+        for _, reagent in ipairs(reagents) do
+            local itemID = tonumber(reagent.itemID)
+            local amount = reagent.total or Planner.PositiveInteger(reagent.count or 1) * entry.qty
+            local n = min(amount, left[itemID] or 0)
+            if n > 0 then left[itemID] = left[itemID] - n end
+            if amount > n then rest[#rest + 1] = { itemID = itemID, total = amount - n, via = reagent.via } end
+        end
+        reagents = rest
+    end
     return { reagents = reagents, supplied = supplied, parts = plan.parts, label = recipe.label }
 end
 
@@ -1033,6 +1162,7 @@ function ShoppingList:SetReagentSource(entry, itemID, who)
     itemID = tonumber(itemID)
     if not (entry and itemID) or self:CrafterKind(entry) ~= "guild" then return false, "not-guild" end
     if who ~= "me" and who ~= "crafter" and who ~= "crafts" then return false, "invalid" end
+    if self:IsAsked(entry) then return false, "asked" end
     if isBound(itemID) then return false, "bound" end
     if who == "crafts" and not self:ReagentRecipe(entry, itemID) then return false, "unknown" end
     local supply, convert = entry.supply or {}, entry.convert or {}
@@ -1105,6 +1235,12 @@ function ShoppingList:RowStates()
         state.ready, state.missing = result.ready, result.missing
         if not result.ready then state.reason = "missing" end
     end
+    for _, state in ipairs(states) do
+        if state.kind == "guild" then
+            state.phase, state.order = self:AskPhase(state.entry)
+            state.inPerson = self:NeedsTrade(state.entry)
+        end
+    end
     return states
 end
 
@@ -1114,7 +1250,9 @@ end
 function ShoppingList:ReadyOrderRows(only)
     local out = {}
     for _, state in ipairs(self:RowStates()) do
-        if state.kind == "guild" and state.ready and (only == nil or state.entry == only) then
+        -- Una riga chiesta con Ask ha gia' il suo ordine (OrderAsk:QueueMaterials).
+        if state.kind == "guild" and state.ready and not self:IsAsked(state.entry)
+            and (only == nil or state.entry == only) then
             local entry, plan = state.entry, state.plan
             out[#out + 1] = { entry = entry, crafter = entry.crafter, recipient = plan.recipient, mode = plan.mode,
                 recipeKey = entry.recipeKey, qty = entry.qty, send = plan.send, supplies = plan.supplies,

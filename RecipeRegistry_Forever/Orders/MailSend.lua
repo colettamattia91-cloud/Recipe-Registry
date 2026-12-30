@@ -318,6 +318,14 @@ function MailSend:SendRow(entry)
     local ok, reason = self:CanStart(true)
     if not ok then return refuse(self, reason) end
     local list = Addon.ShoppingList
+    -- Una riga gia' chiesta con Ask: l'ordine c'e', partono i suoi materiali,
+    -- quelli di tutte le righe chieste insieme.
+    if list and list.IsAsked and list:IsAsked(entry) then
+        local orderKey = entry.asked
+        local queued, why = Addon.OrderAsk:QueueMaterials(orderKey)
+        if not queued then return refuse(self, why) end
+        return self:Start({ [orderKey] = true })
+    end
     if not (entry and list and list.ReadyOrderRows) or #list:ReadyOrderRows(entry) == 0 then
         return refuse(self, "not-ready")
     end

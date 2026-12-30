@@ -2,6 +2,43 @@
 
 All notable changes to this addon are documented in this file.
 
+## [Unreleased]
+
+## [0.4.0] - 2026-12-30
+
+### Added
+
+- **Request from the Craft list.** Add everything you want from a crafter,
+  enchants included: one Request sends it all together, and they accept or
+  decline once. No mailbox needed.
+- **Craft requests pop up.** When a guildmate asks you, a small window with
+  Accept and Decline shows up, with a sound. After 30 seconds it shrinks to a
+  small label. In combat, dungeons, battlegrounds and raids it waits until you
+  are out. You can turn it off in the options.
+- **Trades fill themselves.** Your materials when you trade with a crafter who
+  accepted, the finished items when you trade with who ordered them, six stacks
+  at a time. For an enchant, the item you are wearing goes in the bottom slot.
+  You always accept the trade yourself.
+- **Orders handed over in a trade close by themselves,** and the enchants you do
+  in a trade are counted.
+- **Links in chat.** Order messages open the right window with a click, with no
+  command to type.
+- **Find each other faster.** Point at a row to see where the other player is,
+  click it to whisper them.
+- **A short tutorial.** Five tips the first time you install the addon, and one
+  tip at a time for craft orders, the first time you need it. The "?" in the main
+  window shows them again.
+- **Two key bindings,** for the main window and the craft list. Set them in the
+  game's Keybindings.
+
+### Changed
+
+- **48 recipes show updated information on where to get them.**
+- **Syncing with the guild uses much less memory,** which could cause short
+  stutters with many guildmates online.
+- **Guildmates who haven't played for more than 14 days stay set aside**
+  instead of being downloaded again after every reload.
+
 ## [0.3.1] - 2026-12-29
 
 ### Fixed

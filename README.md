@@ -72,6 +72,10 @@ The awkward cases are covered too:
 - **Want it on an alt?** *Deliver to...* sends the result to another of your
   characters. Or have it handed over in person, with a trade — enchantments
   always are.
+- **The crafter is online?** Put everything you want from them in the list,
+  enchants included, and click **Request**: they get it all at once, in a
+  small window, and accept or decline it. Then trade with them: your materials go
+  in the window by themselves, and later so do the finished items. Or mail them.
 - **Not all of it can be made?** *Mail what's done* sends the crafts finished so
   far, with the materials left over.
 - **None of it can be made?** *Refuse* sends your materials back.

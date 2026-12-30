@@ -143,7 +143,8 @@ local function createRecipeRow(content, index)
     -- Una riga della lista: quantita' e, se la faccio io, Craft.
     row.remove = createButton(row, "x", 20, 18)
     row.remove:SetPoint("RIGHT", -2, 0)
-    setTooltip(row.remove, "Remove from the list")
+    row.remove:SetScript("OnEnter", function(self) ShoppingListFrame:ShowRemoveTooltip(self, row) end)
+    row.remove:SetScript("OnLeave", function() GameTooltip:Hide() end)
 
     row.plus = createButton(row, "+", 20, 18)
     row.plus:SetPoint("RIGHT", row.remove, "LEFT", -8, 0)
@@ -165,20 +166,13 @@ local function createRecipeRow(content, index)
     row.craft:SetPoint("RIGHT", row.minus, "LEFT", -10, 0)
 
     -- Una riga di un compagno parte da qui, lei sola: con il Send in fondo
-    -- partivano tutte le righe pronte, anche quella non ancora voluta.
-    row.send = createButton(row, "Send", 64, 18)
+    -- partivano tutte le righe pronte, anche quella non ancora voluta. Lo stesso
+    -- posto tiene Request, e dopo il si' Given (guildAction).
+    row.send = createButton(row, "Send", 72, 18)
     row.send:SetPoint("RIGHT", row.minus, "LEFT", -10, 0)
-    row.send:SetScript("OnClick", function()
-        if not row.entry then return end
-        local ok, reason = Addon.MailSend:SendRow(row.entry)
-        if not ok then
-            ShoppingListFrame:SetStatus(Addon.Style.ColorText(Addon.MailSend.REASONS[reason] or tostring(reason),
-                Addon.Style.BAD))
-        end
-    end)
-    setTooltip(row.send, "Send this order",
-        "At a mailbox, the request and your materials for this row leave now, to its crafter. Only this row: the "
-        .. "rest of the list stays where it is. Mail can't be recalled.")
+    row.send:SetScript("OnClick", function() ShoppingListFrame:OnGuildAction(row) end)
+    row.send:SetScript("OnEnter", function(self) ShoppingListFrame:ShowGuildActionTooltip(self, row) end)
+    row.send:SetScript("OnLeave", function() GameTooltip:Hide() end)
 
     -- Una riga d'ordine: le sue azioni (Cancel, Received, Close).
     row.actions = {}
@@ -195,8 +189,8 @@ local function createRecipeRow(content, index)
     row.crafter:SetScript("OnClick", function() ShoppingListFrame:ShowCrafterMenu(row) end)
     setTooltip(row.crafter, "Who crafts it",
         "You, a guildmate or nobody yet: click to search among everyone who knows the recipe. A guildmate's row "
-        .. "leaves as an order when you click Send at a mailbox. Who provides each material: the By column of "
-        .. "the materials by recipe. Deliver to..., at the bottom of the list of crafters, sets who gets the result.")
+        .. "is asked for with Request while they are online, or leaves when you click Send at a mailbox. Who provides each "
+        .. "material: the By column of the materials by recipe. Deliver to..., at the bottom of the list of crafters, sets who gets the result.")
     row.crafterText = row:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
     row.crafterText:SetPoint("LEFT", row.crafter, "LEFT", 6, 0)
     row.crafterText:SetPoint("RIGHT", row.crafter, "RIGHT", -4, 0)
@@ -215,9 +209,7 @@ local function createRecipeRow(content, index)
     row.plus:SetScript("OnClick", function()
         if row.entry then list():SetQuantity(row.entry, row.entry.qty + 1) end
     end)
-    row.remove:SetScript("OnClick", function()
-        if row.entry then list():Remove(row.entry) end
-    end)
+    row.remove:SetScript("OnClick", function() ShoppingListFrame:OnRemoveRow(row) end)
     row.qty:SetScript("OnEnterPressed", function(self)
         if row.entry then list():SetQuantity(row.entry, tonumber(self:GetText()) or 0) end
         self:ClearFocus()
@@ -237,6 +229,14 @@ local function createRecipeRow(content, index)
         end
     end)
     row:SetScript("OnLeave", function() GameTooltip:Hide() end)
+    -- Un clic sulla riga scrive a chi la crafta, come sul suo nome nella scheda
+    -- della ricetta.
+    row:SetScript("OnMouseUp", function(self, button)
+        if button ~= "LeftButton" then return end
+        local crafter = self.order and self.order.crafter
+            or self.state and self.state.kind == "guild" and self.entry and self.entry.crafter
+        if crafter then Addon.OrdersFrame.WriteTo(crafter) end
+    end)
     return row
 end
 
@@ -890,7 +890,8 @@ function ShoppingListFrame:CreateFrame()
     local clear = createButton(mine, "Clear", 64)
     clear:SetPoint("TOPRIGHT", -12, -48)
     clear:SetScript("OnClick", function() ShoppingListFrame:OnClearClick() end)
-    setTooltip(clear, "Clear the list", "Removes every row. Orders already sent stay. Click twice to confirm.")
+    setTooltip(clear, "Clear the list",
+        "Removes every row. Orders already sent, and what you already asked for, stay. Click twice to confirm.")
     f.clearButton = clear
 
     local importTSM = createButton(mine, "Import TSM queue", 124)
@@ -946,6 +947,7 @@ function ShoppingListFrame:CreateFrame()
     recipeScroll:HookScript("OnVerticalScroll", function()
         Addon.CraftButton.HideTwin()
         ShoppingListFrame:HideCrafterPicker()
+        if Addon.Tutorial then Addon.Tutorial:Check() end
     end)
     f.recipeScroll = recipeScroll
 
@@ -1116,6 +1118,7 @@ function ShoppingListFrame:Show(tab)
     if tab then self:SetTab(tab) end
     f:Show()
     f:Raise()
+    Addon.OrdersFrame.FreshenZones()
 end
 
 -- Lo stesso bottone apre e chiude; con un'altra scheda, passa a quella.
@@ -1197,8 +1200,10 @@ end
 ShoppingListFrame.MailboxTab = mailboxTab
 
 function ShoppingListFrame:OnMailShow()
-    -- Anche per le righe pronte: il loro Send e' sulla riga.
+    -- Anche per le righe pronte: il loro Send e' sulla riga. E per quelle
+    -- chieste con Ask e accettate, i cui materiali si possono spedire.
     local ready = list().ReadyOrderRows and #list():ReadyOrderRows() > 0
+        or (Addon.OrderAsk ~= nil and #Addon.OrderAsk:Mailable() > 0)
     if opensAtMailbox() and (Addon.MailSend:HasWork() or ready) then
         local shown = self.frame and self.frame:IsShown()
         self:ShowForMailbox(mailboxTab(shown and self.tab or nil, ready))
@@ -1331,11 +1336,23 @@ local function rowRequirements(state, entry)
     return nil
 end
 
+local function crafterOnline(entry)
+    local d = Addon.Data
+    return d ~= nil and d.IsMemberOnline ~= nil and d:IsMemberOnline(entry.crafter) or false
+end
+
 -- Lo stato di una riga della lista in poche parole; il tooltip dice il resto.
 -- requires: rowRequirements. Senza il Loom il gioco non crafta e non lo dice.
 local function rowStatus(state, requires)
     local kind, reason = state.kind, state.reason
     if kind == "none" then return "Choose a crafter", Style.MUTED end
+    -- Chiesta con Ask: a che punto e' la risposta. Accettata, conta cosa manca.
+    if state.phase == "asked" then
+        if Addon.OrderAsk:IsSilent(state.order) then return "Asked in chat only", Style.MUTED end
+        return state.order.heard and "Requested: no answer yet" or "Sending the request...", Style.GOLD
+    elseif state.phase == "declined" then
+        return "Declined: ask someone else", Style.BAD
+    end
     if reason == "unknown-recipe" then return "No materials known", Style.MUTED end
     if reason == "not-orderable" then return "Can't be mailed: bound", Style.BAD end
     if reason == "checking" then return "Checking materials...", Style.MUTED end
@@ -1345,6 +1362,7 @@ local function rowStatus(state, requires)
             kinds = kinds + 1
             onlyID, onlyCount = itemID, count
         end
+        if state.phase == "accepted" then return string.format("Accepted: %d to get", kinds), Style.GOLD end
         if kinds == 1 then return string.format("Missing %d %s", onlyCount, itemName(onlyID)), Style.BAD end
         return string.format("Missing %d materials", kinds), Style.BAD
     end
@@ -1359,7 +1377,139 @@ local function rowStatus(state, requires)
         return "Ready: " .. itemName(state.parts[1].itemID) .. " first", Style.GOOD
     end
     if kind == "me" then return "Ready to craft", Style.GOOD end
+    if state.phase == "accepted" then return "Accepted: bring materials", Style.GOOD end
+    if crafterOnline(state.entry) then return state.inPerson and "Ready: Request" or "Ready: Request, or mail it", Style.GOLD end
     return "Ready: Send at a mailbox", Style.GOLD
+end
+
+-- ---------------------------------------------------------------- il bottone di una riga di un compagno
+
+-- Con l'artigiano online si chiede con Request, tutte le sue righe in una volta
+-- (Orders/OrderAsk.lua; Ask e' il sussurro della scheda della ricetta), e
+-- accettato diventa Given, o Send alla cassetta con i materiali in borsa. Alla
+-- cassetta, con i materiali di un oggetto in borsa, resta Send: chi e' li' con
+-- tutto pronto spedisce, senza aspettare un si'. Con l'artigiano offline un
+-- sussurro non arriva, e c'e' solo Send.
+--
+-- asks: quante righe chiede ogni artigiano, contate una volta per disegno.
+-- Restituisce { kind, text, enabled, title, body }.
+local function guildAction(state, asks)
+    local send, Ask, entry = Addon.MailSend, Addon.OrderAsk, state.entry
+    local mailbox = send:IsMailboxOpen() and not send:IsRunning()
+    local who = Style.MemberName(entry.crafter)
+    if Ask then
+        local order, plan = state.order, state.plan or {}
+        if state.phase == "asked" and not Ask:IsSilent(order) then
+            return { kind = "wait", text = "Requested", enabled = false }
+        end
+        if state.phase == "asked" or state.phase == "accepted" then
+            local rows = #list():AskedRows(order.key)
+            local all = rows > 1 and string.format(" It covers the %d rows you asked together.", rows) or ""
+            if mailbox and Ask:CanMail(order) then
+                return { kind = "send", text = "Send", enabled = true, title = "Mail the materials",
+                    body = "Mails the materials to " .. who .. ", so you only meet for the result." .. all
+                        .. " Mail can't be recalled." }
+            end
+            return { kind = "given", text = "Given", enabled = true, title = "You gave the materials",
+                body = "Trade with " .. who .. ": the materials go in the window by themselves, and this is done for you. "
+                    .. "Click it only if you gave them some other way: they leave your list." .. all
+                    .. (order.noMail and "" or " At a mailbox, with everything in your bags, you can mail them instead.") }
+        end
+        local count = asks[entry.crafter] or 0
+        local askable = not (plan.unresolved or plan.blocked or plan.bindUnknown)
+        local mailNow = state.ready == true and mailbox and not state.inPerson
+        if count > 0 and askable and not mailNow and crafterOnline(entry) then
+            return { kind = "ask", text = count > 1 and string.format("Request (%d)", count) or "Request", enabled = true,
+                title = count > 1 and string.format("Request all %d from %s at once", count, who)
+                    or ("Request it from " .. who) }
+        end
+    end
+    return { kind = "send", text = "Send", enabled = state.ready == true and mailbox, title = "Send this order",
+        body = "At a mailbox, the request and your materials for this row leave now, to its crafter. Only this row: "
+            .. "the rest of the list stays where it is. Mail can't be recalled." }
+end
+
+local ASK_PROBLEMS = {
+    offline = "They just went offline: ask when they are back, or mail the materials.",
+    nothing = "Nothing to ask: the materials of these rows are not known yet.",
+}
+
+function ShoppingListFrame:OnGuildAction(row)
+    local entry, action = row.entry, row.guildAction
+    if not (entry and action and action.enabled) then return end
+    GameTooltip:Hide()
+    local who = Style.MemberName(entry.crafter)
+    if action.kind == "ask" then
+        local created, reason = Addon.OrderAsk:Ask(entry.crafter)
+        if not created then
+            self:SetStatus(colorText(ASK_PROBLEMS[reason] or "The request could not be written.", Style.BAD))
+            return
+        end
+        self:SetStatus(string.format("Request sent to %s. The rows stay here with their materials: you'll be told the answer.", who))
+        if Addon.Tutorial then Addon.Tutorial:Did("request") end
+    elseif action.kind == "given" then
+        if Addon.OrderAsk:Given(entry.asked) then
+            self:SetStatus(string.format("Materials given to %s: the order stays here until it's done.", who))
+        end
+    elseif action.kind == "send" then
+        local ok, reason = Addon.MailSend:SendRow(entry)
+        if not ok then
+            self:SetStatus(colorText(Addon.MailSend.REASONS[reason] or tostring(reason), Style.BAD))
+        elseif Addon.Tutorial then
+            Addon.Tutorial:Did("send")
+        end
+    end
+end
+
+function ShoppingListFrame:ShowGuildActionTooltip(button, row)
+    local entry, action = row.entry, row.guildAction
+    if not (entry and action and action.title) then return end
+    GameTooltip:SetOwner(button, "ANCHOR_TOP")
+    GameTooltip:AddLine(action.title)
+    if action.kind == "ask" then
+        for _, ask in ipairs(list():AskRows(entry.crafter)) do
+            local info = list():ResolveRecipe(ask.entry)
+            GameTooltip:AddLine(string.format("%dx %s", ask.qty, info and info.label or tostring(ask.recipeKey)), 1, 1, 1)
+        end
+        GameTooltip:AddLine("One whisper for everything. With Recipe Registry they get the whole list and can accept or "
+            .. "decline it. You don't need the materials yet.", 0.85, 0.85, 0.85, true)
+    else
+        GameTooltip:AddLine(action.body, 0.85, 0.85, 0.85, true)
+    end
+    GameTooltip:Show()
+end
+
+-- La x di una riga chiesta con Ask ritira la richiesta, e le righe restano:
+-- toglierne una sola lascerebbe l'artigiano con un accordo che non c'e' piu'.
+function ShoppingListFrame:OnRemoveRow(row)
+    local entry = row.entry
+    if not entry then return end
+    GameTooltip:Hide()
+    if not list():IsAsked(entry) then
+        list():Remove(entry)
+        return
+    end
+    local who = Style.MemberName(entry.crafter)
+    local order = Addon.OrderStore:GetOrder(entry.asked)
+    local gave = order ~= nil and next(order.given or {}) ~= nil
+    if Addon.OrderStore:Cancel(entry.asked) then
+        self:SetStatus(string.format(gave and "Took back your request to %s. Ask them for the materials you already gave."
+            or "Took back your request to %s. The rows are still in your list.", who))
+    end
+end
+
+function ShoppingListFrame:ShowRemoveTooltip(button, row)
+    local entry = row.entry
+    if not entry then return end
+    GameTooltip:SetOwner(button, "ANCHOR_TOP")
+    if list():IsAsked(entry) then
+        GameTooltip:AddLine("Take back the request")
+        GameTooltip:AddLine(string.format("Tells %s you don't need it any more. The rows you asked together stay in your "
+            .. "list, free to change or remove.", Style.MemberName(entry.crafter)), 0.85, 0.85, 0.85, true)
+    else
+        GameTooltip:AddLine("Remove from the list")
+    end
+    GameTooltip:Show()
 end
 
 -- La colonna By: by = { entry, itemID, crafter, locked }, o nil dove non
@@ -1615,6 +1765,7 @@ function ShoppingListFrame:Refresh()
     Style.SetSelected(f.tabs.mine, self.tab == "mine")
     Style.SetSelected(f.tabs.others, self.tab == "others")
     Style.SetSelected(f.tabs.history, self.tab == "history")
+    if Addon.Tutorial then Addon.Tutorial:Check() end
     if self.tab == "history" then
         Addon.OrderHistory:Refresh()
         return
@@ -1637,6 +1788,10 @@ function ShoppingListFrame:Refresh()
     local Market = Addon.Market
     local count = 0
     local statusByEntry = {}
+    local asks = {}
+    for _, entry in ipairs(entries) do
+        if entry.crafter and asks[entry.crafter] == nil then asks[entry.crafter] = #SL:AskRows(entry.crafter) end
+    end
     for _, state in ipairs(SL:RowStates()) do
         local entry = state.entry
         count = count + 1
@@ -1680,16 +1835,30 @@ function ShoppingListFrame:Refresh()
             row.craft:Hide()
         end
         if state.kind == "guild" then
-            local send = Addon.MailSend
+            local action = guildAction(state, asks)
+            row.guildAction = action
+            row.send:SetText(action.text)
             row.send:Show()
-            setEnabled(row.send, state.ready == true and send:IsMailboxOpen() and not send:IsRunning())
+            setEnabled(row.send, action.enabled)
         else
+            row.guildAction = nil
             row.send:Hide()
         end
+        -- Chiesta, e' un accordo: quantita' e artigiano non si toccano piu'.
+        local free = not SL:IsAsked(entry)
+        for _, button in ipairs({ row.minus, row.plus }) do setEnabled(button, free) end
+        setEnabled(row.qty, free)
         if not row.qty:HasFocus() then row.qty:SetText(tostring(entry.qty)) end
         row:Show()
     end
+    -- Uno chiesto con Ask sta gia' nelle sue righe, finche' i materiali non partono.
+    local departed = {}
     for _, order in ipairs(Addon.OrderStore:List("out", true)) do
+        if not ((order.status == "asked" or order.status == "accepted") and #SL:AskedRows(order.key) > 0) then
+            departed[#departed + 1] = order
+        end
+    end
+    for _, order in ipairs(departed) do
         count = count + 1
         local row = scroll.rows[count] or createRecipeRow(scroll.content, count)
         scroll.rows[count] = row
@@ -1863,6 +2032,7 @@ function ShoppingListFrame:ShowRecipeTooltip(row)
     if state then
         local who = state.kind == "me" and "You" or state.kind == "guild" and Style.MemberName(entry.crafter) or "Nobody yet"
         GameTooltip:AddDoubleLine("Crafter", who, 0.85, 0.85, 0.85, 1, 1, 1)
+        if state.kind == "guild" then Addon.OrdersFrame.AddPartnerLine(entry.crafter) end
         local missing = {}
         for itemID, count in pairs(state.missing or {}) do
             missing[#missing + 1] = string.format("%d %s", count, itemName(itemID))
@@ -1891,7 +2061,25 @@ function ShoppingListFrame:ShowRecipeTooltip(row)
             elseif state.plan.recipient then
                 GameTooltip:AddLine("Delivery: by mail to " .. state.plan.recipient, 0.85, 0.85, 0.85, true)
             end
-            GameTooltip:AddLine("It leaves as an order when you click Send at a mailbox.", 0.6, 0.6, 0.6, true)
+            local note
+            if state.phase == "asked" and Addon.OrderAsk:IsSilent(state.order) then
+                note = "Their Recipe Registry didn't answer: they don't have it, or it's an older version. They got your "
+                    .. "whisper, so agree in chat, then click Given once they have the materials."
+            elseif state.phase == "asked" then
+                note = "Requested: they can accept or decline. The x takes the request back."
+            elseif state.phase == "accepted" then
+                note = "They accepted. Trade with them and the materials go in by themselves; or Send them at a mailbox."
+                if state.plan.given then
+                    GameTooltip:AddLine("Already given: " .. Addon.TradeFill.ItemsText(state.plan.given), 0.45, 0.85, 0.45, true)
+                end
+            elseif state.phase == "declined" then
+                note = "They declined. Choose someone else, or ask again."
+            elseif state.inPerson then
+                note = "It makes no item to mail: Request it while they are online, or Send the materials at a mailbox."
+            else
+                note = "Request it while they are online, or click Send at a mailbox: it leaves with your materials."
+            end
+            GameTooltip:AddLine(note, 0.6, 0.6, 0.6, true)
         elseif state.kind == "none" then
             GameTooltip:AddLine("Choose who crafts it with the button on the row. Until then it only counts for shopping.",
                 0.6, 0.6, 0.6, true)
@@ -2249,8 +2437,13 @@ function ShoppingListFrame:ShowSourceMenu(row)
     end
     local function choose(who)
         return function()
-            local ok = SL:SetReagentSource(entry, itemID, who)
-            if not ok then return end
+            local ok, why = SL:SetReagentSource(entry, itemID, who)
+            if not ok then
+                if why == "asked" then
+                    self:SetStatus("You already asked for it like this: take the request back with the x to change it.")
+                end
+                return
+            end
             local name = tostring(itemName(itemID))
             if who == "crafts" then
                 self:SetStatus(string.format("%s crafts %d %s: you send %s instead.", crafter, amount, name,
@@ -2291,6 +2484,7 @@ function ShoppingListFrame:OnSupplyClick(row)
     local ok, who = list():ToggleSupply(by.entry, by.itemID)
     if not ok then
         if who == "bound" then self:SetStatus("Bound: it can't be mailed, so the crafter provides it.") end
+        if who == "asked" then self:SetStatus("You already asked for it like this: take the request back with the x to change it.") end
         return
     end
     local name = itemName(by.itemID)
@@ -2513,6 +2707,11 @@ end
 function ShoppingListFrame:ShowCrafterMenu(row)
     local entry = row.entry
     if not entry then return end
+    if list():IsAsked(entry) then
+        self:SetStatus("You already asked " .. Style.MemberName(entry.crafter)
+            .. ": take the request back with the x to choose someone else.")
+        return
+    end
     local picker = self:CrafterPicker()
     if picker:IsShown() and picker.anchor == row.crafter then
         picker:Hide()

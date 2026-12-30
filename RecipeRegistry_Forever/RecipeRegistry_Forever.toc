@@ -20,7 +20,7 @@
 ## Notes: Guild profession tracker for WoW: Forever.
 ## Author: Kaedros
 ## IconTexture: Interface\Icons\INV_Misc_Book_11
-## Version: 0.3.1
+## Version: 0.4.0
 ## X-Build-Channel: release
 ## X-Build-ID: release
 ## SavedVariables: RecipeRegistryDB,RecipeRegistryLogDB,RecipeRegistryOrdersDB
@@ -43,6 +43,7 @@ Data\Metadata\RecipeMetadata_Generated.lua
 Data\Metadata\RecipeMetadata_Overrides.lua
 Data\Metadata\RecipeMetadata.lua
 Data\Metadata\RecipeMetadataDiagnostics.lua
+Data\Metadata\EnchantSlots.lua
 Data\RecipeUiFilters.lua
 Data\DataCatalog.lua
 Data\DataCollection.lua
@@ -59,8 +60,10 @@ Orders\MailCodec.lua
 Orders\OrderStates.lua
 Orders\MailPlan.lua
 Orders\OrderStore.lua
+Orders\OrderAsk.lua
 Orders\MailCompose.lua
 Orders\MailSend.lua
+Orders\TradeFill.lua
 Orders\MailScan.lua
 Orders\Crafting.lua
 Sync\Sync.lua
@@ -79,3 +82,6 @@ UI\CraftButton.lua
 UI\ShoppingListFrame.lua
 UI\OrdersFrame.lua
 UI\OrderHistory.lua
+UI\OrderAlert.lua
+UI\TradeBar.lua
+UI\Tutorial.lua

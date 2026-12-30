@@ -2130,8 +2130,18 @@ function UI:CreateMainFrame()
     -- way to turn the tooltip lines off that was already there. A labelled
     -- button where the window's own controls are is the door they were
     -- looking for.
+    -- Il tutorial, da rivedere quando si vuole (UI/Tutorial.lua).
+    local help = createButton(titleBar, "?", 22, 22)
+    help:SetPoint("RIGHT", close, "LEFT", -8, 0)
+    help:SetScript("OnClick", function(self)
+        GameTooltip:Hide()
+        if Addon.Tutorial then Addon.Tutorial:ShowMenu(self) end
+    end)
+    Addon.Style.Tooltip(help, "Tutorial", "Shows the tips again: the basics, or craft orders.")
+    f.helpButton = help
+
     local options = createButton(titleBar, "Options", 72, 22)
-    options:SetPoint("RIGHT", close, "LEFT", -8, 0)
+    options:SetPoint("RIGHT", help, "LEFT", -8, 0)
     options:SetScript("OnClick", function()
         if not (Addon.Options and Addon.Options.Open and Addon.Options:Open()) then
             Addon:Print("Options panel not available yet.")
@@ -2876,6 +2886,10 @@ function UI:CreateMainFrame()
     detailContent:SetSize(420, 1)
     detailScroll:SetScrollChild(detailContent)
     f.detailScroll = detailScroll
+    -- Il fumetto su Order segue la riga: scorsa via, va via anche lui.
+    detailScroll:HookScript("OnVerticalScroll", function()
+        if Addon.Tutorial then Addon.Tutorial:Check() end
+    end)
     f.detailContent = detailContent
     f.detailLines = {}
 
@@ -3235,8 +3249,9 @@ function UI:EnsureDetailLine(index)
     line.actionButton:SetScript("OnEnter", function(self)
         if not self:GetParent().requestTarget then return end
         GameTooltip:SetOwner(self, "ANCHOR_LEFT")
-        GameTooltip:AddLine("Request craft")
-        GameTooltip:AddLine("Click to whisper this crafter.", 0.8, 0.8, 0.8)
+        GameTooltip:AddLine("Ask in chat")
+        GameTooltip:AddLine("Whispers this crafter if they can make it, with the recipe link. Nothing is ordered.",
+            0.8, 0.8, 0.8, true)
         GameTooltip:Show()
     end)
     line.actionButton:SetScript("OnLeave", function()
@@ -3244,8 +3259,10 @@ function UI:EnsureDetailLine(index)
     end)
     line.actionButton:Hide()
 
-    -- "Order": lo stesso artigiano, ma per posta. Mette in lista un craft per
-    -- lui; l'ordine parte con Send alla cassetta.
+    -- "Order": mette in lista un craft per questo artigiano, e non manda niente.
+    -- Da li' Request chiede in una volta tutto quello che si vuole da lui, o Send
+    -- lo spedisce alla cassetta. Ask resta accanto: e' una domanda in chat, un
+    -- clic e nessun ordine, e la legge anche chi non ha l'addon (l'utente, 29/12).
     --
     -- Sulla riga del personaggio lo stesso bottone si chiama "+ List": un craft
     -- da fare da se', il "selfmade". Stava nell'intestazione del dettaglio fino
@@ -3271,8 +3288,9 @@ function UI:EnsureDetailLine(index)
                 window:SetStatus(string.format("%d craft(s) for you in your list: Craft on the row starts them "
                     .. "once you have the materials.", entry.qty))
             else
-                window:SetStatus(string.format("%d craft(s) for %s in your list: the order leaves when you click Send at a mailbox.",
-                    entry.qty, Addon.Style.MemberName(memberKey)))
+                window:SetStatus(string.format("%d craft(s) for %s in your list. Add the others you want, then Request "
+                    .. "sends them together, or Send at a mailbox.", entry.qty, Addon.Style.MemberName(memberKey)))
+                if Addon.Tutorial then Addon.Tutorial:Did("order") end
             end
         end
     end)
@@ -3285,9 +3303,10 @@ function UI:EnsureDetailLine(index)
             GameTooltip:AddLine("A craft for you to make: the list counts the materials you still need "
                 .. "and finds them at the auction house.", 0.8, 0.8, 0.8, true)
         else
-            GameTooltip:AddLine("Order by mail")
-            GameTooltip:AddLine("Adds a craft for this crafter to your craft list. When you click Send at a mailbox, "
-                .. "your rows for each crafter leave as one order, with your materials.", 0.8, 0.8, 0.8, true)
+            GameTooltip:AddLine("Order it")
+            GameTooltip:AddLine("Adds a craft for this crafter to your craft list. From there, Request sends them "
+                .. "everything you want in one go while they are online, or Send mails it with your materials. "
+                .. "Nothing is sent now.", 0.8, 0.8, 0.8, true)
         end
         if inList > 0 then
             GameTooltip:AddLine(string.format("In the list: %d craft(s)", inList), 1, 0.82, 0)
@@ -6177,6 +6196,7 @@ function UI:RenderDetailLines(lines, lineLinks, lineMeta)
         self.frame.detailContent._rrHeight = detailHeight
         self.frame.detailContent:SetHeight(detailHeight)
     end
+    if Addon.Tutorial then Addon.Tutorial:Check() end
 end
 
 function UI:RefreshDetailPanel()
@@ -6593,6 +6613,7 @@ function UI:Toggle()
             self:Refresh(nil)
         end
         self:SyncSearchControls()
+        if Addon.Tutorial then Addon.Tutorial:Check() end
     end
 end
 
@@ -6631,6 +6652,7 @@ function UI:Refresh(reasons)
     if plan.detail and not self:IsCollectionView() then
         self:RefreshDetailPanel()
     end
+    if Addon.Tutorial then Addon.Tutorial:Check() end
 end
 
 function UI:ShareSelectedRecipe(channelInput)

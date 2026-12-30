@@ -37,6 +37,13 @@ local tostring = tostring
 
 local SCHEMA_VERSION = 4
 
+-- Da una gilda a nessuna gilda si passa solo se e' ancora vero dopo questi
+-- secondi. Dopo un caricamento il client dice per un attimo "non sei in gilda"
+-- e subito dopo il contrario: nel log del 27/12 quattro volte in due ore, ogni
+-- volta due ricostruzioni complete dell'indice e una nuova lettura del roster.
+-- Chi esce davvero aspetta qualche secondo in piu', e non se ne accorge.
+local LEAVE_CONFIRM_SECONDS = 5
+
 local function trace(fmt, ...)
     if Addon.Tracef then
         Addon:Tracef("sync", fmt, ...)
@@ -309,6 +316,20 @@ function Data:RefreshGuildScope(reason)
             self:TryClaimLegacyMembers(reason)
         end
         return false, "unchanged"
+    end
+
+    if previous and previous.kind == "guild" and kind == "unguilded"
+        and reason ~= "guild-leave-confirmed" and self.ScheduleTimer
+    then
+        if not self._guildLeaveCheck then
+            self._guildLeaveCheck = true
+            trace("guild-scope leave-unconfirmed guild=%s reason=%s", tostring(previous.name), reason)
+            self:ScheduleTimer(function()
+                self._guildLeaveCheck = nil
+                self:RefreshGuildScope("guild-leave-confirmed")
+            end, LEAVE_CONFIRM_SECONDS)
+        end
+        return false, "leave-unconfirmed"
     end
 
     local drawer = ensureDrawer(self, kind, name)
