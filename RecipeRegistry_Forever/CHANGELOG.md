@@ -4,6 +4,8 @@ All notable changes to this addon are documented in this file.
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-30
+
 ### Added
 
 - **Request from the Craft list.** Add everything you want from a crafter,
