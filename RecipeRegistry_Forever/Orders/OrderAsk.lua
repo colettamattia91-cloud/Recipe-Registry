@@ -533,9 +533,16 @@ function FROM_CRAFTER.declined(S, order)
     return "declined"
 end
 
--- Ha cominciato: i materiali li ha, anche se nessuno ha cliccato Given.
+-- Ha cominciato: i materiali li ha, anche se nessuno ha cliccato Given. Se pero'
+-- gliene ho data una parte, in uno scambio, sta usando quella: il resto e' ancora
+-- da dare, quindi le righe restano in lista e il prossimo scambio si riempie.
 function FROM_CRAFTER.crafting(S, order)
     if order.status ~= "asked" and order.status ~= "accepted" then return nil end
+    if next(order.given or {}) and next(OrderAsk:Owed(order)) then
+        if order.status == "accepted" then return nil end
+        S:SetStatus(order, "accepted", "The crafter started")
+        return "crafting"
+    end
     S:SetStatus(order, "sent", "The crafter started")
     takeRows(order)
     return "crafting"
