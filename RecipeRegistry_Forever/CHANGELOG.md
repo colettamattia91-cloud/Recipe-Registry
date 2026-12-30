@@ -31,6 +31,7 @@ All notable changes to this addon are documented in this file.
 
 ### Changed
 
+- **48 recipes show updated information on where to get them.**
 - **Syncing with the guild uses much less memory,** which could cause short
   stutters with many guildmates online.
 - **Guildmates who haven't played for more than 14 days stay set aside**

@@ -460,12 +460,12 @@ spellId	recipeItemId	name	sourceKind	npcName	zone	faction	bossDrop	worldDrop	not
 20873	17053	Fiery Chain Shoulders	vendor	Lokhtos Darkbargainer	Blackrock Depths				wowhead, elenco
 20890	17059	Dark Iron Reaver	vendor	Lokhtos Darkbargainer	Blackrock Depths				wowhead, elenco
 20897	17060	Dark Iron Destroyer	vendor	Lokhtos Darkbargainer	Blackrock Depths				wowhead, elenco
-21913	17706	Edge of Winter	drop						wowhead, elenco
-21923	17709	Elixir of Frost Power	drop						wowhead, elenco
-21940	17720	Snowmaster 9000	drop						wowhead, elenco
-21943	17722	Gloves of the Greatfather	drop						wowhead, elenco
-21945	17724	Green Holiday Shirt	drop						wowhead, elenco
-21931	17725	Enchant Weapon - Winter's Might	drop						wowhead, elenco
+21913	17706	Edge of Winter	container	Smokywood Pastures Special Gift | Ticking Present					wowhead
+21923	17709	Elixir of Frost Power	container	Smokywood Pastures Special Gift | Ticking Present					wowhead
+21940	17720	Snowmaster 9000	container	Smokywood Pastures Special Gift | Ticking Present					wowhead
+21943	17722	Gloves of the Greatfather	container	Smokywood Pastures Special Gift | Ticking Present					wowhead
+21945	17724	Green Holiday Shirt	container	Smokywood Pastures Special Gift | Ticking Present					wowhead
+21931	17725	Enchant Weapon - Winter's Might	container	Smokywood Pastures Special Gift | Ticking Present					wowhead
 	18160		quest						wowhead, elenco, quest: 
 22711	18239	Shadowskin Gloves	vendor	Rikqiz	Stranglethorn Vale				wowhead
 22711	18239	Shadowskin Gloves	drop	Argus Shadow Mage	Alterac Mountains				wowhead
@@ -555,7 +555,8 @@ spellId	recipeItemId	name	sourceKind	npcName	zone	faction	bossDrop	worldDrop	not
 24902	20548	Runed Stygian Belt	container	Decoded True Believer Clippings					wowhead, elenco
 24912	20553	Darkrune Gauntlets	container	Decoded True Believer Clippings					wowhead, elenco
 24914	20554	Darkrune Breastplate	container	Decoded True Believer Clippings					wowhead, elenco
-24913	20555	Darkrune Helm	drop		Silithus				wowhead, elenco
+24913	20555	Darkrune Helm	drop	Cenarion Hold Infantry	Silithus				wowhead
+24913	20555	Darkrune Helm	container	Decoded True Believer Clippings					wowhead
 24940	20576	Black Whelp Tunic	vendor	Amy Davenport	Redridge Mountains	alliance			wowhead
 24940	20576	Black Whelp Tunic	drop	Black Dragon Whelp	Redridge Mountains				wowhead
 25072	20726	Enchant Gloves - Threat	drop	Emperor Vek'nilash	Ahn'Qiraj				wowhead, elenco
@@ -630,6 +631,7 @@ spellId	recipeItemId	name	sourceKind	npcName	zone	faction	bossDrop	worldDrop	not
 	217264		drop						wowhead, elenco
 	217266		container	Large Solid Chest					wowhead, elenco
 439118	217271	Turtle Scale Gloves	vendor	Pratt McGrubben | Jangdor Swiftstrider	Feralas | Feralas	alliance | horde			wowhead
+439120	217274	Golden Scale Gauntlets	quest			alliance			wowhead, quest: The Origins of Smithing
 	217276		drop	Scarlet Protector	Scarlet Monastery				wowhead, elenco
 	217278		drop						wowhead, elenco
 	217284		drop						wowhead, elenco
@@ -741,7 +743,8 @@ spellId	recipeItemId	name	sourceKind	npcName	zone	faction	bossDrop	worldDrop	not
 1251742	250989	Lesser Mender's Potion	drop						wowhead, elenco
 1251753	250999	Potion of Beast Slaying	vendor	Maria Lumere | Algernon	Stormwind City | Undercity	alliance | horde			wowhead
 1251753	250999	Potion of Beast Slaying	quest		Azshara	alliance			wowhead, quest: Gettin' Buzzed
-1252232	251335	Sterling Silver Boots	drop	Syndicate Watchman	Hillsbrad Foothills				wowhead, elenco
+1252232	251335	Sterling Silver Boots	drop	Syndicate Watchman	Hillsbrad Foothills				wowhead
+1252232	251335	Sterling Silver Boots	container	Locked ball and chain	Hillsbrad Foothills				wowhead
 1252233	251336	Sterling Silver Leggings	drop	Skeletal Warrior	Duskwood				wowhead, elenco
 1252234	251337	Sterling Silver Gauntlet	drop	Wrathtail Myrmidon	Ashenvale				wowhead, elenco
 1252235	251338	Sterling Silver Shoulders	drop	Shadowhide Gnoll	Redridge Mountains				wowhead, elenco
@@ -761,21 +764,21 @@ spellId	recipeItemId	name	sourceKind	npcName	zone	faction	bossDrop	worldDrop	not
 1252249	251352	Protector's Chain Helm	drop		The Stockade | Razorfen Kraul | Blackfathom Deeps | Scarlet Monastery				wowhead
 1252250	251353	Acolyte's Chain Helm	drop	Kam Deepfury | Bazil Thredd | Aggem Thorncurse | Twilight Lord Kelris | Gelihast	The Stockade | The Stockade | Razorfen Kraul | Blackfathom Deeps | Blackfathom Deeps				wowhead
 1252251	251354	Crusader's Chain Helm	drop	Hamhock | Overlord Ramtusk | Aku'mai | Old Serra'kis | Twilight Lord Kelris | Baron Aquanis	The Stockade | Razorfen Kraul | Blackfathom Deeps | Blackfathom Deeps | Blackfathom Deeps | Blackfathom Deeps				wowhead
-1252257	251360	Veteran's Gloves	drop						wowhead, elenco
-1252258	251361	Guard's Gloves	drop						wowhead, elenco
-1252259	251362	Protector's Gloves	drop						wowhead, elenco
-1252260	251363	Acolyte's Gloves	drop						wowhead, elenco
-1252261	251364	Crusader's Gloves	drop						wowhead, elenco
-1252272	251375	Veteran's Silvered Chain Leggings	drop						wowhead, elenco
-1252273	251376	Guard's Silvered Chain Leggings	drop						wowhead, elenco
-1252274	251377	Protector's Silvered Chain Leggings	drop						wowhead, elenco
-1252275	251378	Acolyte's Silvered Chain Leggings	drop						wowhead, elenco
-1252276	251379	Crusader's Silvered Chain Leggings	drop						wowhead, elenco
-1252277	251380	Veteran's Silvered Chain Helm	drop						wowhead, elenco
-1252278	251381	Guard's Silvered Chain Helm	drop						wowhead, elenco
-1252279	251382	Protector's Silvered Chain Helm	drop						wowhead, elenco
-1252280	251383	Acolyte's Silvered Chain Helm	drop						wowhead, elenco
-1252281	251384	Crusader's Silvered Chain Helm	drop						wowhead, elenco
+1252257	251360	Veteran's Gloves	vendor	Gor'mak | Stondry Darkhammer	The Barrens | Redridge Mountains				wowhead
+1252258	251361	Guard's Gloves	vendor	Gor'mak | Stondry Darkhammer	The Barrens | Redridge Mountains				wowhead
+1252259	251362	Protector's Gloves	vendor	Gor'mak | Stondry Darkhammer	The Barrens | Redridge Mountains				wowhead
+1252260	251363	Acolyte's Gloves	vendor	Gor'mak | Stondry Darkhammer	The Barrens | Redridge Mountains				wowhead
+1252261	251364	Crusader's Gloves	vendor	Gor'mak | Stondry Darkhammer	The Barrens | Redridge Mountains				wowhead
+1252272	251375	Veteran's Silvered Chain Leggings	vendor	Gor'mak | Stondry Darkhammer	The Barrens | Redridge Mountains				wowhead
+1252273	251376	Guard's Silvered Chain Leggings	vendor	Gor'mak | Stondry Darkhammer	The Barrens | Redridge Mountains				wowhead
+1252274	251377	Protector's Silvered Chain Leggings	vendor	Gor'mak | Stondry Darkhammer	The Barrens | Redridge Mountains				wowhead
+1252275	251378	Acolyte's Silvered Chain Leggings	vendor	Gor'mak | Stondry Darkhammer	The Barrens | Redridge Mountains				wowhead
+1252276	251379	Crusader's Silvered Chain Leggings	vendor	Gor'mak | Stondry Darkhammer	The Barrens | Redridge Mountains				wowhead
+1252277	251380	Veteran's Silvered Chain Helm	vendor	Gor'mak | Stondry Darkhammer	The Barrens | Redridge Mountains				wowhead
+1252278	251381	Guard's Silvered Chain Helm	vendor	Gor'mak | Stondry Darkhammer	The Barrens | Redridge Mountains				wowhead
+1252279	251382	Protector's Silvered Chain Helm	vendor	Gor'mak | Stondry Darkhammer	The Barrens | Redridge Mountains				wowhead
+1252280	251383	Acolyte's Silvered Chain Helm	vendor	Gor'mak | Stondry Darkhammer	The Barrens | Redridge Mountains				wowhead
+1252281	251384	Crusader's Silvered Chain Helm	vendor	Gor'mak | Stondry Darkhammer	The Barrens | Redridge Mountains				wowhead
 1252282	251385	Hard Gold Cuirass	drop	Screeching Roguefeather	Thousand Needles				wowhead, elenco
 1252283	251386	Hard Gold Boots	drop	Syndicate Highwayman	Arathi Highlands				wowhead, elenco
 1252285	251388	Hard Gold Leggings	drop	Kurzen Jungle Fighter	Stranglethorn Vale				wowhead, elenco
@@ -794,6 +797,8 @@ spellId	recipeItemId	name	sourceKind	npcName	zone	faction	bossDrop	worldDrop	not
 1252357	251460	Mithril Warhammer	quest		Riverglades	horde			wowhead, quest: Step Two: More Rock
 1252358	251461	Mithril Claws	drop	Stonevault Bonesnapper	Badlands				wowhead, elenco
 1252360	251463	Mithril Stiletto	drop	Lost One Hunter	Swamp of Sorrows				wowhead, elenco
+1252365	251468	Bold Dirk	vendor	Pexmit	Mount Hyjal				wowhead
+1252365	251468	Bold Dirk	quest		Mount Hyjal	alliance			wowhead, quest: Back to the Grind
 1252566	251526	Savory Whimsyfin Delight	drop		Redridge Mountains | Elwynn Forest | Westfall				wowhead
 1255136	252771	Brawler's Leather Armor	drop		The Deadmines | Wailing Caverns | Shadowfang Keep | Ragefire Chasm				wowhead
 1255135	252772	Trapper's Leather Armor	drop		The Deadmines | Shadowfang Keep | Ragefire Chasm				wowhead
@@ -801,24 +806,24 @@ spellId	recipeItemId	name	sourceKind	npcName	zone	faction	bossDrop	worldDrop	not
 1255133	252774	Totemic Leather Armor	drop		The Deadmines | Shadowfang Keep | Ragefire Chasm				wowhead
 1255132	252775	Stormrider's Leather Armor	drop		The Deadmines | Shadowfang Keep | Ragefire Chasm				wowhead
 1255131	252776	Wisdom's Leather Armor	drop		The Deadmines | Shadowfang Keep | Ragefire Chasm				wowhead
-1255130	252777	Brawler's Leather Gloves	drop						wowhead, elenco
-1255129	252778	Trapper's Leather Gloves	drop						wowhead, elenco
-1255128	252779	Defender's Leather Gloves	drop						wowhead, elenco
-1255127	252780	Totemic Leather Gloves	drop						wowhead, elenco
-1255126	252781	Stormrider's Leather Gloves	drop						wowhead, elenco
-1255125	252782	Wisdom's Leather Gloves	drop						wowhead, elenco
+1255130	252777	Brawler's Leather Gloves	vendor	Pawani | Daniel Stitchsong	The Barrens | Redridge Mountains				wowhead
+1255129	252778	Trapper's Leather Gloves	vendor	Pawani | Daniel Stitchsong	The Barrens | Redridge Mountains				wowhead
+1255128	252779	Defender's Leather Gloves	vendor	Pawani | Daniel Stitchsong	The Barrens | Redridge Mountains				wowhead
+1255127	252780	Totemic Leather Gloves	vendor	Pawani | Daniel Stitchsong	The Barrens | Redridge Mountains				wowhead
+1255126	252781	Stormrider's Leather Gloves	vendor	Pawani | Daniel Stitchsong	The Barrens | Redridge Mountains				wowhead
+1255125	252782	Wisdom's Leather Gloves	vendor	Pawani | Daniel Stitchsong	The Barrens | Redridge Mountains				wowhead
 1255115	252792	Brawler's Leather Pants	drop	Edwin VanCleef | Targorr the Dread | Shadow Charger | Ghamoo-ra	The Deadmines | The Stockade | Shadowfang Keep | Blackfathom Deeps				wowhead
 1255114	252793	Trapper's Leather Pants	drop	Edwin VanCleef | Targorr the Dread | Shadow Charger | Lady Sarevess	The Deadmines | The Stockade | Shadowfang Keep | Blackfathom Deeps				wowhead
 1255113	252794	Defender's Leather Pants	drop	Edwin VanCleef | Shadow Charger | Lady Sarevess | Ghamoo-ra	The Deadmines | Shadowfang Keep | Blackfathom Deeps | Blackfathom Deeps				wowhead
 1255112	252795	Totemic Leather Pants	drop	Edwin VanCleef | Targorr the Dread | Lady Sarevess | Ghamoo-ra	The Deadmines | The Stockade | Blackfathom Deeps | Blackfathom Deeps				wowhead
 1255111	252796	Stormrider's Leather Pants	drop	Edwin VanCleef | Targorr the Dread | Shadow Charger | Ghamoo-ra	The Deadmines | The Stockade | Shadowfang Keep | Blackfathom Deeps				wowhead
 1255110	252797	Wisdom's Leather Pants	drop	Edwin VanCleef | Targorr the Dread | Shadow Charger | Lady Sarevess | Ghamoo-ra	The Deadmines | The Stockade | Shadowfang Keep | Blackfathom Deeps | Blackfathom Deeps				wowhead
-1255109	252798	Brawler's Leather Hood	drop						wowhead, elenco
-1255108	252799	Trapper's Leather Hood	drop						wowhead, elenco
-1255107	252800	Defender's Leather Hood	drop						wowhead, elenco
-1255106	252801	Totemic Leather Hood	drop						wowhead, elenco
-1255105	252802	Stormrider's Leather Hood	drop						wowhead, elenco
-1255104	252803	Wisdom's Leather Hood	drop						wowhead, elenco
+1255109	252798	Brawler's Leather Hood	vendor	Pawani | Daniel Stitchsong	The Barrens | Redridge Mountains				wowhead
+1255108	252799	Trapper's Leather Hood	vendor	Pawani | Daniel Stitchsong	The Barrens | Redridge Mountains				wowhead
+1255107	252800	Defender's Leather Hood	vendor	Pawani | Daniel Stitchsong	The Barrens | Redridge Mountains				wowhead
+1255106	252801	Totemic Leather Hood	vendor	Pawani | Daniel Stitchsong	The Barrens | Redridge Mountains				wowhead
+1255105	252802	Stormrider's Leather Hood	vendor	Pawani | Daniel Stitchsong	The Barrens | Redridge Mountains				wowhead
+1255104	252803	Wisdom's Leather Hood	vendor	Pawani | Daniel Stitchsong	The Barrens | Redridge Mountains				wowhead
 1255103	252804	Hillman's Leather Boots	drop	Shadowhorn Stag	Ashenvale				wowhead, elenco
 1255093	252814	Brawler's Leather Helm	drop		The Stockade | Scarlet Monastery | Razorfen Kraul | Blackfathom Deeps				wowhead
 1255092	252815	Trapper's Leather Helm	drop		The Stockade | Razorfen Kraul | Blackfathom Deeps				wowhead
@@ -826,18 +831,20 @@ spellId	recipeItemId	name	sourceKind	npcName	zone	faction	bossDrop	worldDrop	not
 1255090	252817	Totemic Leather Helm	drop		The Stockade | Razorfen Kraul | Blackfathom Deeps				wowhead
 1255089	252818	Stormrider's Leather Helm	drop		The Stockade | Razorfen Kraul | Blackfathom Deeps				wowhead
 1255088	252819	Wisdom's Leather Helm	drop		The Stockade | Razorfen Kraul | Blackfathom Deeps				wowhead
-1255087	252820	Brawler's Leather Legguards	drop						wowhead, elenco
-1255086	252821	Trapper's Leather Legguards	drop						wowhead, elenco
-1255085	252822	Defender's Leather Kilt	drop						wowhead, elenco
-1255084	252823	Totemic Leather Leggings	drop						wowhead, elenco
-1255083	252824	Stormrider's Leather Kilt	drop						wowhead, elenco
-1255082	252825	Wisdom's Leather Leggings	drop						wowhead, elenco
+1255087	252820	Brawler's Leather Legguards	vendor	Pawani | Daniel Stitchsong	The Barrens | Redridge Mountains				wowhead
+1255086	252821	Trapper's Leather Legguards	vendor	Pawani | Daniel Stitchsong	The Barrens | Redridge Mountains				wowhead
+1255085	252822	Defender's Leather Kilt	vendor	Pawani | Daniel Stitchsong	The Barrens | Redridge Mountains				wowhead
+1255084	252823	Totemic Leather Leggings	vendor	Pawani | Daniel Stitchsong	The Barrens | Redridge Mountains				wowhead
+1255083	252824	Stormrider's Leather Kilt	vendor	Pawani | Daniel Stitchsong	The Barrens | Redridge Mountains				wowhead
+1255082	252825	Wisdom's Leather Leggings	vendor	Pawani | Daniel Stitchsong	The Barrens | Redridge Mountains				wowhead
 1255074	252833	Mystic Thick Armor Kit	quest		Desolace				wowhead, elenco, quest: Leather Technique
 1255064	252843	Prowler's Leather Shoes	drop		Scarlet Monastery | Uldaman | Zul'Farrak | Razorfen Downs				wowhead
 1255063	252844	Skulker's Leather Shoes	drop		Scarlet Monastery | Uldaman | Zul'Farrak | Razorfen Downs				wowhead
 1255062	252845	Warden's Leather Shoes	drop		Scarlet Monastery | Uldaman | Zul'Farrak | Razorfen Downs				wowhead
 1255061	252846	Skycaller's Leather Shoes	drop		Scarlet Monastery | Uldaman | Zul'Farrak | Razorfen Downs				wowhead
 1255060	252847	Mender's Leather Shoes	drop		Scarlet Monastery | Uldaman | Zul'Farrak | Razorfen Downs				wowhead
+1255030	252877	Tooled Leather Armor	vendor	Pexmit	Mount Hyjal				wowhead
+1255030	252877	Tooled Leather Armor	quest		Mount Hyjal	horde			wowhead, quest: Leather for Inclement Weather
 1255027	252880	Tooled Leather Gauntlets	drop	Carrion Vulture	Western Plaguelands				wowhead
 1255024	252883	Blue Suede Armor	quest		Desolace				wowhead, elenco, quest: Leather Technique
 1255023	252884	Wicked Leather Shoulders	drop	Scourge Soldier	Eastern Plaguelands				wowhead
@@ -850,6 +857,8 @@ spellId	recipeItemId	name	sourceKind	npcName	zone	faction	bossDrop	worldDrop	not
 1255009	252898	Skirmisher's Mail Boots	drop		Scarlet Monastery | Uldaman | Zul'Farrak | Razorfen Downs				wowhead
 1255008	252899	Mender's Mail Boots	drop	Arcanist Doan | Mordresh Fire Eye	Scarlet Monastery | Razorfen Downs				wowhead
 1254990	252917	Charged Scorpid Shoulders	drop	Swamp Talker	Swamp of Sorrows				wowhead
+1254974	252933	Supple Scorpid Vest	vendor	Pexmit	Mount Hyjal				wowhead
+1254974	252933	Supple Scorpid Vest	quest		Mount Hyjal	horde			wowhead, quest: Leather for Inclement Weather
 1254970	252937	Red Dragonscale Leggings	drop	Crimson Battle Mage	Stratholme				wowhead
 1254969	252938	Blue Dragonscale Helm	drop		The Shaper's Terrace				wowhead
 1254965	252942	Forceful Rugged Armor Kit	vendor	Jangdor Swiftstrider | Nioma	Feralas | The Hinterlands	horde | alliance			wowhead
@@ -882,6 +891,8 @@ spellId	recipeItemId	name	sourceKind	npcName	zone	faction	bossDrop	worldDrop	not
 1257447	254044	Black Cord	drop		Scarlet Monastery | Uldaman | Zul'Farrak | Razorfen Downs				wowhead
 1257448	254046	Golden Cord	drop		Scarlet Monastery | Uldaman | Zul'Farrak | Razorfen Downs				wowhead
 1257449	254048	Radiant Cord	drop		Scarlet Monastery | Uldaman | Zul'Farrak | Razorfen Downs				wowhead
+1257487	254124	Runecloth Cuffs	vendor	Pexmit	Mount Hyjal				wowhead
+1257487	254124	Runecloth Cuffs	quest		Mount Hyjal	horde			wowhead, quest: Threading a Solution
 1257492	254134	Mooncloth Reagent Bag	vendor	Dala Fairmaw	Mount Hyjal				wowhead, elenco
 1257493	254136	Ghostweave Hood	drop	Withered Protector	Felwood				wowhead
 	254682		quest		Desolace				wowhead, elenco, quest: I Need a Tailor
@@ -889,6 +900,8 @@ spellId	recipeItemId	name	sourceKind	npcName	zone	faction	bossDrop	worldDrop	not
 1259343	255724	Clever Poultice	drop	Defias Enchanter	Duskwood				wowhead, elenco
 1259344	255727	Superior Poultice	drop	Syndicate Sentry	Alterac Mountains				wowhead, elenco
 1259341	255728	Potent Anti-Venom	drop	Lost One Muckdweller	Swamp of Sorrows				wowhead, elenco
+1244436	255729	Major Healing Potion	vendor	Pexmit	Mount Hyjal				wowhead
+1244436	255729	Major Healing Potion	quest			horde			wowhead, quest: A Rest Without Pain
 1259349	255730	Surgical Tourniquet	drop	Scarlet Trainee	Scarlet Monastery				wowhead
 1259345	255731	Powerful Poultice	quest		Azshara				wowhead, quest: Transmuted Tincture
 1270633	263511	Skywall Souffle	quest		Zephras Isle				wowhead, elenco, quest: Restocking the Larders
@@ -898,6 +911,8 @@ spellId	recipeItemId	name	sourceKind	npcName	zone	faction	bossDrop	worldDrop	not
 1266916	264213	EZ-Thro Grenade	drop	Shadowforge Geologist	Uldaman				wowhead
 1266930	264227	EZ-Thro Dark Bomb	drop	Abomination	Eastern Plaguelands				wowhead
 1266933	264230	SAF-T Emergency Ripper: Everlook	drop	Crimson Inquisitor	Stratholme				wowhead
+1266936	264233	Dimensional Transporter - Mt. Hyjal	vendor	Pexmit	Mount Hyjal				wowhead
+1266936	264233	Dimensional Transporter - Mt. Hyjal	quest		Mount Hyjal	alliance			wowhead, quest: Itching for a Fixing
 1286792	269901	Centaur Banner Deployment Device	quest		Desolace				wowhead, elenco, quest: Gizmo for Warug
 1286796	269903	Hoof-Shaped Foot Pedal	quest		Desolace				wowhead, elenco, quest: Gizmo for Warug
 1263005	273085	Fermenter	drop	Rath'mael	Ruins of Lordaeron				wowhead, elenco
@@ -933,8 +948,8 @@ spellId	recipeItemId	name	sourceKind	npcName	zone	faction	bossDrop	worldDrop	not
 1294054	274424	Enchant Gloves - Lotus Claw	vendor	Dala Fairmaw	Mount Hyjal				wowhead, elenco
 1295805	274972	Briny Seafood Stew	vendor	Fimbo Greasemitz	Riverglades				wowhead
 1295805	274972	Briny Seafood Stew	quest		Riverglades				wowhead, quest: A Taste of the Sea
-1295834	274977	Plain Ol' Paletusk	vendor	Martha Wellsworth	Riverglades				wowhead, elenco
-1295834	274977	Plain Ol' Paletusk	quest		Riverglades				wowhead, elenco, quest: Paletusk Harvesting
+1295834	274977	Plain Ol' Paletusk	vendor	Na'zok | Martha Wellsworth	Riverglades | Riverglades	horde | 			wowhead
+1295834	274977	Plain Ol' Paletusk	quest		Riverglades	horde			wowhead, quest: Paletusk Harvesting
 1297120	275580	Venomspew Gloves	vendor	Mishta	Silithus				wowhead, elenco
 1297121	275581	Venomspew Cord	vendor	Mishta	Silithus				wowhead, elenco
 1297122	275582	Venomspew Footpads	vendor	Mishta	Silithus				wowhead, elenco
