@@ -10,11 +10,13 @@ All notable changes to this addon are documented in this file.
   enchants included: one Request sends it all together, and they accept or
   decline once. No mailbox needed.
 - **Craft requests pop up.** When a guildmate asks you, a small window with
-  Accept and Decline shows up, with a sound. In combat it waits. You can turn it
-  off in the options.
+  Accept and Decline shows up, with a sound. After 30 seconds it shrinks to a
+  small label. In combat, dungeons, battlegrounds and raids it waits until you
+  are out. You can turn it off in the options.
 - **Trades fill themselves.** Your materials when you trade with a crafter who
   accepted, the finished items when you trade with who ordered them, six stacks
-  at a time. You always accept the trade yourself.
+  at a time. For an enchant, the item you are wearing goes in the bottom slot.
+  You always accept the trade yourself.
 - **Orders handed over in a trade close by themselves,** and the enchants you do
   in a trade are counted.
 - **Links in chat.** Order messages open the right window with a click, with no

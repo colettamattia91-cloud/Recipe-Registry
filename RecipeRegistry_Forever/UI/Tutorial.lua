@@ -128,8 +128,8 @@ local STEPS = {
     request = { window = craftList, live = function() return rowButton("ask") end, sides = ABOVE,
         before = function() Addon.ShoppingListFrame:Show("mine") end,
         target = function() return craftList().recipeScroll end,
-        text = "While the crafter is online, Request sends them everything you want from them. You bring the materials "
-            .. "when you meet." },
+        text = "While the crafter is online, Request sends them everything you want from them. When you meet, "
+            .. "open a trade: your materials go in by themselves." },
     send = { window = craftList, live = function() return rowButton("send") end, sides = ABOVE,
         before = function() Addon.ShoppingListFrame:Show("mine") end,
         target = function() return craftList().recipeScroll end,
@@ -137,7 +137,8 @@ local STEPS = {
     craft = { window = craftList, live = craftButton, sides = BELOW,
         before = function() Addon.ShoppingListFrame:Show("others") end,
         target = function() return craftList().tabs.others end,
-        text = "Orders from guildmates wait here, in For others. Click Craft when you have the materials." },
+        text = "Orders from guildmates wait here, in For others. Click Craft when you have the materials. When you "
+            .. "trade, the finished items go in by themselves." },
 }
 
 local TOURS = {

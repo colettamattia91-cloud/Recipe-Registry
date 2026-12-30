@@ -8,9 +8,10 @@ Addon.TradeFill = TradeFill
 --
 -- Uno scambio porta sei pile, e un ordine di tanti enchant ne chiede di piu':
 -- quello che non ci sta va nello scambio dopo, che riparte da dove si era
--- rimasti (OrderAsk:AddGiven). Il settimo posto, quello dell'oggetto da
--- incantare, non si tocca: l'incantatore consuma solo quello che ha nelle sue
--- borse, quindi l'incantamento e' un altro scambio (l'utente, 28/12).
+-- rimasti (OrderAsk:AddGiven). L'incantatore consuma solo quello che ha nelle sue
+-- borse, quindi l'incantamento e' un altro scambio (l'utente, 28/12). In quello,
+-- a chi ha chiesto l'incantamento, nel settimo posto entra il pezzo che indossa
+-- (Pieces): da li' non cambia proprietario, quindi non si rischia niente.
 --
 -- L'incantamento lo lancia l'artigiano; qui si conta. Conta quando lo scambio
 -- va, non quando finisce il lancio: se lo scambio salta non e' fatto (HoldCast).
@@ -28,13 +29,32 @@ Addon.TradeFill = TradeFill
 --   * non accetta mai: quello lo fa il giocatore, dopo aver guardato;
 --   * accettato lo scambio non tocca piu' niente.
 --
--- Provato in gioco il 28/12: ClickTradeButton da un timer funziona.
+-- Provato in gioco il 28/12: ClickTradeButton da un timer funziona. Il 30/12: il
+-- settimo posto prende anche un pezzo indossato, e aprire Enchanting con lo
+-- scambio aperto non lo chiude.
 --
 -- Riempie un passo alla volta, e ogni passo riparte da quello che c'e' davvero
 -- nelle borse e nella finestra: una pila tolta a mano, o divisa a meta', non lo
 -- confonde. Ogni chiamata al gioco passa da self.api, che la spec sostituisce.
 local Plan = Addon.OrdersMailPlan
 local States = Addon.OrderStates
+
+-- Dove si porta il pezzo di ogni tipo (Data/Metadata/EnchantSlots.lua), e cosa ci
+-- va: il posto del personaggio e' lo stesso per uno scudo e una seconda arma.
+local ONE_HAND = { INVTYPE_WEAPON = true, INVTYPE_WEAPONMAINHAND = true, INVTYPE_WEAPONOFFHAND = true,
+    INVTYPE_2HWEAPON = true }
+local WORN = {
+    NECK = { slots = { 2 }, fits = { INVTYPE_NECK = true } },
+    CHEST = { slots = { 5 }, fits = { INVTYPE_CHEST = true, INVTYPE_ROBE = true } },
+    FEET = { slots = { 8 }, fits = { INVTYPE_FEET = true } },
+    WRIST = { slots = { 9 }, fits = { INVTYPE_WRIST = true } },
+    HANDS = { slots = { 10 }, fits = { INVTYPE_HAND = true } },
+    BACK = { slots = { 15 }, fits = { INVTYPE_CLOAK = true } },
+    WEAPON = { slots = { 16, 17 }, fits = ONE_HAND },
+    TWOHAND = { slots = { 16 }, fits = { INVTYPE_2HWEAPON = true } },
+    SHIELD = { slots = { 17 }, fits = { INVTYPE_SHIELD = true } },
+    OFFHAND = { slots = { 17 }, fits = { INVTYPE_HOLDABLE = true } },
+}
 
 local CHANGED_MESSAGE = "RR_TRADE_FILL_CHANGED"
 TradeFill.CHANGED_MESSAGE = CHANGED_MESSAGE
@@ -106,8 +126,16 @@ local function defaultApi()
     end
     function api.Put(slot) _G.ClickTradeButton(slot) end
 
-    -- L'incantamento in sospeso sui due oggetti del settimo posto, solo per il
-    -- registro di debug.
+    -- Quello che indosso in un posto: id e tipo ("INVTYPE_WRIST"), o nil.
+    function api.Worn(slot)
+        local itemID = _G.GetInventoryItemID and _G.GetInventoryItemID("player", slot)
+        if not itemID then return nil end
+        return itemID, (select(4, Addon.Compat.GetItemInfoInstant(itemID)))
+    end
+    function api.PickupWorn(slot) _G.PickupInventoryItem(slot) end
+
+    -- L'incantamento in sospeso sui due oggetti del settimo posto. E' il nome della
+    -- spell per intero: "Enchant Boots - Minor Stamina" (registro del 30/12).
     function api.Enchantments()
         local mine, theirs
         if _G.GetTradePlayerItemInfo then mine = select(5, _G.GetTradePlayerItemInfo(ENCHANT_SLOT)) end
@@ -227,8 +255,77 @@ function TradeFill:EnchantsFor(partner)
     return out
 end
 
+-- Gli incantamenti che aspetto io da questa persona, a materiali dati:
+-- { order, recipeKey, label, slot, itemID }. slot e itemID sono il pezzo che
+-- indosso e che ci va, se c'e' e se non l'ho gia' fatto incantare adesso: due
+-- incantamenti uguali sono per due pezzi diversi, e il secondo non lo si indovina.
+function TradeFill:Pieces(partner)
+    local out = {}
+    if not (partner and Addon.Data and Addon.Data.GetRecipeDisplayInfo) then return out end
+    local S, me, api = store(), ask():Api().PlayerKey(), self:Api()
+    local orders = {}
+    for _, order in ipairs(S:List(States.OUT, true)) do
+        if order.ask and order.requester == me and S.SameName(order.crafter, partner) and not order.onTheWay
+            and (order.status == "accepted" or order.status == "sent") and not next(ask():Owed(order)) then
+            orders[#orders + 1] = order
+        end
+    end
+    table.sort(orders, byAge)
+    for _, order in ipairs(orders) do
+        for _, line in ipairs(order.lines) do
+            local info = not line.part and Addon.Data:GetRecipeDisplayInfo(line.recipeKey)
+            if info and info.directEnchant and line.qty > ((order.enchanted or {})[line.recipeKey] or 0) then
+                local piece = { order = order, recipeKey = line.recipeKey, label = info.label }
+                local worn = WORN[(Addon.EnchantSlots or {})[tonumber(info.spellID)] or false]
+                for _, slot in ipairs(worn and worn.slots or {}) do
+                    local itemID, kind = api.Worn(slot)
+                    if itemID and worn.fits[kind] and (self.done or {})[slot] ~= itemID and not piece.slot then
+                        piece.slot, piece.itemID = slot, itemID
+                    end
+                end
+                out[#out + 1] = piece
+            end
+        end
+    end
+    return out
+end
+
+-- Quello da fare in questo scambio: il primo che ha un pezzo pronto, o il primo.
+function TradeFill:NextPiece(partner)
+    local pieces = self:Pieces(partner)
+    for _, piece in ipairs(pieces) do
+        if piece.slot then return piece end
+    end
+    return pieces[1]
+end
+
+-- Scambio andato con un incantamento sul mio pezzo: quell'ordine ne ha uno in
+-- meno, e il pezzo non si ripropone.
+function TradeFill:CountPiece(trade)
+    if not (trade.myEnchant and trade.myPiece) then return end
+    local found
+    for _, piece in ipairs(self:Pieces(trade.partner)) do
+        if piece.label == trade.myEnchant then found = found or piece end
+    end
+    if not found and trade.piece and trade.piece.itemID == trade.myPiece then found = trade.piece end
+    if found then
+        found.order.enchanted = found.order.enchanted or {}
+        found.order.enchanted[found.recipeKey] = (found.order.enchanted[found.recipeKey] or 0) + 1
+    end
+    self.done = self.done or {}
+    for _, slot in ipairs(trade.piece and { trade.piece.slot } or { 2, 5, 8, 9, 10, 15, 16, 17 }) do
+        if self:Api().Worn(slot) == trade.myPiece then
+            self.done[slot] = trade.myPiece
+            break
+        end
+    end
+    trace("trade-piece item=%s enchant=%s order=%s", tostring(trade.myPiece), tostring(trade.myEnchant),
+        tostring(found and found.order.id))
+end
+
 function TradeFill:HasBusiness(partner)
     return #self:OrdersFor(partner) > 0 or #self:EnchantsFor(partner) > 0 or #self:Dues(partner) > 0
+        or #self:Pieces(partner) > 0
 end
 
 -- Quello che ho messo nei sei posti, id -> quantita', e il primo posto libero.
@@ -272,7 +369,9 @@ end
 -- Quello che la striscia sotto la finestra mostra (UI/TradeBar.lua): { kind =
 -- "filling" | "done" | "missing" | "failed" | "off", reason, left (quello che non
 -- e' ancora nella finestra), missing (quello che non e' in borsa), full, gives
--- (ci sono materiali da dare), results (pezzi finiti), enchants (EnchantsFor) }.
+-- (ci sono materiali da dare), results (pezzi finiti), enchants (EnchantsFor),
+-- piece (il mio pezzo da incantare: label, itemID se e' uno che indosso, inside
+-- se nel posto in basso c'e' gia' qualcosa, mine se ce l'ha messo l'addon) }.
 -- nil: con questa persona non c'e' niente da fare.
 function TradeFill:GetState()
     local trade = self.trade
@@ -286,6 +385,12 @@ function TradeFill:SetState(trade, kind, reason)
     trade.state = { kind = kind, reason = reason, left = want, missing = missing, partner = trade.partner,
         full = slot == nil, enchants = self:EnchantsFor(trade.partner) }
     for _, due in ipairs(self:Dues(trade.partner)) do trade.state[due.result and "results" or "gives"] = true end
+    local inside = self:Api().TradeItem(ENCHANT_SLOT)
+    local mine = inside and trade.piece and trade.piece.itemID == inside
+    local piece = mine and trade.piece or self:NextPiece(trade.partner)
+    if piece then
+        trade.state.piece = { label = piece.label, itemID = piece.itemID, inside = inside, mine = mine or false }
+    end
     trace("trade-fill %s reason=%s", kind, tostring(reason))
     self:Changed()
 end
@@ -313,7 +418,7 @@ function TradeFill:Fill(all)
     local trade = self.trade
     if not (trade and trade.open) or trade.accepted then return false end
     self.runs = (self.runs or 0) + 1
-    trade.running, trade.steps = self.runs, 0
+    trade.running, trade.steps, trade.pieceTried = self.runs, 0, nil
     trade.all = all == true
     self:SetState(trade, "filling")
     self:Step(trade, trade.running)
@@ -337,6 +442,21 @@ function TradeFill:Step(trade, run)
             if ok then return self:Step(trade, run) end
             self:SetState(trade, "failed", "cursor-busy")
         end)
+    end
+
+    if not trade.pieceTried then
+        trade.pieceTried = true
+        local piece = not api.TradeItem(ENCHANT_SLOT) and self:NextPiece(trade.partner)
+        if piece and piece.slot then
+            trade.piece = piece
+            api.PickupWorn(piece.slot)
+            if api.CursorHasItem() then api.Put(ENCHANT_SLOT) end
+            -- Non entrato: la striscia dice di metterlo a mano, il resto va avanti.
+            return self:WaitFor(trade, run, function() return api.TradeItem(ENCHANT_SLOT) ~= nil end, PUT_TIMEOUT, function()
+                if api.CursorHasItem() then api.ClearCursor() end
+                self:Step(trade, run)
+            end)
+        end
     end
 
     local want, missing = self:Want(trade.partner, trade.all)
@@ -392,7 +512,8 @@ end
 -- toglie o lo cambia, lo scambio va accettato di nuovo, e si rilegge.
 function TradeFill:Snapshot(trade)
     local items = self:Offered()
-    trade.enchanted = select(2, self:Api().Enchantments()) ~= nil
+    local mine, theirs = self:Api().Enchantments()
+    trade.enchanted, trade.myEnchant, trade.myPiece = theirs ~= nil, mine, (self:Api().TradeItem(ENCHANT_SLOT))
     trade.agreed, trade.counts = items, {}
     for itemID in pairs(items) do trade.counts[itemID] = self:Api().BagCount(itemID) end
 end
@@ -403,6 +524,7 @@ end
 function TradeFill:Commit(trade)
     if trade.committed then return end
     trade.committed = true
+    self:CountPiece(trade)
     local left = copy(trade.agreed)
     for _, order in ipairs(self:OrdersFor(trade.partner, true)) do
         local owed, take, whole = ask():Owed(order), {}, true

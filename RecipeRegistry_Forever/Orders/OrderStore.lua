@@ -99,6 +99,7 @@ local function sanitizeOrder(key, order)
     order.bring = copyCounts(order.bring)
     order.given = copyCounts(order.given)
     order.handed = copyCounts(order.handed)
+    order.enchanted = copyCounts(order.enchanted)
     order.batches = type(order.batches) == "table" and order.batches or {}
     order.deliveries = type(order.deliveries) == "table" and order.deliveries or {}
     order.crafted = copyCounts(order.crafted)

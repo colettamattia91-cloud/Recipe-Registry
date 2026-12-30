@@ -82,6 +82,9 @@ _G.time, _G.GetTime = os.time, os.clock
 _G.date = os.date
 local combat = false
 _G.InCombatLockdown = function() return combat end
+local instance, raidGroup = nil, false
+_G.IsInInstance = function() return instance ~= nil, instance or "none" end
+_G.IsInRaid = function() return raidGroup end
 local sounds = 0
 _G.PlaySound = function() sounds = sounds + 1 end
 
@@ -99,18 +102,28 @@ local RECIPES = {
 local zones, rosterAsked, whispered = {}, 0, {}
 local bags, online, wire = {}, { ["Tizio Rossi"] = true, ["Caio Bianchi"] = true }, {}
 _G.C_Item = { GetItemCount = function(id) return bags[id] or 0 end }
+-- Gli oggetti di cui il client non ha ancora il nome.
+local unknown = {}
 _G.GetItemInfo = function(id)
+  if unknown[id] then return nil end
   local name = ({ [SHARD] = "Large Brilliant Shard", [HERB] = "Gromsblood" })[id] or ("item" .. id)
   return name, nil, 1, nil, nil, nil, nil, nil, nil, 1, nil, nil, nil, 0
 end
 
+-- La finestrella si riduce dopo 30 secondi: quelli passano solo con halfMinute.
 local timers, printed, handlers
-local function fireTimers()
+local function fireTimers(halfMinute)
   for _ = 1, 20 do
-    if #timers == 0 then return end
-    local due = timers
-    timers = {}
-    for _, timer in ipairs(due) do if not timer.cancelled then timer.fn() end end
+    local due, long = timers, {}
+    timers = long
+    if #due == 0 then return end
+    for _, timer in ipairs(due) do
+      if timer.delay == 30 and not halfMinute then
+        long[#long + 1] = timer
+      elseif not timer.cancelled then
+        timer.fn()
+      end
+    end
   end
 end
 
@@ -128,9 +141,9 @@ local function addon(name)
       SendMessage = function(_, message, ...)
         for _, handler in ipairs(handlers[message] or {}) do handler(...) end
       end,
-      ScheduleTimer = function(self, fn)
+      ScheduleTimer = function(self, fn, delay)
         if type(fn) == "string" then local method = fn; fn = function() self[method](self) end end
-        local timer = { fn = fn }
+        local timer = { fn = fn, delay = delay }
         timers[#timers + 1] = timer
         return timer
       end,
@@ -336,6 +349,7 @@ t("e passa alla prossima", plain(Alert.frame.text:GetText()):find("Sempronio Ner
 fireTimers()
 click(Alert.frame.later); fireTimers()
 t("Later la mette via", Alert.frame:IsShown(), false)
+t("resta l'etichetta", Alert.tag:IsShown() and plain(Alert.tag:GetText()), "1 craft request")
 t("ma resta da rispondere", A.OrderStore:PendingWork().kinds.answer, 1)
 t("e il promemoria lo dice", plain(A.OrdersFrame.ReminderLines(A.OrderStore:PendingWork(), true)[1]):find("1 to accept or decline", 1, true) ~= nil, true)
 
@@ -344,8 +358,15 @@ combat = true; sounds = 0
 request("CCCC", "Caio Bianchi")
 t("in combattimento niente finestra ne' suono", tostring(Alert.frame:IsShown()) .. sounds, "false0")
 combat = false
-Alert:OnCombatEnd()
+Alert:OnPlaceChanged()
 t("a fine combattimento si apre", Alert.frame:IsShown(), true)
+t("e suona", sounds, 1)
+combat = true
+Alert:OnPlaceChanged()
+t("comincia un combattimento: si toglie", Alert.frame:IsShown(), false)
+combat = false
+Alert:OnPlaceChanged()
+t("dopo torna, ma senza suonare di nuovo", tostring(Alert.frame:IsShown()) .. sounds, "true1")
 A.OrderAsk:Receive("Caio Bianchi", { v = 1, k = "tell", f = "out", id = "CCCC", s = "withdrawn" }); fireTimers()
 t("ritirata: si chiude da sola", Alert.frame:IsShown(), false)
 t("e lo dice", plain(printed[#printed]), "Caio Bianchi took back the request for 3 crafts.")
@@ -358,6 +379,90 @@ t("ma la riga in chat c'e'", plain(printed[before + 1]),
 if A.ShoppingListFrame.frame then A.ShoppingListFrame.frame:Hide() end
 clickLink(printed[before + 1])
 t("e il link apre For others", A.ShoppingListFrame.frame:IsShown() and A.ShoppingListFrame.tab, "others")
+
+print("\n== in dungeon, in raid ==")
+A = addon("Tizio Rossi"); Alert = A.OrderAlert
+for id, kind in pairs({ HHHH = "party", JJJJ = "raid", KKKK = "pvp", MMMM = "arena", NNNN = "scenario" }) do
+  instance, sounds, before = kind, 0, #printed
+  request(id, "Caio Bianchi", { { CRUSADER, 1 } }); fireTimers()
+  t(kind .. ": niente finestra ne' suono", tostring(Alert.frame ~= nil and Alert.frame:IsShown()) .. sounds, "false0")
+  t(kind .. ": la riga in chat si'", #printed, before + 1)
+end
+instance = nil
+Alert:OnEnteringWorld(nil, false, false); fireTimers()
+t("uscito, si apre", Alert.frame and Alert.frame:IsShown(), true)
+t("con un suono solo", sounds, 1)
+instance = "party"
+Alert:OnEnteringWorld(nil, false, false); fireTimers()
+t("si entra con la finestra aperta: si toglie", Alert.frame and Alert.frame:IsShown(), false)
+instance, raidGroup = nil, true
+Alert:OnPlaceChanged(); fireTimers()
+t("in un gruppo da raid, anche fuori: niente", Alert.frame and Alert.frame:IsShown(), false)
+raidGroup = false
+Alert:OnPlaceChanged(); fireTimers()
+t("sciolto il raid torna", Alert.frame and Alert.frame:IsShown(), true)
+t("nessuna messa via per sbaglio, e tutte insieme",
+  plain(Alert.frame.text:GetText()):find("asks you for:\n   5x Enchant Weapon - Crusader\n", 1, true) ~= nil, true)
+t("sono di uno solo", Alert.frame.count:GetText(), "")
+
+print("\n== tre richieste dalla stessa persona, e nessuno risponde ==")
+A = addon("Tizio Rossi"); Alert = A.OrderAlert; sounds = 0
+request("AAAA", "Caio Bianchi", { { CRUSADER, 1 } }); fireTimers()
+request("BBBB", "Caio Bianchi", { { FIERY, 1 } })
+t("la seconda si aggiunge", plain(Alert.frame.text:GetText()):find(
+  "asks you for:\n   1x Enchant Weapon - Crusader\n   1x Enchant Weapon - Fiery Weapon\n", 1, true) ~= nil, true)
+t("i materiali si sommano", plain(Alert.frame.text:GetText()):find("They bring: 20 Large", 1, true) ~= nil, true)
+t("Accept ora vale per due: si ferma un attimo", Alert.frame.accept:IsEnabled(), false)
+fireTimers()
+request("CCCC", "Sempronio Neri", { { CRUSADER, 1 } }); fireTimers()
+t("un suono solo", sounds, 1)
+t("due persone", Alert.frame.count:GetText(), "2 waiting")
+fireTimers(true)
+t("mezzo minuto a testa, poi si riduce", Alert.frame:IsShown(), false)
+t("all'etichetta, con tutte e tre", Alert.tag:IsShown() and plain(Alert.tag:GetText()), "3 craft requests")
+combat = true; Alert:OnPlaceChanged()
+t("in combattimento l'etichetta resta", Alert.tag:IsShown(), true)
+combat = false; Alert:OnPlaceChanged()
+instance = "party"; Alert:OnEnteringWorld(nil, false, false); fireTimers()
+t("in dungeon no", Alert.tag:IsShown(), false)
+instance = nil; Alert:OnEnteringWorld(nil, false, false); fireTimers()
+t("uscito, torna lei e non la finestra", tostring(Alert.tag:IsShown()) .. tostring(Alert.frame:IsShown()), "truefalse")
+Alert.tag._scripts.OnClick(Alert.tag, "RightButton")
+t("il destro la toglie", Alert.tag:IsShown(), false)
+request("DDDD", "Caio Bianchi", { { CRUSADER, 1 } }); fireTimers()
+t("una richiesta nuova apre la finestra", Alert.frame:IsShown(), true)
+fireTimers(true)
+t("e poi l'etichetta le conta tutte", Alert.tag:IsShown() and plain(Alert.tag:GetText()), "4 craft requests")
+sounds, wire = 0, {}
+click(Alert.tag)
+t("un clic la riapre, senza suono", tostring(Alert.frame:IsShown()) .. sounds, "true0")
+t("l'etichetta lascia il posto", Alert.tag:IsShown(), false)
+fireTimers()
+click(Alert.frame.accept)
+local answers = 0
+for _, message in ipairs(wire) do if message.payload.s == "received" then answers = answers + 1 end end
+t("Accept risponde a tutte e tre le sue", answers, 3)
+t("con una riga in chat", plain(printed[#printed]):find("Accepted 3 crafts for Caio Bianchi.", 1, true), 1)
+t("e passa all'altro", plain(Alert.frame.text:GetText()):find("Sempronio Neri", 1, true), 1)
+fireTimers(); click(Alert.frame.decline); fireTimers()
+t("risposto a tutti: ne' finestra ne' etichetta", tostring(Alert.frame:IsShown()) .. tostring(Alert.tag:IsShown()), "falsefalse")
+request("EEEE", "Caio Bianchi", { { CRUSADER, 1 } }); fireTimers(true)
+A.OrderAsk:Receive("Caio Bianchi", { v = 1, k = "tell", f = "out", id = "EEEE", s = "withdrawn" }); fireTimers()
+t("ritirata: se ne va anche l'etichetta", Alert.tag:IsShown(), false)
+
+print("\n== un oggetto che il client non conosce ancora ==")
+A = addon("Tizio Rossi"); Alert = A.OrderAlert; sounds = 0
+unknown[SHARD] = true
+request("FFFF", "Caio Bianchi", { { CRUSADER, 1 } })
+t("aspetta il nome", tostring(Alert.frame ~= nil and Alert.frame:IsShown()) .. #printed, "false0")
+unknown[SHARD] = nil
+fireTimers()
+t("arrivato, si apre", Alert.frame and Alert.frame:IsShown(), true)
+t("col nome, non col numero", plain(Alert.frame and Alert.frame.text:GetText()):find("They bring: 10 Large Brilliant Shard", 1, true) ~= nil, true)
+unknown[FLASK] = true
+request("GGGG", "Sempronio Neri", { { FLASK, 1 } }); fireTimers()
+t("se non arriva mai, la riga in chat esce lo stesso", #printed, 2)
+unknown = {}
 
 print("\n== For others ==")
 A = addon("Tizio Rossi")

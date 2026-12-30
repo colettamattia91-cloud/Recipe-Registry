@@ -907,8 +907,10 @@ function Options:EnsurePanel()
     end)
     ordersAskCheck:SetPoint("TOPLEFT", ordersSendOnOpenCheck, "BOTTOMLEFT", 0, -4)
     setHoverTooltip(ordersAskCheck, "Requests",
-        "A small window with Accept and Decline shows up when a guildmate asks you for something, with a sound; in combat "
-        .. "it waits. Turned off, you only get the line in chat, and the request waits in For others.")
+        "A small window with Accept and Decline shows up when a guildmate asks you for something, with a sound. In combat, "
+        .. "dungeons, battlegrounds and raids it waits until you are out, and you only get the line in chat. If you "
+        .. "don't answer, it shrinks to a small label after 30 seconds. Turned off, you "
+        .. "always get just that line, and the request waits in For others.")
     self.ordersAskCheck = ordersAskCheck
 
     local ordersFillCheck = createCheck(pageEconomy, "Put the items of an order in the trade window", function(self)

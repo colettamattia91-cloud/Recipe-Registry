@@ -41,13 +41,23 @@ end
 local CRUSADER, AGILITY, BOUND_ENCHANT = -20034, -23800, -777
 local ELIXIR, RING = 13445, 21755           -- cinque in una pila, e uno per posto
 local SHARD, ORB, DUST, BOUND = 14344, 12811, 16204, 99001
-local NAMES = { [SHARD] = "Large Brilliant Shard", [ORB] = "Righteous Orb", [DUST] = "Illusion Dust",
+local STAMINA, MINOR, FISHING = -7420, -7863, -13620       -- petto, stivali, guanti
+local ROBE, BOOTS, GLOVES, SWORD, STAFF = 5001, 5002, 5003, 5004, 5005
+local KINDS = { [ROBE] = "INVTYPE_ROBE", [BOOTS] = "INVTYPE_FEET", [GLOVES] = "INVTYPE_HAND",
+  [SWORD] = "INVTYPE_WEAPON", [STAFF] = "INVTYPE_2HWEAPON" }
+local NAMES = { [ROBE] = "Brown Robe", [BOOTS] = "Old Boots", [GLOVES] = "Old Gloves", [SWORD] = "Old Sword", [SHARD] = "Large Brilliant Shard", [ORB] = "Righteous Orb", [DUST] = "Illusion Dust",
   [ELIXIR] = "Elixir of Superior Defense", [RING] = "Gem Studded Band" }
 local RECIPES = {
   [CRUSADER] = { label = "Enchant Weapon - Crusader", spellID = 20034, directEnchant = true,
     reagents = { { itemID = SHARD, count = 4 }, { itemID = ORB, count = 2 } } },
   [AGILITY] = { label = "Enchant Weapon - Agility", spellID = 23800, directEnchant = true,
     reagents = { { itemID = SHARD, count = 6 }, { itemID = DUST, count = 10 } } },
+  [STAMINA] = { label = "Enchant Chest - Inferior Stamina", spellID = 7420, directEnchant = true,
+    reagents = { { itemID = DUST, count = 1 } } },
+  [MINOR] = { label = "Enchant Boots - Minor Stamina", spellID = 7863, directEnchant = true,
+    reagents = { { itemID = DUST, count = 2 } } },
+  [FISHING] = { label = "Enchant Gloves - Fishing", spellID = 13620, directEnchant = true,
+    reagents = { { itemID = DUST, count = 3 } } },
   [ELIXIR] = { label = "Elixir of Superior Defense", spellID = 17554, createdItemID = ELIXIR,
     reagents = { { itemID = DUST, count = 1 } } },
   [RING] = { label = "Gem Studded Band", spellID = 25280, createdItemID = RING,
@@ -55,6 +65,7 @@ local RECIPES = {
 }
 
 local bag, cursor, window, partner, handlers, stubborn, theirEnchant
+local worn, myEnchant = {}, nil          -- quello che indosso, e l'incantamento in sospeso sul mio pezzo
 local BAG_SIZE = 24
 local function fire(event, ...)
   for _, fn in ipairs(handlers[event] or {}) do fn(event, ...) end
@@ -64,7 +75,9 @@ local function counts(itemID)
   for _, stack in pairs(bag) do if stack.itemID == itemID then n = n + stack.count end end
   return n
 end
-_G.C_Item = { GetItemCount = counts }
+_G.C_Item = { GetItemCount = counts, GetItemInfoInstant = function(id) return id, nil, nil, KINDS[id] end }
+_G.GetInventoryItemID = function(_, slot) return worn[slot] end
+_G.PickupInventoryItem = function(slot) if worn[slot] then cursor = { stack = { itemID = worn[slot], count = 1 } } end end
 _G.GetItemInfo = function(id) return NAMES[id] or ("item" .. id), nil, 1, nil, nil, nil, nil, nil, nil, nil, nil, nil, nil,
   id == BOUND and 1 or 0 end
 _G.C_Container = {
@@ -91,7 +104,8 @@ _G.C_Container = {
 _G.CursorHasItem = function() return cursor ~= nil end
 _G.ClearCursor = function() cursor = nil end
 _G.ClickTradeButton = function(slot)
-  assert(slot >= 1 and slot <= 6, "il settimo posto non si tocca")
+  assert(slot >= 1 and slot <= 7, "un posto che non c'e'")
+  assert(slot < 7 or (cursor and cursor.stack and KINDS[cursor.stack.itemID]), "nel settimo solo un pezzo da incantare")
   assert(window and not window[slot], "posto occupato")
   if stubborn or not (cursor and cursor.stack) then return end
   local stack = cursor.stack
@@ -105,7 +119,7 @@ end
 _G.GetTradePlayerItemInfo = function(slot)
   local stack = window and window[slot]
   if not stack then return nil, nil, 0, nil, nil, nil, nil, 0 end
-  return NAMES[stack.itemID], 1, stack.count, 1, nil, false, false, stack.itemID
+  return NAMES[stack.itemID], 1, stack.count, 1, slot == 7 and myEnchant or nil, false, false, stack.itemID
 end
 _G.GetTradeTargetItemInfo = function() return "Spada", 1, 1, 1, true, theirEnchant, 1 end
 _G.UnitNameUnmodified = function(unit)
@@ -208,7 +222,7 @@ local function player(name, main)
     db = { profile = { orders = {} } },
   }
   _G.RecipeRegistryOrdersDB = nil
-  for _, file in ipairs({ "Core/Compat.lua", "Orders/ShoppingPlanner.lua", "Orders/ShoppingList.lua",
+  for _, file in ipairs({ "Core/Compat.lua", "Data/Metadata/EnchantSlots.lua", "Orders/ShoppingPlanner.lua", "Orders/ShoppingList.lua",
     "Orders/MailCodec.lua", "Orders/OrderStates.lua", "Orders/MailPlan.lua", "Orders/OrderStore.lua",
     "Orders/OrderAsk.lua", "Orders/MailCompose.lua", "Orders/MailSend.lua", "Orders/TradeFill.lua",
     "Orders/Crafting.lua", "UI/Style.lua", "UI/TradeBar.lua" }) do dofile(file) end
@@ -236,7 +250,7 @@ local caio, tizio, order, inc, me
 -- miei occhi sono quelli di Tizio, che crafta, e non quelli di Caio.
 local function begin(rows, accepted, crafter)
   handlers, wire, players, printed, timers = {}, {}, {}, {}, {}
-  cursor, window, partner, stubborn, theirEnchant = nil, nil, nil, nil, nil
+  cursor, window, partner, stubborn, theirEnchant, myEnchant = nil, nil, nil, nil, nil, nil
   _G.AcceptTrade = function() end
   tizio = player("Tizio Rossi", crafter)
   caio = player("Caio Bianchi", not crafter)
@@ -304,7 +318,7 @@ t("e chiude i conti", order.status, "sent")
 t("anche da Tizio", inc.status .. " " .. tostring(inc.arrived[DUST]), "materials 50")
 openTrade("Tizio Rossi"); run(3)
 t("lo scambio dell'incantamento resta vuoto", stacks(), "- - - - - -")
-t("e senza striscia", bar(), nil)
+t("e la striscia dice cosa metterci", bar(), "Put the item for Enchant Weapon - Agility in the bottom slot.")
 
 print("\n== comincia a incantare con una parte sola ==")
 begin({ { AGILITY, 5 } })
@@ -526,6 +540,113 @@ t("uno scambio solo per tutto", stacks and inc.status, "closed")
 begin({ { ELIXIR, 1 } }, false, true)
 openTrade("Caio Bianchi"); run(3)
 t("non ancora accettato: niente striscia", bar(), nil)
+closeTrade()
+
+-- ------------------------------------------------------------ il mio pezzo da incantare
+
+-- Tizio incanta il pezzo, e lo scambio va: da lui l'ordine conta un craft in
+-- piu', e finito si chiude (dalla sua parte e' la sezione "gli incantamenti").
+local function enchanted(recipeKey, how)
+  myEnchant = RECIPES[recipeKey].label
+  complete(how or "message")
+  myEnchant = nil
+  for _, one in ipairs(tizio.OrderStore:List("in", true)) do
+    for _, line in ipairs(one.lines) do
+      if line.recipeKey == recipeKey and tizio.OrderStore:Remaining(one, recipeKey) > 0 then
+        tizio.OrderStore:RecordCraft(one.key, recipeKey, 1)
+        if #select(2, tizio.Crafting:TradePieces(one)) == 0 then tizio.OrderStore:HandOver(one.key) end
+        return deliver()
+      end
+    end
+  end
+end
+local function bottom() return window[7] and NAMES[window[7].itemID] or "-" end
+
+print("\n== tre richieste, uno scambio di materiali, tre incantamenti (la prova del 30/12) ==")
+worn = { [5] = ROBE, [8] = BOOTS, [10] = GLOVES }
+fill({ DUST, 20 })
+begin({ { STAMINA, 1 } })
+for _, recipeKey in ipairs({ MINOR, FISHING }) do
+  clock = clock + 20
+  caio.ShoppingList:OrderFrom(recipeKey, "Enchanting", "Tizio Rossi", 1)
+  caio.OrderAsk:Ask("Tizio Rossi"); deliver()
+end
+for _, one in ipairs(tizio.OrderStore:List("in")) do tizio.OrderAsk:Answer(one.key, true) end
+deliver()
+openTrade("Tizio Rossi"); run(3)
+t("prima i materiali, tutti insieme", stacks(), "6 - - - - -")
+t("e nessun pezzo: non li ha ancora", bottom(), "-")
+complete("message"); deliver()
+openTrade("Tizio Rossi"); run(3)
+t("poi la veste, da sola", bottom() .. " " .. stacks(), "Brown Robe - - - - - -")
+t("la striscia lo dice", bar(),
+  "Brown Robe is in the bottom slot for Enchant Chest - Inferior Stamina. Once it's enchanted, click Trade.")
+t("e di chi si tratta", plain(caio.TradeBar.frame.title._text), "Enchants by Tizio Rossi")
+enchanted(STAMINA)
+openTrade("Tizio Rossi"); run(3)
+t("poi gli stivali", bottom(), "Old Boots")
+cancelTrade()
+openTrade("Tizio Rossi"); run(3)
+t("annullato: ancora gli stivali", bottom(), "Old Boots")
+enchanted(MINOR, "early")
+openTrade("Tizio Rossi"); run(3)
+t("poi i guanti", bottom(), "Old Gloves")
+enchanted(FISHING)
+local open = 0
+for _, one in ipairs(caio.OrderStore:List("out", true)) do if one.ask then open = open + 1 end end
+t("tre ordini chiusi", open, 0)
+openTrade("Tizio Rossi"); run(3)
+t("finito: niente pezzo ne' striscia", bottom() .. tostring(bar()), "-nil")
+closeTrade()
+
+print("\n== un ordine solo, due spade da incantare uguali ==")
+worn = { [5] = ROBE, [16] = SWORD }
+fill({ DUST, 1 }, { SHARD, 8 }, { ORB, 4 })
+begin({ { CRUSADER, 2 }, { STAMINA, 1 } })
+openTrade("Tizio Rossi"); run(3); complete("message"); deliver()
+openTrade("Tizio Rossi"); run(3)
+t("la spada che impugna", bottom(), "Old Sword")
+enchanted(CRUSADER)
+t("una fatta", order.enchanted[CRUSADER], 1)
+openTrade("Tizio Rossi"); run(3)
+t("la stessa non la rimette: passa alla veste", bottom(), "Brown Robe")
+enchanted(STAMINA)
+openTrade("Tizio Rossi"); run(3)
+t("la seconda spada la deve mettere lui", bottom(), "-")
+t("e lo legge", bar(), "Put the item for Enchant Weapon - Crusader in the bottom slot.")
+t("senza bottone", button(), nil)
+window[7] = { itemID = SWORD, count = 1 }; fire("TRADE_PLAYER_ITEM_CHANGED", 7)
+t("messa a mano", bar(), "Your item is in the bottom slot. Once it's enchanted, click Trade.")
+enchanted(CRUSADER)
+t("contata anche quella, e l'ordine si chiude", order.enchanted[CRUSADER] .. order.status, "2closed")
+
+print("\n== pezzo sbagliato, opzione spenta, il gioco non lo prende ==")
+local function readyFor(recipeKey)
+  fill({ DUST, 20 }, { SHARD, 20 }, { ORB, 4 })
+  begin({ { recipeKey, 1 } })
+  openTrade("Tizio Rossi"); run(3); complete("message"); deliver()
+end
+worn = { [16] = SWORD, [17] = SWORD }
+readyFor(MINOR)
+openTrade("Tizio Rossi"); run(3)
+t("senza stivali addosso non mette altro", bottom(), "-")
+closeTrade(); run(6)
+worn = { [8] = BOOTS }
+caio.db.profile.orders.fillTrades = false
+openTrade("Tizio Rossi"); run(3)
+t("spenta: non lo mette", bottom() .. " " .. tostring(button()), "- Add")
+caio.TradeBar.frame.button._scripts.OnClick(); run(3)
+t("con il bottone si'", bottom(), "Old Boots")
+closeTrade(); run(6)
+caio.db.profile.orders.fillTrades = true
+stubborn = true
+openTrade("Tizio Rossi"); run(6)
+t("non preso: torna addosso", bottom() .. tostring(cursor), "-nil")
+t("e la striscia dice di metterlo a mano", bar(), "Put the item for Enchant Boots - Minor Stamina in the bottom slot.")
+stubborn = nil
+closeTrade(); run(6)
+openTrade("Sempronio Neri"); run(3)
+t("con un altro non mette niente", bottom() .. tostring(bar()), "-nil")
 closeTrade()
 
 print(fails == 0 and "\nTUTTO OK" or ("\nFALLITI: " .. fails))

@@ -867,6 +867,7 @@ local function requestItemData(itemID)
         pcall(item.RequestLoadItemDataByID, itemID)
     end
 end
+ShoppingList.RequestItemData = requestItemData
 
 -- La ricetta con cui l'artigiano della riga fa un reagente, se la sa, o nil.
 -- La chiave del registro di una ricetta che produce un oggetto e' l'oggetto

@@ -43,6 +43,7 @@ Data\Metadata\RecipeMetadata_Generated.lua
 Data\Metadata\RecipeMetadata_Overrides.lua
 Data\Metadata\RecipeMetadata.lua
 Data\Metadata\RecipeMetadataDiagnostics.lua
+Data\Metadata\EnchantSlots.lua
 Data\RecipeUiFilters.lua
 Data\DataCatalog.lua
 Data\DataCollection.lua

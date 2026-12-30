@@ -13,6 +13,9 @@ local WIDTH, HEIGHT = 336, 50
 local function itemsText(state)
     local fill = Addon.TradeFill
     local left, missing = fill.ItemsText(state.left), fill.ItemsText(state.missing)
+    if state.kind == "filling" and state.piece and not state.gives and not state.results then
+        return "Adding your item...", Style.GOLD
+    end
     if state.kind == "filling" then
         return state.results and "Adding the items..." or "Adding the materials...", Style.GOLD
     end
@@ -37,12 +40,27 @@ local function itemsText(state)
     return (state.results and "You have for them: " or "Not in the window: ") .. left .. ".", Style.GOLD, "Add"
 end
 
+-- Il mio pezzo da incantare, nel posto in basso.
+local function pieceText(piece)
+    if piece.inside and piece.mine then
+        return string.format("%s is in the bottom slot for %s. Once it's enchanted, click Trade.",
+            Addon.ShoppingList.ItemName(piece.itemID) or "Your item", piece.label), Style.GOOD
+    end
+    if piece.inside then return "Your item is in the bottom slot. Once it's enchanted, click Trade.", Style.GOOD end
+    return string.format("Put the item for %s in the bottom slot.", piece.label), Style.GOLD, piece.itemID and "Add" or nil
+end
+
 -- Cosa dire, e il testo del bottone (nil: niente bottone). Gli incantamenti da
 -- fare stanno in fondo: si lanciano dal mestiere, sull'oggetto che l'altro mette
 -- nel posto in basso, e a scambio andato si contano da soli.
 function TradeBar.Text(state)
     local text, color, button = itemsText(state)
     local lines = { text and Style.ColorText(text, color) or nil }
+    if state.piece and state.kind ~= "filling" then
+        local what, tint, add = pieceText(state.piece)
+        lines[#lines + 1] = Style.ColorText(what, tint)
+        button = button or add
+    end
     local enchants = Addon.TradeFill.EnchantsText(state.enchants)
     if enchants ~= "" then lines[#lines + 1] = Style.ColorText("To enchant: " .. enchants .. ".", { 1, 1, 1 }) end
     return table.concat(lines, "\n"), button
@@ -50,6 +68,7 @@ end
 
 function TradeBar.Title(state)
     local who = Style.MemberName(state.partner)
+    if state.piece and not state.results and not state.gives then return "Enchants by " .. who end
     if state.results or not state.gives then return "Order for " .. who end
     return "Materials for " .. who
 end
